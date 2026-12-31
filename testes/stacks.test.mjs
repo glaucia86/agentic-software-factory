@@ -180,3 +180,54 @@ test('board follows the checkpoint and distinguishes local verification from rem
     />Integrado</,
   )
 })
+test('the board keeps the same card in delivery through CI and waits for proof of integration', () => {
+  const task = { id: 'T18', titulo: 'Exportar relatório', estado: 'EM_EXECUCAO' }
+  const data = { itens: [task], status: 'RODANDO', foco: task.id, atual: task.id }
+  function check(lane, caption) {
+    const html = renderBoard(data, true, (text) => text)
+    const section = html.split('aria-label="' + lane + '"')[1]?.split('</section>')[0] || ''
+    assert.equal(html.match(/data-card="T18"/g)?.length, 1)
+    assert.ok(section.includes('data-card="T18"'), 'Expected ' + lane + ' for ' + task.etapa)
+    assert.ok(section.includes(caption), 'Expected ' + caption)
+  }
+  task.etapa = 'PUBLICAR'
+  check('Entrega', 'Abrindo PR')
+  task.etapa = 'ACOMPANHAR'
+  task.entrega = { pr: 72, remoto: 'ci' }
+  check('Entrega', 'PR #72 · CI')
+  task.entrega.pedido = true
+  check('Entrega', 'PR #72 · Merge solicitado')
+  task.etapa = 'POS_MERGE'
+  check('Entrega', 'Pós-merge')
+  task.etapa = 'RETORNO'
+  check('Validação', 'Retorno do PR')
+  task.etapa = 'LIMITE'
+  check('Em pausa', 'Limite de rodadas')
+  task.estado = 'INTEGRADA'
+  check('Concluídos', 'Integrado')
+})
+test('a narrow board follows a moving card once without pulling the reader back on every refresh', async () => {
+  const { followCard } = await import('../src/ui/kanban.mts')
+  const task = { id: 'T08', estado: 'EM_EXECUCAO', etapa: 'ACOMPANHAR' }
+  const data = { atual: task.id, foco: task.id, status: 'RODANDO', itens: [task] }
+  const moves = []
+  const board = {
+    scrollLeft: 0,
+    scrollTop: 60,
+    getBoundingClientRect: () => ({ left: 20, right: 320, top: 80, bottom: 385 }),
+    querySelector: () => ({
+      getBoundingClientRect: () => ({ left: 840, right: 1040, top: 145, bottom: 255 }),
+    }),
+    scrollTo: (x, y) => moves.push([x, y]),
+  }
+  const key = followCard(board, task, data, '')
+  assert.deepEqual(moves, [[806, 60]])
+  board.scrollLeft = 130
+  assert.equal(followCard(board, task, data, key), key)
+  assert.equal(moves.length, 1)
+  task.etapa = 'POS_MERGE'
+  assert.equal(followCard(board, task, data, key), key)
+  task.etapa = 'RETORNO'
+  assert.notEqual(followCard(board, task, data, key), key)
+  assert.equal(moves.length, 2)
+})

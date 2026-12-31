@@ -191,3 +191,21 @@ test('O plano inclui um mapa do contexto e um roteiro de provas por stack sem ed
   assert.doesNotMatch(ler('contexto.json')+ler('operacao/contexto.md'),/812937/)
   assert.equal(git(root,'status','--porcelain'),'?? spec.md'.trimEnd())
 })
+test('A reservation recommends observation without promising progress or a second executor',()=>{
+  for(const columns of [42,80,120]){
+    const view=visual({isTTY:true,columns},{NO_COLOR:'1'})
+    const report={tipo:'v5',codigo:'OCUPADO',status:'BLOQUEADO',motivo:'Há uma reserva de execução.',proxima:'Preserve as travas.'}
+    const title=view.diagnostico(report)
+    const menu=view.menu(report,{painel:'01',persistente:true})
+    assert.match(title,/RESERVA DETECTADA/)
+    assert.match(title,/Preserve as travas/)
+    assert.doesNotMatch(title,/Em execução|BLOQUEADO/)
+    assert.equal((menu.match(/\bP   /g)||[]).length,1)
+    assert.match(menu.replace(/\s+/g,' '),/P Acompanhar em leitura/)
+    assert.doesNotMatch(menu,/supervisionar em AFK/)
+    assert.ok((title+menu).split('\n').every(line=>line.length<columns))
+    assert.equal(report.status,'BLOQUEADO')
+    assert.doesNotMatch(view.menu(report,{}),/\bP   /)
+    assert.match(view.diagnostico({...report,codigo:'LIMITE_V5'}),/DECISÃO NECESSÁRIA/)
+  }
+})

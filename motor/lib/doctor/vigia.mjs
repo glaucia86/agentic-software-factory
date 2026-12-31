@@ -9,7 +9,7 @@ export function vigia(){
     if(assinatura!==marca){mudou=tempo;marca=assinatura}
     const lendo=r.fase==='EXECUTAR'||r.fase==='OBSERVAR'
     const semDados=lendo&&r.fonte!=='git'&&!d
-    const espera=d?.legado&&['AGUARDAR_RESPOSTA','ENTRADA_INVALIDA'].includes(sinal?.etapa)&&sinal.recente&&d.status==='RODANDO'
+    const espera=d?.legado&&['AGUARDAR_RESPOSTA','ENTRADA_INVALIDA'].includes(sinal?.etapa)&&sinal.recente&&['RODANDO','AGUARDA_RESPOSTA'].includes(d.status)
     const pausa=d?.legado&&['PAUSADA','SEM_RESERVA'].includes(d.status)
     const atraso=segundos(sinal?.em,tempo)
     const semSinal=lendo&&d?.legado&&d.status==='RESERVADA'&&(atraso===null||atraso>35)

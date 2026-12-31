@@ -16,11 +16,13 @@ try{
  for(const arq of fs.readdirSync(dest,{recursive:true}).filter(n=>n.endsWith('.mjs'))){
    const src='src/'+arq.replaceAll('\\','/').replace(/\.mjs$/,'.mts')
    const s='// Gerado por TypeScript 7. Edite '+src+'.\n'+ler(join(dest,arq))
-   if(arq.replaceAll('\\','/')==='ui/kanban.mjs'){
+   const section={'ui/kanban.mjs':'KANBAN','ui/activity.mjs':'ACTIVITY'}[arq.replaceAll('\\','/')]
+   if(section){
      const p=join(root,'motor/ui/painel.html'),pagina=ler(p)
-     const marker=/\/\*KANBAN_INICIO\*\/[\s\S]*?\/\*KANBAN_FIM\*\//
-     if(!marker.test(pagina))throw Error('Bloco Kanban ausente.')
-     gravar(p,pagina.replace(marker,()=>'/*KANBAN_INICIO*/\n'+s.replace(/^export /gm,'')+'/*KANBAN_FIM*/'))
+     const start='/*'+section+'_INICIO*/',end='/*'+section+'_FIM*/'
+     const i=pagina.indexOf(start),j=pagina.indexOf(end)
+     if(i<0||j<=i||i!==pagina.lastIndexOf(start)||j!==pagina.lastIndexOf(end))throw Error('Bloco inválido · '+section)
+     gravar(p,pagina.slice(0,i)+start+'\n'+s.replace(/^export /gm,'')+pagina.slice(j))
    }else gravar(join(root,'motor',arq),s)
  }
 }finally{fs.rmSync(dest,{recursive:true,force:true})}

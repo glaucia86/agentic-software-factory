@@ -49,13 +49,15 @@ export function createTerminalView(output = process.stdout, env = process.env) {
         const limit = r.codigo === 'LIMITE_V5';
         const choice = ['RELEITURA_V5', 'RETOMAR_V5'].includes(r.codigo || '');
         const ready = r.status === 'LIMPO' && r.retomavel && r.exclusiva?.leituras?.length;
-        const status = limit
-            ? 'DECISÃO NECESSÁRIA'
-            : ready
-                ? 'REVISÃO PRONTA PARA RETOMAR'
-                : choice
-                    ? 'AGUARDA SUA ESCOLHA'
-                    : r.status;
+        const status = r.codigo === 'OCUPADO'
+            ? 'RESERVA DETECTADA'
+            : limit
+                ? 'DECISÃO NECESSÁRIA'
+                : ready
+                    ? 'REVISÃO PRONTA PARA RETOMAR'
+                    : choice
+                        ? 'AGUARDA SUA ESCOLHA'
+                        : r.status;
         const emphasize = r.status === 'BLOQUEADO' || r.status === 'REPARAVEL' ? highlight : ok;
         const code = cleanText(r.codigo ?? '');
         const lines = [
@@ -108,6 +110,11 @@ export function createTerminalView(output = process.stdout, env = process.env) {
         const item = (k, s) => lines.push(option(k, s));
         const note = (s) => lines.push(...wrap(s, width() - 6).map((l) => '      ' + l));
         const paused = r.codigo === 'RETOMAR_V5', reread = r.codigo === 'RELEITURA_V5';
+        const watchOnly = r.codigo === 'OCUPADO' && Boolean(painel);
+        if (watchOnly) {
+            item('P', 'Acompanhar em leitura');
+            note('Confira o sinal no painel. P não inicia nem retoma a fila. Mantenha o terminal original aberto.');
+        }
         if (persistente && (novo || anexo))
             item('N', 'Preparação guiada · contexto, SPEC, Kanban e execução');
         if (temPasso && r.status === 'BLOQUEADO')
@@ -168,7 +175,7 @@ export function createTerminalView(output = process.stdout, env = process.env) {
             ['F', 'Estrutura .factory'],
             ['E', 'Ferramentas e skills'],
         ];
-        if (painel)
+        if (painel && !watchOnly)
             items.push(['P', persistente ? 'Painel em leitura' : 'Painel em leitura (Ctrl+C)']);
         if (link)
             items.push(['L', 'Link privado do painel']);

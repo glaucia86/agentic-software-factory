@@ -341,17 +341,26 @@ h1{font-size:clamp(23px,2vw,32px);font-weight:680;letter-spacing:-.9px}
 .kanban .board-switch{display:flex;align-items:center;gap:12px;color:var(--ink);padding:13px 18px;width:100%;font-size:14px;text-align:left}
 .board-switch span,#board small{color:var(--dim);font-size:12px;font-weight:400}
 .board-switch b{margin-left:auto;font-size:13px;color:var(--accent)}
-#board:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(164px,1fr));overflow-x:auto;gap:12px;scroll-snap-type:x proximity;background:var(--alt);padding:14px;border-top:1px solid var(--line);max-height:min(415px,55vh)}
-#board section{--lane:var(--dim);scroll-snap-align:start}
-#board section:nth-child(2),#board section:nth-child(3){--lane:var(--accent)}
-#board section:nth-child(4){--lane:var(--amber)}
+#board:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));overflow-x:auto;gap:12px;scroll-snap-type:x proximity;background:var(--alt);padding:14px;border-top:1px solid var(--line);max-height:min(415px,55vh)}
+#board section{--lane:var(--dim);scroll-snap-align:start;scroll-margin-inline:14px}
+@media screen and (max-width:680px){
+ .topnav{display:contents}.brand{margin-right:auto}
+ #connection{order:5;flex:1 0 100%;white-space:normal;margin:0;padding:2px 4px;overflow-wrap:anywhere}
+}
+@media screen and (max-width:430px){
+ #notify{gap:0;font-size:0}#notify svg{width:16px;height:16px}
+ #notify[aria-pressed=true]{color:var(--success);background:var(--confirmed)}
+}
+@media screen and (max-width:340px){.brand .version{display:none}}
+#board section:nth-child(2),#board section:nth-child(3),#board section:nth-child(4){--lane:var(--accent)}
+#board section:nth-child(5){--lane:var(--amber)}
 #board section:last-child{--lane:var(--success)}
 #board h3{font-size:13px;color:var(--lane);margin:0 0 9px;display:flex;justify-content:space-between;align-items:center}
 #board em{font:12px var(--mono);padding:3px 6px;border-radius:6px;background:var(--hint)}
 #board button{display:grid;gap:5px;width:100%;overflow-wrap:anywhere;text-align:left;align-items:start;padding:10px 12px;margin-bottom:8px;background:var(--white);color:var(--ink);font:inherit;font-size:13px;border-radius:10px;border:1px solid var(--line)}
 #board button b{color:var(--lane);font:600 12px var(--mono)}
 #board button:hover,#board button[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
-@media(max-width:560px){.kanban .board-switch{padding:12px 10px;gap:7px}.board-switch span{font-size:11px}#board:not([hidden]){grid-template-columns:repeat(5,64vw)}}
+@media(max-width:560px){.kanban .board-switch{padding:12px 10px;gap:7px}.board-switch span{font-size:11px}#board:not([hidden]){grid-template-columns:repeat(6,64vw)}}
 </style>
 </head>
 <body>
@@ -374,13 +383,13 @@ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icones[k]+
 const circle=(k,classe='')=>'<span class="circle '+classe+'">'+icon(k)+'</span>'
 const hora=x=>x?new Date(x).toLocaleTimeString('pt-BR',{hour12:false}):'—'
 const etiquetas={ISOLAR:'Preparando',RED:'Teste inicial',CONSTRUIR:'Construindo',PROVAR:'Verificando',REVISAR:'Em revisão',ENTREGAR:'Integrando',SMOKE:'Testando integração',AGUARDA_ACEITE:'Aguardando aceite',PAUSADA:'Em pausa',BLOQUEADA:'Bloqueada',PRONTA:'Pronta',RODANDO:'Em execução',VERIFICADA_LOCAL:'Verificada',INTEGRADA:'Integrada',PENDENTE:'Na fila',EM_EXECUCAO:'Em andamento'}
-Object.assign(etiquetas,{RESERVADA:'Reserva presente',PAUSA_SOLICITADA:'Pausa solicitada',INDEFINIDA:'Atividade incerta',SEM_RESERVA:'Sem reserva',ENCERRADA:'Fila encerrada',CONSOLIDAR:'Consolidando',PUBLICAR:'Publicando',ACOMPANHAR:'Acompanhando PR',RETORNO:'Retorno do PR',POS_MERGE:'Pós-merge',QUALIFICAR:'Qualificação',ACEITE:'Aceite',FECHAR:'Fechamento',LIMITE:'Limite atingido'})
+Object.assign(etiquetas,{AGUARDA_RESPOSTA:'Aguardando resposta',RESERVADA:'Reserva presente',PAUSA_SOLICITADA:'Pausa solicitada',INDEFINIDA:'Atividade incerta',SEM_RESERVA:'Sem reserva',ENCERRADA:'Fila encerrada',CONSOLIDAR:'Consolidando',PUBLICAR:'Publicando',ACOMPANHAR:'Acompanhando PR',RETORNO:'Retorno do PR',POS_MERGE:'Pós-merge',QUALIFICAR:'Qualificação',ACEITE:'Aceite',FECHAR:'Fechamento',LIMITE:'Limite atingido'})
 const verbos={fisica:'Prova física',revisao_paralela:'Revisão',fluxo:'Fluxo da fila',nova_sessao:'Nova sessão',ocorrencia:'Ocorrência',handoff:'Passagem salva',handoff_lido:'Leitura confirmada',inicio:'Início de turno',fim:'Fim de turno',github:'GitHub',ISOLAR:'Worktree reservado',RED:'Teste de regressão',CONSTRUIR:'Implementação',PROVAR:'Verificação',REVISAR:'Revisão independente',ENTREGAR:'Integração',SMOKE:'Teste de integração',entrega:'Entrega confirmada',reaplicar:'Nova base',evidencia:'Provas aprovadas',revisoes:'Pareceres recebidos',pausa:'Pausa registrada',bloqueio:'Bloqueio',remoto:'GitHub',checkpoint:'Checkpoint',preparar_handoff:'Preparando passagem',corte:'Troca de sessão'}
 const nomes={codigo:'Código e qualidade',limpeza:'Clareza e simplicidade',seguranca:'Segurança e privacidade',verificacao:'Verificação independente',RED:'Falha esperada na base',GREEN:'Teste após a correção',suite:'Suíte de regressão',smoke:'Teste após integração','reversao-git':'Reversão da árvore Git',iniciar:'Preparação do ambiente',prontidao:'Prontidão do ambiente',encerrar:'Limpeza do ambiente'}
 let estado,escolha='',aba='code',abaFixada=false,file=0,ultimo='',enviada='',pedido=0,alertas=false,concluida=false
 const chave=location.hash.slice(1)
 const concluiu=t=>['INTEGRADA','VERIFICADA_LOCAL'].includes(t.estado)
-const parado=d=>['PAUSADA','BLOQUEADA'].includes(d.status)
+const parado=d=>['PAUSADA','BLOQUEADA','AGUARDA_RESPOSTA'].includes(d.status)
 const cl=(t,d)=>parado(d)&&t.id===d.foco?'stop':concluiu(t)?'done':t.etapa?'running':''
 const status=(t,d)=>parado(d)&&t.id===d.foco?etiquetas[d.status]:t.previa&&t.etapa==='PROVAR'?'Prévia pronta':etiquetas[t.etapa||t.estado]||'Na fila'
 const session=(d)=>gravacao?'Demonstração local':d.legado?'Observador V5':d.simulacao?'Laboratório local':'Painel local'
@@ -403,14 +412,14 @@ const duracao=s=>s==null?'—':s<60?s+' s':s<3600?Math.floor(s/60)+' min':Math.f
 function monitor(d){
  const a=d.doctor
  if(!a)return ''
- const msg=a.fase==='ESPERA'?'Recuperação automática em curso.':a.desatualizado?'Leitura em transição. Última amostra preservada.':a.instavel?'Conferindo o sinal do controlador.':a.pedido?'Aguardando sua intervenção.':a.fase==='EXECUTAR'?'Supervisão ativa.':a.mensagem
+ const msg=a.fase==='ESPERA'?'Recuperação automática em curso.':a.desatualizado?'Leitura em transição. Última amostra preservada.':a.instavel?'Conferindo o sinal do controlador.':a.pedido?'Aguardando sua intervenção.':a.fase==='EXECUTAR'?'Supervisão ativa.':a.fase==='OBSERVAR'?'Somente leitura. Se a fila parar, este painel não a reinicia.':a.mensagem
  const causas={CACHE:'Cache local',RETOMADA_SOLICITADA:'Retomada autorizada',RECIBO_REVISAO:'Revisão exclusiva',LEITURA_REVISAO:'Leitura da passagem',SERVICO_REVISAO:'Serviço de revisão',SERVICO_PERFIL:'Serviço do projeto'}
  const intervalo=a.ate?Math.max(0,Math.ceil((a.ate-Date.now())/1000)):0
  const slots=a.orcamento===6?Array.from({length:6},(_,i)=>'<i class="'+(i<a.usados?'used':'')+'"></i>').join(''):''
  const extra=a.causa?'<div class="recovery"><strong>'+esc(causas[a.causa]||'Recuperação')+'</strong><span>Tentativa '+esc(a.numero)+' de '+esc(a.limite)+'</span><span><span class="slots" aria-hidden="true">'+slots+'</span>'+esc(a.usados)+' de '+esc(a.orcamento)+' recuperações da tarefa</span><span class="next">'+(a.fase==='ESPERA'?(intervalo?'Nova conferência em '+intervalo+' s':'Revalidando…'):a.pedido?'Aguardando você':'Último incidente')+'</span></div>':''
  const leitura=d.legado?'<span>Sinal <strong id="pulse-age">'+esc(duracao(a.sinal))+'</strong></span>':''
  return '<section class="monitor" aria-label="Supervisão"><div class="row"><i class="mark '+(a.pedido||a.instavel?'wait':'')+'"></i><b class="diag">Doctor</b><span class="sub">'+esc(msg)+'</span></div><div class="readings">'+leitura+
- '<span>Último evento <strong>'+hora(d.atualizado||a.hora)+'</strong></span><span>Novas tentativas <strong>'+esc(a.tentativa||0)+'</strong></span><span>Som <strong>'+(a.som?'ligado':'desligado')+'</strong></span></div>'+extra+'</section>'
+ '<span>Último evento <strong>'+hora(d.atualizado||a.hora)+'</strong></span>'+(a.fase==='OBSERVAR'?'':'<span>Novas tentativas <strong>'+esc(a.tentativa||0)+'</strong></span>')+'<span>Som <strong>'+(a.som?'ligado':'desligado')+'</strong></span></div>'+extra+'</section>'
 }
 function historico(d){
  const xs=d.doctor?.historico
@@ -481,7 +490,7 @@ function rotaDoCartao(d,t){
  if(chave==='build'&&t.rodada>1)mensagem=t.sha?'Nova rodada de implementação. A candidata exige novas provas e revisões.':
    'Rodada '+t.rodada+' sem candidata registrada. A contagem de pareceres recomeça para a nova versão.'
  if(feito)mensagem=aceite?'Aceite registrado.':seguinte&&d.legado?'Tarefa concluída. Próxima na fila · '+seguinte.id+'.':'Tarefa concluída.'
- if(pausa)mensagem='Execução pausada. '+mensagem
+ if(pausa)mensagem=d.status==='AGUARDA_RESPOSTA'?'Aguardando sua resposta para continuar esta etapa.':'Execução pausada. '+mensagem
  if(!feito&&!vivo&&!pausa&&d.legado&&d.status!=='RODANDO'&&t.id===d.foco)mensagem='Última etapa registrada. A execução ainda não foi confirmada.'
  return {etapas,idx,chave,local,aceite,qualificar,pr,feito,prox,pausa,vivo,retro,mensagem,recusas,recebidos,pedido}
 }
@@ -575,7 +584,7 @@ function cabecalho(d,t,r){
  const voltar=escolha?'<button id="follow" class="btn">'+icon('focus')+' Seguir '+esc(d.foco)+'</button>':''
  const vivo=r.vivo??rodando(d,t)
  const etiqueta=concluiu(t)?'done':r.pausa||t.id===d.foco&&parado(d)?'stop':'gray'
- const dados=[t.branch?icon('branch')+'<code>'+esc(t.branch)+'</code>':'',t.rodada>0?'Rodada '+t.rodada+'/3':'',
+ const dados=[t.branch?icon('branch')+'<code>'+esc(t.branch)+'</code>':'',esc(roundLabel(t)),
    t.base?'Base <code>'+esc(t.base)+'</code>':'',t.sha?'Candidata <code>'+esc(t.sha)+'</code>':'',
    t.pr?'PR <code>#'+esc(t.pr)+'</code>':'',t.entrega?.integrada?'Merge <code>'+esc(t.entrega.integrada)+'</code>':'',
    t.previa?'Em paralelo':''].filter(Boolean)
@@ -855,6 +864,7 @@ function alerta(d){
  ajudaAberta=''
  if(d.doctor){
    const a=d.doctor
+   if(!a.desatualizado&&!a.pedido&&d.status==='AGUARDA_RESPOSTA')return '<div role="alert" class="alert">'+icon('alert')+'<strong>'+esc(d.proxima)+'</strong></div>'
    if(!a.pedido&&!a.desatualizado)return ''
    if(!a.pedido)return '<div class="alert info">A última leitura está desatualizada. O painel tentará novamente.</div>'
    return '<div role="alert" class="alert">'+icon('alert')+'<div><strong>Sua ação é necessária</strong>'+(a.codigo?'<p><code>'+esc(a.codigo)+'</code></p>':'')+'<p>'+esc(a.pedido)+'</p></div></div>'
@@ -874,30 +884,87 @@ function repos(d,t){
  '<section class="card map"><h2>Dependências entre repositórios</h2><div class="diagram">'+m.svg+'</div>'+m.mobile+'<div class="mapfoot"><span>Recursos compartilhados · '+esc(t.recursos?.join(', ')||(t.recursos?'nenhum declarado':'desconhecidos'))+'</span><div class="dep-links">'+m.links+'</div></div></section>'+
  '<div class="card report"><div class="entry"><h2>Ordem proposta</h2><p>Planejamento com base no manifesto. As ondas não iniciam execução nem autorizam integrações. Cada clone conserva sua fila e sua política.</p></div>'+ondas+'</div></main></div>'
 }
+/*ACTIVITY_INICIO*/
+// Gerado por TypeScript 7. Edite src/ui/activity.mts.
+function roundLabel(item) {
+    const { rodada: value, limiteRodadas: limit } = item;
+    if (!value || !Number.isSafeInteger(value) || value < 1)
+        return '';
+    const name = 'Rodada ' + value;
+    if (item.excepcional === true)
+        return name + ' · excepcional';
+    return limit && Number.isSafeInteger(limit) && value <= limit ? name + '/' + limit : name;
+}
+/*ACTIVITY_FIM*/
 /*KANBAN_INICIO*/
 // Gerado por TypeScript 7. Edite src/ui/kanban.mts.
-const boardStages = ['Na fila', 'Construção', 'Validação', 'Em pausa', 'Concluídos'];
+// Keep the original lane identifiers independent of the display order.
+const boardStages = ['Na fila', 'Construção', 'Validação', 'Em pausa', 'Concluídos', 'Entrega'];
+const displayOrder = [0, 1, 2, 5, 3, 4];
+const deliveryStages = [
+    'PUBLICAR',
+    'ACOMPANHAR',
+    'ENTREGAR',
+    'PR',
+    'CI',
+    'MERGE',
+    'SMOKE',
+    'POS_MERGE',
+    'FECHAR',
+];
+const stageText = {
+    ISOLAR: 'Preparação',
+    RED: 'Teste inicial',
+    CONSTRUIR: 'Implementação',
+    PROVAR: 'Provas',
+    REVISAR: 'Revisão',
+    CONSOLIDAR: 'Consolidação',
+    ENTREGAR: 'Integração',
+    SMOKE: 'Teste pós-merge',
+    POS_MERGE: 'Pós-merge',
+    RETORNO: 'Retorno do PR',
+    LIMITE: 'Limite de rodadas',
+    QUALIFICAR: 'Qualificação',
+    ACEITE: 'Aceite humano',
+    FECHAR: 'Fechamento',
+    PUBLICAR: 'Abrindo PR',
+    ACOMPANHAR: 'Acompanhando PR',
+};
+function progressLabel(item) {
+    const stage = item.etapa;
+    if (!stage)
+        return 'Sem dependências pendentes';
+    const delivery = item.entrega;
+    if (delivery && ['PUBLICAR', 'ACOMPANHAR', 'ENTREGAR'].includes(stage)) {
+        if (delivery.incerta)
+            return 'Abertura do PR a confirmar';
+        if (delivery.pr) {
+            const pr = 'PR #' + delivery.pr;
+            if (delivery.humana || delivery.remoto === 'humana')
+                return pr + ' · Revisão humana';
+            if (delivery.pedido)
+                return pr + ' · Merge solicitado';
+            if (delivery.remoto === 'ci')
+                return pr + ' · CI';
+            if (delivery.remoto === 'fila')
+                return pr + ' · Na fila de merge';
+            return pr;
+        }
+    }
+    return Object.hasOwn(stageText, stage) ? stageText[stage] : stage.replaceAll('_', ' ');
+}
 function boardLane(item, data) {
     if (['INTEGRADA', 'VERIFICADA_LOCAL'].includes(item.estado))
         return 4;
-    if (['BLOQUEADA', 'PAUSADA', 'BLOQUEADO', 'PAUSADO'].includes(item.estado) ||
+    if (item.etapa === 'LIMITE' ||
+        ['BLOQUEADA', 'PAUSADA', 'BLOQUEADO', 'PAUSADO'].includes(item.estado) ||
         (data.foco === item.id &&
             (data.doctor?.pedido ||
-                ['BLOQUEADA', 'PAUSA', 'PAUSADA', 'INTERVENCAO', 'BLOQUEADO'].includes(data.status))))
+                ['BLOQUEADA', 'PAUSA', 'PAUSADA', 'AGUARDA_RESPOSTA', 'INTERVENCAO', 'BLOQUEADO'].includes(data.status))))
         return 3;
-    if ([
-        'PROVAR',
-        'REVISAR',
-        'CONSOLIDAR',
-        'ENTREGAR',
-        'PR',
-        'CI',
-        'MERGE',
-        'SMOKE',
-        'POS_MERGE',
-        'QUALIFICAR',
-        'ACEITE',
-    ].includes(item.etapa ?? ''))
+    if (deliveryStages.includes(item.etapa ?? ''))
+        return 5;
+    if (['PROVAR', 'REVISAR', 'CONSOLIDAR', 'QUALIFICAR', 'ACEITE', 'RETORNO'].includes(item.etapa ?? ''))
         return 2;
     return item.etapa || ['EM_EXECUCAO', 'RODANDO'].includes(item.estado) ? 1 : 0;
 }
@@ -916,7 +983,7 @@ function renderBoard(data, expanded, escapeText) {
                 ? 'Validado localmente'
                 : item.estado === 'INTEGRADA'
                     ? 'Integrado'
-                    : item.etapa?.replaceAll('_', ' ') || 'Sem dependências pendentes';
+                    : progressLabel(item);
         return ('<button data-card="' +
             escapeText(item.id) +
             '" aria-pressed="' +
@@ -929,15 +996,15 @@ function renderBoard(data, expanded, escapeText) {
             escapeText(caption) +
             '</small></button>');
     }
-    const label = items.map((cards, index) => '<section aria-label="' +
+    const label = displayOrder.map((index) => '<section aria-label="' +
         boardStages[index] +
         '"><h3>' +
         boardStages[index] +
         ' <em>' +
-        cards.length +
+        items[index].length +
         '</em></h3>' +
-        cards.map(renderCard).join('') +
-        (cards.length ? '' : '<small>Sem cartões</small>') +
+        items[index].map(renderCard).join('') +
+        (items[index].length ? '' : '<small>Sem cartões</small>') +
         '</section>');
     return ('<section class="card kanban"><button class="board-switch" data-board="toggle" aria-expanded="' +
         expanded +
@@ -953,8 +1020,34 @@ function renderBoard(data, expanded, escapeText) {
         (expanded ? label.join('') : '') +
         '</div></section>');
 }
+// Move only this scroll container, and only on selection or lane changes.
+function followCard(board, item, data, previous) {
+    const current = item.id + '/' + boardLane(item, data);
+    if (!board || current === previous)
+        return current;
+    const card = board.querySelector?.('[data-card][aria-pressed="true"]');
+    if (!card)
+        return '';
+    const area = board.getBoundingClientRect();
+    const box = card.getBoundingClientRect();
+    const clippedX = box.left < area.left || box.right > area.right;
+    const clippedY = box.top < area.top || box.bottom > area.bottom;
+    if (clippedX || clippedY) {
+        board.scrollTo(clippedX ? board.scrollLeft + box.left - area.left - 14 : board.scrollLeft, clippedY ? Math.max(0, board.scrollTop + box.top - area.top - 40) : board.scrollTop);
+    }
+    return current;
+}
 /*KANBAN_FIM*/
-let boardOpen
+let boardOpen,boardPosition='',boardFrame
+globalThis.addEventListener?.('resize',()=>{
+ if(!boardOpen||boardFrame)return
+ boardFrame=requestAnimationFrame(()=>{
+   boardFrame=undefined
+   if(!boardOpen||!estado||estado.perfil||estado.workspace)return
+   const item=estado.itens.find(x=>x.id===estado.atual)
+   if(item)boardPosition=followCard($('board'),item,estado,'')
+ })
+})
 function render(){
  const d=estado,t=d.itens.find(x=>x.id===d.atual)
  if(d.workspace)return repos(d,t)
@@ -968,6 +1061,7 @@ function render(){
  const foco=document.activeElement?.dataset
  $('app').innerHTML='<div class="shell">'+fila(d)+'<main class="main">'+alerta(d)+titulo+renderBoard(d,boardOpen,esc)+visaoPrincipal(d,t,rota)+monitor(d)+tabs+(d.perfil?historico(d):'<div class="work"><div class="main">'+detalhe(t)+resumo+'</div><div>'+timeline(d,t)+historico(d)+'</div></div>')+'</main></div><footer class="between"><span class="row">'+icon('link')+session(d)+' · '+(d.simulacao?'Agentes simulados':'Somente leitura')+'</span><span>Último registro '+hora(d.atualizado)+' · '+(d.legado?'formato V5':'v'+d.versao)+'</span></footer>'
  for(const [id,top,left] of old)if($(id))$(id).scrollTo(left,top)
+ boardPosition=boardOpen&&!d.perfil?followCard($('board'),t,d,boardPosition):''
  if(foco)for(const k of ['board','card','step','id','tab','file','map','agent','ajuda'])if(foco[k]!=null){
    document.querySelector((k==='map'?'.map ':'')+'[data-'+k+'="'+foco[k]+'"]')?.focus?.({preventScroll:true})
    break
@@ -977,7 +1071,10 @@ function render(){
    if(sel&&cont&&(sel.offsetLeft<cont.scrollLeft||sel.offsetLeft+sel.offsetWidth>cont.scrollLeft+cont.clientWidth))cont.scrollLeft=sel.offsetLeft-cont.offsetLeft
    if(sel&&cont&&(sel.offsetTop-cont.offsetTop<cont.scrollTop||sel.offsetTop-cont.offsetTop+sel.offsetHeight>cont.scrollTop+cont.clientHeight))cont.scrollTop=sel.offsetTop-cont.offsetTop
  }
- const estadoPainel=gravacao?'Demonstração':d.doctor?.pedido?'Ação necessária':d.doctor?.desatualizado?'Dados anteriores':d.doctor?.instavel?'Conferindo sinal':d.doctor?.fase==='OBSERVAR'?'Só leitura':etiquetas[d.status]||d.status
+ const liveLabel=etiquetas[d.status]||d.status
+ const estadoPainel=gravacao?'Demonstração':d.doctor?.desatualizado?'Dados anteriores':
+  d.status==='AGUARDA_RESPOSTA'?liveLabel:d.doctor?.pedido?'Ação necessária':
+  d.doctor?.instavel?'Conferindo sinal':d.doctor?.fase==='OBSERVAR'?liveLabel+' · Só leitura':liveLabel
  const sinalPainel=!gravacao&&d.legado&&d.sinal.em?' · Sinal '+hora(d.sinal.em):''
  $('connection').innerHTML='<i class="dot '+(parado(d)||d.doctor?.pedido?'accent':d.status!=='RODANDO'||d.doctor?.desatualizado||d.doctor?.instavel?'muted':'success')+'"></i>'+esc(estadoPainel+sinalPainel)
  if(interrompida)$('connection').textContent='Leitura interrompida'
@@ -987,12 +1084,20 @@ function render(){
 function aviso(msg){$('note').hidden=!msg;$('note').textContent=msg}
 function notificar(){
  if(!estado||!alertas||estado.simulacao)return
+ if(estado.doctor?.desatualizado)return
  const acao=estado.doctor?.pedido
+ if(!acao&&estado.status==='RODANDO')enviada=''
  const id=estado.doctor?estado.doctor.evento:estado.notificacao||estado.atualizado
  if((estado.doctor?!acao:!parado(estado))||enviada===id)return
  try{const n=new Notification(estado.foco+' · Sua ação é necessária',{body:'Confira a ação pendente no terminal ou painel local.',tag:'factory-'+estado.id,silent:!!estado.doctor?.som});n.onclick=()=>window.focus();enviada=id}catch{aviso('Notificação indisponível. Consulte o aviso deste painel.')}
 }
-function botao(){$('notify').innerHTML=icon('bell')+(alertas?'Alertas ativos':'Ativar alertas')}
+function botao(){
+ const button=$('notify')
+ button.title=alertas?'Desativar alertas':'Ativar alertas'
+ button.setAttribute('aria-label',alertas?'Alertas ativos':'Ativar alertas')
+ button.setAttribute('aria-pressed',String(alertas))
+ button.innerHTML=icon('bell')+(alertas?'Alertas ativos':'Ativar alertas')
+}
 $('notify').onclick=async()=>{
  if(alertas){alertas=false;botao();return}
  if(!('Notification'in window)){aviso('Este navegador não oferece alertas locais.');return}

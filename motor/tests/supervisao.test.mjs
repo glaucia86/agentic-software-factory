@@ -331,3 +331,16 @@ test('Antecipação · falha de critério não gera candidato e não chega aos r
  assert.equal(r.antecipadas.length,2)
  assert.equal(r.falhas[0].causa,r.falhas[1].causa)
 })
+test('A read-only observer alerts once per question and clears it when work resumes',()=>{
+ const observe=vigia()
+ const mode={fase:'OBSERVAR',fonte:'v5'}
+ const view={legado:true,status:'AGUARDA_RESPOSTA',sinal:{etapa:'AGUARDAR_RESPOSTA',em:new Date(1000).toISOString(),recente:true}}
+ const first=observe(view,mode,1000)
+ assert.match(first.pedido,/terminal original/)
+ view.sinal.etapa='ENTRADA_INVALIDA'
+ assert.equal(observe(view,mode,2000).evento,first.evento)
+ assert.equal(observe({...view,status:'RODANDO',sinal:{...view.sinal,etapa:'EM_CURSO'}},mode,3000).pedido,'')
+ const next=observe(view,mode,4000)
+ assert.ok(next.evento&&next.evento!==first.evento)
+ assert.equal(observe({...view,status:'RESERVADA'},mode,5000).pedido,'')
+})

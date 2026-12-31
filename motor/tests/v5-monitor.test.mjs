@@ -207,7 +207,7 @@ function pastaLeitura(local,log){
 function executarHTML(h,raiz){
  const script=h.split('<script>')[1].split('</script>')[0]
  const controles={},log=[],animacao=[]
- const document={getElementById(id){return controles[id]??={value:'0',dataset:{},scrollTo(){}}},querySelector(){return {offsetLeft:0,offsetTop:0}}}
+ const document={getElementById(id){return controles[id]??={value:'0',dataset:{},scrollTo(){},setAttribute(name,value){this[name]=value}}},querySelector(){return {offsetLeft:0,offsetTop:0}}}
  const window={isSecureContext:true,showDirectoryPicker:async op=>{assert.equal(op.mode,'read');return pastaLeitura(raiz,log)}}
  runInNewContext(script,{crypto:webcrypto,TextEncoder,document,window,location:{hash:''},setInterval(fn,ms){assert.equal(ms,2000);animacao.push(fn)}})
  const clique=dataset=>controles.app.onclick({target:{closest:()=>({dataset})}})
@@ -226,6 +226,8 @@ test('HTML sem servidor pede só leitura e acompanha mudança da V5 sem rede, ch
  const {el,clique,log,animacao}=executarHTML(pagina,r)
  assert.match(el.app.innerHTML,/Abrir pasta/)
  await el.escolher.onclick()
+ assert.equal(el.notify['aria-pressed'],'false')
+ assert.equal(el.notify['aria-label'],'Ativar alertas')
  assert.match(el.app.innerHTML,/3 de 4 pareceres/)
  assert.match(el.app.innerHTML,/2 aprovações · 1 pedido de correção · 1 pendente/)
  assert.match(el.app.innerHTML,/V03 · Voltar/)
@@ -442,4 +444,58 @@ test('Painel · distingue dois pareceres preservados e os novos, ocultando o avi
  }
  d.doctor.exclusiva.candidata='0'.repeat(12)
  assert.doesNotMatch(tela(),/2 novos pareceres recebidos/)
+})
+test('An exceptional round stays legible through construction and hands off to the normal next task',async t=>{
+ const {r,g,d,f,s,base,gravar,ocupar}=preparar(t)
+ ocupar()
+ salvar(join(g,'agentic-factory.lock'),{executor:'agentic-factory-preflight',pid:61})
+ Object.assign(s,{fase:'CONSTRUIR',rodada:4,revisoes:[]})
+ delete s.sha;delete s.revisaoParalela
+ gravar()
+ const before=retrato(r)
+ const {el,animacao}=executarHTML(gerarHTML(),r)
+ await el.escolher.onclick()
+ assert.match(el.app.innerHTML,/Rodada 4 · excepcional/)
+ assert.doesNotMatch(el.app.innerHTML,/Rodada 4\/3/)
+ assert.match(el.app.innerHTML,/Sem lote/)
+ assert.deepEqual(retrato(r),before)
+ f.historico.push({n:6,estado:'POS_MERGE_OK',sha:base})
+ f.atual={n:7,fase:'CONSTRUIR',rodada:1,base,revisoes:[]}
+ salvar(join(d,'sinal.json'),{...JSON.parse(ler(join(d,'sinal.json'))),tarefa:'T07',quando:instante()})
+ gravar()
+ await animacao[0]()
+ assert.match(el.app.innerHTML,/Rodada 1\/3/)
+ assert.doesNotMatch(el.app.innerHTML,/Rodada 4 · excepcional/)
+})
+test('A live controller waiting for input stops the flow, never rewrites project data and drops stale requests',async t=>{
+ const {r,c,d,ocupar}=preparar(t)
+ ocupar()
+ const path=join(d,'sinal.json')
+ const pulse=JSON.parse(ler(path))
+ const {el,animacao}=executarHTML(gerarHTML(),r)
+ await el.escolher.onclick()
+ assert.match(el.connection.innerHTML,/Em execução/)
+ const update=async(etapa,offset=0)=>{
+   salvar(path,{...pulse,etapa,quando:new Date(Date.now()+offset).toISOString()})
+   const before=retrato(r)
+   await animacao[0]()
+   const status=await dadosMonitorV5(c)
+   assert.deepEqual(retrato(r),before)
+   return status
+ }
+ const waiting=await update('AGUARDAR_RESPOSTA')
+ assert.match(el.connection.innerHTML,/Aguardando resposta/)
+ assert.match(el.app.innerHTML,/terminal original/)
+ assert.doesNotMatch(el.app.innerHTML,/station at animada|wire live/)
+ assert.equal(waiting.status,'AGUARDA_RESPOSTA')
+ const retry=await update('ENTRADA_INVALIDA',1000)
+ assert.equal(retry.notificacao,waiting.notificacao)
+ assert.match(el.connection.innerHTML,/Aguardando resposta/)
+ const expired=await update('AGUARDAR_RESPOSTA',-60000)
+ assert.equal(expired.status,'RESERVADA')
+ assert.doesNotMatch(el.connection.innerHTML,/Aguardando resposta|Em execução/)
+ assert.match(el.app.innerHTML,/Preserve as reservas/)
+ await update('EM_CURSO')
+ assert.match(el.connection.innerHTML,/Em execução/)
+ assert.doesNotMatch(el.app.innerHTML,/Responda no terminal original/)
 })

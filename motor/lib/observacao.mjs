@@ -105,7 +105,7 @@ export function dados(c,escolha,todos=false){
     const plano={quem:texto(t.quem),referencia:texto(t.referencia),antes:texto(t.antes),risco:t.risco,fora:texto(t.fora),
       reversao:texto(t.reversao),teste:t.teste,arquivos:t.arquivos,provas:t.provas.map(x=>({criterio:texto(x.criterio),esperado:filtrarLinha(x.esperado)}))}
     const entrega=observarEntrega({...s,pr:s?.pr??row?.pr},!!f.repo,s?.integrada||row?.integrada,ativo?.etapa)
-    return {...item,plano,entrega,pr:entrega.pr,efeito:texto(t.depois,200),arquivos,provas,revisoes,base:s?.base?.slice(0,8),sha:s?.sha?.slice(0,8),branch:texto(s?.branch,100),rodada:s?.rodada,preparadaEm:s?.preparadaEm?.slice(0,8)}
+    return {...item,plano,entrega,pr:entrega.pr,efeito:texto(t.depois,200),arquivos,provas,revisoes,base:s?.base?.slice(0,8),sha:s?.sha?.slice(0,8),branch:texto(s?.branch,100),rodada:s?.rodada,limiteRodadas:3,preparadaEm:s?.preparadaEm?.slice(0,8)}
   })
   return {id:c.id,foco,atual,itens,validacoesFinais:(p.validacoesFinais??[]).map(filtrarLinha),versao:f.versao,simulacao:!!f.simulacao,status:f.status,atualizado:f.atualizado,inicio:f.inicio,fim:f.fim,
     alvo:texto(f.destino||p.base,80),proxima:orientacao(f),ocorrencia:texto(f.diagnostico,320),eventos:visiveis,agentes}

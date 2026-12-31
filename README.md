@@ -125,7 +125,7 @@ flowchart TD
 
 | Onde olhar | Pergunta que a tela responde |
 | --- | --- |
-| **Kanban** | Quais cartões estão aguardando dependências, em construção, validação, pausa ou concluídos? O painel acompanha os estados e abre os detalhes pela seleção do cartão. |
+| **Kanban** | Que cartões estão na fila, em construção, validação, entrega ou pausa? Quais já terminaram? Na coluna **Entrega**, acompanhe o PR, a CI e o pedido de merge até a confirmação da integração. |
 | **Fluxo** e **Entrega** | Em que etapa está a tarefa? O PR abriu? O CI terminou? O merge foi verificado? |
 | **Revisores** | Qual papel está trabalhando, quem pediu correção e quais pareceres já chegaram? |
 | **Código** e **Provas** | Que linhas mudaram e qual comportamento foi testado nessa versão? |
@@ -135,6 +135,17 @@ flowchart TD
 No motor nativo com telemetria, **50%** marca um checkpoint, **60%** pede a passagem e **65%** solicita a interrupção do turno. A medição pode chegar com atraso. A nova sessão lê a passagem e confirma o recebimento antes da remoção da cópia transitória. O histórico permanente continua na sprint.
 
 Selecione outra tarefa para investigar e clique em **Seguir** para voltar à atual. Ative os alertas no navegador se quiser receber avisos locais e use **M** no terminal para alternar o som. Mantenha o link do painel privado.
+
+### Posso deixar o computador trabalhando?
+
+Se a sprint já está em andamento, mantenha o terminal original aberto, o computador sem suspensão e a conexão disponível. Em outra janela, **P** acompanha a fila em leitura. Esse painel não inicia nem reinicia o executor.
+
+| Sinal do controlador V5 | O que fazer |
+| --- | --- |
+| **Em execução** | O painel encontrou um sinal recente compatível com as reservas. O horário do último evento ajuda a conferir o progresso. |
+| **Aguardando resposta** | Leia a pergunta no terminal original. Responda ali para continuar. |
+| **Reserva presente** ou **Conferindo sinal** | Confira o terminal original. Uma reserva pode permanecer após uma interrupção. Preserve as travas e evite iniciar outro executor. |
+| **Em pausa** | Consulte a passagem com **H**, quando disponível. Uma rodada excepcional não altera o limite da tarefa seguinte. |
 
 ## Quando a fila para
 

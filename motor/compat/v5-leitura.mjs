@@ -102,6 +102,7 @@ function sinaisV5(s,logs,sinal,reservas,agora){
  if(pausar)status='PAUSA_SOLICITADA'
  else if(tem){
    status=compativel&&!restrito&&idade!=null&&idade>=-5&&idade<=35&&!['FILA_PAUSA','FILA_FIM','CODEX_FIM','CODEX_ERRO'].includes(etapa)?'RODANDO':'RESERVADA'
+   if(status==='RODANDO'&&['AGUARDAR_RESPOSTA','ENTRADA_INVALIDA'].includes(etapa))status='AGUARDA_RESPOSTA'
  }else if(!s)status='ENCERRADA'
  else if(['FILA_PAUSA','CODEX_ERRO'].includes(etapa))status='PAUSADA'
  else if(etapa==='FILA_FIM')status='SEM_RESERVA'
@@ -112,6 +113,7 @@ function dicaV5(v,s,revs,passagens){
  const parcial=s?.fase==='REVISAR'&&revs.recebidos<4
  const obs=s?.ocorrencia
  const ocorrencia=[rotuloV5(obs?.tipo),rotuloV5(obs?.origem)].filter(Boolean).join(' · ')
+ if(v.status==='AGUARDA_RESPOSTA')return {ocorrencia:'',proxima:'Responda no terminal original que iniciou a execução. O painel é somente leitura.'}
  if(v.status==='RODANDO')return {ocorrencia:'',proxima:''}
  if(v.status==='ENCERRADA')return {ocorrencia:'',proxima:''}
  if(['RESERVADA','PAUSA_SOLICITADA'].includes(v.status))return {ocorrencia,proxima:'Confira o terminal original. Preserve as reservas e não abra outro executor.'}
@@ -173,7 +175,8 @@ export async function lerV5(io,escolha,agora=Date.now()){
     revisoes:presente&&s.fase!=='ISOLAR'?revs.itens:[],recebidos:presente?revs.recebidos:0,provas:presente?provasV5(s):[],arquivos:[],
     efeito:presente?(tratadaV5(s.resumo,410)||'Acompanhe as provas e os pareceres da V5.'):fechado?rotuloV5(h.estado):'Sem execução atual para este cartão.',
     branch:n<22?'feat/s06-'+id.toLowerCase():'sprint/06',pr:entrega.pr,entrega,
-    rodada:presente&&Number.isInteger(s.rodada)?s.rodada:null,base:shaV5(registro?.base)?registro.base.slice(0,12):null,
+    rodada:presente&&Number.isInteger(s.rodada)?s.rodada:null,limiteRodadas:3,excepcional:presente&&s.rodada===4,
+    base:shaV5(registro?.base)?registro.base.slice(0,12):null,
     sha:shaV5(candidata)?candidata.slice(0,12):null}
    if(id===atual){
      item.aviso=presente?'O modo HTML acompanha os registros. Para ver o código, abra a versão local com Node.':'O recorte de código acompanha o cartão atual da V5.'
@@ -202,5 +205,5 @@ export async function lerV5(io,escolha,agora=Date.now()){
  return {id:'06',legado:true,versao:'5',atual,foco,alvo:'sprint/06',simulacao:false,status:v.status,atualizado,itens,agentes,passagens,fisica,sinal:v,
    eventos:log.filter(x=>x.t===atual&&x.evento!=='uso').slice(0,20),
    ...dicaV5(v,s,revs,passagens),revisao:{recebidos:revs.recebidos,pendentes:revs.pendentes,correcao:revs.correcao,descartados:revs.descartados},
-   notificacao:[foco,Number.isInteger(s?.rodada)?s.rodada:'',shaV5(s?.sha)?s.sha.slice(0,12):'',v.status,v.em].join('-')}
+   notificacao:[foco,Number.isInteger(s?.rodada)?s.rodada:'',shaV5(s?.sha)?s.sha.slice(0,12):'',v.status,v.status==='AGUARDA_RESPOSTA'?'pergunta':v.em].join('-')}
 }
