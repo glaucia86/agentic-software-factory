@@ -21,8 +21,9 @@ $link.IconLocation = $env:FACTORY_ICON + ',0'
 $link.Description = 'Agentic Software Factory'
 $link.Save()
 $check = $shell.CreateShortcut($env:FACTORY_LINK)
-if ($check.TargetPath -ne $env:FACTORY_TARGET -or $check.Arguments -or
-    ($check.IconLocation -replace ',\s*0$','') -ne $env:FACTORY_ICON) { throw 'Atalho invalido' }
+if ($check.TargetPath -ne $env:FACTORY_TARGET) { exit 21 }
+if ($check.Arguments) { exit 22 }
+if (($check.IconLocation -replace ',\s*0$','') -ne $env:FACTORY_ICON) { exit 23 }
 $dirs = @{
  programas = [Environment]::GetFolderPath('Programs')
  desktop = [Environment]::GetFolderPath('DesktopDirectory')
@@ -38,6 +39,9 @@ function shell({app,alvo,icone}){
     const r=spawnSync(ps,['-NoProfile','-NonInteractive','-STA','-Command',criar],{
       windowsHide:true,timeout:15000,encoding:'utf8',
       env:{...process.env,FACTORY_TARGET:alvo,FACTORY_LINK:p,FACTORY_ICON:icone}})
+    requireThat(r.status!==21,'O destino do atalho relido pelo Windows diverge do lançador.')
+    requireThat(r.status!==22,'O Windows devolveu um atalho com argumentos inesperados.')
+    requireThat(r.status!==23,'O ícone do atalho relido pelo Windows diverge do original.')
     requireThat(r.status===0,'O Windows não confirmou a criação do atalho.')
     return {...JSON.parse(r.stdout),bytes:read(p)}
   }finally{fs.rmSync(pasta,{recursive:true,force:true})}

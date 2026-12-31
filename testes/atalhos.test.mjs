@@ -14,7 +14,10 @@ function ambiente(t){
   for(const p of [app,programas,desktop])fs.mkdirSync(p)
   const cmd=join(app,nome+'.cmd')
   fs.writeFileSync(cmd,comandoCanal)
-  const orig=join(desktop,nome+'.cmd'),lnk=join(desktop,nome+'.lnk'),menu=join(programas,nome+'.lnk')
+  // O Windows pode abreviar TEMP em 8.3. A API devolve os destinos resolvidos.
+  const orig=join(desktop,nome+'.cmd')
+  const lnk=join(fs.realpathSync.native(desktop),nome+'.lnk')
+  const menu=join(fs.realpathSync.native(programas),nome+'.lnk')
   const simular=({alvo,icone})=>{
     assert.equal(alvo,cmd)
     assert.deepEqual(fs.readFileSync(icone),fs.readFileSync(ico))

@@ -72,7 +72,7 @@ function verify(temp: string) {
   assert.equal(git('branch', '--list'), '')
   console.log('✓ Exclusão local confirmada. Nenhuma sprint iniciada.')
 
-  stage = 'Não foi possível preparar a base de teste ou reconhecer a especificação de exemplo.'
+  stage = 'O Git não conseguiu criar o primeiro commit do projeto de teste.'
   git(
     '-c',
     'user.name=Teste',
@@ -88,9 +88,15 @@ function verify(temp: string) {
     'Base de teste',
   )
   const base = git('rev-parse', 'HEAD')
+  stage = 'Não foi possível gravar a especificação de exemplo.'
   const spec = '# Exemplo\nConfira o total de duas unidades no carrinho fictício.\n'
   writeFileSync(join(local, 'spec.md'), spec, { flag: 'wx' })
-  assert.match(open('\r\n'), /Gerar apenas o plano/)
+  stage = 'O lançador não concluiu a abertura do projeto com o primeiro commit.'
+  const menu = open('\r\n')
+  stage = /BLOQUEADO/.test(menu)
+    ? 'O Doctor bloqueou o projeto de teste após o primeiro commit.'
+    : 'O menu não ofereceu o planejamento da especificação de exemplo.'
+  assert.match(menu, /Gerar apenas o plano/)
   stage = 'A pausa de teste ou os arquivos locais não puderam ser confirmados.'
   const pause = join(local, 'PAUSAR')
   writeFileSync(pause, 'teste local', { flag: 'wx' })
