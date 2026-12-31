@@ -148,7 +148,7 @@ export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar
     const {fase,mensagem,codigo,tentativa}=m
     if(fonte==='nativa'&&m.preparation)r.preparation=m.preparation
     else if(['CONFERIR','EXECUTAR','INTERVENCAO','OBSERVAR','PARADO','CONCLUIDO'].includes(fase)||
-      (['idle','saved','error'].includes(r.preparation?.step)&&['PLANEJAR','PLANO','PRD','SPEC'].includes(fase)))delete r.preparation
+      (['idle','saved','error','manual','paused'].includes(r.preparation?.step)&&['PLANEJAR','PLANO','PRD','SPEC'].includes(fase)))delete r.preparation
     if(fase==='INCIDENTE')delete r.exclusiva
     if(fase==='SESSAO'&&r.causa==='RECIBO_REVISAO'&&/^T[0-9]{2,3}$/.test(m.alvo)&&
         /^[0-9a-f]{12}$/.test(m.candidata)&&Number.isSafeInteger(m.recebidos)){

@@ -23,7 +23,7 @@ export type Diagnosis = {
   vinculado?: boolean
 }
 export type Menu = {
-  novo?: { existente?: boolean }
+  novo?: { existente?: boolean; manualReview?: boolean }
   anexo?: boolean
   afk?: boolean
   automatica?: boolean

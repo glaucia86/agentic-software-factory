@@ -20,6 +20,15 @@ A abertura dura cerca de 1,2 segundo em terminais compatíveis. **Espaço** pula
 | Kanban e provas | **A** autoriza a implementação em branches locais e os testes | **Enter** conserva o plano |
 | Pausa após devolução do terminal | Consulte a causa e as opções daquela tela. **H** lê a passagem quando disponível | **Enter** volta ao menu interativo. Para sair pelo menu, pressione **S** e confirme com outro **S** |
 
+### Retomar uma decisão de planejamento
+
+- **Quer decidir depois?** Na revisão dos cartões, pressione **Enter**. Quando quiser voltar, use **N**. A Factory confere o plano salvo localmente e pede uma nova decisão. Não há outra chamada de planejamento ao Codex.
+- **A pausa chegou enquanto você decidia?** Ao confirmar, o terminal e o painel mostram **Confirmação suspensa**. A pausa permanece no disco. Depois que a pausa terminar, pressione **D** e **N** no menu. A escolha anterior não fica na fila.
+- **O plano foi trocado ou removido?** A escolha vale apenas para a versão conferida. Mesmo com a mesma SPEC e a mesma base, outro plano precisa de nova conferência. A tentativa rejeitada não gera um plano substituto.
+- **Apareceu “Plano salvo para conferência”?** Os cartões continuam disponíveis. Use **G** no menu para consultá-los. Revise o escopo, o preparo e os comandos em `plano.json` e `implementation-slices.md`. A implementação automática com **A** fica indisponível para esse plano.
+
+Essas regras se aplicam à preparação nativa antes da primeira execução. Uma sprint já iniciada segue as regras de retomada do seu controlador.
+
 O assistente repete uma pergunta se a tecla for inválida. Quando um controlador externo está usando o teclado, valem as teclas dele. **A** diretamente no menu de um projeto novo pode autorizar plano e implementação juntos. Escolha **N** para separar essas decisões.
 
 ## Painel
@@ -43,6 +52,7 @@ O exemplo mostra a pergunta antes do planejamento. A tela acompanha o terminal e
 | Contexto e regras | Mapeia stack, guias, indícios de CI e testes. Confere até 64 referências Markdown simples por guia local e sugere provas para sinais de RAG e MCP | O mapa indica documentos ausentes ou não verificados. Não atesta a qualidade de todas as regras nem a correção do sistema |
 | Skills | Mostra as cópias locais e alerta sobre ambiguidades. O planejamento solicita `to-tickets` se houver uma cópia habilitada inequívoca. Há instruções internas de reserva | Encontrar um arquivo não comprova que o agente o usou. Instalação automática de terceiros e seleção confiável por stack seguem pendentes |
 | Kanban e entrega | Cartões acompanham os registros. O painel mostra revisões, diff, PR, CI, merge e próxima tarefa conforme os dados disponíveis | A entrega no GitHub depende de configuração e autorização. O preparo guiado usa o fluxo local |
+| Decisão do plano | CLI e painel distinguem plano salvo, revisão, pausa manual e conferência obrigatória. A confirmação fica vinculada à versão do plano | A validação da pausa interativa no Windows ainda está pendente |
 | Continuidade | Telemetria disponível orienta a passagem perto de 60% e a troca perto de 65%. A passagem temporária do motor nativo é retirada após confirmação de leitura | Uma sessão sem telemetria não ganha um percentual presumido. A abertura de outra sessão depende do adaptador |
 | Verificação | Regressão, provas locais e revisão da candidata pelo SHA. O fluxo suporta até quatro revisores. O Doctor preserva pareceres válidos e limita as tentativas | Continua necessária evidência independente em cada projeto. Uma decisão de produto ou limite esgotado pode parar a fila |
 | Paralelismo e múltiplos repositórios | A preparação mostra grupos de tarefas compatíveis. O motor admite até duas tarefas simultâneas com autorização e recursos separados | O mapa de vários repositórios não orquestra alterações e merges entre repositórios |
@@ -69,7 +79,9 @@ RSS e PSS medem coisas diferentes. Não some os valores. Uma sessão longa no Wi
 
 ## Testes
 
-Na revisão que introduziu esta tela, `npm test` aprovou 45 testes do pacote e 252 do motor em Linux. O teste da criação e leitura de um atalho pelo Shell do Windows ficou pendente. `npm run preview` também passou.
+Em 31/12/2026, cinco testes adicionais cobriram a reabertura do plano, uma pausa durante a decisão, a substituição e remoção do plano e comandos que exigem conferência. O ensaio com a prévia extraída do ZIP usou uma CLI em pseudoterminal Linux, um projeto sintético e o painel local no Chromium a 360, 768 e 1120 px. O mesmo painel acompanhou o ciclo de plano salvo, revisão, pausa, nova revisão e plano salvo. O atalho para implementar apareceu apenas durante a revisão. Em um segundo projeto sintético, o plano exigia preparo manual. O painel mostrou a orientação de conferência, a CLI recusou **A** e **G** permaneceu disponível para consulta. Nenhum agente real foi iniciado.
+
+Nesta revisão, `npm test` aprovou 50 testes do pacote e 252 do motor em Linux. Para reproduzir o caso de uma pasta sem Git, use um diretório temporário fora de qualquer repositório. O teste da criação e leitura de um atalho pelo Shell do Windows ficou pendente. O build com TypeScript 7, a conferência do manifesto e `npm run preview` passaram. A prévia gerada contém 80 arquivos e a demonstração preserva as 13 cenas.
 
 - [Sessão interativa em terminal de teste](../testes/terminal_session.py) cobre teclado, troca de projeto, saída e cancelamento sem iniciar trabalho.
 - [Preparação e stacks](../testes/stacks.test.mjs) cobre seleção da entrada, cartões, contexto, skills e a separação entre planejamento e execução.

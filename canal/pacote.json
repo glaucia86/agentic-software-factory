@@ -1,6 +1,6 @@
 {
   "versao": "0.4.1",
-  "motor/arquivos.json": "c8572ccb079427735adf34e9db2056cceee49ae8a3327105f5b3c7fbd35ea0e9",
+  "motor/arquivos.json": "38df768f7754c6f678df9f7e866902cb7bd8b0862add2c27bb730b5729edb38d",
   "canal/instalar.mjs": "b71a33ce133675de1174bf3333c9a045aacb14f5230f6b64f05f31a492a36efd",
   "canal/github.cjs": "649b0c2d4eff2fc45e40c67ed2823db5eafeff0de3954a20e2d17270f12b29aa"
 }

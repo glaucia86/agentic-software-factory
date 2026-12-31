@@ -13,6 +13,12 @@ export async function guideSetup(actions, input) {
             notify('OPÇÃO', 'Use ' + key + ' para continuar ou Enter para voltar ao menu.');
         }
     };
+    const paused = (error) => {
+        if (!(error instanceof Error && 'codigo' in error && error.codigo === 'PAUSA_MANUAL'))
+            return false;
+        update('paused', 'PAUSA', 'Confirmação suspensa. A pausa manual foi preservada. Quando a pausa terminar, use D e depois N para rever o plano.');
+        return true;
+    };
     const stop = () => update('idle', 'MENU', 'Preparação interrompida. Nenhum executor iniciado.');
     update('source', 'MAPA', '1/4 · ' + summary.context);
     const hasInput = Boolean(input);
@@ -36,7 +42,9 @@ export async function guideSetup(actions, input) {
     notify('GUIAS', summary.guides);
     notify('PROVAS', summary.checks);
     notify('SKILLS', summary.skills);
-    notify('PRIVACIDADE', 'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.');
+    notify('PRIVACIDADE', input.existente
+        ? 'A consulta ao plano salvo é local. Só a implementação autorizada envia contexto ao Codex e executa testes.'
+        : 'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.');
     if (!input.existente && !(await choose('G', '  G autoriza o planejamento com Codex · Enter volta > ')))
         return stop();
     update('generating', 'PLANEJAR', input.existente ? 'Conferindo o plano salvo.' : 'Preparando os cartões em leitura.');
@@ -45,6 +53,8 @@ export async function guideSetup(actions, input) {
         plan = await actions.plan(input);
     }
     catch (error) {
+        if (paused(error))
+            return;
         update('error', 'ATENÇÃO', 'Não foi possível concluir a preparação. Consulte o motivo no terminal. Nenhum executor iniciado.');
         throw error;
     }
@@ -55,6 +65,10 @@ export async function guideSetup(actions, input) {
         ' no Kanban. Confira as provas e dependências.');
     for (const card of tarefas)
         notify(card.id, card.titulo + (card.depende.length ? ' · após ' + card.depende.join(', ') : ' · sem dependências'));
+    if (plan.manualReview) {
+        update('manual', 'CONFERÊNCIA', 'Plano salvo. Confira os comandos e o escopo em plano.json e implementation-slices.md. Execução automática indisponível.', ondas);
+        return;
+    }
     const parallel = ondas?.filter((group) => group.length > 1) ?? [];
     update('review', 'REVISAR_PLANO', parallel.length
         ? 'Paralelismo possível · ' + parallel.map((group) => group.join(' + ')).join('  /  ')
@@ -64,5 +78,15 @@ export async function guideSetup(actions, input) {
         return;
     }
     update('start', 'INICIAR', '4/4 · Revalidando o plano, a base e as reservas.');
-    await actions.implement(input);
+    try {
+        if (!plan.planVersion)
+            throw Error('Falta a versão do plano. Confira os cartões novamente.');
+        await actions.implement({ ...input, existente: true, planVersion: plan.planVersion });
+    }
+    catch (error) {
+        if (paused(error))
+            return;
+        update('error', 'ATENÇÃO', 'Confirmação encerrada. Volte ao menu e confira o estado do projeto antes de continuar.');
+        throw error;
+    }
 }

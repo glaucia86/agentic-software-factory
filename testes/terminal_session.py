@@ -89,6 +89,40 @@ def guided(root, env):
         tty.close()
 
 
+def paused_review(root, env):
+    plan = root / ".factory/sprint-01"
+    pause = plan / "execucao/PAUSAR"
+    saved = {item: item.read_bytes() for item in plan.rglob("*") if item.is_file()}
+    tty = Terminal(root, env)
+    try:
+        assert "Consultar os cartões salvos" in tty.until("Escolha > ")
+        tty.send("N")
+        screen = tty.until("Enter mantém o plano > ")
+        assert "Conferindo o plano salvo" in screen and "G autoriza" not in screen
+        pause.write_bytes(b"fixture")
+        tty.send("A")
+        paused = tty.until("Escolha > ")
+        assert "Confirmação suspensa" in paused
+        assert pause.read_bytes() == b"fixture"
+        pause.unlink()  # Only the synthetic user's own pause.
+        tty.send("D")
+        assert "Consultar os cartões salvos" in tty.until("Escolha > ")
+        tty.send("N")
+        assert "Conferindo o plano salvo" in tty.until("Enter mantém o plano > ")
+        tty.send("\r")
+        assert "Plano preservado" in tty.until("Escolha > ")
+        tty.finish()
+        assert saved == {item: item.read_bytes() for item in plan.rglob("*") if item.is_file()}
+    finally:
+        tty.close()
+
+
+if len(sys.argv) == 3:
+    paused_review(Path(sys.argv[2]), dict(PATH=os.environ["PATH"], HOME=os.environ["HOME"],
+                  TERM="xterm", NO_COLOR="1", LC_ALL="C.UTF-8", FACTORY_MOTION="0", FACTORY_SOUND="0"))
+    sys.exit(0)
+
+
 with tempfile.TemporaryDirectory() as temp:
     environment = dict(PATH=os.environ["PATH"], HOME=temp, TERM="xterm", NO_COLOR="1",
                        LC_ALL="C.UTF-8", FACTORY_MOTION="0", FACTORY_SOUND="0")

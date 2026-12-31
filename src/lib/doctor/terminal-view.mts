@@ -172,15 +172,23 @@ export function createTerminalView(output = process.stdout, env = process.env) {
       item('A', 'Preparar .factory e abrir o painel em leitura')
     } else if (novo) {
       item('G', novo.existente ? 'Consultar os cartões salvos' : 'Gerar apenas o plano e os cartões')
-      item('A', 'Abrir painel e implementar em branches locais')
-      note(
-        novo.existente
-          ? 'A confere o plano salvo antes de implementar.'
-          : 'O Codex planeja as fatias em .factory/sprint-01/.',
-      )
-      note(
-        'G e A podem enviar documentos e trechos ao provedor do Codex. A autoriza escrita e testes locais. Sem publicação remota.',
-      )
+      if (novo.manualReview) {
+        note(
+          'Plano salvo. Confira os comandos e o escopo em plano.json e implementation-slices.md. Execução automática indisponível.',
+        )
+      } else {
+        item('A', 'Abrir painel e implementar em branches locais')
+        note(
+          novo.existente
+            ? 'A confere o plano salvo antes de implementar.'
+            : 'O Codex planeja as fatias em .factory/sprint-01/.',
+        )
+        note(
+          novo.existente
+            ? 'G lê os cartões locais. A autoriza envio ao Codex, escrita local e testes. Sem publicação remota.'
+            : 'G e A podem enviar documentos e trechos ao provedor do Codex. A autoriza escrita e testes locais. Sem publicação remota.',
+        )
+      }
     } else if (afk) {
       item('A', 'Abrir painel e supervisionar em AFK')
       if (r.tipo === 'v5')

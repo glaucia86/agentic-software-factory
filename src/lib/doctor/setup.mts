@@ -4,18 +4,31 @@ type Entry = {
   id: string
   spec: string
   existente: boolean
+  planVersion?: string
   origem: { digest: string; branch: string; head: string; tipo: string }
 }
 type Card = { id: string; titulo: string; depende: string[] }
 type Summary = ReturnType<typeof preparationReport>
-type Phase = 'source' | 'plan' | 'generating' | 'review' | 'start' | 'saved' | 'idle' | 'error'
+type Phase =
+  | 'source'
+  | 'plan'
+  | 'generating'
+  | 'review'
+  | 'manual'
+  | 'paused'
+  | 'start'
+  | 'saved'
+  | 'idle'
+  | 'error'
 export type Preparation = Summary & { step: Phase; groups?: string[][] }
 type SetupActions = {
   ask: (prompt: string) => Promise<string>
   notify: (stage: string, message: string, details?: { preparation: Preparation }) => void
   inspect: (spec: string) => Summary
   attach: () => Promise<Entry | undefined>
-  plan: (input: Entry) => Promise<{ tarefas: Card[]; ondas?: string[][] }>
+  plan: (
+    input: Entry,
+  ) => Promise<{ tarefas: Card[]; ondas?: string[][]; planVersion: string; manualReview: boolean }>
   implement: (input: Entry) => Promise<void>
 }
 
@@ -31,6 +44,15 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
       if (!answer) return false
       notify('OPÇÃO', 'Use ' + key + ' para continuar ou Enter para voltar ao menu.')
     }
+  }
+  const paused = (error: unknown) => {
+    if (!(error instanceof Error && 'codigo' in error && error.codigo === 'PAUSA_MANUAL')) return false
+    update(
+      'paused',
+      'PAUSA',
+      'Confirmação suspensa. A pausa manual foi preservada. Quando a pausa terminar, use D e depois N para rever o plano.',
+    )
+    return true
   }
   const stop = () => update('idle', 'MENU', 'Preparação interrompida. Nenhum executor iniciado.')
   update('source', 'MAPA', '1/4 · ' + summary.context)
@@ -59,7 +81,9 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
   notify('SKILLS', summary.skills)
   notify(
     'PRIVACIDADE',
-    'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.',
+    input.existente
+      ? 'A consulta ao plano salvo é local. Só a implementação autorizada envia contexto ao Codex e executa testes.'
+      : 'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.',
   )
   if (!input.existente && !(await choose('G', '  G autoriza o planejamento com Codex · Enter volta > ')))
     return stop()
@@ -72,6 +96,7 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
   try {
     plan = await actions.plan(input)
   } catch (error) {
+    if (paused(error)) return
     update(
       'error',
       'ATENÇÃO',
@@ -92,6 +117,15 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
       card.id,
       card.titulo + (card.depende.length ? ' · após ' + card.depende.join(', ') : ' · sem dependências'),
     )
+  if (plan.manualReview) {
+    update(
+      'manual',
+      'CONFERÊNCIA',
+      'Plano salvo. Confira os comandos e o escopo em plano.json e implementation-slices.md. Execução automática indisponível.',
+      ondas,
+    )
+    return
+  }
   const parallel = ondas?.filter((group) => group.length > 1) ?? []
   update(
     'review',
@@ -111,5 +145,16 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
     return
   }
   update('start', 'INICIAR', '4/4 · Revalidando o plano, a base e as reservas.')
-  await actions.implement(input)
+  try {
+    if (!plan.planVersion) throw Error('Falta a versão do plano. Confira os cartões novamente.')
+    await actions.implement({ ...input, existente: true, planVersion: plan.planVersion })
+  } catch (error) {
+    if (paused(error)) return
+    update(
+      'error',
+      'ATENÇÃO',
+      'Confirmação encerrada. Volte ao menu e confira o estado do projeto antes de continuar.',
+    )
+    throw error
+  }
 }

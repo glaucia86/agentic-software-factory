@@ -180,10 +180,10 @@ async function menuProjeto(instalado,sala,inicial){
           },
           plan:input=>produzir(input,notify,{soPlano:true,cancelado:()=>abort.signal.aborted}),
           implement:async input=>{
-            if(abort.signal.aborted)return
             const current=entrada()
-            ok(current?.existente&&current.origem.digest===input.origem.digest,'O plano ou documento mudou. Retorne ao menu e confira o projeto.')
-            await afkAssistido(som?[]:['--sem-som'],r,current,undefined,sala.abrir)
+            ok(!abort.signal.aborted&&current?.existente&&current.planVersion===input.planVersion&&
+              JSON.stringify(current.origem)===JSON.stringify(input.origem),'O plano ou documento mudou. Retorne ao menu e confira o projeto.')
+            await afkAssistido(som?[]:['--sem-som'],r,input,undefined,sala.abrir)
           }
         },novo)
       }catch(e){console.warn(tela.corpo(texto(e.message)))}
@@ -249,6 +249,10 @@ async function menuProjeto(instalado,sala,inicial){
       continue
     }
     if(escolha==='A'){
+      if(novo?.manualReview){
+        console.warn(tela.corpo('Confira o escopo e os comandos em plano.json e implementation-slices.md. Execução automática indisponível.'))
+        continue
+      }
       process.env.FACTORY_SOUND=som?'1':'0'
       try{await afkAssistido([...(id?[id]:[]),...(som?[]:['--sem-som'])],r,novo,undefined,sala?.abrir)}
       catch(e){if(!sala)throw e;console.warn(tela.corpo(texto(e.message)))}

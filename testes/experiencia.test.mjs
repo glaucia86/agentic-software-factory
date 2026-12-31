@@ -235,3 +235,119 @@ test('Wide terminal events align wrapped descriptions below their own heading, i
     }
   }
 })
+
+async function savedProject(t,manual=false){
+  const {anexar}=await import('../motor/lib/doctor/anexo.mjs')
+  const {root,arq,p}=projeto(t)
+  if(manual)p.preparar=[['npm','ci']]
+  const input=await anexar(arq,await doctor({cwd:root}),root)
+  const plan=async start=>produzir(start,()=>{},{cwd:root,soPlano:true,planejador:assert.fail,iniciar:assert.fail})
+  await produzir(input,()=>{},{cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
+  return {root,input,p,plan,dir:join(root,'.factory/sprint-01')}
+}
+
+test('saved review refuses a different valid plan for the same source and base',async t=>{
+  const {guideSetup}=await import('../motor/lib/doctor/setup.mjs')
+  const {central}=await import('../motor/lib/doctor/painel.mjs')
+  const {root,dir,p,plan}=await savedProject(t)
+  const viewer=await central({fonte:'nativa',id:'01',raiz:root,web:false,som:false,push:false})
+  t.after(()=>viewer.fechar())
+  const updates=[],screens=[]
+  let starts=0
+  const actions={
+    inspect:()=>({context:'Example',guides:'Local',checks:'Tests',skills:'Local'}),
+    notify:(fase,mensagem,extra)=>updates.push(viewer.mudar({fase,mensagem,...extra})),
+    plan,attach:assert.fail,
+    ask:async()=>{
+      await Promise.all(updates)
+      const page=await viewer.pagina()
+      screens.push(page.doctor.preparation.step)
+      assert.equal(page.itens.length,3)
+      if(screens.length===1)return ''
+      fs.renameSync(dir,join(root,'.factory/earlier'))
+      p.tarefas[0].titulo='Another option'
+      await produzir(entrada(root),()=>{},{cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
+      return 'A'
+    },
+    implement:async reviewed=>produzir(reviewed,()=>{},{cwd:root,planejador:assert.fail,iniciar(){starts++}})
+  }
+  await guideSetup(actions,entrada(root))
+  await Promise.all(updates)
+  assert.equal((await viewer.pagina()).doctor.preparation.step,'saved')
+  await assert.rejects(guideSetup(actions,entrada(root)),/mudou/)
+  await Promise.all(updates)
+  assert.deepEqual(screens,['review','review'])
+  assert.equal(starts,0)
+  const final=(await viewer.pagina()).doctor.preparation
+  assert.equal(final.step,'error')
+  assert.equal(final.groups,undefined)
+  assert.equal(fs.existsSync(join(dir,'execucao/estado.json')),false)
+  assert.equal((await plan(entrada(root))).tarefas[0].titulo,'Another option')
+})
+
+test('saved plan removed before confirmation cannot trigger a fresh planning turn',async t=>{
+  const {root,dir}=await savedProject(t)
+  const selected=entrada(root)
+  fs.renameSync(dir,join(root,'.factory/earlier'))
+  let calls=0
+  await assert.rejects(produzir(selected,()=>{},{cwd:root,planejador(){calls++},iniciar:assert.fail}),/mudou/)
+  assert.equal(calls,0)
+  assert.equal(fs.existsSync(dir),false)
+})
+
+test('manual plan shows cards but offers no implementation in the wizard, menu or dashboard',async t=>{
+  const {guideSetup}=await import('../motor/lib/doctor/setup.mjs')
+  const {renderPreparation}=await import('../src/ui/preparation.mts')
+  const {root,plan}=await savedProject(t,true)
+  const input=entrada(root)
+  const messages=[]
+  await guideSetup({
+    ask:assert.fail,plan,implement:assert.fail,attach:assert.fail,
+    notify:(stage,text,data)=>messages.push({stage,text,data}),
+    inspect:()=>({context:'Example',guides:'Local',checks:'Tests',skills:'Local'})
+  },input)
+  const last=messages.at(-1)
+  assert.equal(last.data.preparation.step,'manual')
+  assert.ok(messages.some(m=>m.stage==='T03'))
+  assert.match(last.text,/plano.json/)
+  const html=renderPreparation(last.data.preparation,String)
+  assert.match(html,/plano.json/)
+  assert.doesNotMatch(html,/<kbd>A/)
+  const menu=visual({columns:96,isTTY:true},{NO_COLOR:'1'}).menu({tipo:'git'},{novo:input,persistente:true})
+  assert.match(menu,/plano.json/)
+  assert.doesNotMatch(menu,/^\s*A\s+/m)
+})
+
+if(process.platform==='linux'){
+  test('a pause at the decision prompt invalidates A and the same terminal reopens the saved plan',async t=>{
+    const {execFileSync}=await import('node:child_process')
+    const {root}=await savedProject(t)
+    execFileSync('python3',['-B',join(import.meta.dirname,'terminal_session.py'),process.execPath,root],{
+      timeout:40000,stdio:'pipe',env:{PATH:process.env.PATH,HOME:join(root,'..')}
+    })
+    assert.equal(git(root,'branch','--list','factory-local/*'),'')
+    assert.equal(git(root,'status','--porcelain'),'')
+  })
+}
+
+test('new and reopened plans each require their own decision and share the same local revision',async t=>{
+  const {guideSetup}=await import('../motor/lib/doctor/setup.mjs')
+  const {anexar}=await import('../motor/lib/doctor/anexo.mjs')
+  const {root,arq,p}=projeto(t)
+  const fresh=await anexar(arq,await doctor({cwd:root}),root)
+  const options=['G','','A']
+  let plans=0,starts=0
+  const actions={
+    ask:async()=>options.shift()??assert.fail('Unexpected question'),
+    notify:()=>{},attach:assert.fail,
+    inspect:()=>({context:'Example',guides:'Local',checks:'Tests',skills:'Local'}),
+    plan:input=>produzir(input,()=>{},{cwd:root,soPlano:true,planejador:()=>{plans++;return p},iniciar:assert.fail}),
+    implement:input=>produzir(input,()=>{},{cwd:root,planejador:assert.fail,iniciar(){starts++}})
+  }
+  await guideSetup(actions,fresh)
+  assert.equal(starts,0)
+  const saved=entrada(root)
+  await guideSetup(actions,saved)
+  assert.equal(entrada(root).planVersion,saved.planVersion)
+  assert.deepEqual([plans,starts,options.length],[1,1,0])
+})

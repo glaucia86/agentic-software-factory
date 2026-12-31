@@ -28,6 +28,18 @@ const guidance: Record<Preparation['step'], Action> = {
     detail:
       'No terminal, autorize o Codex a escrever em branches locais e executar testes. Enter guarda o plano para depois.',
   },
+  paused: {
+    index: 3,
+    title: 'Confirmação suspensa',
+    detail:
+      'Pausa manual preservada. Quando ela terminar, use D no menu e depois N para rever o plano. A decisão anterior não será repetida.',
+  },
+  manual: {
+    index: 3,
+    title: 'Plano salvo para conferência',
+    detail:
+      'Confira os comandos e o escopo em plano.json e implementation-slices.md. A execução automática está indisponível. Consulte os cartões com G no menu.',
+  },
   start: {
     index: 4,
     title: 'Conferindo a autorização',
@@ -47,7 +59,8 @@ const guidance: Record<Preparation['step'], Action> = {
   error: {
     index: 0,
     title: 'Preparação pendente',
-    detail: 'Confira o motivo no terminal antes de continuar. Nenhuma implementação iniciada.',
+    detail:
+      'Confira o motivo no terminal antes de continuar. Volte ao menu e confira o estado do projeto.',
   },
 }
 
@@ -71,7 +84,7 @@ export function renderPreparation(data: Preparation | undefined, escapeText: (va
     .map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + escapeText(value) + '</dd></div>')
     .join('')
   const waves =
-    (data.step === 'review' || data.step === 'saved' ? data.groups : undefined)
+    (data.step === 'review' || data.step === 'saved' || data.step === 'manual' ? data.groups : undefined)
       ?.map(
         (group, i) => '<li><span>Onda ' + (i + 1) + '</span> ' + escapeText(group.join(' + ')) + '</li>',
       )

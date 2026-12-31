@@ -146,7 +146,7 @@ test('wizard requires separate consent before cloud planning and implementation'
         notify: (stage) => seen.push(stage),
         plan: async () => {
           events.push('plan')
-          return { tarefas: [] }
+          return { tarefas: [], planVersion: 'fixture', manualReview: false }
         },
         implement: async () => {
           events.push('implement')
@@ -327,6 +327,8 @@ test('the guided panel distinguishes read-only planning from implementation and 
   assert.doesNotMatch(render('generating'), /<kbd>G/)
   assert.match(render('review'), /<kbd>A<\/kbd>/)
   assert.match(render('review'), /T01 \+ T02/)
+  assert.match(render('paused'), /Confirmação suspensa/)
+  assert.doesNotMatch(render('paused'), /<kbd>[AG]|T01/)
   assert.match(render('saved'), /Plano salvo/)
   assert.doesNotMatch(render('saved'), /<kbd>A/)
   assert.doesNotMatch(render('error'), /<kbd>[AG]/)
