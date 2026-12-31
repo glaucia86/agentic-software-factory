@@ -14,11 +14,13 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      - &node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '24'
           package-manager-cache: false
@@ -26,7 +28,8 @@ jobs:
       - name: Confirmar o ambiente nativo
         run: node -e "require('node:assert/strict').equal(process.platform, 'win32'); console.log(process.platform, process.version)"
 
-      - name: Instalar dependências de desenvolvimento
+      - &install
+        name: Instalar dependências de desenvolvimento
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Conferir formatação
@@ -41,5 +44,19 @@ jobs:
       - name: Testar atalhos, lançadores e diagnóstico em pastas temporárias
         run: node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
 
+      - name: Testar preparação, privacidade e projetos de exemplo em Python e TypeScript
+        run: node --test --test-reporter=spec testes/experiencia.test.mjs testes/privacy.test.mjs testes/stacks.test.mjs
+
       - name: Medir o painel por um minuto com um projeto de teste
         run: npm run --silent measure -- 1
+
+  regression:
+    name: Regressão em Linux · Node 24
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - name: Verificar o pacote e o motor com projetos temporários
+        run: npm test

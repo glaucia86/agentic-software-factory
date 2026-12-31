@@ -6,6 +6,8 @@
 
 ## Verificar a prévia no Windows
 
+O [GitHub Actions](https://github.com/glaucia86/agentic-software-factory/actions/runs/53006107107) aprovou os **14 testes de atalhos e do pacote portátil** no Windows Server 2025 com Node.js 24.24.0, sem pular nenhum. O Shell criou e releu o atalho `.lnk` em pastas temporárias. Os dois lançadores `.cmd` foram executados com entrada simulada. A instalação 0.4.0 permaneceu intacta.
+
 1. Com Node.js 24+ e Git no PATH, extraia **Agentic-Software-Factory-Preview.zip** em uma pasta nova, fora dos seus projetos e da instalação atual.
 2. Abra **Verificar Windows.cmd**. O teste chama o lançador em uma pasta temporária com espaços, acentos e caracteres especiais. Não selecione um projeto. As entradas do terminal são simuladas.
 3. Confira as mensagens de cancelamento, exclusão local e pausa manual. A última confirmação esperada é **Lançador do Windows confirmado com entrada simulada**. Se a verificação parar, siga a mensagem da etapa e mantenha sua instalação atual.
@@ -81,7 +83,7 @@ Em **Sessões do cartão**, 40 de 100 tokens de entrada em cache representam 40%
 
 | Pedido | Na prévia | O que ainda exige validação ou implementação |
 | --- | --- | --- |
-| CLI e marca | Fábrica azul, abertura centralizada, menu persistente, colunas de eventos e continuação alinhada. Saída compacta em telas estreitas | Conferir o atalho, a fonte e o teclado no Windows real. Alguns controladores ainda imprimem a própria saída |
+| CLI e marca | Fábrica azul, abertura centralizada, menu persistente, colunas de eventos e continuação alinhada. O Shell do Windows confirmou a criação e a leitura do atalho | Conferir a abertura pelo menu Iniciar, a fonte e o teclado em uma sessão interativa. Alguns controladores ainda imprimem a própria saída |
 | Preparar projetos | A pasta `.factory/` tem exclusão local. O assistente protege conteúdo já rastreado e pode preparar uma pasta sem commit | O planejamento e a implementação exigem base Git válida. Uma exclusão não impede inclusão forçada |
 | Da entrevista aos cartões | O fluxo reconhece `respostas-grill-me.md`, `PRD.md` e `spec.md`. Gera o plano, `implementation-slices.md`, `implementation.md`, cartões, provas e dependências | A qualidade das fatias geradas por um modelo precisa de avaliação em projetos reais |
 | Contexto e regras | Mapeia stack, guias, indícios de CI e testes. Confere até 64 referências Markdown simples por guia local. Faz a contagem de guias por cartão e sugere provas para RAG, MCP, persistência e reversão | O mapa indica documentos ausentes ou não verificados. Não atesta a qualidade de todas as regras nem a correção do sistema |
@@ -100,6 +102,19 @@ Consulte o [guia de engenharia](engineering.md), os [limites de privacidade](../
 ## Medições
 
 ### Servidor do painel
+
+#### Windows Server 2025
+
+No [ensaio do commit `7a4d749`](https://github.com/glaucia86/agentic-software-factory/actions/runs/53006107107/job/164124084749), as 34 respostas em 59,61 s trouxeram o estado esperado. O intervalo entre consultas foi de 1,8 s. A memória residente do servidor atingiu 72,43 MiB. A medição inclui a resposta HTTP local e a leitura do JSON. A renderização do navegador e o trabalho de agentes ficaram fora do ensaio.
+
+| Cenário | Consultas | Mediana | Percentil 95 | Máximo |
+| --- | ---: | ---: | ---: | ---: |
+| Plano estável, sem diff | 20 | 4,59 ms | 7,00 ms | 7,02 ms |
+| Estado atualizado, com diff | 14 | 201,04 ms | 244,97 ms | 244,97 ms |
+
+Para repetir, use `npm run --silent measure -- 1` no Windows. A amostra curta serve para detectar falhas de leitura. Avaliar estabilidade durante horas exige um ensaio mais longo. [Resultados em JSON](medicao-painel-windows-0.4.1.json)
+
+#### Linux
 
 Em Linux com Node.js 24.22.3, o servidor da prévia extraída respondeu às **400 consultas** em 718,22 s. Todas trouxeram os três cartões, a versão e o evento esperados. O cliente fez uma consulta a cada 1,8 s e alternou os cenários a cada dez consultas. A cada leitura ativa, o servidor recebeu uma nova versão do estado e consultou o Git para exibir uma alteração local de duas linhas.
 
@@ -133,7 +148,9 @@ RSS e PSS medem coisas diferentes. Não some os valores. Uma sessão longa no Wi
 
 Em 31/12/2026, cinco testes adicionais cobriram a reabertura do plano, uma pausa durante a decisão, a substituição e remoção do plano e comandos que exigem conferência. O ensaio com a prévia extraída do ZIP usou uma CLI em pseudoterminal Linux, um projeto sintético e o painel local no Chromium a 360, 768 e 1120 px. O mesmo painel acompanhou o ciclo de plano salvo, revisão, pausa, nova revisão e plano salvo. O atalho para implementar apareceu apenas durante a revisão. Em um segundo projeto sintético, o plano exigia preparo manual. O painel mostrou a orientação de conferência, a CLI recusou **A** e **G** permaneceu disponível para consulta. Nenhum agente real foi iniciado.
 
-Na revisão atual, `npm test` aprovou **60 testes do pacote e 255 do motor em Linux**, sem falhas. Um teste depende do Shell do Windows para criar e reler um atalho. O diagnóstico do ZIP foi exercitado diretamente pela CLI no Linux. A execução nativa dos dois arquivos `.cmd` ainda está pendente. O build com TypeScript 7.1.2 e `npm run preview` passaram. O ZIP de 83 arquivos foi reproduzido byte a byte e os 114 itens do manifesto foram conferidos.
+No commit `ac97016`, `npm test` aprovou **60 testes do pacote e 255 do motor em Linux**. O teste de atalho nativo depende do Shell do Windows. O build com TypeScript 7.1.2 e `npm run preview` passaram. O ZIP de 83 arquivos foi reproduzido byte a byte e os 114 itens do manifesto foram conferidos.
+
+Na [primeira execução no Windows](https://github.com/glaucia86/agentic-software-factory/actions/runs/53005335321), quatro testes falharam. A pasta temporária tinha um nome curto no formato 8.3, e o Windows devolvia o caminho completo ao reler o atalho. O perfil temporário também parecia redirecionado ao Doctor. A [correção](https://github.com/glaucia86/agentic-software-factory/commit/7a4d7496311ef235fcc8725ea63dac93fee63255) resolve os caminhos do lançador, do ícone e da pasta temporária. Um teste de regressão usa dois nomes para a mesma pasta. A verificação de redirecionamento do Doctor continua ativa.
 
 Para testar uma pasta sem Git, use um diretório temporário sem `.git` nos diretórios ancestrais. Até um marcador vazio criado por um ambiente isolado impede o preparo nesse cenário. O Doctor preserva a pasta quando não consegue confirmar a origem.
 

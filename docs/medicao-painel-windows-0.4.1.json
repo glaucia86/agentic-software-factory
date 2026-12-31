@@ -1,0 +1,28 @@
+{
+  "platform": "win32",
+  "node": "v24.24.0",
+  "seconds": 59.61,
+  "intervalMs": 1800,
+  "idle": {
+    "samples": 20,
+    "medianMs": 4.59,
+    "p95Ms": 7,
+    "maxMs": 7.02
+  },
+  "active": {
+    "samples": 14,
+    "medianMs": 201.04,
+    "p95Ms": 244.97,
+    "maxMs": 244.97
+  },
+  "rssMiB": {
+    "firstMedian": 70.6,
+    "lastMedian": 67.01,
+    "max": 72.43
+  },
+  "heapMiB": {
+    "firstMedian": 14.07,
+    "lastMedian": 13.59,
+    "max": 16.77
+  }
+}
