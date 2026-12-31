@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, lstatSync, mkdirSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { zipSync, strToU8 } from 'fflate'
+import { unzipSync, zipSync, strToU8 } from 'fflate'
 
 const names = (list: string) => list.trim().split(/\s+/)
 const core =
@@ -38,7 +38,9 @@ export const alvoV5=stop,travaV5=stop,pausaV5=stop,localizarV5=stop,verificarPro
 const readme = `Agentic Software Factory | Prévia privada para testes locais
 
 Extraia em uma pasta nova, fora dos projetos e da instalação anterior. Requer Node.js 24+ e Git.
+Comece por Verificar Windows.cmd. Ele usa um projeto temporário, sem instalar, chamar o Codex ou abrir o seu projeto.
 Abra Agentic Software Factory.cmd e selecione um clone de teste confiável com commit inicial.
+Você também pode arrastar a pasta desse clone para o arquivo .cmd. Isso abre o menu do projeto.
 N abre o preparo guiado. C anexa a especificação. G autoriza o planejamento com o seu Codex.
 A permite escrita local e execução de testes. Enter retorna ao menu interativo. S e S encerram.
 Não selecione uma sprint em andamento. O adaptador legado e o atualizador privado estão desativados.
@@ -54,8 +56,27 @@ const command = [
   'setlocal DisableDelayedExpansion',
   'title Agentic Software Factory',
   'chcp 65001 >nul',
-  'node "%~dp0motor\\fabrica.mjs" assistente',
-  'if errorlevel 1 pause',
+  'node.exe "%~dp0motor\\fabrica.mjs" assistente "%~1"',
+  'set "rc=%errorlevel%"',
+  'if not "%rc%"=="0" pause',
+  'exit /b %rc%',
+  '',
+].join('\r\n')
+const check = [
+  '@echo off',
+  'setlocal DisableDelayedExpansion',
+  'title Agentic Software Factory - Verificacao local',
+  'chcp 65001 >nul',
+  'node.exe -e "process.exit(Number(process.versions.node.split(\'.\')[0]) < 24 ? 1 : 0)" >nul 2>&1',
+  'if errorlevel 1 (',
+  '  echo Instale o Node.js 24 ou superior e abra novamente.',
+  '  pause',
+  '  exit /b 1',
+  ')',
+  'node.exe "%~dp0verificar.mts"',
+  'set "rc=%errorlevel%"',
+  'pause',
+  'exit /b %rc%',
   '',
 ].join('\r\n')
 
@@ -83,8 +104,22 @@ export function buildPreview(root: string): Uint8Array {
   bundle['motor/package.json'] = strToU8(JSON.stringify({ private: true, type: 'module', version }))
   bundle['LEIA-ME.txt'] = strToU8(readme)
   bundle['Agentic Software Factory.cmd'] = strToU8(command)
+  bundle['Verificar Windows.cmd'] = strToU8(check)
+  bundle['verificar.mts'] = load('tools/verify-preview.mts')
   return zipSync(bundle, { level: 7, mtime: new Date(2026, 0, 1, 0, 0, 0) })
 }
+
+// The fixtures always expand a freshly built, allowlisted preview into a new folder.
+export function extractPreview(root: string, destination: string) {
+  const files = unzipSync(buildPreview(root))
+  mkdirSync(destination)
+  for (const [path, bytes] of Object.entries(files)) {
+    const file = join(destination, path)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, bytes, { flag: 'wx' })
+  }
+}
+
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const root = resolve(import.meta.dirname, '..')
   const dest = join(root, 'dist', 'Agentic-Software-Factory-Preview.zip')

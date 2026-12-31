@@ -257,4 +257,8 @@ npm test
 npm run preview
 ```
 
-O último comando gera `dist/Agentic-Software-Factory-Preview.zip` por uma lista explícita de arquivos. A prévia é portátil, sem canal de atualização nem controlador legado. Extraia em uma pasta nova e abra `Agentic Software Factory.cmd`. Esse comando não instala, não assina e não publica o pacote. O repositório é privado e o pacote npm também está marcado como privado.
+O último comando gera `dist/Agentic-Software-Factory-Preview.zip` por uma lista explícita de arquivos. A prévia é portátil, sem canal de atualização nem controlador legado. O repositório e o pacote npm permanecem privados.
+
+**Para experimentar no Windows**, extraia o ZIP em uma pasta nova e abra `Verificar Windows.cmd`. A [verificação local](docs/previa-0.4.1.md#verificar-a-prévia-no-windows) cria um projeto descartável e testa o cancelamento, a exclusão de `.factory/` pelo Git e a pausa manual. Não exige login. Para abrir o menu de um projeto de teste, arraste a pasta dele para `Agentic Software Factory.cmd` ou abra o lançador e selecione a pasta.
+
+**Para medir o servidor do painel**, rode `npm run measure -- 12` no clone de desenvolvimento. O [ensaio de 12 minutos](docs/previa-0.4.1.md#servidor-do-painel) usa dados fictícios e um diff real do Git. O relatório reúne latência e memória sem registrar caminhos ou o endereço do painel.

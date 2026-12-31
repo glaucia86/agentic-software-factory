@@ -2,7 +2,17 @@
 
 **Prévia privada em validação.** O atalho instalado pela 0.4.0 acompanha as releases. Um commit nesta branch não troca a versão instalada. Para observar uma sprint já ativa, mantenha o processo original aberto e use o painel de leitura da versão em uso.
 
-[Terminal](#terminal) · [Painel](#painel) · [Escopo e limites](#escopo-e-limites) · [Medições](#medições) · [Testes](#testes)
+[Windows](#verificar-a-prévia-no-windows) · [Terminal](#terminal) · [Painel](#painel) · [Escopo e limites](#escopo-e-limites) · [Medições](#medições) · [Testes](#testes)
+
+## Verificar a prévia no Windows
+
+1. Com Node.js 24+ e Git no PATH, extraia **Agentic-Software-Factory-Preview.zip** em uma pasta nova, fora dos seus projetos e da instalação atual.
+2. Abra **Verificar Windows.cmd**. O teste chama o lançador em uma pasta temporária com espaços, acentos e caracteres especiais. Não selecione um projeto. As entradas do terminal são simuladas.
+3. Confira as mensagens de cancelamento, exclusão local e pausa manual. A última confirmação esperada é **Lançador do Windows confirmado com entrada simulada**. Se a verificação parar, siga a mensagem da etapa e mantenha sua instalação atual.
+
+O teste cria um repositório vazio, confirma que Enter preserva a pasta e só então usa **A** antes do primeiro commit. Depois de criar uma base local e uma SPEC fictícia, verifica se a pausa oculta a implementação e preserva o documento e o commit. A pasta temporária é removida ao final. O processo dispensa instalação, login e acesso a projetos reais.
+
+Para abrir o menu de um clone de teste, arraste a pasta para **Agentic Software Factory.cmd** ou abra esse arquivo e escolha o clone. Não use uma sprint em andamento. A validação do teclado interativo, do seletor, dos atalhos da instalação e das notificações é separada. No Linux, `node verificar.mts` na pasta extraída testa a CLI diretamente e informa que o lançador do Windows continua pendente.
 
 ## Terminal
 
@@ -83,11 +93,28 @@ Em **Sessões do cartão**, 40 de 100 tokens de entrada em cache representam 40%
 | Paralelismo e múltiplos repositórios | A preparação mostra grupos de tarefas compatíveis. O motor admite até duas tarefas simultâneas com autorização e recursos separados | O mapa de vários repositórios não orquestra alterações e merges entre repositórios |
 | Alertas | Acompanhamento local com som configurável e alertas do navegador quando permitidos | Validar entrega no Windows e em segundo plano. Não há garantia de aviso remoto no celular |
 | Linguagens e provedores | TypeScript 7 com nomes em inglês nos módulos novos e testes com projetos de stacks diferentes. Codex como executor | Há JavaScript legado. Ainda faltam uma matriz maior de projetos reais e seleção de outros provedores |
-| Dados e memória | O resumo de preparação omite o corpo dos guias e da SPEC. O planejamento avisa sobre o provedor. As evidências ficam no projeto | O painel mede o cache de entrada por turno quando informado. Faltam a análise prévia à abertura do repositório e os ensaios prolongados de memória e latência |
+| Dados e memória | O resumo de preparação omite o corpo dos guias e da SPEC. O painel mostra cache de entrada quando há medição. O ensaio local mede memória e latência do servidor | Faltam a análise prévia à abertura do repositório e medições de sessões de várias horas no Windows com navegador, agentes e builds |
 
 Consulte o [guia de engenharia](engineering.md), os [limites de privacidade](../SECURITY.md) e o [fluxo de entrega](../README.md#uma-tarefa-de-ponta-a-ponta).
 
 ## Medições
+
+### Servidor do painel
+
+Em Linux com Node.js 24.22.3, o servidor da prévia extraída respondeu às **400 consultas** em 718,22 s. Todas trouxeram os três cartões, a versão e o evento esperados. O cliente fez uma consulta a cada 1,8 s e alternou os cenários a cada dez consultas. A cada leitura ativa, o servidor recebeu uma nova versão do estado e consultou o Git para exibir uma alteração local de duas linhas.
+
+| Cenário | Consultas | Mediana | 95% das respostas em até | Máximo |
+| --- | ---: | ---: | ---: | ---: |
+| Plano estável, sem diff | 200 | 4,23 ms | 7,70 ms | 12,86 ms |
+| Estado atualizado, com diff | 200 | 15,38 ms | 22,43 ms | 37,08 ms |
+
+A memória residente (RSS) mediana do processo do servidor passou de **70,13 MiB** nas primeiras 100 consultas para **74,13 MiB** nas últimas 100. O pico observado foi 74,50 MiB. A mediana da memória usada no heap JavaScript passou de 14,39 para 14,43 MiB. O ensaio é curto para concluir se há crescimento contínuo.
+
+Para reproduzir, use `npm run measure -- 12` na raiz do clone preparado. O argumento é a duração em minutos, com padrão de 15 e máximo de 1.440. O relógio cobre a solicitação HTTP local e a leitura do JSON. A medição exclui as duas consultas de aquecimento, a geração dos dados, a renderização no navegador e o tempo de agentes ou builds. A memória inclui o código que mede o servidor. O cliente roda em outro processo.
+
+[Resultados em JSON](medicao-painel-linux-0.4.1.json) · [Código do ensaio](../tools/soak.mts)
+
+### Abertura da CLI e do navegador
 
 Ensaio local curto em Linux, Node.js 24.24.0 e Chromium 141 sem interface gráfica. O projeto de teste não executou agentes, builds ou CI. A abertura recebeu a pasta como argumento com animação e cores desativadas.
 
@@ -106,7 +133,11 @@ RSS e PSS medem coisas diferentes. Não some os valores. Uma sessão longa no Wi
 
 Em 31/12/2026, cinco testes adicionais cobriram a reabertura do plano, uma pausa durante a decisão, a substituição e remoção do plano e comandos que exigem conferência. O ensaio com a prévia extraída do ZIP usou uma CLI em pseudoterminal Linux, um projeto sintético e o painel local no Chromium a 360, 768 e 1120 px. O mesmo painel acompanhou o ciclo de plano salvo, revisão, pausa, nova revisão e plano salvo. O atalho para implementar apareceu apenas durante a revisão. Em um segundo projeto sintético, o plano exigia preparo manual. O painel mostrou a orientação de conferência, a CLI recusou **A** e **G** permaneceu disponível para consulta. Nenhum agente real foi iniciado.
 
-Na revisão atual, `npm test` aprovou 55 testes do pacote e 255 do motor em Linux. Para reproduzir o caso de uma pasta sem Git, use um diretório temporário fora de qualquer repositório. O teste da criação e leitura de um atalho pelo Shell do Windows ficou pendente. O build com TypeScript 7, a conferência do manifesto e `npm run preview` passaram. O ZIP de 81 arquivos foi reproduzido byte a byte e os 114 itens do manifesto foram conferidos. As 13 cenas da demonstração abriram no Chromium.
+Na revisão atual, `npm test` aprovou **60 testes do pacote e 255 do motor em Linux**, sem falhas. Um teste depende do Shell do Windows para criar e reler um atalho. O diagnóstico do ZIP foi exercitado diretamente pela CLI no Linux. A execução nativa dos dois arquivos `.cmd` ainda está pendente. O build com TypeScript 7.1.2 e `npm run preview` passaram. O ZIP de 83 arquivos foi reproduzido byte a byte e os 114 itens do manifesto foram conferidos.
+
+Para testar uma pasta sem Git, use um diretório temporário sem `.git` nos diretórios ancestrais. Até um marcador vazio criado por um ambiente isolado impede o preparo nesse cenário. O Doctor preserva a pasta quando não consegue confirmar a origem.
+
+Os ensaios anteriores no Chromium verificaram as 13 cenas da demonstração e os fluxos de painel descritos a seguir.
 
 O ensaio do ZIP extraído usou um plano sintético de três cartões, uma única chamada ao planejador simulado e o painel local no Chromium 141. Dez larguras entre 320 e 1440 px nos dois temas passaram sem transbordamento horizontal na preparação. Depois de guardar e reabrir o plano, uma pausa simulada retirou a confirmação. Em ensaio separado com o leitor privado e dados sintéticos, o atalho para pareceres e os diagramas de fluxo e entrega foram verificados em 360, 768 e 1280 px.
 

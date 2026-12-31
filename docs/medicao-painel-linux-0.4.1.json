@@ -1,0 +1,28 @@
+{
+  "platform": "linux",
+  "node": "v24.22.3",
+  "seconds": 718.22,
+  "intervalMs": 1800,
+  "idle": {
+    "samples": 200,
+    "medianMs": 4.23,
+    "p95Ms": 7.7,
+    "maxMs": 12.86
+  },
+  "active": {
+    "samples": 200,
+    "medianMs": 15.38,
+    "p95Ms": 22.43,
+    "maxMs": 37.08
+  },
+  "rssMiB": {
+    "firstMedian": 70.13,
+    "lastMedian": 74.13,
+    "max": 74.5
+  },
+  "heapMiB": {
+    "firstMedian": 14.39,
+    "lastMedian": 14.43,
+    "max": 16.5
+  }
+}

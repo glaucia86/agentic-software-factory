@@ -18,6 +18,8 @@ A successful run links a requirement to its regression, the candidate commit, th
 | GitHub account context | `src/lib/github-binding.mts` | Stop when account, repository, permission or visibility changes |
 | Board | `src/ui/kanban.mts` | A card belongs to one lane. Local verification and remote integration have different labels |
 | Portable distribution | `tools/preview.mts` | Explicit allowlist. Test re-extraction outside the original checkout |
+| Portable diagnostics | `tools/verify-preview.mts` | A disposable Git repository, canceled input, private workspace and preserved manual pause. Windows invokes the actual batch launcher |
+| Dashboard measurements | `tools/soak.mts` and `tools/soak-server.mts` | Run the packaged monitor separately from the HTTP client. Validate every revision and diff before accepting a sample |
 | Existing runtime | `motor/lib/`, `motor/compat/` and `canal/` | Preserve on-disk field names, commands, adapters and installed trust anchors |
 
 Write new implementations and domain identifiers in English. Keep user-facing text in Brazilian Portuguese. Legacy wire names, generated code and project-facing contracts are migration boundaries. Preserve a compatibility facade until all consumers and saved-state tests migrate. Never mechanically rename existing project checkpoints. Check in generated runtime modules so a user can run the CLI without a TypeScript toolchain.
@@ -52,5 +54,9 @@ Use the existing Codex connection for now. New provider adapters should expose a
 Review the source, publisher, scripts, permissions and license before enabling a skill. Record the reviewed revision. The guided planner can use internal instructions when to-tickets is unavailable. A requested skill is not proof of execution. A strict project profile can still require particular skills. The application does not automatically install this list.
 
 ## Release criteria
+
+Use `npm run --silent measure -- 12` for a JSON report. The timer starts after warming up each path. The fixture seeds 350 events, then alternates a stable plan with checkpoint updates and a real Git diff. The client fails on a stale response, an unexpected card or a missing change. The report compares median RSS and heap use in the first and last quarters. Repeat at the intended session length before interpreting a trend.
+
+On Windows, run `node --test testes/atalhos.test.mjs testes/preview.test.mjs` after installing development dependencies. The shortcut test uses temporary destinations. The ZIP also supports a standalone check with Node and Git via `Verificar Windows.cmd`. Redirected input cannot establish interactive keyboard, folder picker or notification behavior.
 
 Start from synthetic data and a disposable clone. Verify that local mode leaves the original branch unchanged, recovery preserves evidence and interrupted planning starts no writer. Compare a TypeScript tool policy and a Python retrieval example with real tests and simulated agents. These tests exercise local adapters, not a live MCP server or vector store. Test Windows, additional stacks, provider logins, remote identity changes, repository visibility and rollback independently before widening access.
