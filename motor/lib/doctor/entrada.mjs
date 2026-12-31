@@ -1,3 +1,5 @@
+import {inspectProject,describeContext} from '../project-context.mjs'
+import {assertSafeDocument} from '../privacy.mjs'
 import {readdirSync,lstatSync} from 'node:fs'
 import {contexto,exclusivo,antigo,ok,hash,git,ref,validar,salvarNovo,sha} from '../base.mjs'
 import {str,local,exists,json} from '../perfil-io.mjs'
@@ -28,6 +30,7 @@ export function entrada(cwd=process.cwd(),proprias){
   const tipo=['SPEC','PRD','ENTREVISTA'][ordem.indexOf(doc(fonte))]
   ok(lstatSync(p).isFile()&&lstatSync(p).size<=300000,'A entrada precisa ser um arquivo Markdown regular.')
   const spec=str(p)
+  assertSafeDocument(spec)
   ok(spec.trim().length>20&&spec.length<=72000,'Revise a entrada. Forneça de 21 a 72 mil caracteres.')
   const alteracoes=git(c.root,'status','--porcelain=v1','--untracked-files=all','-z').split('\0').filter(Boolean)
   ok(alteracoes.every(x=>x.startsWith('?? ')&&arquivos.includes(x.slice(3))),'O clone contém trabalho fora da documentação. Preserve as mudanças antes de iniciar a nova sprint.')
@@ -48,9 +51,9 @@ export function conferirInicio(p,origem){
   ok(tarefas.every(t=>t.redGreen.includes(t.teste)),'O teste de regressão precisa estar explícito nos argumentos do comando.')
   ok(tarefas.every(t=>[t.teste,...t.arquivos].every(x=>x.toLowerCase()!==origem.fonte.toLowerCase()&&!/^(?:docs\/)?(?:spec|prd|respostas-grill-me|implementation(?:-slices)?)\.md$/i.test(x))),'O plano tentaria alterar a SPEC ou o plano de implementação.')
 }
-async function fatiar(c,spec,branch,registro){
+async function fatiar(c,spec,branch,registro,report){
   const prompt=planejar(spec,branch)+'\nPrefira testes locais diretos do projeto e reprodutíveis, sem instalar dependências quando possível. Preserve a SPEC. Inclua todas as fatias. Não use comandos de publicação. Prefira node --test caminho.test.mjs, python -m pytest caminho.py ou testes equivalentes do projeto. Inclua o caminho exato do novo teste em redGreen. As provas podem executar o mesmo teste com trechos literais de sucesso. Se o projeto realmente precisar de outros comandos, inclua-os no plano para conferência.'
-  return consulta(c,'SLICES',prompt,plano,registro)
+  return consulta(c,'SLICES',prompt+'\nIndícios locais, confirme antes de usar. '+describeContext(report),plano,registro)
 }
 export async function produzir(inicio,emitir,{planejador=fatiar,documento,iniciar=executar,cwd=process.cwd(),cancelado=()=>false,soPlano=false}={}){
   const c=contexto(cwd,inicio.id)
@@ -68,17 +71,19 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
       confirmar()
       const {spec,extras,registro}=await documentos(c,novo,emitir,documento,confirmar)
       emitir('PLANEJAR','Codex está fatiando a SPEC em modo de leitura.')
-      const plano={...await planejador(c,spec,origem.branch,registro),antecipar:true}
+      assertSafeDocument(spec)
+      const fontes=recomendar(c.r),preparacao=inspectProject(c.r,fontes,spec)
+      const plano={...await planejador(c,spec,origem.branch,registro,preparacao),antecipar:true}
       ok(plano?.tarefas?.length,'O Codex não encontrou um fluxo verificável. Confira os critérios de aceite e como rodar os testes na SPEC.')
       validar(plano)
       confirmar()
-      extras['contexto.json']=JSON.stringify({fontes:recomendar(c.r),etapas:registro},null,2)+'\n'
+      extras['contexto.json']=JSON.stringify({fontes,preparacao,etapas:registro},null,2)+'\n'
       salvarNovo(c,plano,spec,origem,extras)
     }
     const meta=json(local(c.dir,'origem.json'))
     ok(meta.fonte===origem.fonte&&meta.digest===origem.digest&&meta.branch===origem.branch&&meta.head===origem.head&&
       meta.tipo===origem.tipo&&meta.arquivos&&['spec.md','implementation-slices.md','dependencias.json','contexto.json'].every(n=>meta.arquivos[n])&&
-      Object.entries(meta.arquivos).every(([n,h])=>/^(?:spec|PRD|respostas-grill-me|implementation-slices)\.md$|^(?:contexto|dependencias)\.json$/.test(n)&&hash(str(local(c.dir,n)))===h)&&
+      Object.entries(meta.arquivos).every(([n,h])=>/^(?:spec|PRD|respostas-grill-me|implementation-slices)\.md$|^(?:contexto|dependencias)\.json$|^operacao\/(?:contexto|harness)\.md$/.test(n)&&hash(str(local(c.dir,n)))===h)&&
       meta.plano===hash(str(local(c.dir,'plano.json')))&&meta.md===hash(str(local(c.dir,'implementation.md'))),
       'Plano, SPEC ou base divergem do material gerado. Nada foi sobrescrito.')
     const p=json(c.plano)

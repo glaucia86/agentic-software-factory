@@ -15,7 +15,7 @@ export async function opcao(rotulo=tela.tecla('  Escolha > ')){
     input.setRawMode(true);input.resume()
     const b=await new Promise(resolve=>input.once('data',resolve))
     const tecla=String(b).replace(/[\r\n]+$/,'').toUpperCase()
-    const valor=tecla==='\x03'?'':/^[APDEVRSMHFIXULCG]?$/.test(tecla)?tecla:'?'
+    const valor=tecla==='\x03'?'':/^[APDEVRSMHFIXULCGNB]?$/.test(tecla)?tecla:'?'
     console.log(valor)
     return valor
   }finally{input.setRawMode(!!raw);input.pause()}
@@ -36,10 +36,10 @@ export async function aguardarPainel({fonte,raiz,url,ler=opcao,escrever=console.
   const v5=fonte==='v5'
   const link=linkPainel(url)
   for(;;){
-    const tecla=await ler('\n'+tela.tecla(tela.corpo('Painel aberto · '+(v5?'H consulta a passagem · ':'')+(link?'L mostra o link · ':'')+'Enter ou S fecha só a supervisão'))+' > ')
+    const tecla=await ler('\n'+tela.tecla(tela.corpo('Painel aberto · '+(v5?'H consulta a passagem · ':'')+(link?'L mostra o link · ':'')+'Enter ou S volta ao menu'))+' > ')
     if(!tecla||tecla==='S')return
     if(tecla==='H'&&v5)mostrarPassagem(raiz,escrever)
     else if(tecla==='L'&&link)escrever('Link privado do painel local\n'+url)
-    else escrever('Somente leitura. '+(v5?'Use H para consultar. ':'')+'Enter fecha a supervisão.')
+    else escrever('Somente leitura. '+(v5?'Use H para consultar. ':'')+'Enter volta ao menu.')
   }
 }

@@ -1,3 +1,4 @@
+import {childEnvironment} from './privacy.mjs'
 import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
 import {ok,pausa,texto,json} from './base.mjs'
@@ -12,11 +13,7 @@ const adiar=()=>{
   done.catch(()=>{})
   return {done,resolve,reject}
 }
-export function ambiente(){
-  const e={...process.env,NoDefaultCurrentDirectoryInExePath:'1',GIT_TERMINAL_PROMPT:'0',GH_PROMPT_DISABLED:'1',CI:'true'}
-  for(const n of Object.keys(e))if(/^(FABRICA_NTFY_|GH_|GITHUB_|AWS_|AZURE_|GOOGLE_APPLICATION_|GIT_ASKPASS|GIT_SSH|SSH_AUTH_SOCK|NPM_TOKEN|DATABASE_URL|STRIPE_)/i.test(n))delete e[n]
-  return e
-}
+export function ambiente(){return childEnvironment('codex')}
 export class Codex{
   constructor(cwd,notificar=()=>{},parar=()=>false){
     this.cwd=cwd;this.emit=notificar;this.pausado=parar

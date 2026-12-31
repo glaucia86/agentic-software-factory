@@ -1,0 +1,251 @@
+// Gerado por TypeScript 7. Edite src/lib/doctor/terminal-view.mts.
+import { styleText } from 'node:util';
+import { texto as cleanText } from '../base.mjs';
+import metadata from '../../package.json' with { type: 'json' };
+// Keep a readable monochrome layout for small terminals and redirected output.
+export function createTerminalView(output = process.stdout, env = process.env) {
+    const color = output.isTTY && env.TERM !== 'dumb' && !Object.hasOwn(env, 'NO_COLOR') && env.FORCE_COLOR !== '0';
+    const paint = (style, t) => color ? styleText(style, t, { validateStream: false }) : t;
+    const rgb = color &&
+        (env.WT_SESSION ||
+            /^(truecolor|24bit)$/.test(env.COLORTERM || '') ||
+            output.getColorDepth?.() === 24);
+    const headline = (t) => rgb ? '\x1b[1m\x1b[38;2;125;183;255m' + t + '\x1b[39m\x1b[22m' : paint(['bold', 'blueBright'], t);
+    const key = (t) => paint(['bold', 'cyanBright'], t);
+    const muted = (t) => paint('gray', t);
+    const highlight = (t) => paint(['bold', 'yellow'], t);
+    const ok = (t) => paint(['bold', 'green'], t);
+    const width = () => Math.min(136, Math.max(20, (output.columns || 96) - 1));
+    const divider = () => muted('─'.repeat(width()));
+    function wrap(s, n = width() - 2) {
+        const lines = [];
+        let current = '';
+        for (let word of cleanText(s, 4096).split(/\s+/u)) {
+            if (current && current.length + 1 + word.length > n) {
+                lines.push(current);
+                current = '';
+            }
+            while (word.length > n) {
+                const i = /[\uD800-\uDBFF]/.test(word[n - 1]) ? n - 1 : n;
+                lines.push(word.slice(0, i));
+                word = word.slice(i);
+            }
+            current = current ? current + ' ' + word : word;
+        }
+        if (current)
+            lines.push(current);
+        return lines;
+    }
+    const body = (s) => wrap(s)
+        .map((l) => '  ' + l)
+        .join('\n');
+    const title = () => '\n  ' +
+        headline(width() >= 36 ? 'Agentic Software Factory' : 'Agentic Factory') +
+        (width() >= 27 ? '   ' + muted('v' + metadata.version) : '') +
+        '\n' +
+        divider();
+    const project = (s) => '  ' + key('Projeto') + '  ·  ' + wrap(s, width() - 14).join('\n' + ' '.repeat(14));
+    function diagnosis(r) {
+        const limit = r.codigo === 'LIMITE_V5';
+        const choice = ['RELEITURA_V5', 'RETOMAR_V5'].includes(r.codigo || '');
+        const ready = r.status === 'LIMPO' && r.retomavel && r.exclusiva?.leituras?.length;
+        const status = limit
+            ? 'DECISÃO NECESSÁRIA'
+            : ready
+                ? 'REVISÃO PRONTA PARA RETOMAR'
+                : choice
+                    ? 'AGUARDA SUA ESCOLHA'
+                    : r.status;
+        const emphasize = r.status === 'BLOQUEADO' || r.status === 'REPARAVEL' ? highlight : ok;
+        const code = cleanText(r.codigo ?? '');
+        const lines = [
+            '',
+            '  ' +
+                emphasize(cleanText(status)) +
+                (code ? (status.length + code.length + 6 > width() ? '\n  ' : '    ') + muted(code) : ''),
+        ];
+        const data = limit
+            ? ['Sprint ' + r.sprint, 'Fila em pausa']
+            : [r.tipo, r.sprint, r.tarefa, r.etapa, r.branch, r.head?.slice(0, 12)];
+        if (r.tipo)
+            lines.push(body(data.filter(Boolean).join(' · ')));
+        if (r.motivo)
+            lines.push(body(r.motivo));
+        if (r.revisao)
+            lines.push(body(r.revisao.recebidos +
+                ' pareceres preservados' +
+                (r.revisao.corrigir?.length ? ' · CORRIGIR ' + r.revisao.corrigir.join(', ') : '') +
+                (r.revisao.pendentes?.length
+                    ? ' · ' +
+                        (r.revisao.pendentes.length === 1 ? 'pendente ' : 'pendentes ') +
+                        r.revisao.pendentes.join(', ')
+                    : '')));
+        for (const g of r.grupos || [])
+            lines.push(body(g.regra + ' · ' + g.arquivos + ' arquivo(s) · ' + g.caminho));
+        if (r.exclusiva && r.retomavel)
+            lines.push(body('RECIBO_REVISAO · Recuperar só ' +
+                r.revisao?.pendentes.join(', ') +
+                ' · uma tentativa para esta candidata'));
+        else if (r.leitura && r.retomavel)
+            lines.push(body('O controlador pedirá ao revisor que confirme a leitura.'));
+        if (r.incidente && r.decisao?.modo === 'AUTOMATICA')
+            lines.push(body('Recuperação automática · ' +
+                r.decisao.tentativasRestantes +
+                ' tentativa(s) disponível(is) · ' +
+                r.decisao.esperaMs / 1000 +
+                ' s de espera'));
+        if (r.backup)
+            lines.push(body(r.preservados + ' arquivo(s) preservados em ' + r.backup));
+        if (r.recibo)
+            lines.push(body('Recibo · ' + r.recibo));
+        if (r.proxima)
+            lines.push('', '  ' + key('Próximo passo'), body(r.proxima));
+        return lines.join('\n');
+    }
+    function menu(r, { novo, anexo, afk, automatica, recuperar, painel, temPasso, instalado, recibo, som, persistente, link, }) {
+        const lines = ['', divider()];
+        const option = (k, s) => '  ' + key(k) + '   ' + wrap(s, width() - 5 - k.length).join('\n' + ' '.repeat(k.length + 5));
+        const item = (k, s) => lines.push(option(k, s));
+        const note = (s) => lines.push(...wrap(s, width() - 6).map((l) => '      ' + l));
+        const paused = r.codigo === 'RETOMAR_V5', reread = r.codigo === 'RELEITURA_V5';
+        if (persistente && (novo || anexo))
+            item('N', 'Preparação guiada · contexto, SPEC, Kanban e execução');
+        if (temPasso && r.status === 'BLOQUEADO')
+            item('H', 'Ler a passagem da coordenação');
+        if (automatica)
+            item('X', 'Conferir a exceção com confirmação escrita');
+        if (paused || reread) {
+            item('A', paused
+                ? 'Abrir painel e confirmar a retomada da revisão em AFK'
+                : 'Abrir painel e autorizar uma releitura nesta candidata');
+            note('A V5.2.3 confere a fila antes de guardar caches reconhecidos. Os pareceres, as regras de PR, a integração e o aceite humano ficam preservados.');
+        }
+        else if (anexo) {
+            item('C', 'Carregar uma especificação Markdown');
+            note('Copia o arquivo para .factory/spec.md. Você também pode salvá-lo como spec.md na raiz ou em docs/.');
+            item('A', 'Preparar .factory e abrir o painel em leitura');
+        }
+        else if (novo) {
+            item('G', novo.existente ? 'Consultar os cartões salvos' : 'Gerar apenas o plano e os cartões');
+            item('A', 'Abrir painel e implementar em branches locais');
+            note(novo.existente
+                ? 'A confere o plano salvo antes de implementar.'
+                : 'O Codex planeja as fatias em .factory/sprint-01/.');
+            note('G e A podem enviar documentos e trechos ao provedor do Codex. A autoriza escrita e testes locais. Sem publicação remota.');
+        }
+        else if (afk) {
+            item('A', 'Abrir painel e supervisionar em AFK');
+            if (r.tipo === 'v5')
+                note('A V5.2.3 orienta as revisões em cópia temporária. PR e integração seguem as regras da sprint. Aceite final humano.');
+            else
+                note('Recuperação e execução seguem as autorizações do projeto.');
+        }
+        else if (recuperar && r.tipo === 'git')
+            item('A', 'Abrir painel e guardar só caches conhecidos');
+        else
+            item('A', 'Abrir painel em leitura');
+        if (automatica)
+            note('A mantém a pausa. Só X permite avaliar a exceção.');
+        if ((paused || afk) && r.tipo === 'v5' && !r.vinculado)
+            note('A também vincula o controlador verificado neste clone.');
+        if ((afk && r.tipo === 'v5' && !r.exclusiva) || paused || reread)
+            note('Se a leitura falhar, A permite orientar apenas os revisores pendentes em uma cópia temporária da V5.2.3.');
+        if (!novo && r.tipo === 'git' && ['LIMPO', 'REPARAVEL'].includes(r.status))
+            note('Em um clone novo, A cria .factory com exclusão local do Git.');
+        if (afk || paused || reread)
+            note('Recuperações comprovadas seguem nesta sessão. Pausas manuais e decisões humanas continuam valendo.');
+        if (!anexo && !novo && r.tipo === 'git' && r.status === 'LIMPO')
+            note('Sem executor vinculado. Salve sua SPEC na raiz para iniciar.');
+        if (recuperar)
+            item('R', 'Guardar caches e conferir o Git sem executar');
+        if (recibo)
+            item('V', 'Devolver os caches do recibo ' + recibo.id + ' ao worktree');
+        if (temPasso && r.status !== 'BLOQUEADO')
+            item('H', 'Ler a passagem da coordenação');
+        const items = [
+            ['D', 'Diagnóstico · Doctor'],
+            ['I', 'Histórico de recuperações'],
+            ['F', 'Estrutura .factory'],
+            ['E', 'Ferramentas e skills'],
+        ];
+        if (painel)
+            items.push(['P', persistente ? 'Painel em leitura' : 'Painel em leitura (Ctrl+C)']);
+        if (link)
+            items.push(['L', 'Link privado do painel']);
+        items.push(['M', 'Som ' + (som ? 'ligado' : 'desligado') + ' · alternar']);
+        if (instalado)
+            items.push(['U', 'Atualizar ou restaurar']);
+        items.push(['Enter', persistente ? 'Voltar ao menu' : 'Sair']);
+        if (persistente)
+            items.push(['S', 'Sair com confirmação']);
+        lines.push('', '  ' + headline('Outras opções'));
+        const column = Math.floor(width() / 2);
+        for (let i = 0; i < items.length; i++) {
+            const [k, v] = items[i];
+            let l = option(k, v);
+            if (column >= 35 && items[i + 1])
+                l += ' '.repeat(column - 5 - k.length - v.length) + option(...items[++i]);
+            lines.push(l);
+        }
+        return lines.join('\n') + '\n';
+    }
+    function formatRow({ em, t, papel = 'Doctor', fase, info }) {
+        const names = {
+            verificacao: 'Verificação',
+            coordenacao: 'Coordenação',
+            seguranca: 'Segurança',
+            limpeza: 'Clareza',
+            codigo: 'Código',
+            implementador: 'Engenharia',
+            testes: 'Testes',
+            fábrica: 'Factory',
+            revisores: 'Revisores',
+        };
+        const time = new Date(em ?? Date.now()).toTimeString().slice(0, 8);
+        const id = cleanText(t, 12), actor = cleanText(Object.hasOwn(names, papel) ? names[papel] : papel, 20);
+        const label = cleanText(fase, 32).replaceAll('_', ' ');
+        const value = cleanText(info, 600).replace(/https?:\/\/(?:127\.0\.0\.1|localhost):\d+\/#\S+/gi, '[painel local]');
+        const style = /BLOQUE|REPROV|ERRO|FALH/.test(label)
+            ? (v) => paint(['bold', 'redBright'], v)
+            : /CORRIGIR|PAUSA|INTERVEN|ESPERA|ATENÇÃO|AÇÃO NECESSÁRIA/.test(label)
+                ? highlight
+                : /APROVADO|CONCLU|INTEGRAD|REPARADO/.test(label)
+                    ? ok
+                    : headline;
+        const w = width(), column = w >= 66 && actor.length <= 12;
+        const task = id && id !== '-' ? id : column ? '   ' : '';
+        const base = '  ' + muted(time) + (task ? '  ' + key(task) : '');
+        const agent = key(column ? actor.padEnd(12) : actor);
+        const size = 10 + (task ? task.length + 2 : 0);
+        let l = base + (size + actor.length + 2 > w ? '\n  ' : '  ') + agent;
+        const prefix = size + 4 + (column ? 12 : actor.length);
+        const n = prefix + label.length;
+        if (label)
+            l +=
+                n > w
+                    ? '\n  ' +
+                        wrap(label, w - 2)
+                            .map(style)
+                            .join('\n  ')
+                    : '  ' + style(label);
+        if (!value)
+            return l;
+        const indent = 51;
+        if (w >= 108 && n + 2 <= indent && value.length <= w - indent)
+            return l + ' '.repeat(indent - n) + value;
+        return l + '\n    ' + wrap(value, w - 4).join('\n    ');
+    }
+    function event(fase, message, displayed) {
+        const attention = fase === 'INTERVENCAO';
+        const label = attention && color ? 'EM PAUSA' : cleanText(fase, 36);
+        const msg = displayed && attention ? 'Aguardando a decisão indicada acima.' : cleanText(message, 500);
+        if (output.isTTY)
+            return formatRow({ fase: label, info: msg });
+        const styleStage = attention ? highlight : fase === 'CONCLUIDO' ? ok : key;
+        if (width() - label.length < 24)
+            return '  ' + styleStage(label) + '\n' + body(msg);
+        const margem = label.length + 5;
+        return '  ' + styleStage(label) + '   ' + wrap(msg, width() - margem).join('\n' + ' '.repeat(margem));
+    }
+    return { title, project, diagnosis, menu, formatRow, event, body, key, muted };
+}

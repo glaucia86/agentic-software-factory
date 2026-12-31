@@ -33,12 +33,22 @@ A **Agentic Software Factory** transforma uma especificação em tarefas verific
 
 No painel, azul marca a etapa em curso, verde-petróleo indica conclusão e âmbar pede atenção. Os rótulos e símbolos também identificam cada estado. Consulte o [guia da marca e das cores](docs/identidade.md).
 
+## Teste privado e proteção de dados
+
+A prévia permanece privada. Para experimentar em outro projeto, prefira um clone descartável, com dados sintéticos, sem configurações de produção. O ZIP padrão do repositório contém o canal pessoal de atualização e adaptações específicas de um projeto. Mantenha esse material restrito.
+
+O preparo guiado usa a instalação do Codex de quem está executando a ferramenta. O provedor pode receber documentação e trechos do projeto. O painel de leitura usa um endereço local privado. Não compartilhe esse endereço, os registros, as capturas de código nem o conteúdo de `.factory/`. O GitHub é opcional no fluxo de projetos novos. Os controladores externos conservam as próprias autorizações.
+
+- [Quais dados saem da máquina e quais proteções existem](SECURITY.md)
+- [Arquitetura, critérios de prova e habilidades recomendadas](docs/engineering.md)
+
 ## Primeiros passos
 
 **Escolha o que precisa fazer agora.**
 
 | Seu objetivo | Como começar | Resultado |
 | --- | --- | --- |
+| Preparar um clone com orientação | Pressione **N** no menu interativo de um projeto novo | Painel, mapa do projeto, confirmação do plano e decisão separada para implementar |
 | Explorar o painel | Abra `Demonstracao.html` | Simulação local sem instalação |
 | Acompanhar uma sprint em andamento | Mantenha o terminal original aberto. Selecione o mesmo clone e pressione **P** | Painel em leitura, quando houver uma fila reconhecida |
 | Escolher uma especificação de outra pasta | Em um clone novo e limpo, pressione **C** e selecione o arquivo Markdown | Cópia em `.factory/spec.md`. O original fica intacto |
@@ -68,7 +78,9 @@ Use um projeto Git de confiança, com pelo menos um commit e a identidade do Git
 | `PRD.md` | Detalha a especificação e planeja as tarefas |
 | `spec.md` | Divide a entrega em fatias verticais e registra dependências e provas |
 
-Ao pressionar **A**, você autoriza o planejamento e os comandos locais reconhecidos. O Doctor cria `.factory/` quando necessário. A primeira sprint nativa usa `factory-local/01`. Acesso ao GitHub para **atualizar a ferramenta** e autorização para **publicar o produto** são decisões separadas.
+Para revisar cada fase, pressione **N**. A Factory abre o painel, identifica sinais da stack, procura guias como `AGENTS.md`, verifica a presença de testes e CI e indica se há menções a MCP ou RAG. **C** permite anexar uma SPEC. **G** autoriza o planejamento no Codex. Confira o Kanban e os arquivos `operacao/contexto.md` e `operacao/harness.md` dentro de `.factory/sprint-01/`. **Enter** preserva o plano e retorna ao menu. **A** autoriza a implementação e os testes.
+
+Ao pressionar **A** diretamente com uma entrada nova, você autoriza o planejamento e os comandos locais reconhecidos. O Doctor cria `.factory/` quando necessário. A primeira sprint nativa usa `factory-local/01`. Acesso ao GitHub para **atualizar a ferramenta** e autorização para **publicar o produto** são decisões separadas.
 
 **G** permite revisar antes de executar. O planejamento usa o Codex em leitura e consome cota. A Factory solicita `to-tickets`, de Matt Pocock, se encontrar uma única cópia habilitada no catálogo do projeto. Sem uma escolha inequívoca, usa a orientação interna e exibe essa informação. Em ambos os casos, o motor valida o resultado e cria os arquivos locais. Nenhuma issue é publicada nessa etapa.
 
@@ -113,6 +125,7 @@ flowchart TD
 
 | Onde olhar | Pergunta que a tela responde |
 | --- | --- |
+| **Kanban** | Quais cartões estão aguardando dependências, em construção, validação, pausa ou concluídos? O painel acompanha os estados e abre os detalhes pela seleção do cartão. |
 | **Fluxo** e **Entrega** | Em que etapa está a tarefa? O PR abriu? O CI terminou? O merge foi verificado? |
 | **Revisores** | Qual papel está trabalhando, quem pediu correção e quais pareceres já chegaram? |
 | **Código** e **Provas** | Que linhas mudaram e qual comportamento foi testado nessa versão? |
@@ -152,6 +165,7 @@ Algumas opções aparecem somente quando o diagnóstico ou o controlador oferece
 
 | Tecla | Ação |
 | --- | --- |
+| **N** / **C** / **G** | Preparar um projeto com orientação, anexar uma SPEC ou gerar o plano de uma entrada nova |
 | **A** | Abrir o painel e supervisionar de acordo com o diagnóstico |
 | **P** | Observar uma sprint em leitura |
 | **D** / **F** | Repetir o diagnóstico ou conferir a estrutura local |
@@ -160,7 +174,8 @@ Algumas opções aparecem somente quando o diagnóstico ou o controlador oferece
 | **R** / **V** | Guardar caches elegíveis ou restaurar um recibo compatível |
 | **U** | Gerenciar atualizações e restauração da versão instalada |
 | **L** | Mostrar o endereço privado quando o terminal estiver aguardando com o painel aberto |
-| **Enter** / **S** | Sair do menu ou encerrar a consulta após a devolução do terminal |
+| **Enter** | Voltar ao menu do mesmo projeto depois da devolução do terminal. O painel permanece disponível na sessão interativa |
+| **S** | No menu interativo, solicitar a saída e confirmar com outro **S**. Enter cancela |
 | **X** | Conferir uma exceção compatível da V5. A execução exige confirmação escrita |
 
 </details>
@@ -212,11 +227,15 @@ O atalho **Agentic Factory.cmd** consulta a release estável ao abrir. Para vers
 - [Detalhes da CLI, dos perfis e da compatibilidade V5](motor/README.md)
 - [Regras de operação e recuperação](motor/OPERACAO.md)
 
-Para validar o código em um clone da Factory, use Node.js 24+, Git e Python. A suíte completa inclui simulações que dependem de Linux.
+Os módulos novos em `src/` usam TypeScript 7 em modo estrito. Os nomes internos seguem em inglês e a interface em português. A migração do motor JavaScript é gradual. O instalador executa o código gerado com Node.js. A prévia mantém os formatos de estado e de comunicação existentes.
+
+Para validar o código em um clone da Factory, use Node.js 24+, Git e Python 3. A suíte completa inclui simulações que dependem de Linux e um teste de atalho exclusivo do Windows. Inclua novos módulos gerados no índice Git antes de preparar o manifesto privado.
 
 ```sh
-npm run test:canal
+npm ci --ignore-scripts
+npm run build:check
 npm test
+npm run preview
 ```
 
-O primeiro comando verifica a distribuição. O segundo inclui a suíte do motor. O repositório é privado e o pacote npm também está marcado como privado.
+O último comando gera `dist/Agentic-Software-Factory-Preview.zip` por uma lista explícita de arquivos. A prévia é portátil, sem canal de atualização nem controlador legado. Extraia em uma pasta nova e abra `Agentic Software Factory.cmd`. Esse comando não instala, não assina e não publica o pacote. O repositório é privado e o pacote npm também está marcado como privado.

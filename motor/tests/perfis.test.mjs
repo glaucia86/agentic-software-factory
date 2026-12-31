@@ -24,6 +24,7 @@ function repo(n){
 }
 function commit(c){git(c,'add','.');git(c,'commit','-qm','init');return git(c,'rev-parse','HEAD')}
 function run(c,args,code=0,extra={}){
+ write(join(r,'test-mode'),extra.MODE||'')
  const res=spawnSync(process.execPath,[cli,...args],{cwd:c,env:{...env,...extra},encoding:'utf8',timeout:20000})
  const msg=(res.stdout||'')+'\n'+(res.stderr||'')
  assert.equal(res.status,code,args.join(' ')+' '+msg)
@@ -61,14 +62,16 @@ write(join(cache,'gradle-9.4.1','bin','gradle'),'fake launch marker')
 const java=join(jhome,'bin','java')
 write(java,`#!/usr/bin/env node
 const fs=require('node:fs')
+if(process.env.TRACE!==undefined||process.env.MODE!==undefined)process.exit(97)
+const mode=fs.readFileSync(${JSON.stringify(join(r,'test-mode'))},'utf8')
 const offline=process.argv.includes('--offline')
-const log=fs.readFileSync(process.env.TRACE,'utf8')
-fs.appendFileSync(process.env.TRACE,offline?'L':'R')
+const log=fs.readFileSync(${JSON.stringify(trace)},'utf8')
+fs.appendFileSync(${JSON.stringify(trace)},offline?'L':'R')
 if(!fs.existsSync(${JSON.stringify(lock1)})||!fs.existsSync(${JSON.stringify(lock2)}))process.exit(99)
 if(!process.argv.includes('help')) process.exit(98)
-if(process.env.MODE==='write')fs.writeFileSync('../../tarefa 2.ts','externo')
-if(process.env.MODE==='config'){console.error('broken build.gradle');process.exit(1)}
-if(process.env.MODE==='fail'||(process.env.MODE==='missing'&&offline&&!log.includes('R'))){
+if(mode==='write')fs.writeFileSync('../../tarefa 2.ts','externo')
+if(mode==='config'){console.error('broken build.gradle');process.exit(1)}
+if(mode==='fail'||(mode==='missing'&&offline&&!log.includes('R'))){
  console.error("Plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0'] was not found in any of the following sources:")
  process.exit(1)
 }
@@ -189,7 +192,7 @@ test('Job externo em worktree do mesmo projeto executa a regra da raiz sem edita
 })
 test('Dois comandos concorrentes não disparam outro processo',async()=>{
  const b=repo('concorrencia')
- write(join(b,'wait.cjs'),"require('fs').writeFileSync(process.env.TRACE,'1');setTimeout(()=>{},1350)")
+ write(join(b,'wait.cjs'),"require('fs').writeFileSync("+JSON.stringify(trace)+",'1');setTimeout(()=>{},1350)")
  commit(b);run(b,['init','--','node','wait.cjs']);write(trace,'')
  const child=spawn(process.execPath,[cli,'gate'],{cwd:b,env})
  const exited=new Promise(ok=>child.once('close',ok))

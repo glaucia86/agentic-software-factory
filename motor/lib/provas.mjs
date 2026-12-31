@@ -1,10 +1,10 @@
+import {childEnvironment} from './privacy.mjs'
 import fs from 'node:fs'
 import {regressao} from './regressao.mjs'
 import {join,dirname} from 'node:path'
 import {randomUUID} from 'node:crypto'
 import {ok,hash,processo,git,ref,sha,checarArquivo,estadoGit,risco,texto,agora} from './base.mjs'
-import {ambiente} from './codex.mjs'
-export const env=()=>{const e=ambiente();for(const k of Object.keys(e))if(/TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY|CODEX_HOME|NODE_TEST_CONTEXT/i.test(k))delete e[k];return e}
+export const env=()=>childEnvironment('checks')
 export function argv(a){
   if(process.platform!=='win32'||a[0]!=='npm')return a
   const prefix=dirname(process.execPath)

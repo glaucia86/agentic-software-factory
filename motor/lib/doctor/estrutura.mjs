@@ -1,5 +1,5 @@
 // A consulta usa só metadados dos níveis conhecidos. Não carrega scripts do projeto.
-import {mkdirSync, readdirSync, lstatSync} from 'node:fs'
+import {mkdirSync, readdirSync, lstatSync,writeFileSync} from 'node:fs'
 import {join,dirname} from 'node:path'
 import {contexto,exclusivo,privado,ok,texto,processo} from '../base.mjs'
 import {local,exists,environment,abs,git,same} from '../perfil-io.mjs'
@@ -7,11 +7,11 @@ import {contextoDoctor} from './alvo.mjs'
 
 export function criarRaiz(c){
   const dir=local(c.r,'.factory')
+  privado(c)
   if(exists(dir)){
     ok(lstatSync(dir).isDirectory(),'.factory precisa ser uma pasta local.')
     return false
   }
-  privado(c)
   mkdirSync(dir,{mode:0o700})
   return true
 }
@@ -54,7 +54,7 @@ export function mostrarEstrutura(cwd){
 }
 
 // Antes do primeiro commit ainda não há HEAD para conferir. O menu pode
-// preparar somente a pasta vazia. Nunca cria .git, branch, commit ou sprint.
+// preparar a pasta local. Nunca cria .git, branch, commit ou sprint.
 export function semBase(root=process.cwd()){
   if(Object.keys(process.env).some(x=>/^GIT_(DIR|WORK_TREE|INDEX_FILE|COMMON_DIR|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/i.test(x)&&process.env[x]))return
   if(exists(local(root,'.factory'))||dirname(root)===root)return
@@ -83,4 +83,5 @@ export async function iniciarSemBase(root,motivo){
     })
   }
   mkdirSync(local(root,'.factory'),{mode:0o700})
+  writeFileSync(local(root,'.factory/.gitignore'),'*\n',{flag:'wx',mode:0o600})
 }

@@ -1,0 +1,47 @@
+# Engineering guide for the private preview
+
+## What the product should prove
+
+A successful run links a requirement to its regression, the candidate commit, the reviewers that examined that commit, and the proof used to deliver it. A pause should preserve that chain. The active project keeps control of its merge rules.
+
+[Orca](https://orca.dev/docs/cli/orchestration) already coordinates tasks, supervised workers and decision gates. [T3 Code](https://t3.codes/docs/workflows) offers workflows with persisted steps. Agent orchestration alone is a shared capability. Evaluate Factory on recovery correctness, review invalidation after code changes, operator time, reproducibility and evidence quality. This is a product hypothesis. Validate it against both tools with the same tasks and acceptance criteria before making comparative claims.
+
+## Module boundaries
+
+| Responsibility | Source of truth | Check |
+| --- | --- | --- |
+| CLI layout, animation and viewer lifetime | `src/lib/doctor/` | Narrow TTY, canceled exit, reduced motion and one observer |
+| Guided preparation | `src/lib/doctor/setup.mts` and `src/lib/project-context.mts` | Separate planning and writing decisions. No remote operation during inspection |
+| Handling sensitive data | `src/lib/privacy.mts` | Synthetic fixtures for documents, child environments and local responses |
+| GitHub account context | `src/lib/github-binding.mts` | Stop when account, repository, permission or visibility changes |
+| Board | `src/ui/kanban.mts` | A card belongs to one lane. Local verification and remote integration have different labels |
+| Portable distribution | `tools/preview.mts` | Explicit allowlist. Test re-extraction outside the original checkout |
+| Existing runtime | `motor/lib/`, `motor/compat/` and `canal/` | Preserve on-disk field names, commands, adapters and installed trust anchors |
+
+Write new implementations and domain identifiers in English. Keep user-facing text in Brazilian Portuguese. Legacy wire names, generated code and project-facing contracts are migration boundaries. Preserve a compatibility facade until all consumers and saved-state tests migrate. Never mechanically rename existing project checkpoints. Check in generated runtime modules so a user can run the CLI without a TypeScript toolchain.
+
+Run `npm ci --ignore-scripts`, `npm run build`, `npm run preparar` and `npm test`. The private runtime manifest includes tracked files only. Stage new runtime paths before preparing it. `npm run preview` builds a separate test bundle locally. It does not publish, sign, update or install a release. The Windows shortcut test needs Windows. Linux tests use Node 24+, Git and Python 3.
+
+## Context and harness
+
+Keep root instructions short and link to scoped rules. Review applicable instructions before a card. Map likely test commands and checks before starting implementation. The guided inspection counts links and checks for conventional manifests, test directories and CI locations. A hint cannot prove coverage or discover every package in a monorepo. See the [harness guide](https://harness-guide.com/guide/what-is-harness/).
+
+Use the existing Codex connection for now. New provider adapters should expose availability, capabilities, planning, implementation, cancellation, session metrics and typed outcomes. Keep authorization, provider configuration, repository policy, eligibility for recovery and proof checks outside prompts. Never silently switch providers or transfer session content between accounts. Multiple providers remain future work.
+
+## Optional skills to evaluate
+
+| Purpose | Candidate | Acceptance check |
+| --- | --- | --- |
+| Module boundaries | [improve-codebase-architecture](https://skills.sh/mattpocock/skills/improve-codebase-architecture) | Map duplicated responsibilities and propose a testable boundary before changing files |
+| Vertical slices | [to-tickets](https://skills.sh/mattpocock/skills/to-tickets) | Preserve the requirement, observable behavior, dependencies and proof per card |
+| Regression tests | [tdd](https://skills.sh/mattpocock/skills/tdd) | Demonstrate a meaningful failure before the fix |
+| Incident diagnosis | [diagnose](https://skills.sh/mattpocock/skills/diagnose) | Reproduce the incident in a disposable fixture and retain a regression |
+| Continuity | [handoff](https://skills.sh/mattpocock/skills/handoff) | Resume from confirmed evidence on the same version |
+| Secure development | [security-best-practices](https://github.com/openai/skills/blob/main/skills/.curated/security-best-practices/SKILL.md) | Review data boundaries and provider-specific defaults |
+| Browser behavior | [webapp-testing](https://github.com/anthropics/skills/blob/main/skills/webapp-testing/SKILL.md) | Verify status changes, keyboard operation and overlays in Playwright |
+
+Review the source, publisher, scripts, permissions and license before enabling a skill. Record the reviewed revision. The guided planner can use internal instructions when to-tickets is unavailable. A requested skill is not proof of execution. A strict project profile can still require particular skills. The application does not automatically install this list.
+
+## Release criteria
+
+Start from synthetic data and a disposable clone. Verify that local mode leaves the original branch unchanged, recovery preserves evidence and interrupted planning starts no writer. Compare a TypeScript tool policy and a Python retrieval example with real tests and simulated agents. These tests exercise local adapters, not a live MCP server or vector store. Test Windows, additional stacks, provider logins, remote identity changes, repository visibility and rollback independently before widening access.

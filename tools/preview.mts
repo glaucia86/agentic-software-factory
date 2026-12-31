@@ -1,0 +1,94 @@
+import { readFileSync, writeFileSync, lstatSync, mkdirSync } from 'node:fs'
+import { join, resolve, dirname } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { zipSync, strToU8 } from 'fflate'
+
+const names = (list: string) => list.trim().split(/\s+/)
+const core =
+  names(`antecipar avisos base codex dashboard demo fluxo github github-binding handoff implementacao
+  inventario-skills jornada laboratorio observacao painel paralelo pedidos perfil-io perfis prevoo privacy
+  produto project-context provas regressao revisao-nativa revisores telemetria troca workspace`)
+const cli =
+  names(`abertura alvo anexo assistente assistido cli decisao entrada erros estrategia estrutura incidente index
+  memoria painel politica recuperacao regras reserva revisao sala session setup splash terminal terminal-view vigia visual`)
+const allowed = [
+  'fabrica.mjs',
+  'ui/painel.html',
+  'ui/agentic-factory.ico',
+  'compat/revisao-perfil.mjs',
+  ...core.map((n) => 'lib/' + n + '.mjs'),
+  ...cli.map((n) => 'lib/doctor/' + n + '.mjs'),
+  ...names('base.test.mjs carrinho.mjs cliente.mjs plano.json spec.md').map((n) => 'exemplo/' + n),
+]
+const carriers = names('v5 doctor-v5 turno-v5 pausa-v5 revisao-v5 v5-monitor confirmar-v5')
+// Retain read-only markers to defer to the existing controller. No project adapter or decisions.
+const unsupported = `import {existsSync} from 'node:fs'
+import {join} from 'node:path'
+const stop=()=>{throw Error('Este projeto exige o controlador privado de origem. Nenhuma operação iniciada.')}
+export const LEGADO='06',PIN='disabled'
+const state=(root,name)=>join(root,'.factory','sprint-06','execucao',name)
+export const arquivoV5=root=>state(root,'continuidade-04-22/estado.json')
+export const kitAnterior=c=>existsSync(arquivoV5(c.r))||existsSync(join(c.dir,'preparar.mjs'))||existsSync(join(c.e,'s06-auto.jsonl'))
+export const reservasAnteriores=c=>[state(c.r,'s06-auto.lock')].filter(existsSync)
+export const exigeEscolhaV5=()=>false
+export const alvoV5=stop,travaV5=stop,pausaV5=stop,localizarV5=stop,verificarProcessosV5=stop,passoLocalV5=stop,
+  compararTentativaV5=stop,conferirFonteV5=stop,comLeituraExclusiva=stop,confirmarStatusPausaV5=stop,consultarDecisao=stop,
+  codexView=stop,vincularV5=stop,painelAntigo=stop,contextoMonitorV5=stop,dadosMonitorV5=stop
+`
+const readme = `Agentic Software Factory | Prévia privada para testes locais
+
+Extraia em uma pasta nova, fora dos projetos e da instalação anterior. Requer Node.js 24+ e Git.
+Abra Agentic Software Factory.cmd e selecione um clone de teste confiável com commit inicial.
+N abre o preparo guiado. C anexa a especificação. G autoriza o planejamento com o seu Codex.
+A permite escrita local e execução de testes. Enter retorna ao menu interativo. S e S encerram.
+Não selecione uma sprint em andamento. O adaptador legado e o atualizador privado estão desativados.
+Em um terminal na pasta extraída, node motor/fabrica.mjs demo usa dados fictícios sem login.
+O painel é local. Não compartilhe o endereço nem capturas de código, diagnósticos ou decisões.
+O Codex pode enviar conteúdo ao provedor. Remova dados pessoais, segredos e documentos reais dos testes.
+Projetos podem executar código com sua conta do sistema. As verificações de entrada não isolam o sistema.
+GitHub é opcional, fora da preparação guiada. Não ative publicação para experimentar o fluxo.
+Esta prévia não é uma release assinada. Não redistribua o arquivo nem o repositório.
+`
+const command = [
+  '@echo off',
+  'setlocal DisableDelayedExpansion',
+  'title Agentic Software Factory',
+  'chcp 65001 >nul',
+  'node "%~dp0motor\\fabrica.mjs" assistente',
+  'if errorlevel 1 pause',
+  '',
+].join('\r\n')
+
+export function buildPreview(root: string): Uint8Array {
+  const bundle: Record<string, Uint8Array> = {}
+  const load = (path: string) => {
+    let dir = root
+    for (const part of path.split('/')) {
+      dir = join(dir, part)
+      if (lstatSync(dir).isSymbolicLink()) throw Error('Link recusado no pacote.')
+    }
+    if (!lstatSync(dir).isFile()) throw Error('Item irregular no pacote.')
+    return readFileSync(dir)
+  }
+  for (const name of allowed) {
+    const path = 'motor/' + name
+    bundle[path] = load(path)
+  }
+  bundle['motor/lib/doctor/installation.mjs'] = strToU8('export const getLauncher=()=>undefined\n')
+  bundle['motor/compat/unavailable.mjs'] = strToU8(unsupported)
+  for (const name of carriers)
+    bundle['motor/compat/' + name + '.mjs'] = strToU8("export * from './unavailable.mjs'\n")
+  const version = JSON.parse(load('motor/package.json').toString('utf8')).version
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Versão inválida.')
+  bundle['motor/package.json'] = strToU8(JSON.stringify({ private: true, type: 'module', version }))
+  bundle['LEIA-ME.txt'] = strToU8(readme)
+  bundle['Agentic Software Factory.cmd'] = strToU8(command)
+  return zipSync(bundle, { level: 7, mtime: new Date(2026, 0, 1, 0, 0, 0) })
+}
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const root = resolve(import.meta.dirname, '..')
+  const dest = join(root, 'dist', 'Agentic-Software-Factory-Preview.zip')
+  mkdirSync(dirname(dest), { recursive: true })
+  writeFileSync(dest, buildPreview(root), { mode: 0o600 })
+  console.log('Prévia local gerada em dist/. Sem atualização ou publicação.')
+}

@@ -1,3 +1,4 @@
+import {childEnvironment} from '../privacy.mjs'
 import {tela} from './visual.mjs'
 import {lstatSync} from 'node:fs'
 import {environment,same} from '../perfil-io.mjs'
@@ -16,7 +17,8 @@ import {canal} from '../avisos.mjs'
 const arquivo=fileURLToPath(import.meta.url)
 export function observarDoctor({raiz=process.cwd(),id,fonte='git',auto=true,web=true,push=false,som=true}={}){
   return new Promise((resolve,reject)=>{
-    const p=fork(arquivo,[],{stdio:['ignore','inherit','inherit','ipc'],windowsHide:true,execArgv:[]})
+    const env=childEnvironment(push?'alerts':'display')
+    const p=fork(arquivo,[],{env,stdio:['ignore','inherit','inherit','ipc'],windowsHide:true,execArgv:[]})
     let pronto=false,fechando=false
     const falha=()=>{
       clearTimeout(timeout)
@@ -29,13 +31,11 @@ export function observarDoctor({raiz=process.cwd(),id,fonte='git',auto=true,web=
     p.once('message',({url})=>{
       clearTimeout(timeout);pronto=true
       if(url){
-        const oculta=auto&&process.stdout.isTTY&&process.env.WT_SESSION&&process.env.TERM!=='dumb'&&
-          !Object.hasOwn(process.env,'NO_COLOR')&&process.env.FORCE_COLOR!=='0'&&linkPainel(url)
-        const link=oculta?'\x1b]8;;'+url+'\x1b\\Abrir painel local\x1b]8;;\x1b\\':url
+        const link=auto&&process.stdout.isTTY&&linkPainel(url)?'Painel solicitado no navegador. Use L para mostrar o endereço.':url
         console.log('\n'+tela.evento('PAINEL','Somente leitura · mantenha o link privado')+'\n  '+link+'\n')
         if(auto)abrir(url)
       }
-      resolve({url,atualizar:(fase,mensagem,extra={})=>{
+      resolve({url,conectado:()=>p.connected&&!fechando,atualizar:(fase,mensagem,extra={})=>{
         console.log(tela.evento(fase,mensagem,extra.jaExibido))
         enviar({fase,mensagem:texto(mensagem,500),...extra})
       },async fechar(aguardar=false){
@@ -44,6 +44,10 @@ export function observarDoctor({raiz=process.cwd(),id,fonte='git',auto=true,web=
         }
         fechando=true
         enviar({fim:true})
+        if(p.connected)await new Promise(resolve=>{
+          const timer=setTimeout(resolve,2000)
+          p.once('disconnect',()=>{clearTimeout(timer);resolve()})
+        })
       }})
     })
     enviar({raiz,id,fonte,web,push,som,desktop:process.platform==='win32'&&!!process.stdout.isTTY})

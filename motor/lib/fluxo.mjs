@@ -1,3 +1,4 @@
+import {displayValue,checkTextFields,assertSafeDocument} from './privacy.mjs'
 import {regressao} from './regressao.mjs'
 import {tela} from './doctor/visual.mjs'
 import {pedirRegressao,reproduzir,antecipar} from './antecipar.mjs'
@@ -66,6 +67,7 @@ export function falhou(s,causa,motivo){
 function travar(m){const e=Error(m);e.bloqueio=true;throw e}
 export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=false,autoMedio=false,notificar=null,assistido=false}={}){
   const {p,tarefas,spec,plano}=planos(c)
+  assertSafeDocument(ler(c.spec));checkTextFields(p)
   ok(fs.existsSync(c.estado)===retomar,retomar?'Ainda não há execução para retomar.':'Já existe execução. Use retomar para preservar a fila.')
   ok(!simulacao||(!repo&&fabrica),'Demonstração sem rede.')
   privado(c)
@@ -98,7 +100,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
   const parado=()=>encerrando||fs.existsSync(c.pausa)||fs.existsSync(join(c.r,'.factory','PAUSAR'))
   function log(papel,evento,d={}){
     const x={em:agora(),t:f.atual?.id||'-',papel,evento,...d}
-    fs.appendFileSync(c.log,JSON.stringify(x)+'\n',{mode:0o600})
+    fs.appendFileSync(c.log,JSON.stringify(x,displayValue)+'\n',{mode:0o600})
     if(evento==='checkpoint'||evento==='preparar_handoff'||evento==='corte'){
       for(const s of [f.atual,f.previa])if(s)try{s.inventario=inventario(s.w)}catch{s.inventario=null}
       salvarEstado(c,f)
@@ -406,7 +408,10 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     const ua=await srv.conectar();log('Codex','conexao',{info:texto(ua,95)})
     if(f.repo){
       if(!f.preparada)inspecionarSkills(await srv.listarSkills(c.r),true)
-      remoto=github(c,f.repo,p,f.autoMedio===true)
+      ok(!retomar||typeof f.githubBinding==='string','Esta sprint remota é anterior à confirmação de conta. Use a versão de origem para concluir a operação.')
+      remoto=github(c,f.repo,p,f.autoMedio===true,f.githubBinding)
+      f.githubBinding=remoto.binding
+      gravar()
       if(!f.preparada){
         const remote=remoto.preparar(true,f.origem)
         ok(remote===f.origem,'O destino já tem alterações. Planeje contra a base correta.')

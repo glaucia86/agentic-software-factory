@@ -337,6 +337,21 @@ h1{font-size:clamp(23px,2vw,32px);font-weight:680;letter-spacing:-.9px}
 .single-review span{color:var(--ink)}.single-review svg{width:16px;height:16px}
 .single-review.done{background:var(--confirmed);color:var(--success)}
 .single-review.wait{background:var(--honey);color:var(--amber)}
+.kanban{min-width:0;overflow:hidden;margin-bottom:14px}
+.kanban .board-switch{display:flex;align-items:center;gap:12px;color:var(--ink);padding:13px 18px;width:100%;font-size:14px;text-align:left}
+.board-switch span,#board small{color:var(--dim);font-size:12px;font-weight:400}
+.board-switch b{margin-left:auto;font-size:13px;color:var(--accent)}
+#board:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(164px,1fr));overflow-x:auto;gap:12px;scroll-snap-type:x proximity;background:var(--alt);padding:14px;border-top:1px solid var(--line);max-height:min(415px,55vh)}
+#board section{--lane:var(--dim);scroll-snap-align:start}
+#board section:nth-child(2),#board section:nth-child(3){--lane:var(--accent)}
+#board section:nth-child(4){--lane:var(--amber)}
+#board section:last-child{--lane:var(--success)}
+#board h3{font-size:13px;color:var(--lane);margin:0 0 9px;display:flex;justify-content:space-between;align-items:center}
+#board em{font:12px var(--mono);padding:3px 6px;border-radius:6px;background:var(--hint)}
+#board button{display:grid;gap:5px;width:100%;overflow-wrap:anywhere;text-align:left;align-items:start;padding:10px 12px;margin-bottom:8px;background:var(--white);color:var(--ink);font:inherit;font-size:13px;border-radius:10px;border:1px solid var(--line)}
+#board button b{color:var(--lane);font:600 12px var(--mono)}
+#board button:hover,#board button[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
+@media(max-width:560px){.kanban .board-switch{padding:12px 10px;gap:7px}.board-switch span{font-size:11px}#board:not([hidden]){grid-template-columns:repeat(5,64vw)}}
 </style>
 </head>
 <body>
@@ -393,7 +408,7 @@ function monitor(d){
  const intervalo=a.ate?Math.max(0,Math.ceil((a.ate-Date.now())/1000)):0
  const slots=a.orcamento===6?Array.from({length:6},(_,i)=>'<i class="'+(i<a.usados?'used':'')+'"></i>').join(''):''
  const extra=a.causa?'<div class="recovery"><strong>'+esc(causas[a.causa]||'Recuperação')+'</strong><span>Tentativa '+esc(a.numero)+' de '+esc(a.limite)+'</span><span><span class="slots" aria-hidden="true">'+slots+'</span>'+esc(a.usados)+' de '+esc(a.orcamento)+' recuperações da tarefa</span><span class="next">'+(a.fase==='ESPERA'?(intervalo?'Nova conferência em '+intervalo+' s':'Revalidando…'):a.pedido?'Aguardando você':'Último incidente')+'</span></div>':''
- const leitura=d.legado?'<span>Sinal <strong>'+esc(duracao(a.sinal))+'</strong></span>':''
+ const leitura=d.legado?'<span>Sinal <strong id="pulse-age">'+esc(duracao(a.sinal))+'</strong></span>':''
  return '<section class="monitor" aria-label="Supervisão"><div class="row"><i class="mark '+(a.pedido||a.instavel?'wait':'')+'"></i><b class="diag">Doctor</b><span class="sub">'+esc(msg)+'</span></div><div class="readings">'+leitura+
  '<span>Último evento <strong>'+hora(d.atualizado||a.hora)+'</strong></span><span>Novas tentativas <strong>'+esc(a.tentativa||0)+'</strong></span><span>Som <strong>'+(a.som?'ligado':'desligado')+'</strong></span></div>'+extra+'</section>'
 }
@@ -859,19 +874,101 @@ function repos(d,t){
  '<section class="card map"><h2>Dependências entre repositórios</h2><div class="diagram">'+m.svg+'</div>'+m.mobile+'<div class="mapfoot"><span>Recursos compartilhados · '+esc(t.recursos?.join(', ')||(t.recursos?'nenhum declarado':'desconhecidos'))+'</span><div class="dep-links">'+m.links+'</div></div></section>'+
  '<div class="card report"><div class="entry"><h2>Ordem proposta</h2><p>Planejamento com base no manifesto. As ondas não iniciam execução nem autorizam integrações. Cada clone conserva sua fila e sua política.</p></div>'+ondas+'</div></main></div>'
 }
+/*KANBAN_INICIO*/
+// Gerado por TypeScript 7. Edite src/ui/kanban.mts.
+const boardStages = ['Na fila', 'Construção', 'Validação', 'Em pausa', 'Concluídos'];
+function boardLane(item, data) {
+    if (['INTEGRADA', 'VERIFICADA_LOCAL'].includes(item.estado))
+        return 4;
+    if (['BLOQUEADA', 'PAUSADA', 'BLOQUEADO', 'PAUSADO'].includes(item.estado) ||
+        (data.foco === item.id &&
+            (data.doctor?.pedido ||
+                ['BLOQUEADA', 'PAUSA', 'PAUSADA', 'INTERVENCAO', 'BLOQUEADO'].includes(data.status))))
+        return 3;
+    if ([
+        'PROVAR',
+        'REVISAR',
+        'CONSOLIDAR',
+        'ENTREGAR',
+        'PR',
+        'CI',
+        'MERGE',
+        'SMOKE',
+        'POS_MERGE',
+        'QUALIFICAR',
+        'ACEITE',
+    ].includes(item.etapa ?? ''))
+        return 2;
+    return item.etapa || ['EM_EXECUCAO', 'RODANDO'].includes(item.estado) ? 1 : 0;
+}
+function renderBoard(data, expanded, escapeText) {
+    if (data.perfil)
+        return '';
+    const items = boardStages.map(() => []);
+    const completed = new Set(data.itens.filter((t) => boardLane(t, data) === 4).map((t) => t.id));
+    for (const item of data.itens)
+        items[boardLane(item, data)].push(item);
+    function renderCard(item) {
+        const missing = item.depende?.filter((id) => !completed.has(id)) ?? [];
+        const caption = missing.length
+            ? 'Após ' + missing.join(', ')
+            : item.estado === 'VERIFICADA_LOCAL'
+                ? 'Validado localmente'
+                : item.estado === 'INTEGRADA'
+                    ? 'Integrado'
+                    : item.etapa?.replaceAll('_', ' ') || 'Sem dependências pendentes';
+        return ('<button data-card="' +
+            escapeText(item.id) +
+            '" aria-pressed="' +
+            (data.atual === item.id) +
+            '"><b>' +
+            escapeText(item.id) +
+            '</b><span>' +
+            escapeText(item.titulo) +
+            '</span><small>' +
+            escapeText(caption) +
+            '</small></button>');
+    }
+    const label = items.map((cards, index) => '<section aria-label="' +
+        boardStages[index] +
+        '"><h3>' +
+        boardStages[index] +
+        ' <em>' +
+        cards.length +
+        '</em></h3>' +
+        cards.map(renderCard).join('') +
+        (cards.length ? '' : '<small>Sem cartões</small>') +
+        '</section>');
+    return ('<section class="card kanban"><button class="board-switch" data-board="toggle" aria-expanded="' +
+        expanded +
+        '" aria-controls="board"><strong>Kanban</strong><span>' +
+        completed.size +
+        ' de ' +
+        data.itens.length +
+        ' concluídos</span><b>' +
+        (expanded ? 'Recolher ↑' : 'Ver cartões ↓') +
+        '</b></button><div id="board"' +
+        (expanded ? '' : ' hidden') +
+        '>' +
+        (expanded ? label.join('') : '') +
+        '</div></section>');
+}
+/*KANBAN_FIM*/
+let boardOpen
 function render(){
  const d=estado,t=d.itens.find(x=>x.id===d.atual)
  if(d.workspace)return repos(d,t)
+ if(!d.perfil&&boardOpen===undefined)boardOpen=d.status==='PRONTA'
  const rota=d.perfil?{}:rotaDoCartao(d,t)
  const titulo=cabecalho(d,t,rota)
  if(aba==='plan'&&!t.plano||aba==='pass'&&!d.legado)aba='code'
  const tabs=d.perfil?'':'<nav class="tabs" aria-label="Inspeção">'+(d.legado?[['review','Revisões',semLote(d,t)?'Sem lote':t.recebidos+'/4'],['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['pass','Passagens',t.id===d.foco?d.passagens.length:0]]:[['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['review','Revisões',t.revisoes.length+'/4'],...(t.plano?[['plan','Plano',t.plano.provas.length]]:[])]).map(([k,v,n])=>'<button data-tab="'+k+'" class="'+(k===aba?'active':'')+'" aria-pressed="'+(k===aba)+'">'+icon(k)+v+' <span class="count">'+n+'</span></button>').join('')+'</nav>'
  const resumo=d.perfil?'':'<div class="card summary">'+circle('target','running')+'<div><h2>'+(d.legado?'Resumo registrado':'Comportamento esperado')+'</h2><p class="muted">'+esc(t.efeito)+'</p></div></div>'
- const old=['tasks','files','code','diagram'].map(id=>[id,$(id)?.scrollTop||0,$(id)?.scrollLeft||0])
+ const old=['tasks','files','code','diagram','board'].map(id=>[id,$(id)?.scrollTop||0,$(id)?.scrollLeft||0])
  const foco=document.activeElement?.dataset
- $('app').innerHTML='<div class="shell">'+fila(d)+'<main class="main">'+alerta(d)+titulo+visaoPrincipal(d,t,rota)+monitor(d)+tabs+(d.perfil?historico(d):'<div class="work"><div class="main">'+detalhe(t)+resumo+'</div><div>'+timeline(d,t)+historico(d)+'</div></div>')+'</main></div><footer class="between"><span class="row">'+icon('link')+session(d)+' · '+(d.simulacao?'Agentes simulados':'Somente leitura')+'</span><span>Último registro '+hora(d.atualizado)+' · '+(d.legado?'formato V5':'v'+d.versao)+'</span></footer>'
+ $('app').innerHTML='<div class="shell">'+fila(d)+'<main class="main">'+alerta(d)+titulo+renderBoard(d,boardOpen,esc)+visaoPrincipal(d,t,rota)+monitor(d)+tabs+(d.perfil?historico(d):'<div class="work"><div class="main">'+detalhe(t)+resumo+'</div><div>'+timeline(d,t)+historico(d)+'</div></div>')+'</main></div><footer class="between"><span class="row">'+icon('link')+session(d)+' · '+(d.simulacao?'Agentes simulados':'Somente leitura')+'</span><span>Último registro '+hora(d.atualizado)+' · '+(d.legado?'formato V5':'v'+d.versao)+'</span></footer>'
  for(const [id,top,left] of old)if($(id))$(id).scrollTo(left,top)
- if(foco)for(const k of ['step','id','tab','file','map','agent','ajuda'])if(foco[k]!=null){
+ if(foco)for(const k of ['board','card','step','id','tab','file','map','agent','ajuda'])if(foco[k]!=null){
    document.querySelector((k==='map'?'.map ':'')+'[data-'+k+'="'+foco[k]+'"]')?.focus?.({preventScroll:true})
    break
  }
@@ -893,7 +990,7 @@ function notificar(){
  const acao=estado.doctor?.pedido
  const id=estado.doctor?estado.doctor.evento:estado.notificacao||estado.atualizado
  if((estado.doctor?!acao:!parado(estado))||enviada===id)return
- try{const n=new Notification(estado.foco+' · Sua ação é necessária',{body:acao||estado.proxima,tag:'factory-'+estado.id,silent:!!estado.doctor?.som});n.onclick=()=>window.focus();enviada=id}catch{aviso('Notificação indisponível. Consulte o aviso deste painel.')}
+ try{const n=new Notification(estado.foco+' · Sua ação é necessária',{body:'Confira a ação pendente no terminal ou painel local.',tag:'factory-'+estado.id,silent:!!estado.doctor?.som});n.onclick=()=>window.focus();enviada=id}catch{aviso('Notificação indisponível. Consulte o aviso deste painel.')}
 }
 function botao(){$('notify').innerHTML=icon('bell')+(alertas?'Alertas ativos':'Ativar alertas')}
 $('notify').onclick=async()=>{
@@ -932,8 +1029,10 @@ async function carregar(force=false){
    interrompida=false
    document.documentElement?.setAttribute('data-stale','false')
    if(!gravacao&&novo.encerrando)concluida=true
-   const k=JSON.stringify(novo)
-   if(force||k!==ultimo||$('connection').textContent==='Leitura interrompida'){
+   const {sinal,semProgresso,...stableDoctor}=novo.doctor||{}
+   const k=JSON.stringify(novo.doctor?{...novo,doctor:stableDoctor}:novo)
+   if(novo.legado&&$('pulse-age'))$('pulse-age').textContent=duracao(sinal)
+   if(force||novo.doctor?.fase==='ESPERA'||k!==ultimo||$('connection').textContent==='Leitura interrompida'){
      if($('connection').textContent==='Leitura interrompida')aviso('')
      const outro=(estado?.perfil&&!novo.perfil)||estado?.atual!==novo.atual
      if(outro){file=0;papelEscolhido='';abaFixada=false;if(!escolha||mapa!=='deps')mapa=''}
@@ -950,12 +1049,18 @@ async function carregar(force=false){
    $('connection').textContent='Leitura interrompida'
    if(estado)aviso('Última leitura preservada. O painel tenta reconectar.'+(portatil?' Confira o acesso à pasta.':estado.legado?' Se fechou o terminal, reabra o Doctor e use P para observar.':''))
    if(!estado&&!portatil)$('app').textContent='Aguardando uma leitura consistente. Confira a raiz do projeto, o estado e o endereço privado do painel.'
-   if(portatil&&!estado)aviso('Não foi possível ler a fila V5. Escolha a raiz do Lubbli ou a pasta execucao da Sprint 06.')
+   if(portatil&&!estado)aviso('Não foi possível ler a fila V5. Escolha a raiz do projeto ou a pasta de execução.')
  }
 }
 $('app').onclick=e=>{
  const b=e.target.closest('button')
  if(!b)return
+ if(b.dataset.board){boardOpen=b.getAttribute('aria-expanded')!=='true';render();return}
+ if(b.dataset.card){
+   escolha=b.dataset.card===estado.foco?'':b.dataset.card
+   boardOpen=false;aba='plan';abaFixada=true;file=0;mapa='';papelEscolhido=''
+   carregar(true);return
+ }
  if(b.dataset.ajuda==='pausa')return alternarAjuda()
  if(b.dataset.map){mapa=b.dataset.map==='auto'?'':b.dataset.map;render()}
  else if(b.dataset.agent!=null){papelEscolhido=b.dataset.agent===''?'':estado.agentes[Number(b.dataset.agent)]?.papel||'';render()}

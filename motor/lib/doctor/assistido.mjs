@@ -56,7 +56,7 @@ export function destino(r,id,novo){
   }catch{}
   return {fonte:'git'}
 }
-export async function afkAssistido(args,selecionado,novo,delegar){
+export async function afkAssistido(args,selecionado,novo,delegar,observar=observarDoctor){
   const flags=args.filter(x=>x.startsWith('--')),ids=args.filter(x=>!x.startsWith('--'))
   ok(ids.length<=1&&flags.every(x=>['--sem-painel','--sem-abrir','--push','--sem-som'].includes(x)),'Use factory afk [ID] --doctor. Preparo com rede é uma decisão separada.')
   let r=selecionado??await doctor({id:ids[0]})
@@ -81,7 +81,7 @@ export async function afkAssistido(args,selecionado,novo,delegar){
     }
     return atual
   }
-  const painel=await observarDoctor({id,fonte,auto:!flags.includes('--sem-abrir'),web:interativo&&!flags.includes('--sem-painel'),
+  const painel=await observar({id,fonte,auto:!flags.includes('--sem-abrir'),web:interativo&&!flags.includes('--sem-painel'),
     som:interativo&&!flags.includes('--sem-som')&&process.env.FACTORY_SOUND!=='0',
     push:flags.includes('--push')||process.env.FACTORY_DOCTOR_PUSH==='1'})
   for(const k of Object.keys(process.env))if(k.startsWith('FABRICA_NTFY_'))delete process.env[k]

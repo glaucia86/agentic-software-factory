@@ -1,0 +1,71 @@
+// Gerado por TypeScript 7. Edite src/lib/privacy.mts.
+import { stripVTControlCharacters } from 'node:util';
+// Display and document intake share the same set of recognizable credential fields.
+const sensitiveName = String.raw `(?:authorization|cookie|(?:gh|github|npm|fabrica_ntfy)[_-]token|(?:openai|anthropic)[_-]api[_-]key|database[_-]url|session[_-]?id|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|password|secret|senha|api[_ -]?key)`;
+const sensitiveKey = new RegExp('^' + sensitiveName + '$', 'i');
+const assignment = new RegExp('\\b' +
+    sensitiveName +
+    String.raw `["']?\s*[=:]\s*(?:"[^"\r\n]+"|'[^'\r\n]+'|(?:bearer\s+|basic\s+)?[^\s,;}]+)`, 'i');
+const patterns = [
+    assignment,
+    /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|$)/,
+    /\b(?:https?|postgres(?:ql)?|mongodb(?:\+srv)?|mysql|redis):\/\/[^\s/]+@[^\s]+/i,
+    /https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\/[^\s]*#[^\s]+/i,
+    /\bbearer\s+[\w.~+/-]{5,}={0,2}/i,
+    /\b(?:github_pat_|sk-|gh[pousr]_)[a-z0-9_-]{5,}/i,
+];
+const displayPatterns = [
+    ...patterns,
+    /\b(?:token|password|secret|senha|api[_ -]?key)\s+[^\s,]{5,}/i,
+].map((pattern) => new RegExp(pattern.source, pattern.flags + 'g'));
+export function redact(value) {
+    let text = stripVTControlCharacters(value);
+    for (const pattern of displayPatterns)
+        text = text.replace(pattern, '[omitido]');
+    return text
+        .replace(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/gi, '[email]')
+        .replace(/([a-z]:[\\/]users[\\/]|\/(?:home|users)\/)[^\\/\s]+/gi, '$1[usuario]');
+}
+export function displayValue(key, value) {
+    if (sensitiveKey.test(key))
+        return '[omitido]';
+    return typeof value === 'string' ? redact(value) : value;
+}
+export function assertSafeDocument(text) {
+    if (patterns.some((pattern) => pattern.test(text)))
+        throw Error('Possível credencial ou link privado na entrada. Use exemplos fictícios ou referências sem valor. Revise localmente antes de continuar.');
+}
+export function checkTextFields(value) {
+    if (typeof value === 'string')
+        assertSafeDocument(value);
+    else if (value && typeof value === 'object')
+        for (const [key, field] of Object.entries(value)) {
+            if (sensitiveKey.test(key))
+                throw Error('Campo de credencial recusado. Revise o documento localmente.');
+            checkTextFields(field);
+        }
+}
+const shared = /^(?:PATH|PATHEXT|HOME|USERPROFILE|USERNAME|USER|LOGNAME|SYSTEMROOT|WINDIR|SYSTEMDRIVE|PROGRAMFILES(?:\(X86\))?|PROGRAMDATA|LOCALAPPDATA|APPDATA|HOMEDRIVE|HOMEPATH|COMSPEC|TMP|TEMP|TMPDIR|LANG|LC_(?:ALL|TIME|MESSAGES|NUMERIC|CTYPE|COLLATE|MONETARY)|TZ|TERM|COLORTERM|NO_COLOR|FORCE_COLOR|XDG_(?:CONFIG|CACHE|DATA|RUNTIME)_HOME|XDG_RUNTIME_DIR|CI|NUMBER_OF_PROCESSORS|PROCESSOR_ARCHITECTURE)$/i;
+const build = /^(?:JAVA_HOME|ANDROID_(?:HOME|SDK_ROOT|NDK_HOME)|GRADLE_USER_HOME|CARGO_HOME|RUSTUP_HOME|GOPATH|GOROOT|GOCACHE|DOTNET_ROOT|VIRTUAL_ENV|NVM_HOME|NVM_SYMLINK|NPM_CONFIG_CACHE|PNPM_HOME|PLAYWRIGHT_BROWSERS_PATH)$/i;
+// The authenticated client owns its login. Do not proxy arbitrary parent variables.
+export function childEnvironment(target, source = process.env) {
+    const result = {};
+    for (const [key, value] of Object.entries(source)) {
+        if (shared.test(key) ||
+            ((target === 'checks' || target === 'codex') && build.test(key)) ||
+            (target === 'codex' && /^CODEX_HOME$/i.test(key)) ||
+            (target === 'github' && /^(GH_TOKEN|GITHUB_TOKEN|GH_CONFIG_DIR)$/i.test(key)) ||
+            (target === 'alerts' && /^FABRICA_NTFY_(TOKEN|URL|TOPIC)$/i.test(key)) ||
+            (target === 'browser' &&
+                /^(DISPLAY|WAYLAND_DISPLAY|DBUS_SESSION_BUS_ADDRESS|XAUTHORITY)$/i.test(key)))
+            result[key] = value;
+    }
+    return {
+        ...result,
+        NoDefaultCurrentDirectoryInExePath: '1',
+        GIT_TERMINAL_PROMPT: '0',
+        GH_PROMPT_DISABLED: '1',
+        CI: 'true',
+        PYTHONDONTWRITEBYTECODE: '1',
+    };
+}

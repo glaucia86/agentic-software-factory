@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {childEnvironment,redact} from './privacy.mjs'
 // Agentic Software Factory • lançador local, Node.js 24+, sem pacotes npm.
 // O núcleo administra verificações, exclusividade e recibos. Somente o
 // controlador do projeto pode alterar a fila, as rodadas e as aprovações.
@@ -195,7 +196,7 @@ function environmentForCheck(c,tree) {
   const tmp=join(c.common,'agentic-factory-tmp')
   mkdir(tmp)
   requireThat(!fs.lstatSync(tmp).isSymbolicLink(),'Pasta temporária redirecionada.')
-  return {...process.env,TEMP:tmp,TMP:tmp,TMPDIR:tmp,FACTORY_ROOT:c.root,FACTORY_WORKTREE:tree,CI:'true'}
+  return {...childEnvironment('checks'),TEMP:tmp,TMP:tmp,TMPDIR:tmp,FACTORY_ROOT:c.root,FACTORY_WORKTREE:tree,CI:'true'}
 }
 function gradleCommand(tree,step,env,online) {
   const android=local(tree,step.gradle.path)
@@ -230,9 +231,7 @@ function gradleCommand(tree,step,env,online) {
     android,{env,timeout:360000})
 }
 function logTail(output) {
-  return output.replace(/\x1b\[[\d;]*m/g,'').split(/\r?\n/).filter(l=>l.trim()).slice(-18)
-    .map(l=>l.replace(/(bearer\s+|(?:password|token|secret|api[_-]?key)\s*[:=]\s*)\S+/ig,'$1[omitido]')
-      .replace(/https?:\/\/[^/\s]+@/ig,'https://[omitido]@').slice(0,250)).join('\n')
+  return redact(output).split(/\r?\n/).filter(l=>l.trim()).slice(-18).map(l=>l.slice(0,250)).join('\n')
 }
 
 // Somente o perfil privado pode declarar o conjunto de comandos idempotente.

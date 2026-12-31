@@ -1,3 +1,4 @@
+import {displayValue,childEnvironment} from './privacy.mjs'
 import http from 'node:http'
 import {spawn,fork} from 'node:child_process'
 import {randomBytes,createHash} from 'node:crypto'
@@ -9,7 +10,7 @@ const modelo=ler(new URL('../ui/painel.html',import.meta.url))
 const digest=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'"
 const csp="default-src 'none'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; img-src data:; style-src "+digest(modelo.match(/<style>([\s\S]*?)<\/style>/)[1])+"; script-src "+digest(modelo.match(/<script>([\s\S]*?)<\/script>/)[1])
 export function previa(frames){
-  return modelo.replace('/*GRAVACAO*/null',()=>JSON.stringify(frames).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'))
+  return modelo.replace('/*GRAVACAO*/null',()=>JSON.stringify(frames,displayValue).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'))
 }
 export async function servir(c,leitura=dados){
   const segredo=randomBytes(28).toString('hex')
@@ -17,7 +18,7 @@ export async function servir(c,leitura=dados){
   const server=http.createServer(async (req,res)=>{
     const json=(status,obj)=>{
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'})
-      res.end(JSON.stringify(obj))
+      res.end(JSON.stringify(obj,displayValue))
     }
     res.setHeader('Content-Security-Policy',csp)
     res.setHeader('X-Content-Type-Options','nosniff')
@@ -50,7 +51,7 @@ export async function servir(c,leitura=dados){
 export function abrir(url){
   const bin=process.platform==='win32'?'explorer.exe':process.platform==='darwin'?'open':'xdg-open'
   if(bin==='xdg-open'&&!process.env.DISPLAY&&!process.env.WAYLAND_DISPLAY)return
-  const p=spawn(bin,[url],{stdio:'ignore',windowsHide:true})
+  const p=spawn(bin,[url],{env:childEnvironment('browser'),stdio:'ignore',windowsHide:true})
   p.on('error',()=>console.warn('Abra a URL local no navegador.'));p.unref()
 }
 export async function painelWeb(c,auto=true,leitura=dados){
@@ -62,7 +63,7 @@ export async function painelWeb(c,auto=true,leitura=dados){
 // Processo de leitura separado para manter o painel responsivo durante builds síncronos.
 export function observar(c,auto=true){
   return new Promise((resolve,reject)=>{
-    const p=fork(fileURLToPath(import.meta.url),[c.r,c.id],{stdio:['ignore','inherit','inherit','ipc'],windowsHide:true,execArgv:[]})
+    const p=fork(fileURLToPath(import.meta.url),[c.r,c.id],{env:childEnvironment('display'),stdio:['ignore','inherit','inherit','ipc'],windowsHide:true,execArgv:[]})
     const timeout=setTimeout(()=>{p.kill();reject(Error('Painel não respondeu.'))},10000)
     const falhou=()=>{clearTimeout(timeout);reject(Error('Falha ao abrir o painel.'))}
     p.once('error',falhou)

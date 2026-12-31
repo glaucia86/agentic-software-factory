@@ -1,3 +1,4 @@
+import {planningNotes} from './project-context.mjs'
 import {kitAnterior as antigo, reservasAnteriores} from '../compat/v5.mjs'
 export {antigo}
 import fs from 'node:fs'
@@ -9,7 +10,8 @@ export const agora=()=>new Date().toISOString()
 export const hash=x=>createHash('sha256').update(x).digest('hex')
 export const ok=(teste,msg)=>{if(!teste)throw Error(msg)}
 export const pausa=ms=>new Promise(r=>setTimeout(r,ms))
-export const texto=(s,n=400)=>stripVTControlCharacters(String(s??'')).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/(bearer|token|password|secret|senha|api[_ -]?key)\s*[=: ]\s*\S+|(?:github_pat_|sk-|gh[pousr]_)[A-Za-z0-9_-]+/gi,'[omitido]').slice(0,n)
+import {redact,assertSafeDocument,checkTextFields,childEnvironment} from './privacy.mjs'
+export const texto=(s,n=400)=>redact(String(s??'')).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,n)
 export const json=s=>JSON.parse(s.replace(/^\uFEFF/,''))
 export const ler=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'')
 export const obj=p=>json(ler(p))
@@ -23,6 +25,7 @@ export function salvar(p,dados){
   }finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}
 }
 export function processo(cwd,argv,tempo=60000,input,env=process.env){
+  if(argv[0]==='gh')env=childEnvironment('github',env)
   const r=spawnSync(argv[0],argv.slice(1),{cwd,env:{...env,GH_PROMPT_DISABLED:'1',GIT_TERMINAL_PROMPT:'0',GIT_OPTIONAL_LOCKS:'0',GH_PAGER:'cat',NO_COLOR:'1'},timeout:tempo,maxBuffer:12*1024*1024,encoding:'utf8',windowsHide:true,killSignal:'SIGKILL',input})
   ok(!r.error&&Number.isInteger(r.status),'Falha ou prazo excedido em '+argv[0]+'. '+texto(r.error?.message,160))
   return {code:r.status,out:r.stdout||'',err:r.stderr||''}
@@ -55,12 +58,13 @@ export function contexto(repo,id){
 }
 export function privado(c){
   ok(!git(c.r,'ls-files','--','.factory'),'Há arquivos rastreados em .factory. Preserve o conteúdo e verifique a configuração.')
-  if(processo(c.r,['git','check-ignore','-q','--','.factory/teste']).code!==0){
+  if(processo(c.r,['git','check-ignore','-q','--','.factory/']).code!==0){
     const dir=segDir(c.common,'info');fs.mkdirSync(dir,{recursive:true})
     const alvo=join(dir,'exclude')
     if(fs.existsSync(alvo))ok(fs.lstatSync(alvo).isFile(),'Exclusão Git redirecionada.')
+    ok(!fs.existsSync(alvo)||!ler(alvo).split(/\r?\n/).includes('/.factory/'),'A configuração do Git impede a exclusão local de .factory. Confira as regras do projeto.')
     fs.appendFileSync(alvo,'\n/.factory/\n')
-    git(c.r,'check-ignore','-q','--','.factory/teste')
+    git(c.r,'check-ignore','-q','--','.factory/')
   }
 }
 export function exclusivo(c,fn){
@@ -151,6 +155,7 @@ export function checarArquivo(w,p){
 import {implementation,materiais} from './implementacao.mjs'
 import {linhas as ondasDoPlano} from './paralelo.mjs'
 export function salvarNovo(c,p,spec,origem,extras={}){
+  assertSafeDocument(spec);checkTextFields(p)
   ok(!fs.existsSync(c.dir),'Sprint já existe. Nenhum arquivo sobrescrito.')
   const tarefas=validar(p),md=implementation(p,c.id,tarefas,ondasDoPlano(p))
   privado(c)
@@ -158,8 +163,10 @@ export function salvarNovo(c,p,spec,origem,extras={}){
   salvar(join(temp,'plano.json'),p)
   const relacoes={ondas:ondasDoPlano(p),tarefas:tarefas.map(({id,depende,risco,recursos,arquivos,teste})=>({id,depende,risco,recursos,arquivos,teste}))}
   const arquivos={}
-  for(const [n,v] of Object.entries({...extras,'spec.md':spec,'implementation-slices.md':md,'dependencias.json':serial(relacoes)})){
-    ok(['spec.md','respostas-grill-me.md','PRD.md','contexto.json','dependencias.json','implementation-slices.md'].includes(n),'Documento de planejamento inesperado.')
+  const report=extras['contexto.json']&&json(extras['contexto.json']).preparacao
+  const notes=report?planningNotes(report,tarefas):{}
+  for(const [n,v] of Object.entries({...extras,...notes,'spec.md':spec,'implementation-slices.md':md,'dependencias.json':serial(relacoes)})){
+    ok(['spec.md','respostas-grill-me.md','PRD.md','contexto.json','dependencias.json','implementation-slices.md','operacao/contexto.md','operacao/harness.md'].includes(n),'Documento de planejamento inesperado.')
     salvar(join(temp,n),v);arquivos[n]=hash(v)
   }
   for(const [nome,conteudo] of Object.entries(materiais(p,c.id,tarefas,relacoes.ondas)))salvar(join(temp,nome),conteudo)

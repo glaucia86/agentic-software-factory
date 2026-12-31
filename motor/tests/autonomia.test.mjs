@@ -223,7 +223,8 @@ test('Antes do primeiro commit e antes do Git, A só prepara a pasta local, sem 
    const r=cmd(['assistente',root],'A\n')
    assert.equal(r.status,0,r.stdout+r.stderr)
    assert.ok(fs.existsSync(join(root,'.factory')),r.stdout)
-   assert.deepEqual(fs.readdirSync(join(root,'.factory')),[])
+   assert.deepEqual(fs.readdirSync(join(root,'.factory')),comGit?[]:['.gitignore'])
+   if(!comGit)assert.equal(fs.readFileSync(join(root,'.factory','.gitignore'),'utf8'),'*\n')
    assert.equal(fs.existsSync(join(root,'.git')),comGit)
    if(comGit)assert.notEqual(spawnSync('git',['rev-parse','--verify','HEAD'],{cwd:root}).status,0)
  }

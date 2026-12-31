@@ -1,3 +1,4 @@
+import {assertSafeDocument} from './privacy.mjs'
 import {isAbsolute,join} from 'node:path'
 import {lstatSync} from 'node:fs'
 import {Codex} from './codex.mjs'
@@ -63,6 +64,7 @@ export async function documentos(c,inicio,emitir,gerar=redigir,confirmar){
     ok(!r.pendencias.length,'Decisão de produto em '+fase+' · '+texto(r.pendencias[0],320)+' Atualize o documento de origem e pressione A novamente.')
     ok(typeof r.markdown==='string'&&r.markdown.trim().length>20&&r.markdown.length<=72000&&!r.markdown.includes('\0'),'Documento '+fase+' incompleto ou extenso demais.')
     spec=r.markdown
+  assertSafeDocument(r.markdown)
     if(fase==='PRD')extras['PRD.md']=spec
   }
   return {spec,extras,registro}
