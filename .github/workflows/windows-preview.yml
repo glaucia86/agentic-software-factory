@@ -1,0 +1,45 @@
+name: Prévia no Windows
+
+on:
+  push:
+    branches:
+      - feat/doctor-windows-041
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Windows Server 2025 · Node 24
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Confirmar o ambiente nativo
+        run: node -e "require('node:assert/strict').equal(process.platform, 'win32'); console.log(process.platform, process.version)"
+
+      - name: Instalar dependências de desenvolvimento
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Conferir formatação
+        run: npm run format:check
+
+      - name: Conferir build e tipos e gerar a prévia portátil
+        run: npm run preview
+
+      - name: Conferir manifesto do motor
+        run: node canal/preparar.mjs --conferir
+
+      - name: Testar atalhos, lançadores e diagnóstico em pastas temporárias
+        run: node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
+
+      - name: Medir o painel por um minuto com um projeto de teste
+        run: npm run --silent measure -- 1
