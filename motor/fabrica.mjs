@@ -17,7 +17,51 @@ import {diffsTerminal} from './lib/observacao.mjs'
 import {contextoMonitorV5,dadosMonitorV5} from './compat/v5-monitor.mjs'
 import {exibirSkills} from './lib/inventario-skills.mjs'
 import {demo} from './lib/demo.mjs'
+import {appearance} from './lib/doctor/visual.mjs'
+import {translate} from './lib/doctor/locale.mjs'
+const tr=s=>translate(appearance.language,s)
 let [modo,id,...args]=process.argv.slice(2)
+const englishHelp=[
+ 'Agentic Software Factory  /  0.4.1  /  Codex + Git',
+ 'Open guided setup with node factory.mjs [project]. In the menu press O, then 9 to change language.',
+ 'Command names and flags are the same in English and Portuguese.',
+ '',
+ 'factory assistente [project]                Open the project menu',
+ 'factory demo                                Try an isolated demo without a provider',
+ 'factory laboratorio [--bloqueio]            Run a temporary store without Codex or an external network',
+ 'factory ondas 07                            Show independent tasks',
+ 'factory skills                              List local skill files without starting Codex',
+ 'factory dashboard 07 [--sem-abrir]          Start a read-only dashboard server',
+ 'factory diff 07 [T01]                       Inspect an allowed code change',
+ 'factory conectar 07                         Install local Codex hooks',
+ 'factory handoff 07                          Prepare a paused card for handoff',
+ 'factory status [--json]                     Show linked profile details',
+ 'factory afk [--online]                      Resume a linked controller',
+ 'factory afk 07 [--doctor]                   Start or continue a native queue with optional recovery',
+ 'factory gate                                Run profile checks only',
+ 'factory init [-- node --test]               Register project checks',
+ 'factory perfis                              Read about adapters and recovery',
+ 'factory doctor [ID] [--json]                Inspect Git, reservations and caches without changes',
+ 'factory doctor [ID] --fix                   Save known caches outside the worktree',
+ 'factory doctor [ID] --restore UUID          Restore a backup without overwriting files',
+ 'factory doctor --env                        Show tool versions and detected guides',
+ 'factory workspace [--painel]                Map dependencies between clones',
+ 'factory testar-codex                        Run two real read-only turns',
+ 'factory planejar 07 ./spec.md               Plan cards with Codex',
+ 'factory importar 07 ./spec.md ./plano.json  Import an existing local plan',
+ 'factory conferir 07                         Review the plan before execution',
+ 'factory iniciar 07                          Run on local branches only',
+ 'factory iniciar 07 --github owner/repo      Authorize PRs and sprint integration',
+ '                                            Add --auto-medio to include medium-risk merges',
+ 'factory painel [07]                         Monitor a profile or sprint until Ctrl+C',
+ 'factory pausar 07                           Request a safe stop',
+ 'factory retomar 07                          Resume the previously authorized mode',
+ 'factory status 07                           Inspect the queue and release candidate',
+ 'factory placar 07                           Show metrics',
+ '',
+ 'Use a trusted project. The plan can run local commands. GitHub requires explicit authorization.',
+ 'Use --sem-painel to disable the dashboard, --sem-abrir to show its address only.',
+].join('\n')
 const uso=[
  'AI Soft Factory   /   0.4.1   /   Codex + Git',
  'fabrica laboratorio [--bloqueio]          Loja temporária, sem Codex ou rede externa',
@@ -87,7 +131,7 @@ async function testar(c){
 }
 async function principal(){
   ok(Number(process.versions.node.split('.')[0])>=24,'Use Node.js 24 ou superior.')
-  if(!modo||['ajuda','--help','-h'].includes(modo)){console.log(uso.replaceAll('fabrica ','fabrica-lab '));return}
+  if(!modo||['ajuda','--help','-h'].includes(modo)){console.log(appearance.language==='en'?englishHelp:uso.replaceAll('fabrica ','fabrica-lab '));return}
   if(modo==='--version'){console.log('0.4.1');return}
   if(modo==='workspace'){
     ok(!id||id==='--painel','Use factory workspace [--painel].')
@@ -108,7 +152,7 @@ async function principal(){
   }
   if(modo==='skills'){
     ok(!id,'Use fabrica-lab skills na raiz do clone.')
-    return exibirSkills(process.cwd())
+    return exibirSkills(process.cwd(),tr)
   }
   if(modo==='dashboard'&&id==='06'&&fs.existsSync(join(process.cwd(),'.factory','sprint-06','execucao','continuidade-04-22','estado.json'))){
     ok(args.every(x=>['--sem-abrir','--sem-diff','--uma-vez'].includes(x)),'O painel V5 só aceita --sem-abrir, --sem-diff e --uma-vez.')
@@ -159,21 +203,21 @@ async function principal(){
   }
   if(modo==='doctor'){
     ok(!args.length,'Use factory doctor --env sem outras opções.')
-    console.log('Projeto '+c.r+' · Node '+process.version)
+    console.log(tr('Projeto ')+c.r+' · Node '+process.version)
     for(const bin of ['git','codex','gh']){
       try{
         const argv=process.platform==='win32'&&bin==='codex'?[process.env.ComSpec||'cmd.exe','/d','/c','codex --version']:[bin,'--version']
         console.log(run(c.r,argv).split('\n')[0])
-      }catch{console.log(bin+' · indisponível')}
+      }catch{console.log(bin+' · '+tr('indisponível'))}
     }
     const dirs=[join(c.r,'.agents','skills'),join(homedir(),'.agents','skills'),join(process.env.CODEX_HOME||join(homedir(),'.codex'),'skills')]
     for(const nome of ['find-skills','grill-me','write-a-prd','to-prd','handoff','to-spec','to-tickets','implement','tdd','code-review','code-review-and-quality','clean-code','ponytail']){
       const x=dirs.map(d=>join(d,nome,'SKILL.md')).find(f=>fs.existsSync(f))
-      console.log(nome+' · '+(x?'arquivo localizado':'não localizado nos caminhos diretos'))
+      console.log(nome+' · '+tr(x?'arquivo localizado':'não localizado nos caminhos diretos'))
     }
     const {recomendar}=await import('./lib/produto.mjs')
-    for(const x of recomendar(c.r))console.log(x.stack+' · '+x.arquivo+' · busca sugerida no catálogo · '+x.busca)
-    console.log('Presença em disco não confirma carregamento ou permissões.')
+    for(const x of recomendar(c.r))console.log(tr(x.stack)+' · '+x.arquivo+' · '+tr('busca sugerida no catálogo')+' · '+x.busca)
+    console.log(tr('Presença em disco não confirma carregamento ou permissões.'))
     return
   }
   if(modo==='painel'){await painel(c,args.includes('--uma-vez'));return}
@@ -203,7 +247,7 @@ async function principal(){
   }
   if(modo==='pausar'){
     ok(fs.existsSync(c.estado)&&obj(c.estado).status==='RODANDO','Não há uma execução identificada.')
-    salvar(c.pausa,agora());console.log('Pausa solicitada. Aguarde a confirmação do executor.');return
+    salvar(c.pausa,agora());console.log(tr('Pausa solicitada. Aguarde a confirmação do executor.'));return
   }
   ok(['iniciar','retomar','testar-codex','importar','planejar'].includes(modo),'Comando desconhecido. Use fabrica ajuda.')
   ok(!antigo(contexto(c.r,'06')),'Clone com fila V5. Use o laboratório isolado para testar a nova versão.')
@@ -238,7 +282,7 @@ async function principal(){
     ok(!args.length||(modo==='iniciar'&&args[0]==='--github'&&(args.length===2||args.length===3&&args[2]==='--auto-medio')&&args[1].trim()),'Confira o comando de início. A retomada mantém o destino anterior.')
     planos(c)
     let fechar
-    if(afk&&!opt.has('--sem-painel'))try{fechar=await observar(c,!opt.has('--sem-abrir'))}catch{console.warn('Painel indisponível. Consulte o terminal.')}
+    if(afk&&!opt.has('--sem-painel'))try{fechar=await observar(c,!opt.has('--sem-abrir'))}catch{console.warn(tr('Painel indisponível. Consulte o terminal.'))}
     try{return await executar(c,{repo:args[1]||null,autoMedio:args[2]==='--auto-medio',retomar:modo==='retomar',notificar,assistido})}
     finally{fechar?.()}
   })
@@ -246,7 +290,6 @@ async function principal(){
 principal().catch(e=>{
   const msg=texto(e.message,750)
   if(process.argv.includes('--json')) console.log(JSON.stringify({error:msg}))
-  else console.error('Fábrica · '+msg)
+  else console.error(tr('Fábrica')+' · '+tr(msg))
   process.exitCode=1
 })
-

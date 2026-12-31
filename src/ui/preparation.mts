@@ -33,7 +33,7 @@ const guidance: Record<Preparation['step'], Action> = {
     index: 3,
     title: 'Confirmação suspensa',
     detail:
-      'Pausa manual preservada. Quando ela terminar, use D no menu e depois N para rever o plano. A decisão anterior não será repetida.',
+      'Pausa manual preservada. Se o terminal ainda aguarda uma resposta, Enter volta ao menu. Quando a pausa terminar, use D e depois N para conferir o projeto.',
   },
   manual: {
     index: 3,

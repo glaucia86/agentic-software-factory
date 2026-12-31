@@ -9,8 +9,8 @@ const core =
   inventario-skills jornada laboratorio observacao painel paralelo pedidos perfil-io perfis prevoo privacy
   produto project-context task-readiness provas regressao revisao-nativa revisores telemetria troca workspace`)
 const cli =
-  names(`abertura alvo anexo assistente assistido cli decisao entrada erros estrategia estrutura incidente index
-  memoria painel politica recuperacao regras reserva revisao sala session setup splash terminal terminal-view vigia visual`)
+  names(`abertura afk-art afk-view alvo anexo appearance assistente assistido cli companion decisao entrada erros estrategia estrutura guide-view incidente index
+  memoria painel politica recuperacao regras reserva revisao sala session setup splash terminal terminal-view themes locale vigia visual`)
 const allowed = [
   'fabrica.mjs',
   'ui/painel.html',
@@ -35,13 +35,34 @@ export const alvoV5=stop,travaV5=stop,pausaV5=stop,localizarV5=stop,verificarPro
   compararTentativaV5=stop,conferirFonteV5=stop,comLeituraExclusiva=stop,confirmarStatusPausaV5=stop,consultarDecisao=stop,
   codexView=stop,vincularV5=stop,painelAntigo=stop,contextoMonitorV5=stop,dadosMonitorV5=stop
 `
-const readme = `Agentic Software Factory | Prévia privada para testes locais
+const readme = `Agentic Software Factory | Private local preview
+
+Extract into a new folder. Requires Git and Node.js 24 or newer. Run Verificar Windows.cmd on Windows
+for an isolated check. This is a private preview, not a signed release. Do not redistribute.
+Run node factory.mjs to choose a shell. On Windows you can open Agentic Software Factory.cmd.
+To use an existing shell run bash ./factory.sh in Bash or .\\factory.ps1 in PowerShell.
+Append --demo for an offline demo. No login is required. Use a new, trusted test clone with sample data.
+O opens settings. 5 toggles two-line mode, 6 changes colors, 7 emphasis, 8 shell and 9 language.
+S saves and Enter cancels. Fonts and font sizes are controlled by the terminal application.
+N opens guided setup. C copies a specification. G authorizes planning with your Codex account.
+A authorizes local writes and tests. Codex can send project data to your provider. Project code runs
+with your account permissions. Keep the dashboard link and project data private. Do not use live sprints.
+
+Português (Brasil)
+
+Agentic Software Factory | Prévia privada para testes locais
 
 Extraia em uma pasta nova, fora dos projetos e da instalação anterior. Requer Node.js 24+ e Git.
 Comece por Verificar Windows.cmd. Ele usa um projeto temporário, sem instalar, chamar o Codex ou abrir o seu projeto.
 Abra Agentic Software Factory.cmd e selecione um clone de teste confiável com commit inicial.
 Você também pode arrastar a pasta desse clone para o arquivo .cmd. Isso abre o menu do projeto.
 N abre o preparo guiado. C anexa a especificação. G autoriza o planejamento com o seu Codex.
+Durante o preparo, use 1 a 4 para consultar resumo, provas, skills e eventos. ? mostra ajuda.
+E consulta a aba sugerida pelo Fábio sem autorizar uma ação. Use 1 para voltar ao resumo.
+O abre os ajustes. 5 alterna a faixa de duas linhas, 6 o tema, 7 o destaque, 8 o shell e 9 o idioma.
+S salva os ajustes. Enter cancela. A fonte e seu tamanho são gerenciados pelo terminal.
+Abra com node factory.mjs, bash ./factory.sh ou .\\factory.ps1 no PowerShell. --demo usa dados fictícios.
+Use as setas para mudar de aba e de página. FACTORY_VIEW=log mantém a saída em texto corrido.
 A permite escrita local e execução de testes. Enter retorna ao menu interativo. S e S encerram.
 Não selecione uma sprint em andamento. O adaptador legado e o atualizador privado estão desativados.
 Em um terminal na pasta extraída, node motor/fabrica.mjs demo usa dados fictícios sem login.
@@ -56,7 +77,7 @@ const command = [
   'setlocal DisableDelayedExpansion',
   'title Agentic Software Factory',
   'chcp 65001 >nul',
-  'node.exe "%~dp0motor\\fabrica.mjs" assistente "%~1"',
+  'node.exe "%~dp0factory.mjs" "%~1"',
   'set "rc=%errorlevel%"',
   'if not "%rc%"=="0" pause',
   'exit /b %rc%',
@@ -102,6 +123,7 @@ export function buildPreview(root: string): Uint8Array {
   const version = JSON.parse(load('motor/package.json').toString('utf8')).version
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Versão inválida.')
   bundle['motor/package.json'] = strToU8(JSON.stringify({ private: true, type: 'module', version }))
+  for (const name of ['factory.mjs', 'factory.sh', 'factory.ps1']) bundle[name] = load(name)
   bundle['LEIA-ME.txt'] = strToU8(readme)
   bundle['Agentic Software Factory.cmd'] = strToU8(command)
   bundle['Verificar Windows.cmd'] = strToU8(check)

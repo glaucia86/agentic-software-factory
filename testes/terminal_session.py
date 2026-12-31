@@ -22,7 +22,7 @@ else:
 
 def isolated_env(folder):
     home = str(Path(folder).resolve())
-    env = dict(PATH=os.environ["PATH"], HOME=home, TERM="xterm", NO_COLOR="1",
+    env = dict(PATH=os.environ["PATH"], HOME=home, TERM="xterm", FACTORY_LANG="pt-BR", NO_COLOR="1",
                LC_ALL="C.UTF-8", FACTORY_MOTION="0", FACTORY_SOUND="0", FACTORY_BROWSER="0")
     if WINDOWS:
         for key in ("SystemRoot", "COMSPEC", "PATHEXT", "WINDIR"):
@@ -112,7 +112,21 @@ def guided(root, env):
         assert "PRIVATE_FIXTURE" not in screen and "127.0.0.1" not in screen
         assert "Python" in screen and "RAG" in screen
         assert "Painel em segundo plano" in screen
+        assert "Gerar o plano com o Codex?" in screen
+        assert "CI a confirmar" in screen and "Sem publicação no GitHub" in screen
+        assert "Hora      ID" not in screen
+        for key, detail in [("E", "isolamento"), ("E", "CI a confirmar"),
+                            ("2", "isolamento"), ("3", "to-tickets"), ("4", "PRIVACIDADE"),
+                            ("1", "CI a confirmar")]:
+            tty.send(key)
+            inspected = tty.until("Enter volta > ")
+            assert detail in inspected, inspected
+            assert "PRIVATE_FIXTURE" not in inspected and "127.0.0.1" not in inspected
         tty.send("?")
+        assert "AJUDA" in tty.until("Enter volta > ")
+        tty.send("O")
+        assert "OPÇÕES VISUAIS" in tty.until("Enter cancela > ")
+        tty.send("\r")
         assert "AJUDA" in tty.until("Enter volta > ")
         tty.send("\r")
         tty.until("Escolha > ")

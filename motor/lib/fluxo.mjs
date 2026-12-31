@@ -1,6 +1,8 @@
 import {displayValue,checkTextFields,assertSafeDocument} from './privacy.mjs'
 import {regressao} from './regressao.mjs'
-import {tela} from './doctor/visual.mjs'
+import {tela,appearance} from './doctor/visual.mjs'
+import {translate,describe} from './doctor/locale.mjs'
+import {createAfkView} from './doctor/afk-view.mjs'
 import {pedirRegressao,reproduzir,antecipar} from './antecipar.mjs'
 import {RECIBO} from './doctor/revisao.mjs'
 import {planoLeitura,conferirLeitura} from './revisao-nativa.mjs'
@@ -36,6 +38,10 @@ export function motivoAtual(f){
   if(f.status==='AGUARDA_ACEITE')return 'Revisar a candidata '+f.ponta+' e decidir o aceite fora do executor.'
   if(['BLOQUEADA','PAUSADA'].includes(f.status))return orientacao(f)
   return f.atual?.passagem||'Reconciliar a etapa '+(f.atual?.etapa||'de seleção')+' antes de avançar.'
+}
+function nextActionLabel(f){
+  if(appearance.language==='en'&&f.status==='AGUARDA_ACEITE')return 'Review candidate '+f.ponta+' and decide on acceptance outside the executor.'
+  return describe(appearance.language,motivoAtual(f))
 }
 function salvarEstado(c,f){
   f.versao++;f.atualizado=agora()
@@ -78,7 +84,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     fila:tarefas.map(t=>({id:t.id,estado:'PENDENTE'})),sessoes:0,turnos:0,intervencoes:0,atual:null}
   ok(f.raiz===c.r&&f.id===c.id&&f.simulacao===simulacao&&f.spec===spec&&f.plano===plano,'Projeto ou escopo mudou desde a primeira partida. Preserve o trabalho e compare os planos.')
   ok(f.destino===(f.repo?c.destino:'factory-local/'+c.id)&&(!repo||f.repo===repo),'O destino diverge da autorização inicial.')
-  if(f.status==='AGUARDA_ACEITE'){console.log(motivoAtual(f));return}
+  if(f.status==='AGUARDA_ACEITE'){createAfkView().finish(f);console.log(nextActionLabel(f));return}
   ok(f.status!=='BLOQUEADA','Bloqueio real · '+f.diagnostico)
   ok(!retomar||f.status!=='RODANDO','Fim anterior incerto. Inspecione a execução interrompida e a trava antes de reconciliar.')
   if(retomar)for(const s of [f.atual,f.previa])if(s?.inventario){
@@ -108,22 +114,31 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     if(evento==='alteracao'&&Date.now()-(ultimoDiff.get(x.t)||0)>5000){
       ultimoDiff.set(x.t,Date.now())
       const reserva=[f.atual,f.previa].find(s=>s?.id===x.t)
+      if(reserva)fabio.clear()
       if(reserva&&process.stdout.isTTY)console.log(tela.linha({...x,fase:'DIFF',info:d.arquivos+(d.arquivos===1?' arquivo':' arquivos')+' · +'+d.adicoes+' −'+d.remocoes}))
       if(reserva)try{mostrarDiff(c,tarefas.find(t=>t.id===x.t),reserva,8)}catch{}
+      if(reserva)fabio.show(f,x)
     }
     const rotulos={releitura:'Nova leitura da passagem',estacao:'',checkpoint:'Contexto salvo',preparar_handoff:'Preparando passagem',corte:'Troca de sessão',pausa:'Pausa',entrega:'Entrega',bloqueio:'Bloqueio',reaplicar:'Nova base',evidencia:'Verificação',revisoes:'Revisão'}
     if(process.stdout.isTTY&&['remoto','metodo'].includes(evento)){
+      fabio.clear()
       console.log(tela.linha({...x,fase:evento==='remoto'?'ENTREGA':'MÉTODO'}))
+      fabio.show(f,x)
     }
+    if(evento==='inicio'||(evento==='fim'&&x.resultado==='HANDOFF'))fabio.show(f,x)
     if(Object.hasOwn(rotulos,evento)){
       const hora=new Date(x.em).toLocaleTimeString('pt-BR',{hour12:false})
-      const titulo=evento==='estacao'&&d.info?.startsWith('ISOLAR')?tarefas.find(t=>t.id===x.t)?.titulo:''
+      const original=evento==='estacao'&&d.info?.startsWith('ISOLAR')?tarefas.find(t=>t.id===x.t)?.titulo:''
+      const titulo=f.simulacao&&appearance.language==='en'?(original==='Somar duas unidades'?'Add two units':original==='Zerar ao retirar a última unidade'?'Reset the total when the last unit is removed':original):original
       if(process.stdout.isTTY){
         const [fase,...detalhes]=evento==='estacao'?String(d.info).split(' · '):[rotulos[evento].toUpperCase(),d.info||d.resultado]
-        const pct=Number.isFinite(d.pct)?d.pct.toFixed(1).replace('.',',')+'%':''
-        return console.log(tela.linha({...x,fase,info:[titulo,...detalhes,pct].filter(Boolean).join(' · ')}))
+        const pct=Number.isFinite(d.pct)?d.pct.toFixed(1).replace('.',appearance.language==='en'?'.':',')+'%':''
+        fabio.clear()
+        console.log(tela.linha({...x,fase,info:[titulo,...detalhes,pct].filter(Boolean).join(' · ')}))
+        fabio.show(f,x)
+        return
       }
-      const resumo=[rotulos[evento],titulo,d.info||d.resultado,d.pct?d.pct.toFixed(1)+'%':''].filter(Boolean).join('  ·  ')
+      const resumo=[translate(appearance.language,rotulos[evento]),titulo,describe(appearance.language,d.info||d.resultado||''),d.pct?d.pct.toFixed(1)+'%':''].filter(Boolean).join('  ·  ')
       console.log(hora+'  '+x.t+'  '+texto(resumo,165))
     }
   }
@@ -153,6 +168,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     ok(ctx.id!==recusada,'O servidor reutilizou a sessão que falhou na leitura.')
     try{
       await lerTroca(c,s,papel,ctx,async(leitor,prompt,schema)=>{
+        fabio.show(f,{t:s.id,papel:'passagem'})
         const catalogo=servico(s).listarSkills?await servico(s).listarSkills(s.w).catch(()=>[]):[]
         return executarTurno(leitor,s,'passagem',prompt,schema,escolher(catalogo,'HANDOFF'))
       },gravar)
@@ -240,7 +256,11 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
         ok(['APROVADO','REPROVADO','BLOQUEADA'].includes(saida.resultado)&&Array.isArray(saida.bloqueios),'Parecer incompleto.')
         s.revisoes[papel]={skills:skills[papel].map(v=>v.name),thread:ctx.id,modelo:ctx.modelo,resultado:saida.resultado,nota:saida.nota,base:s.base,sha:s.sha,resumo:texto(saida.resumo),bloqueios:saida.bloqueios.map(x=>texto([x.severidade,x.arquivo,x.linha,x.reproducao,x.correcao].join(' · '),550))}
         gravar()
-        if(process.stdout.isTTY)console.log(tela.linha({t:s.id,papel,fase:saida.resultado,info:Object.keys(s.revisoes).length+'/'+Object.keys(papeis).length+' · '+s.revisoes[papel].resumo}))
+        if(process.stdout.isTTY){
+          fabio.clear()
+          console.log(tela.linha({t:s.id,papel,fase:saida.resultado,info:Object.keys(s.revisoes).length+'/'+Object.keys(papeis).length+' · '+s.revisoes[papel].resumo}))
+          fabio.show(f,{t:s.id})
+        }
       }
       const falhas=respostas.flatMap((r,i)=>r.status==='rejected'?[{motivo:r.reason,papel:pendentes[i]}]:[])
       if(falhas.length){
@@ -285,7 +305,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     const adiantada=s===f.previa
     ok(w===caminhoWT(c,t)+(adiantada?'-previa':'')&&s.branch===(adiantada?'factory-preview/':'feat/s')+c.id+'-'+t.id.toLowerCase()&&s.base===f.ponta,'Reserva de trabalho divergente.')
     const row=f.fila.find(r=>r.id===t.id)
-    function tem(p){s.provas.push(p);gravar()}
+    function tem(p){s.provas.push(p);gravar();fabio.show(f,{t:s.id})}
     if(s.etapa==='ISOLAR'){
       ok(baseInterna()===s.base,'Base alterada antes da reserva.')
       abrir(s)
@@ -327,6 +347,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
           antecipar(c,t,s,conferir)
         }
         commit(w,s,t)
+        fabio.clear()
         try{mostrarDiff(c,t,s,12)}catch{console.log(s.id+' · Diff momentaneamente indisponível.')}
         s.reaproveitar=false
         s.provas=[{...s.red,sha:s.sha,base:s.base,teste:s.digestTeste}];s.revisoes={}
@@ -395,6 +416,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     conferirLeitura(f.atual,f.recuperacao)
     for(const papel of f.recuperacao.papeis)f.atual.transferencias[papel].especial=true
   }
+  const fabio=createAfkView()
   process.on('SIGINT',parar);process.on('SIGTERM',parar)
   try{
     if(retomar){
@@ -404,6 +426,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     }
     delete f.recuperacao
     f.status='RODANDO';f.diagnostico='';f.cartaoParado=null;gravar()
+    fabio.show(f)
     srv=fabrica?fabrica(log,parado):new Codex(c.r,log,parado)
     const ua=await srv.conectar();log('Codex','conexao',{info:texto(ua,95)})
     if(f.repo){
@@ -491,7 +514,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     salvar(join(c.e,'CANDIDATA.md'),['# Candidata · '+c.id,'',f.destino+' · '+f.ponta,'',...f.fila.map(r=>'- '+r.id+' · '+r.estado+' · '+r.integrada+(r.pr?' · PR #'+r.pr:'')),'',
       ...(p.validacoesFinais??[]).map(v=>'- [ ] Pendente no ambiente integrado · '+texto(v,500)),
       'Aguardando aceite humano sobre esta versão. Registre o ambiente, os testes reais, as pendências e a decisão. Um aceite não autoriza release ou publicação.',''].join('\n'))
-    gravar();console.log(motivoAtual(f))
+    gravar();fabio.finish(f);console.log(nextActionLabel(f))
   }catch(e){
     f.status=e.bloqueio?'BLOQUEADA':'PAUSADA'
     if(!parado()&&!e.bloqueio&&e.recuperacao&&!e.preservar)f.recuperacao=e.recuperacao
@@ -504,11 +527,13 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     for(const s of [f.atual,f.previa])if(s&&fs.existsSync(s.w))try{s.inventario=inventario(s.w)}catch{}
     gravar()
     salvar(join(c.e,'PAUSA-'+f.versao+'.json'),{status:f.status,em:f.atualizado,id:afetado?.id,etapa:afetado?.etapa,rodada:afetado?.rodada,motivo:f.diagnostico,proxima:motivoAtual(f)})
+    fabio.finish(f,{humanReview:e.humanReview===true})
     try{criarPassagem(c,f)}catch(err){console.warn('Passagem curta preservada · '+texto(err.message))}
-    console.error('Próxima ação  ·  '+orientacao(f))
+    console.error(translate(appearance.language,'Próxima ação')+'  ·  '+describe(appearance.language,orientacao(f)))
     if(notificar)try{await notificar(f)}catch{console.warn('Aviso externo não confirmado. Confira o painel local.')}
     log('fábrica',e.bloqueio?'bloqueio':'pausa',{t:f.cartaoParado,info:f.diagnostico});throw e
   }finally{
+    fabio.close()
     process.off('SIGINT',parar);process.off('SIGTERM',parar)
     const resultados=await Promise.allSettled([aux,srv].filter(Boolean).map(x=>x.fechar()))
     const erros=resultados.filter(x=>x.status==='rejected')
@@ -516,4 +541,3 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
   }
   return f
 }
-

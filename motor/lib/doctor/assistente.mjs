@@ -1,10 +1,14 @@
 import {getLauncher} from './installation.mjs'
 import {childEnvironment} from '../privacy.mjs'
 import {guideSetup} from './setup.mjs'
+import {createGuide} from './guide-view.mjs'
+import {configure} from './appearance.mjs'
 import {inspectProject,preparationReport} from '../project-context.mjs'
 import {inventarioSkills} from '../inventario-skills.mjs'
 import {recomendar} from '../produto.mjs'
-import {tela} from './visual.mjs'
+import {tela,appearance} from './visual.mjs'
+import {translate} from './locale.mjs'
+const tr=s=>translate(appearance.language,s)
 import {resumoHistorico} from './memoria.mjs'
 import {mostrarEstrutura,semBase,iniciarSemBase} from './estrutura.mjs'
 // A janela do Doctor é independente do servidor de leitura do painel.
@@ -30,13 +34,13 @@ async function projeto(){
     const cmd=`Add-Type -AssemblyName System.Windows.Forms
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
     $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dlg.Description = 'Escolha somente a raiz do projeto ou a pasta de coordenacao. A Factory ja esta carregada.'
+    $dlg.Description = '${appearance.language==='en'?'Choose the project root or workspace folder. Factory is already running.':'Escolha somente a raiz do projeto ou a pasta de coordenacao. A Factory ja esta carregada.'}'
     $dlg.ShowNewFolderButton = $false
     if ($dlg.ShowDialog() -eq 'OK') { [Console]::Write($dlg.SelectedPath) }`
     const r=spawnSync(ps,['-NoProfile','-STA','-Command',cmd],{env:childEnvironment('display'),encoding:'utf8',windowsHide:true})
     if(r.status===0)return r.stdout.trim()
   }
-  return perguntar('Caminho da pasta principal do projeto > ')
+  return perguntar(tr('Caminho da pasta principal do projeto > '))
 }
 async function selecionarProjeto(pasta){
   let valor=pasta||await projeto()
@@ -47,23 +51,24 @@ async function selecionarProjeto(pasta){
       const tem=(...nomes)=>nomes.every(n=>exists(join(p,n)))
       if(!tem('motor/package.json','motor/fabrica.mjs')&&!tem('motor/arquivos.json','motor/fabrica.mjs')&&!tem('arquivos.json','fabrica.mjs')&&!tem('package.json','fabrica.mjs')&&
         !tem('iniciar.cjs','ativa.json')&&!tem('reparo.mjs','dados')&&!tem('app/ativa.json','app/iniciar.cjs'))return p
-      console.warn('Esta é a pasta da Factory. Selecione a raiz do seu projeto. Nenhum arquivo foi criado.')
-    }catch{console.warn('Não foi possível abrir essa pasta. Escolha novamente ou cancele.')}
+      console.warn(tr('Esta é a pasta da Factory. Selecione a raiz do seu projeto. Nenhum arquivo foi criado.'))
+    }catch{console.warn(tr('Não foi possível abrir essa pasta. Escolha novamente ou cancele.'))}
     valor=await projeto()
   }
 }
 export async function assistente(pasta){
-  if(!await abertura())return
+  if(appearance.intro&&!await abertura({companion:appearance.companion,motion:appearance.motion,language:appearance.language}))return
   console.log(tela.titulo())
   const inicial=await getLauncher()
   const interactive=!!(process.stdout.isTTY&&process.stdin.isTTY)
+  const ask=prompt=>opcao(prompt?tr(prompt):undefined)
   const display=message=>console.log(tela.corpo(message))
   let current=await selecionarProjeto(pasta)
   const {detectar,abrirWorkspace}=await import('../workspace.mjs')
   for(;;){
     if(!current){
       if(!interactive)return
-      const next=await projectLobby(opcao,display,'Escolha um projeto com B. Nenhum projeto aberto.')
+      const next=await projectLobby(ask,display,'Escolha um projeto com B. Nenhum projeto aberto.')
       if(next==='exit')return
       current=await selecionarProjeto()
       continue
@@ -72,8 +77,8 @@ export async function assistente(pasta){
     console.log(tela.projeto(process.cwd()))
     let next
     const lobby=async(message,prepare)=>{
-      if(interactive)return projectLobby(opcao,display,message,prepare)
-      console.log(message+' Enter sai.')
+      if(interactive)return projectLobby(ask,display,message,prepare)
+      console.log(tr(message)+tr(' Enter sai.'))
       if(await opcao()==='A')await prepare?.()
       return 'exit'
     }
@@ -98,20 +103,20 @@ export async function assistente(pasta){
             })
         }else{
           const session=interactive?salaDoProjeto():undefined
-          try{next=await menuProjeto(!!inicial,session,inicial)}
+          try{next=await menuProjeto(!!inicial,session,inicial,appearance)}
           finally{await session?.fechar()}
         }
       }
     }catch(error){
       if(!interactive)throw error
       console.warn(tela.evento('ATENÇÃO',texto(error.message,350)))
-      next=await projectLobby(opcao,display,'Não foi possível concluir a operação. Confira o estado com D.')
+      next=await projectLobby(ask,display,'Não foi possível concluir a operação. Confira o estado com D.')
     }
     if(!interactive||!next||next==='exit')return
     if(next==='choose')current=(await selecionarProjeto())||current
   }
 }
-async function menuProjeto(instalado,sala,inicial){
+async function menuProjeto(instalado,sala,inicial,appearance){
   let id,som=process.env.FACTORY_SOUND!=='0'
   for(;;){
     if(sala)process.exitCode=0
@@ -126,10 +131,10 @@ async function menuProjeto(instalado,sala,inicial){
     const automatica=process.stdin.isTTY&&process.stdout.isTTY&&r.codigo==='PRODUTO_V5'
     if(automatica)mostrarPassagem()
     if(r.codigo==='ESCOLHER_SPRINT'){
-      id=await perguntar(sala?'ID da sprint ou Enter para voltar > ':'ID da sprint ou Enter para sair > ')
+      id=await perguntar(tr(sala?'ID da sprint ou Enter para voltar > ':'ID da sprint ou Enter para sair > '))
       if(!id){
         if(!sala)return
-        return projectLobby(opcao,message=>console.log(tela.corpo(message)),'Há mais de uma sprint. Use D para escolher outra.')
+        return projectLobby(prompt=>opcao(prompt?tr(prompt):undefined),message=>console.log(tela.corpo(message)),'Há mais de uma sprint. Use D para escolher outra.')
       }
       continue
     }
@@ -145,11 +150,12 @@ async function menuProjeto(instalado,sala,inicial){
     const escolha=await opcao()
     if(!escolha||escolha==='S'){
       if(!sala)return
-      if(escolha==='S'&&await confirmExit(opcao))return 'exit'
+      if(escolha==='S'&&await confirmExit(prompt=>opcao(tr(prompt))))return 'exit'
       continue
     }
     if(escolha==='B'&&sala)return 'choose'
-    if(escolha==='L'&&sala?.url){console.log('Link privado do painel local\n'+sala.url);continue}
+    if(escolha==='O'&&sala){await configure(appearance,opcao);continue}
+    if(escolha==='L'&&sala?.url){console.log(tr('Link privado do painel')+'\n'+sala.url);continue}
     if(escolha==='C'&&anexo){
       try{
         const caminho=await escolherSpec()
@@ -166,13 +172,16 @@ async function menuProjeto(instalado,sala,inicial){
       process.on('SIGINT',cancel)
       try{
         const panel=await sala.abrir({id:'01',fonte:'nativa',web:true,som,auto:true})
-        const header=tela.cabecalhoEventos()
-        if(header)console.log(header)
         const notify=panel.atualizar
+        const guide=createGuide(process.cwd(),notify,opcao,appearance)
+        if(!guide){
+          const header=tela.cabecalhoEventos()
+          if(header)console.log(header)
+        }
         let inventory=[]
         try{inventory=inventarioSkills(process.cwd())}catch{/* A partial inventory cannot grant a capability. */}
         await guideSetup({
-          ask:prompt=>opcao(tela.decisao(prompt)),notify,
+          ask:prompt=>opcao(tela.decisao(prompt)),notify,...guide,
           inspect:spec=>preparationReport(inspectProject(process.cwd(),recomendar(process.cwd()),spec),inventory),
           attach:async()=>{
             const path=await escolherSpec()
@@ -198,8 +207,8 @@ async function menuProjeto(instalado,sala,inicial){
         const panel=await sala?.abrir({id:novo.id,fonte:'nativa',web:true,som,auto:true})
         const notify=panel?.atualizar??((stage,message)=>console.log(tela.evento(stage,message)))
         const p=await produzir(novo,notify,{soPlano:true,cancelado:()=>parar})
-        for(const t of p.tarefas)console.log(tela.corpo([t.id,t.titulo,t.depende.length?'após '+t.depende.join(', '):'sem dependências'].join(' · ')))
-        console.log(tela.corpo('Cartões em .factory/sprint-'+novo.id+'/tickets/. Implementação ainda não iniciada.'))
+        for(const t of p.tarefas)console.log(tela.corpo([t.id,t.titulo,t.depende.length?tr('após ')+t.depende.join(', '):tr('sem dependências')].join(' · ')))
+        console.log(tela.corpo(tr('Cartões em ')+'.factory/sprint-'+novo.id+'/tickets/. '+tr('Implementação ainda não iniciada.')))
       }catch(e){console.warn(tela.corpo(texto(e.message)))}
       finally{process.off('SIGINT',cancelar)}
       if(parar&&!sala)return
@@ -212,13 +221,13 @@ async function menuProjeto(instalado,sala,inicial){
     if(escolha==='I'){
       try{
         const lista=resumoHistorico()
-        if(!lista.length)console.log('Nenhuma tentativa registrada neste clone.')
+        if(!lista.length)console.log(tr('Nenhuma tentativa registrada neste clone.'))
         for(const v of lista)console.log(texto([v.inicio,v.tarefa,v.causas.join(' + ')+(v.incidente?' · '+v.incidente:''),v.tentativa+'/'+v.limite,v.resultado].join(' · ')))
-      }catch(e){console.warn(texto(e.message))}
+      }catch(e){console.warn(tr(texto(e.message)))}
       continue
     }
     if(escolha==='F'){
-      try{mostrarEstrutura(process.cwd())}catch(e){console.warn(texto(e.message))}
+      try{mostrarEstrutura(process.cwd())}catch(e){console.warn(tr(texto(e.message)))}
       continue
     }
     if(escolha==='H'&&temPasso){
@@ -245,7 +254,7 @@ async function menuProjeto(instalado,sala,inicial){
         const {consultarDecisao}=await import('../../compat/confirmar-v5.mjs')
         const delegar=await consultarDecisao()
         if(delegar)await afkAssistido(som?[]:['--sem-som'],{...r,tipo:'v5',sprint:LEGADO},undefined,delegar,sala?.abrir)
-      }catch(e){console.warn('Decisão indisponível · '+texto(e.message,400))}
+      }catch(e){console.warn(tr('Decisão indisponível')+' · '+texto(e.message,400))}
       continue
     }
     if(escolha==='A'){
@@ -277,6 +286,6 @@ async function menuProjeto(instalado,sala,inicial){
       ok(inv.status===0,'Consulta encerrada.')
       return
     }
-    console.log('Use uma das opções exibidas.')
+    console.log(tr('Use uma das opções exibidas.'))
   }
 }

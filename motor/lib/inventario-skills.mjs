@@ -47,10 +47,10 @@ export function inventarioSkills(raiz,home=homedir(),codexHome=process.env.CODEX
  })
  return tabela
 }
-export function exibirSkills(raiz){
- console.log('Inventário de arquivos · '+pedidos.join(', '))
+export function exibirSkills(raiz,tr=s=>s){
+ console.log(tr('Inventário de arquivos')+' · '+pedidos.join(', '))
  const lista=inventarioSkills(raiz)
- for(const {local,nomes,parcial} of lista)console.log(local+'  ·  '+(nomes.join(', ')||'sem correspondência')+(parcial?'  · leitura parcial':''))
- console.log('O escopo Usuário é compartilhado neste ambiente. As linhas dos worktrees mostram apenas arquivos próprios.')
- console.log('Não foram seguidos links de pastas. Um arquivo localizado não comprova habilitação. Confirme o catálogo no Codex antes da próxima fila.')
+ for(const {local,nomes,parcial} of lista)console.log(tr(local)+'  ·  '+(nomes.map(n=>n.replace(' (repetida)',tr(' (repetida)'))).join(', ')||tr('sem correspondência'))+(parcial?'  · '+tr('leitura parcial'):''))
+ console.log(tr('O escopo Usuário é compartilhado neste ambiente. As linhas dos worktrees mostram apenas arquivos próprios.'))
+ console.log(tr('Não foram seguidos links de pastas. Um arquivo localizado não comprova habilitação. Confirme o catálogo no Codex antes da próxima fila.'))
 }

@@ -1,5 +1,7 @@
 # Data handling in the private preview
 
+**English** · [Português do Brasil](SECURITY.pt-BR.md)
+
 This is a personal development build. Use disposable clones you trust and synthetic inputs. Keep the private repository and its history private. Do not use the source archive as a portable distribution.
 
 ## Where data goes

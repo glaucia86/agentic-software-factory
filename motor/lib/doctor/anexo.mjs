@@ -7,6 +7,8 @@ import {local,exists,read,newFile,git} from '../perfil-io.mjs'
 import {contextoDoctor} from './alvo.mjs'
 import {criarRaiz} from './estrutura.mjs'
 import {entrada} from './entrada.mjs'
+import {appearance} from './visual.mjs'
+import {translate} from './locale.mjs'
 import {perguntar} from './terminal.mjs'
 
 // A seleção só copia o Markdown. Não delega nem consome uma sessão do Codex.
@@ -15,7 +17,7 @@ export async function escolherSpec(){
     const script=`Add-Type -AssemblyName System.Windows.Forms
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
     $dlg = New-Object System.Windows.Forms.OpenFileDialog
-    $dlg.Title = 'Escolha a especificacao tecnica'
+    $dlg.Title = '${appearance.language==='en'?'Choose a technical specification':'Escolha a especificacao tecnica'}'
     $dlg.Filter = 'Markdown (*.md)|*.md'
     $dlg.RestoreDirectory = $true
     if ($dlg.ShowDialog() -eq 'OK') { [Console]::Write($dlg.FileName) }`
@@ -23,7 +25,7 @@ export async function escolherSpec(){
     const r=spawnSync(ps,['-NoProfile','-STA','-Command',script],{env:childEnvironment('display'),encoding:'utf8',windowsHide:true})
     if(r.status===0)return r.stdout.trim()
   }
-  return perguntar('Arquivo Markdown da SPEC (Enter cancela) > ')
+  return perguntar(translate(appearance.language,'Arquivo Markdown da SPEC (Enter cancela) > '))
 }
 export function podeAnexar(r,cwd=process.cwd(),marcas){
   if(r?.tipo!=='git'||r.status!=='LIMPO'||!r.checkpoint||r.recuperacao)return false

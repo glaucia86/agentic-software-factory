@@ -1,3 +1,4 @@
+import {appearance} from './doctor/visual.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import {fileURLToPath} from 'node:url'
@@ -45,7 +46,7 @@ export function simular(log,{negar=false,cortar=false}={}){
 }
 export async function demo(){
   const dir=fs.mkdtempSync(join(os.tmpdir(),'fabrica-demo-'))
-  console.log('Demonstração isolada em '+dir+'\nGit e testes reais. Implementação, telemetria e revisões simuladas. Sem publicação.')
+  console.log(appearance.language==='en'?'Isolated demo in '+dir+'\nReal Git and tests. Implementation, telemetry and reviews are simulated. No publication.':'Demonstração isolada em '+dir+'\nGit e testes reais. Implementação, telemetria e revisões simuladas. Sem publicação.')
   const exemplo=fileURLToPath(new URL('../exemplo/',import.meta.url))
   git(dir,'init','-q','-b','main')
   git(dir,'config','user.name','Fábrica Demo');git(dir,'config','user.email','demo@example.invalid')
@@ -61,7 +62,6 @@ export async function demo(){
     return executar(c,{simulacao:true,fabrica:log=>simular(log,{cortar:true})})
   })
   ok(f.status==='AGUARDA_ACEITE'&&git(dir,'rev-parse','main')===base&&!git(dir,'status','--porcelain'),'Falha na demonstração.')
-  console.log('Demonstração concluída. Consulte '+c.e)
+  console.log((appearance.language==='en'?'Demo complete. See ':'Demonstração concluída. Consulte ')+c.e)
   return {c,f}
 }
-

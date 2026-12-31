@@ -42,4 +42,7 @@ export type SplashOptions = {
   saida?: NodeJS.WriteStream
   env?: NodeJS.ProcessEnv
   duracao?: number
+  companion?: boolean
+  motion?: boolean
+  language?: 'en' | 'pt-BR'
 }

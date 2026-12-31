@@ -1,6 +1,8 @@
 # Atualizações da Factory
 
-[Voltar ao início](../README.md) · [Releases privadas](https://github.com/glaucia86/agentic-software-factory/releases)
+[English](updates.md) · **Português do Brasil**
+
+[Voltar ao início](../README.pt-BR.md) · [Releases privadas](https://github.com/glaucia86/agentic-software-factory/releases)
 
 A **0.4.0** é a instalação inicial. O ZIP do GitHub contém o motor original, uma demonstração offline e o iniciador do canal privado. O hash do manifesto do motor é o mesmo do pacote 0.4.0 distribuído antes do repositório.
 

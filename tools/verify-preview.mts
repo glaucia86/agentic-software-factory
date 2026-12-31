@@ -33,6 +33,7 @@ function verify(temp: string) {
     FACTORY_PROJECT: project,
     FACTORY_MOTION: '0',
     FACTORY_SOUND: '0',
+    FACTORY_LANG: 'pt-BR',
   }
   const options = {
     env,

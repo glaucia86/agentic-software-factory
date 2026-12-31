@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit && tsc -p tools",
     "build:check": "node canal/compilar.mjs --conferir",
     "preview": "npm run build:check && npm run typecheck && node tools/preview.mts",
+    "preview:cli": "npm run build:check && node demo/cli/build.mjs",
     "measure": "node tools/soak.mts",
     "format:check": "prettier --check src tools testes/privacy.test.mjs testes/preview.test.mjs testes/stacks.test.mjs"
   },

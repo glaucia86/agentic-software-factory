@@ -23,9 +23,7 @@ const launcher = 'Agentic Software Factory.cmd'
 
 test('the preview launcher accepts one quoted project directory and preserves the CLI exit status', () => {
   const script = Buffer.from(unzipSync(buildPreview(root))[launcher]).toString('utf8')
-  assert.ok(
-    script.includes('node.exe "%~dp0motor\\fabrica.mjs" assistente "%~1"\r\nset "rc=%errorlevel%"'),
-  )
+  assert.ok(script.includes('node.exe "%~dp0factory.mjs" "%~1"\r\nset "rc=%errorlevel%"'))
   assert.ok(script.endsWith('exit /b %rc%\r\n'))
   assert.doesNotMatch(script, /%\*|\b(?:instalar|github|afk)\b/i)
 })
@@ -73,8 +71,16 @@ test('private preview uses an explicit allowlist and starts without the original
     ...[...updater.matchAll(/const (?:repo|id|dona|owner) = '?([^'\n]+)/g)].map((m) => m[1]),
   ]
   const required = [
+    'factory.sh',
+    'factory.mjs',
+    'factory.ps1',
+    'motor/lib/doctor/themes.mjs',
+    'motor/lib/doctor/locale.mjs',
     'motor/fabrica.mjs',
     'motor/lib/doctor/assistente.mjs',
+    'motor/lib/doctor/guide-view.mjs',
+    'motor/lib/doctor/companion.mjs',
+    'motor/lib/doctor/appearance.mjs',
     'motor/ui/painel.html',
     launcher,
     'Verificar Windows.cmd',

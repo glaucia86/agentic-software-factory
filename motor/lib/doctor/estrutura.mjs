@@ -1,5 +1,7 @@
 // A consulta usa só metadados dos níveis conhecidos. Não carrega scripts do projeto.
 import {mkdirSync, readdirSync, lstatSync,writeFileSync} from 'node:fs'
+import {appearance} from './visual.mjs'
+import {translate} from './locale.mjs'
 import {join,dirname} from 'node:path'
 import {contexto,exclusivo,privado,ok,texto,processo} from '../base.mjs'
 import {local,exists,environment,abs,git,same} from '../perfil-io.mjs'
@@ -44,12 +46,13 @@ export function estrutura(root=process.cwd()){
   return {presente:true,sprints}
 }
 export function mostrarEstrutura(cwd){
+  const tr=s=>translate(appearance.language,s)
   const r=estrutura(cwd)
-  console.log('\n.factory · consulta local · '+(r.presente?'presente':'ausente'))
+  console.log('\n.factory · '+tr('consulta local')+' · '+tr(r.presente?'presente':'ausente'))
   for(const s of r.sprints){
-    console.log(texto(s.id)+' · '+s.tickets+' cartões · '+s.contratos+' contratos · '+s.areas.join(', '))
-    console.log('  Plano '+(s.plano?'presente':'não localizado')+' · validação '+(s.validacao?'presente':'não localizada')+' · passagem '+(s.passagem?'presente':'não localizada'))
-    if(s.arquivosOperacionais)console.log('  Scripts ou cópias em operação · '+s.arquivosOperacionais+' · preservados, sem execução.')
+    console.log(texto(s.id)+' · '+s.tickets+tr(' cartões')+' · '+s.contratos+tr(' contratos')+' · '+s.areas.join(', '))
+    console.log(tr('  Plano ')+tr(s.plano?'presente':'não localizado')+' · '+tr('validação ')+tr(s.validacao?'presente':'não localizada')+' · '+tr('passagem ')+tr(s.passagem?'presente':'não localizada'))
+    if(s.arquivosOperacionais)console.log(tr('  Scripts ou cópias em operação')+' · '+s.arquivosOperacionais+' · '+tr('preservados, sem execução.'))
   }
 }
 

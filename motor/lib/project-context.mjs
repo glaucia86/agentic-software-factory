@@ -215,10 +215,27 @@ export function preparationReport(report, inventory) {
             ? 'RAG · teste as fontes, a ausência de evidência e o isolamento entre usuários.'
             : '',
         report.indicios.includes('MCP') ? 'MCP · teste o contrato, as permissões e a repetição segura.' : '',
-    ]
-        .filter(Boolean)
-        .join(' ');
-    return { context: describeContext(report), guides, checks, ...skillSummary(inventory) };
+    ].filter(Boolean);
+    return {
+        context: describeContext(report),
+        guides,
+        checks: checks.join(' '),
+        ...skillSummary(inventory),
+        detected: {
+            checks,
+            stack: report.stacks.join(', ') || 'A confirmar',
+            signals: report.indicios,
+            ci: report.ci,
+            tests: report.tests,
+            guide: !root
+                ? 'Sem AGENTS.md na raiz'
+                : root.extenso
+                    ? 'AGENTS.md extenso'
+                    : root.links
+                        ? 'AGENTS.md · ' + linkSummary(root)
+                        : 'AGENTS.md',
+        },
+    };
 }
 // Called only after validation of the local plan. Inspect metadata from the
 // checkout down to each file's parent, never the file contents or sibling trees.

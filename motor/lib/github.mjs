@@ -161,7 +161,7 @@ export function github(c,repo,p,autoMedio=false,expectedBinding){
         err.causa=hash(motivo)
         throw err
       }
-      if(situacao==='humana')throw Error('PR #'+s.pr+' aguarda aprovação humana do SHA atual para risco '+s.risco+'.')
+      if(situacao==='humana')throw Object.assign(Error('PR #'+s.pr+' aguarda aprovação humana do SHA atual para risco '+s.risco+'.'),{humanReview:true})
       ok(Date.now()<s.ate,'Aguardando o remoto. Prazo ativo do PR esgotado. Último estado '+situacao+'.')
       gravar('AGUARDAR_'+situacao.toUpperCase())
       await pausa(15000)

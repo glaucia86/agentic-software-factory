@@ -1,57 +1,169 @@
 import type { SplashOptions } from './contracts.mjs'
+import { fabio, mascotFrame, palette, spriteWidth } from './companion.mjs'
 import metadata from '../../package.json' with { type: 'json' }
 
 // Each terminal cell represents two vertically stacked pixels.
 const color = (a: number[], b: number[], u: number) =>
   a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, u))))
-const ice = [151, 226, 255],
-  white = [248, 251, 255]
-function sample(x: number, y: number, t: number) {
-  const corner = Math.hypot(Math.max(0, Math.abs(x - 0.5) - 0.28), Math.max(0, Math.abs(y - 0.5) - 0.28))
-  if (corner > 0.22) return ''
+const yellow = [255, 223, 0],
+  white = [249, 249, 249]
+const clamp = (v: number) => Math.max(0, Math.min(1, v))
+// The terminal and the interactive preview share a single timeline, measured in logo widths.
+export const arrivalDuration = 2900
+export function arrival(t: number) {
+  const walk = clamp(t / 0.29)
+  const enter = clamp((t - 0.47) / 0.3)
+  const door = clamp((t - 0.39) / 0.13) - clamp((t - 0.74) / 0.095)
+  const knock = t >= 0.29 && t < 0.47
+  const tick = knock ? 24 + (Math.floor(((t - 0.29) * 12) / 0.18) % 6) : 3 + (Math.floor(t * 28) % 16)
+  return {
+    tick,
+    door,
+    size: 0.43 - 0.21 * clamp(enter * 1.6),
+    x: -0.62 + 0.5 * walk + 0.77 * enter,
+    foot: 0.805 - 0.034 * enter,
+    visible: t < 0.77,
+    smoke: clamp((t - 0.71) / 0.27),
+    spark: knock && tick === 26,
+  }
+}
+function sample(x: number, y: number, t: number, smoke = t) {
+  const corner = Math.hypot(Math.max(0, Math.abs(x - 0.5) - 0.26), Math.max(0, Math.abs(y - 0.5) - 0.26))
+  if (corner > 0.24) return ''
   const surface = x + 0.58 * y
-  let rgb = color([6, 32, 151], [20, 101, 236], 1 - 1.1 * y + 0.53 * x)
-  if (corner > 0.195) rgb = color(rgb, ice, 0.38)
-  if (x + 0.85 * y < 0.46) rgb = color(rgb, ice, 0.46 - 0.57 * (x + y))
-  const chimney = x > 0.225 && x < 0.316 && y > 0.33 && y < 0.63
-  const pixel = [0, 1, 2].find(
-    (i) => Math.abs(x - 0.33 - i * 0.099) < 0.038 && Math.abs(y - 0.284 + i * 0.069) < 0.038,
-  )
+  let rgb = color([3, 5, 10], [41, 49, 66], 0.96 - x - y)
+  if (corner > 0.207) rgb = color(rgb, [176, 192, 217], 0.28 + Math.abs(x + y - 1) * 0.54)
+  if (x + 0.85 * y < 0.48) rgb = color(rgb, white, 0.9 - 1.95 * (x + y))
+  const chimney = x > 0.28 && x < 0.37 && y > 0.35 && y < 0.55
+  // Lift the three squares from the chimney and settle them on the diagonal.
+  for (let i = 0; i < 3; i++) {
+    const age = clamp((smoke - 0.18 - 0.085 * i) * 4.1)
+    if (!age) continue
+    const u = 1 - (1 - age) ** 3
+    if (
+      Math.abs(x - 0.325 - (0.07 + i * 0.098) * u) < 0.038 &&
+      Math.abs(y - 0.345 + (0.063 + i * 0.071) * u) < 0.038
+    )
+      rgb = color(rgb, white, age * 2)
+  }
   const factory =
-    x >= 0.17 &&
-    x <= 0.83 &&
-    y <= 0.835 &&
-    y >= (x < 0.57 ? 0.594 - (x - 0.17) * 0.575 : 0.54 - (x - 0.57) * 0.68)
-  if (factory || chimney)
-    rgb = color(rgb, factory ? white : ice, (t - 0.44 * (0.845 - y) - 0.12 * x) * 9)
-  if (pixel != null) rgb = color(rgb, ice, 12 * (t - 0.3 - pixel * 0.095))
-  const reflection = Math.max(0, 1 - Math.abs(surface - (t - 0.48) * 3.8) / 0.115)
-  return color(rgb, white, reflection * 0.47).join(';')
+    x >= 0.23 &&
+    x <= 0.77 &&
+    y <= 0.8 &&
+    y >= (x < 0.57 ? 0.56 - (x - 0.23) * 0.58 : 0.49 - (x - 0.57) * 0.64)
+  if (factory || chimney) {
+    const edge = x < 0.255 || x > 0.75 || y > 0.778
+    const material = factory ? (edge ? [255, 237, 91] : yellow) : white
+    rgb = color(rgb, material, (t - 0.42 * (0.82 - y) - 0.11 * x) * 11)
+  }
+  const reflection = Math.max(0, 1 - Math.abs(surface - (t - 0.43) * 3.8) / 0.116)
+  return color(rgb, white, reflection ** 2 * 0.58).join(';')
+}
+
+// A hand-tuned small grid keeps all three puffs of smoke and both roof peaks.
+// Two pixels share a character cell, including its foreground and background.
+const mark = [
+  '  +======+  ',
+  ' +     w  + ',
+  '=    w     =',
+  '=  w       =',
+  '= w   y  y =',
+  '= w  yy yy =',
+  '= wyyyyyyy =',
+  '= yyyyyyyy =',
+  ' +yyyyyyyy+ ',
+  '  +======+  ',
+]
+export function compactMark(rgb: boolean, t = 1) {
+  const palette: Record<string, string> = {
+    ' ': '2;6;9;15',
+    '=': '2;59;70;87',
+    '+': '2;109;121;139',
+    w: '2;249;249;249',
+    y: '2;255;223;0',
+  }
+  const paint = (c: string, bg: boolean) => {
+    if (rgb) return (bg ? '48' : '38') + ';' + palette[c]
+    return String((bg ? 40 : 30) + (c === 'y' ? 3 : c === 'w' ? 7 : 0))
+  }
+  const pixel = (x: number, y: number) => {
+    const c = mark[y][x]
+    if (c === 'w' && y < 4 && t < 0.24 + 0.105 * (3 - y)) return ' '
+    if (c === 'y' && t < 0.045 * (9 - y) + 0.01 * x) return ' '
+    return c === 'y' && Math.abs(x + 0.5 * y - (t - 0.39) * 30) < 1.25 ? 'w' : c
+  }
+  return Array.from({ length: 5 }, (_, i) => {
+    let line = '',
+      last = ''
+    for (let x = 0; x < 12; x++) {
+      const a = pixel(x, 2 * i),
+        b = pixel(x, 2 * i + 1)
+      const code = paint(a, false) + ';' + paint(b, true)
+      if (code !== last) line += '\x1b[' + code + 'm'
+      line += a === b ? ' ' : '▀'
+      last = code
+    }
+    return line + '\x1b[0m'
+  })
 }
 const center = (s: string, n: number) => ' '.repeat(Math.max(0, Math.floor((n - s.length) / 2)))
-export function renderFrame(t: number, n = 36) {
+export function renderFrame(
+  t: number,
+  n = 36,
+  greeting?: 'enter' | 'still',
+  language: 'en' | 'pt-BR' = 'pt-BR',
+) {
   const name = 'Agentic Software Factory',
-    caption = 'v' + metadata.version + '  ·  Espaço pula'
+    caption = 'v' + metadata.version + (language === 'en' ? '  ·  Space skips' : '  ·  Espaço pula')
+  const entrance = greeting === 'enter' ? arrival(t) : undefined
+  const actor = entrance?.visible ? fabio(entrance.tick) : undefined
+  const margin = entrance ? Math.ceil(0.64 * n) : 0
+  function point(col: number, row: number) {
+    const x = (col + 0.5) / n,
+      y = (row + 0.5) / n
+    if (entrance) {
+      const { door, size, foot, visible, spark } = entrance
+      const px = Math.floor(((x - entrance.x) * 16) / size)
+      const py = Math.floor(((y - foot + size) * 16) / size)
+      if (visible && x < 0.64) {
+        const pixel = actor?.[py]?.[px]
+        if (pixel && pixel !== ' ') return palette[pixel]
+      }
+      if (spark && Math.abs(x - 0.3) + Math.abs(y - 0.72) < 0.045) return palette.w
+      if (door > 0 && x >= 0.42 && x < 0.64 && y < 0.78 && y > 0.78 - 0.225 * door)
+        return y < 0.805 - 0.225 * door ? palette.o : '18;28;43'
+    }
+    return sample(x, y, t, entrance?.smoke)
+  }
   const lines = Array.from({ length: n / 2 }, (_, i) => {
     let l = '',
       previous = ''
-    for (let j = 0; j < n; j++) {
-      const x = (j + 0.5) / n,
-        a = sample(x, (2 * i + 0.5) / n, t),
-        b = sample(x, (2 * i + 1.5) / n, t)
-      const color = (a ? '38;2;' + a : '39') + ';' + (b ? '48;2;' + b : '49')
+    for (let j = -margin; j < n; j++) {
+      const a = point(j, 2 * i),
+        b = point(j, 2 * i + 1)
+      // The upper half of an empty cell must remain the terminal background.
+      const lowerOnly = !a && b
+      const color = lowerOnly
+        ? '38;2;' + b + ';49'
+        : (a ? '38;2;' + a : '39') + ';' + (b ? '48;2;' + b : '49')
       if (color !== previous) l += '\x1b[' + color + 'm'
-      l += a || b ? '▀' : ' '
+      l += lowerOnly ? '▄' : a ? '▀' : ' '
       previous = color
     }
     return l + '\x1b[0m'
   })
-  const title = color([115, 182, 255], white, (t - 0.53) * 4)
+  if (greeting === 'still' && n >= 16) {
+    const still = mascotFrame(0, 1, true, 2, true)
+    still.forEach((line, i) => {
+      lines[lines.length - still.length + i] += ' ' + line
+    })
+  }
+  const title = color(yellow, white, (t - 0.53) * 4)
   return [
     ...lines,
     '',
-    center(name, n) + '\x1b[1;38;2;' + title.join(';') + 'm' + name + '\x1b[0m',
-    center(caption, n) + '\x1b[90m' + caption + '\x1b[0m',
+    ' '.repeat(margin) + center(name, n) + '\x1b[1;38;2;' + title.join(';') + 'm' + name + '\x1b[0m',
+    ' '.repeat(margin) + center(caption, n) + '\x1b[90m' + caption + '\x1b[0m',
   ]
 }
 
@@ -59,30 +171,54 @@ export async function playSplash({
   entrada: input = process.stdin,
   saida: output = process.stdout,
   env = process.env,
-  duracao: duration = 1180,
+  duracao,
+  language = 'pt-BR',
+  companion = true,
+  motion = true,
 }: SplashOptions = {}) {
   if (
     !input.isTTY ||
     !output.isTTY ||
     !input.setRawMode ||
-    !(output.columns >= 58 && output.rows >= 18) ||
+    !(output.columns >= 26 && output.rows >= 10) ||
     env.FACTORY_MOTION === '0' ||
     env.CI ||
     env.TERM === 'dumb' ||
     'NO_COLOR' in env ||
-    env.FORCE_COLOR === '0' ||
-    !(
-      env.WT_SESSION ||
-      /^(truecolor|24bit)$/.test(env.COLORTERM || '') ||
-      output.getColorDepth?.() === 24
-    )
+    env.FORCE_COLOR === '0'
   )
     return true
   const raw = !!input.isRaw,
     flowing = input.readableFlowing === true
-  const n = Math.min(48, 2 * Math.floor(output.rows * 0.67), 2 * (output.rows - 5))
-  const y = Math.floor((output.rows - n / 2 - 3) / 2) + 1,
-    x = Math.floor((output.columns - n) / 2) + 1
+  const rgb = Boolean(
+    env.WT_SESSION || /^(truecolor|24bit)$/.test(env.COLORTERM || '') || output.getColorDepth?.() === 24,
+  )
+  const small = !rgb || output.rows < 18 || output.columns < 34
+  const n = small
+    ? 24
+    : Math.min(
+        companion && motion && output.columns >= 60
+          ? Math.min(48, 2 * Math.floor((output.columns - 2) / 4.6))
+          : 48,
+        2 * Math.floor((output.columns - 2) / 2),
+        2 * Math.floor(output.rows * 0.67),
+        2 * (output.rows - 5),
+      )
+  const y = Math.floor((output.rows - (small ? 5 : n / 2) - 3) / 2) + 1
+  const origin = Math.floor((output.columns - n) / 2) + 1
+  const extra = Math.ceil(n * 0.64)
+  const greeting =
+    !small && companion
+      ? motion
+        ? origin > extra
+          ? 'enter'
+          : undefined
+        : origin + n + spriteWidth < output.columns
+          ? 'still'
+          : undefined
+      : undefined
+  const x = origin - (greeting === 'enter' ? extra : 0)
+  const duration = duracao ?? (greeting === 'enter' ? arrivalDuration : 1350)
   let previous: string[] = []
   let timer: NodeJS.Timeout | undefined, finish: (proceed: boolean) => void
   const onKey = (b: Buffer | string) => finish(!String(b).includes('\x03'))
@@ -102,7 +238,14 @@ export async function playSplash({
         const t = Math.min(1, (performance.now() - start) / duration)
         if (t >= 1) return skip()
         try {
-          const current = renderFrame(t, n)
+          const current = small
+            ? [
+                ...compactMark(rgb, t).map((row) => '      ' + row),
+                '',
+                '\x1b[1mAgentic Software Factory\x1b[0m',
+                language === 'en' ? '      Space skips' : '      Espaço pula',
+              ]
+            : renderFrame(t, n, greeting, language)
           const changes = current
             .map((l, i) => (l === previous[i] ? '' : '\x1b[' + (y + i) + ';' + x + 'H' + l))
             .join('')
@@ -111,7 +254,7 @@ export async function playSplash({
         } catch {
           return skip()
         }
-        timer = setTimeout(draw, 50)
+        timer = setTimeout(draw, 40)
       }
       draw()
     })

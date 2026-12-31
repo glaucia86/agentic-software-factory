@@ -24,7 +24,7 @@ function cache(d,n='9.8.1'){
 function repositorio(t){
  const td=fs.realpathSync(fs.mkdtempSync(join(tmpdir(),'factory doctor ç-')))
  t.after(()=>fs.rmSync(td,{recursive:true,force:true}))
- const root=join(td,'loja local'),home=join(td,'perfil'),env={...process.env,HOME:home,USERPROFILE:home,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:join(home,'vazio')}
+ const root=join(td,'loja local'),home=join(td,'perfil'),env={...process.env,HOME:home,USERPROFILE:home,FACTORY_LANG:'pt-BR',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:join(home,'vazio')}
  fs.mkdirSync(root);fs.mkdirSync(home)
  git(root,'init','-q','-b','main')
  for(const [k,v] of Object.entries({'user.name':'Teste','user.email':'a@example.invalid','core.hooksPath':join(root,'.git','sem-hooks'),'commit.gpgsign':'false','core.autocrlf':'false'}))git(root,'config',k,v)
@@ -897,7 +897,7 @@ test('H após A mantém o painel, recusa outra execução e revalida o documento
  const x=pausaProduto(t),teclas=['H','A','H',''],log=[]
  const frase='Controlador obter decisão explícita sobre exceção à regra de parada da T06.'
  x.gravar(x.md.replace(/^- Próximo passo .*$/m,'- Próximo passo BLOQUEADA · '+frase+' · '+frase))
- await aguardarPainel({fonte:'v5',raiz:x.root,escrever:s=>log.push(s),ler:async rotulo=>{
+ await aguardarPainel({language:'pt-BR',fonte:'v5',raiz:x.root,escrever:s=>log.push(s),ler:async rotulo=>{
    assert.match(rotulo,/H.*Enter/)
    if(teclas.length===2)salvar(x.doc,'Outra passagem')
    return teclas.shift()
@@ -1331,7 +1331,7 @@ test('Terminal da fila em limite mostra uma decisão única e o efeito verdadeir
 test('S encerra só a consulta do painel, mesmo quando a passagem está disponível',async()=>{
  const {aguardarPainel}=await import('../lib/doctor/terminal.mjs')
  const teclas=['S','A',''],mensagens=[]
- await aguardarPainel({fonte:'v5',ler:async rotulo=>{assert.match(rotulo,/Enter ou S/);return teclas.shift()},escrever:s=>mensagens.push(s)})
+ await aguardarPainel({language:'pt-BR',fonte:'v5',ler:async rotulo=>{assert.match(rotulo,/Enter ou S/);return teclas.shift()},escrever:s=>mensagens.push(s)})
  assert.deepEqual(mensagens,[])
  assert.deepEqual(teclas,['A',''])
 })

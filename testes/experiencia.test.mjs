@@ -144,6 +144,9 @@ test('O adaptador conserva integralmente uma fonte desconhecida ou incompleta',a
 })
 test('Abertura cresce com a janela e centraliza a marca acima do título',async()=>{
   const {quadro}=await import('../motor/lib/doctor/abertura.mjs')
+  const pronto=quadro(1,40).join('\n')
+  assert.match(pronto,/;255;223;0[;m]/,'fachada amarela')
+  assert.match(pronto,/;249;249;249[;m]/,'chaminé e quadrados brancos')
   const grande=quadro(1,40).map(semCores)
   const logo=grande.findIndex(l=>l.includes('▀'))
   const nome=grande.findIndex(l=>l.includes('Agentic Software Factory'))

@@ -1,5 +1,7 @@
 # Engineering guide for the private preview
 
+**English** · [Português do Brasil](engineering.pt-BR.md)
+
 ## What the product should prove
 
 A successful run links a requirement to its regression, the candidate commit, the reviewers that examined that commit, and the proof used to deliver it. A pause should preserve that chain. The active project keeps control of its merge rules.
@@ -11,6 +13,7 @@ A successful run links a requirement to its regression, the candidate commit, th
 | Responsibility | Source of truth | Check |
 | --- | --- | --- |
 | CLI layout, animation and viewer lifetime | `src/lib/doctor/` | Narrow TTY, canceled exit, reduced motion and one observer |
+| Language and preferences | `src/lib/doctor/appearance.mts`, `src/lib/doctor/locale.mts` and `src/ui/language.mts` | Exercise both languages, a saved legacy profile and a live switch. Run `node --test testes/terminal-preferences.test.mjs` |
 | Guided preparation | `src/lib/doctor/setup.mts` and `src/lib/project-context.mts` | Separate planning and writing decisions. No remote operation during inspection |
 | Card preparation | `src/lib/task-readiness.mts` and `src/lib/project-context.mts` | Match the card's own criteria. Keep raw guide text, paths and commands out of the new summary |
 | Session metrics | `src/lib/telemetria.mts` and `src/ui/activity.mts` | A new turn cannot inherit cached input or duration. Missing measurements differ from a measured zero |
@@ -22,7 +25,7 @@ A successful run links a requirement to its regression, the candidate commit, th
 | Dashboard measurements | `tools/soak.mts` and `tools/soak-server.mts` | Run the packaged monitor separately from the HTTP client. Validate every revision and diff before accepting a sample |
 | Existing runtime | `motor/lib/`, `motor/compat/` and `canal/` | Preserve on-disk field names, commands, adapters and installed trust anchors |
 
-Write new implementations and domain identifiers in English. Keep user-facing text in Brazilian Portuguese. Legacy wire names, generated code and project-facing contracts are migration boundaries. Preserve a compatibility facade until all consumers and saved-state tests migrate. Never mechanically rename existing project checkpoints. Check in generated runtime modules so a user can run the CLI without a TypeScript toolchain.
+Write new implementations and domain identifiers in English. English is the official language and the default for new profiles. Provide Brazilian Portuguese for each new user-facing message. Existing profiles without a language preference retain Portuguese. Test both languages with the same inputs. The language setting applies to new prose in plans and reviews. Keep user documents, console evidence, enum values, paths and commands unchanged. The read-only offline observer keeps its selection in memory. Legacy wire names, generated code and project-facing contracts are migration boundaries. Preserve a compatibility facade until all consumers and saved-state tests migrate. Never mechanically rename existing project checkpoints. Check in generated runtime modules so a user can run the CLI without a TypeScript toolchain.
 
 Run `npm ci --ignore-scripts`, `npm run build`, `npm run preparar` and `npm test`. The private runtime manifest includes tracked files only. Stage new runtime paths before preparing it. `npm run preview` builds a separate test bundle locally. It does not publish, sign, update or install a release. The Windows shortcut test needs Windows. Linux tests use Node 24+, Git and Python 3.
 

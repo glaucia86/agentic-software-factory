@@ -1,5 +1,6 @@
 import {childEnvironment} from '../privacy.mjs'
-import {tela} from './visual.mjs'
+import {tela,appearance} from './visual.mjs'
+import {translate} from './locale.mjs'
 import {lstatSync} from 'node:fs'
 import {environment,same} from '../perfil-io.mjs'
 // Observador dedicado. Funciona durante spawnSync, inclusive antes de haver plano.
@@ -22,8 +23,8 @@ export function observarDoctor({raiz=process.cwd(),id,fonte='git',auto=true,web=
     let pronto=false,fechando=false
     const falha=()=>{
       clearTimeout(timeout)
-      if(!pronto)reject(Error('O painel do Doctor não iniciou. Nenhum executor foi acionado.'))
-      else if(!fechando)console.warn('O painel parou. O controlador original conserva o terminal.')
+      if(!pronto)reject(Error(translate(appearance.language,'O painel do Doctor não iniciou. Nenhum executor foi acionado.')))
+      else if(!fechando)console.warn(translate(appearance.language,'O painel parou. O controlador original conserva o terminal.'))
     }
     const timeout=setTimeout(()=>{p.kill();falha()},15000)
     p.once('error',falha);p.once('exit',falha)
@@ -33,12 +34,12 @@ export function observarDoctor({raiz=process.cwd(),id,fonte='git',auto=true,web=
       if(url){
         const hint=process.env.FACTORY_BROWSER==='0'?'Painel em segundo plano. Use L no menu para mostrar o endereço.':
           'Painel solicitado no navegador. Use L para mostrar o endereço.'
-        const link=auto&&process.stdout.isTTY&&linkPainel(url)?hint:url
+        const link=auto&&process.stdout.isTTY&&linkPainel(url)?translate(appearance.language,hint):url
         console.log('\n'+tela.evento('PAINEL','Somente leitura · mantenha o link privado')+'\n  '+link+'\n')
         if(auto)abrir(url)
       }
-      resolve({url,conectado:()=>p.connected&&!fechando,atualizar:(fase,mensagem,extra={})=>{
-        console.log(tela.evento(fase,mensagem,extra.jaExibido))
+      resolve({url,conectado:()=>p.connected&&!fechando,atualizar:(fase,mensagem,extra={},exibir=true)=>{
+        if(exibir)console.log(tela.evento(fase,mensagem,extra.jaExibido))
         enviar({fase,mensagem:texto(mensagem,500),...extra})
       },async fechar(aguardar=false){
         if(aguardar&&p.connected&&process.stdin.isTTY&&url){

@@ -1,264 +1,139 @@
 <p align="center">
   <picture>
-    <source srcset="docs/vidro-azul.png">
-    <img src="docs/factory.svg" width="84" height="84" alt="Ícone da Agentic Software Factory">
+    <source srcset="docs/vidro-grafite.png">
+    <img src="docs/factory.svg" width="84" height="84" alt="Yellow factory with three white squares above a chimney on graphite glass">
   </picture>
 </p>
 <h1 align="center">Agentic Software Factory</h1>
-<p align="center">
-  <strong>Da especificação ao pull request, com uma prova para cada entrega.</strong><br>
-  Planeje tarefas, acompanhe o código e retome o trabalho do último ponto confirmado.
-</p>
-<p align="center">
-  <a href="https://github.com/glaucia86/agentic-software-factory/releases/latest"><strong>Baixar para Windows</strong></a> &nbsp; · &nbsp;
-  <a href="#primeiros-passos">Instalar</a> &nbsp; · &nbsp;
-  <a href="#uma-tarefa-de-ponta-a-ponta">Ver o fluxo</a> &nbsp; · &nbsp;
-  <a href="#quando-a-fila-para">Resolver uma pausa</a> &nbsp; · &nbsp;
-  <a href="docs/atualizacoes.md">Atualizações</a>
-</p>
+<p align="center"><strong>English</strong> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a></p>
+<p align="center">Turn a specification into small, testable changes. Review the evidence and pick up at the last verified checkpoint.</p>
 
-**0.4.1 em validação** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Node.js 24+ &nbsp; / &nbsp; Git &nbsp; / &nbsp; Codex CLI
+**0.4.1 · Private preview** · Node.js 24+ with SQLite · Git · Codex CLI for agent work
 
-A **Agentic Software Factory** transforma uma especificação em tarefas verificáveis. A ferramenta isola as mudanças em worktrees do Git e registra qual versão do código passou por cada teste e revisão. O **Doctor** é o componente que verifica o ambiente, diagnostica pausas e recupera a fila quando há uma regra segura.
+Agentic Software Factory plans vertical slices, separates changes into Git worktrees, and connects each result to its code version, tests, and reviews. By default, the native queue works on local branches. A verified card and a human's acceptance of the final candidate are separate steps.
 
-> [!TIP]
-> **[Veja a CLI em movimento, as telas e o que falta na 0.4.1](docs/previa-0.4.1.md)** diretamente no GitHub. A prévia fica nesta branch. A instalação estável da 0.4.0 continua abrindo a versão que recebeu pelo canal de releases.
->
-> Para explorar 13 cenas offline, abra `Demonstracao.html` da prévia. Os dados são simulados. A demonstração não exige Codex nem abre seu projeto.
+[Data handling](SECURITY.md) · [Engineering](docs/engineering.md) · [Brand and motion](docs/identity.md) · [Preview scope](docs/preview-0.4.1.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/painel-escuro.png">
-  <img src="docs/painel-claro.png" width="100%" alt="Painel do projeto fictício Aurora. A revisão de clareza está em andamento, três pareceres foram preservados e a sessão usa 58,4% do contexto.">
-</picture>
+## Try it offline
 
-*Na cena acima, três revisores responderam. Só Clareza precisa retomar a sessão. Os dois pedidos de correção permanecem visíveis, mesmo depois que o quarto parecer chega.*
+Open [Demonstracao.html](Demonstracao.html) in a browser to explore 18 dashboard scenes with simulated data. **PT** switches to Brazilian Portuguese and **EN** switches back. The selector keeps the current scene and card. The demo never touches a repository.
 
-No painel, azul marca a etapa em curso, verde-petróleo indica conclusão e âmbar pede atenção. Os rótulos e símbolos também identificam cada estado. Consulte o [guia da marca e das cores](docs/identidade.md).
+![Factory showing parallel reviewers for the sample Aurora project](docs/dashboard-en.png)
 
-## Teste privado e proteção de dados
+The [interactive terminal preview](demo/cli/) uses the native setup renderer and animation frames. Run `npm run preview:cli` after installing development dependencies. Open `dist/Factory-CLI.html`, press **O**, or choose **Simulate AFK** to see how Fábio responds to 17 events. All fonts, images, and sample data are included in the HTML. It cannot run commands or approve work on your machine.
 
-A prévia permanece privada. Para experimentar em outro projeto, prefira um clone descartável, com dados sintéticos, sem configurações de produção. O ZIP padrão do repositório contém o canal pessoal de atualização e adaptações específicas de um projeto. Mantenha esse material restrito.
+## Open the CLI
 
-O preparo guiado usa a instalação do Codex de quem está executando a ferramenta. O provedor pode receber documentação e trechos do projeto. O painel de leitura usa um endereço local privado. Não compartilhe esse endereço, os registros, as capturas de código nem o conteúdo de `.factory/`. O GitHub é opcional no fluxo de projetos novos. Os controladores externos conservam as próprias autorizações.
+Extract the portable preview to a fresh folder outside your projects and any existing installation. The preview does not update an installed copy. Try a disposable, trusted clone with synthetic data and a first Git commit. Set your Git identity before running tests that record commits.
 
-- [Quais dados saem da máquina e quais proteções existem](SECURITY.md)
-- [Arquitetura, critérios de prova e habilidades recomendadas](docs/engineering.md)
-
-## Primeiros passos
-
-**Escolha o que precisa fazer agora.**
-
-| Seu objetivo | Como começar | Resultado |
+| Where you are | Open the menu | Run the offline example |
 | --- | --- | --- |
-| Preparar um clone com orientação | Pressione **N** no menu interativo de um projeto novo | Painel, mapa do projeto, confirmação do plano e decisão separada para implementar |
-| Explorar o painel | Abra `Demonstracao.html` | Simulação local sem instalação |
-| Acompanhar uma sprint em andamento | Mantenha o terminal original aberto. Selecione o mesmo clone e pressione **P** | Painel em leitura, quando houver uma fila reconhecida |
-| Escolher uma especificação de outra pasta | Em um clone novo e limpo, pressione **C** e selecione o arquivo Markdown | Cópia em `.factory/spec.md`. O original fica intacto |
-| Conferir as tarefas antes de implementar | Com o documento detectado, pressione **G** | Plano e cartões locais, sem executar testes ou alterar o produto |
-| Começar um projeto novo | Salve a [especificação](motor/exemplo/spec.md), selecione a raiz do clone e pressione **A** | Planejamento e execução local se as verificações permitirem |
-| Entender uma pausa | Use **I** para ver o histórico, **H** para a passagem V5 quando disponível e **D** para conferir novamente | Diagnóstico e orientação antes de retomar |
+| Shell chooser | `node factory.mjs` | `node factory.mjs --demo` |
+| PowerShell | `.\factory.ps1` | `.\factory.ps1 --demo` |
+| Bash | `bash ./factory.sh` | `bash ./factory.sh --demo` |
 
-### Instalar no Windows
+You can pass a quoted project directory instead of `--demo`. Paths are relative to the calling directory. To select an installed shell for one launch, pass `--shell pwsh` or `--shell bash` immediately after `node factory.mjs`. Press **Enter** in the chooser to keep your current terminal. On Windows, the chooser looks for PowerShell and Git Bash. In WSL, use the Bash command and the Linux installation of Git and Node. If local policy restricts PowerShell scripts, use `node factory.mjs --shell current`.
 
-1. Tenha **Node.js 24 ou superior com SQLite** e **Git** no PATH. Para implementar com agentes, configure o **Codex CLI** autenticado com suporte ao App Server. Para receber atualizações privadas, autentique o **GitHub CLI** com acesso de leitura a este repositório.
-2. Abra a [release da Factory](https://github.com/glaucia86/agentic-software-factory/releases/latest), clique em **Source code (zip)** e use **Extrair tudo** em uma pasta fora dos seus projetos.
-3. Execute **`Instalar.cmd`** na raiz extraída. O instalador termina sem iniciar uma sprint. Se o nome do atalho já estiver ocupado, use o caminho que o terminal indicar.
-4. Procure **Agentic Factory** no menu Iniciar. O atalho com o ícone da fábrica consulta o canal de atualizações e abre o assistente. Se o Windows não permitir criar o ícone, abra `%USERPROFILE%\.agentic-factory\app\Agentic Factory.cmd`. Selecione a pasta principal do repositório.
+On Windows, run **Verificar Windows.cmd** from the extracted folder for a disposable local check. Then open **Agentic Software Factory.cmd** to choose a shell and project. The stable [Windows installer](https://github.com/glaucia86/agentic-software-factory/releases/latest) and its update channel are separate from this preview. The portable ZIP omits private controllers and account-specific update data.
 
-A prévia 0.4.1 está nesta branch. A release estável pode ser anterior. Para conferir o painel desta revisão, extraia o ZIP da branch e abra `Demonstracao.html`. A distribuição automática exige uma release assinada.
+### Appearance and language
 
-> [!IMPORTANT]
-> Já existe um executor ativo? Mantenha o terminal que o iniciou e use **P**. Uma instalação nova preserva a sessão aberta. A supervisão continua enquanto o processo original estiver rodando.
+Fresh installs start in English. Existing appearance files without a language field retain Brazilian Portuguese. Press **O** in the project menu or guided setup. Press **9** to switch languages, then **S** to save. The keyboard actions keep the same meaning in either language. New PRDs, specifications, card descriptions and reviews are requested in the selected language. Saved documents, quoted evidence, identifiers and commands retain their original text.
 
-### Do primeiro documento à primeira sprint
-
-Use um projeto Git de confiança, com pelo menos um commit e a identidade do Git configurada. Salve o documento mais avançado que você já tem na raiz, em `docs/` ou em `.factory/`. Se a SPEC estiver fora do projeto, use **C**. A cópia é local e não acompanha mudanças futuras do original. Arquivos Markdown em UTF-8 podem ter de 21 a 72.000 caracteres. A Factory não substitui documentos existentes.
-
-| Entrada disponível | O que a Factory prepara |
+| Key | Action |
 | --- | --- |
-| `respostas-grill-me.md` | Consolida as decisões em requisitos, detalha a especificação e planeja as tarefas |
-| `PRD.md` | Detalha a especificação e planeja as tarefas |
-| `spec.md` | Divide a entrega em fatias verticais e registra dependências e provas |
+| **1–4** | Toggle the opening, Fábio, motion, and tips |
+| **5** | Switch between a two-line strip and the detailed sprite |
+| **6**, **←**, **→** | Preview the next or previous palette |
+| **7** | Cycle bold, italic, and regular emphasis |
+| **8** | Choose the shell used by the launcher on its next start |
+| **9** | Switch between English and Brazilian Portuguese |
+| **R**, **S**, **Enter** | Reset the draft, save, or cancel |
 
-Para revisar cada fase, pressione **N**. A Factory abre o painel, identifica sinais da stack, procura guias como `AGENTS.md`, verifica a presença de testes e CI e indica se há menções a MCP ou RAG. **C** permite anexar uma SPEC. **G** autoriza o planejamento no Codex. Confira o Kanban e os arquivos `operacao/contexto.md` e `operacao/harness.md` dentro de `.factory/sprint-01/`. **Enter** preserva o plano e retorna ao menu. **A** autoriza a implementação e os testes.
+![Dracula preview with Fira Code, the Bash launch command and terminal settings](docs/cli-settings.png)
 
-Na preparação guiada, confira **[Antes de implementar](docs/previa-0.4.1.md#antes-de-implementar)**. Cada cartão mostra dependências, guias no escopo, quantidade de provas planejadas e sugestões de teste. Por exemplo, para um cartão que salva dados, a Factory sugere reabrir o aplicativo pela entrada pública e verificar o estado salvo e as permissões. O painel distingue skills encontradas em disco das solicitadas ao Codex. Nenhuma skill é instalada durante a consulta.
+The native CLI saves preferences in `~/.agentic-factory/cli-visual.json`. Custom palettes require true color. Terminals without it use their own ANSI palette. Your terminal application owns the font family and size. The HTML preview supports JetBrains Mono, Fira Code, IBM Plex Mono and your default monospace font. **Export for VS Code** downloads colors and font settings. Install the font locally and merge the relevant keys into your existing settings. The export never changes the default shell. The preview, the dashboard, and the native terminal store their choices separately.
 
-Ao pressionar **A** diretamente com uma entrada nova, você autoriza o planejamento e os comandos locais reconhecidos. O Doctor cria `.factory/` quando necessário. A primeira sprint nativa usa `factory-local/01`. Acesso ao GitHub para **atualizar a ferramenta** e autorização para **publicar o produto** são decisões separadas.
+### Fábio at work
 
-**G** permite revisar antes de executar. O planejamento usa o Codex em leitura e consome cota. A Factory solicita `to-tickets`, de Matt Pocock, se encontrar uma única cópia habilitada no catálogo do projeto. Sem uma escolha inequívoca, usa a orientação interna e exibe essa informação. Em ambos os casos, o motor valida o resultado e cria os arquivos locais. Nenhuma issue é publicada nessa etapa.
+At startup Fábio walks to the logo, turns his wrench twice, and enters through the door. Three white squares light up above the chimney. Press **Space** to skip or **Ctrl+C** to exit. The full opening takes about 2.9 seconds. Narrower terminals use a shorter opening. With `FACTORY_MOTION=0`, the opening is skipped and Fábio stands still. Use `FACTORY_VIEW=log` for a text-only event stream.
 
-Abra `.factory/sprint-01/LEIA-ME.md`. Cada cartão em `tickets/T01.md`, `tickets/T02.md` e seguintes explica o resultado observável, as dependências, o teste de regressão e a prova de aceite. `implementation-slices.md` reúne o plano, `dependencias.json` registra as ondas e `contexto.json` identifica o método solicitado. **A** reutiliza o plano conferido. Na preparação guiada, uma pausa invalida a confirmação pendente. Depois que a pausa terminar, use **D** e **N** para [rever o plano salvo](docs/previa-0.4.1.md#retomar-uma-decisão-de-planejamento). Se a base ou o documento mudar, a execução para e conserva os arquivos. Para escolher outro ID, consulte o [fluxo pela CLI](#planejar-antes-de-executar).
+The two-line strip adapts the sprite to terminal characters. With more space, turn off two-line mode to use the full 16 × 16 design. During a run Fábio reacts to checkpoints, handoffs, reviews, CI waits, pauses, and test results. A check mark requires both recorded delivery and a passing test at the target. The animation never changes a task, grants permission, or writes frames into the event log.
 
-O planejamento busca um comportamento completo por janela nova, com margem antes de 60%. A telemetria real só fica disponível durante o turno. Quando a especificação requer instalação, serviços ou comandos fora do conjunto reconhecido, o plano fica disponível para conferência. Cada máquina precisa da sua própria configuração de Codex, das ferramentas da stack e das permissões do repositório. A pasta de uma sprint em andamento pertence ao clone de origem.
+## Start a sprint
 
-## Uma tarefa de ponta a ponta
+Put the most advanced available document at the root of a trusted clone or under `docs/`. The guided flow accepts the interview record (`respostas-grill-me.md`), requirements (`PRD.md`), or a specification (`spec.md`). The initial native plan goes into `.factory/sprint-01/`.
 
-No [exemplo do carrinho](motor/exemplo/spec.md), duas canecas de R$ 5 aparecem como uma compra de R$ 5. O [plano](motor/exemplo/plano.json) transforma o relato em duas observações públicas. `node cliente.mjs 2` deve exibir `Total R$ 10.00` e `node cliente.mjs 1` deve continuar exibindo `Total R$ 5.00`.
+1. Press **N** to inspect the stack, guides, test folders, CI and available skills. **C** can copy a Markdown file into `.factory/spec.md`. The source stays intact.
+2. Check the data-sharing notice. **G** allows preparation using your Codex account. Planning consumes quota and may send context and source snippets to your provider. If a plan already exists, review the saved cards without a new planning turn.
+3. Use **1–4** to inspect the summary or cards, checks, skills and events. **E** follows a tip. Confirm planned tests, dependencies, scopes, risk and commands. A discovered skill may still need enabling in Codex.
+4. Press **A** only when you intend to authorize implementation, writes to local branches and project tests. **Enter** leaves the saved plan in place. A manual pause or changed plan invalidates the decision.
+5. Review the result and confirm behavior on the authorized destination. A GitHub workflow requires explicit authorization, a matching repository and required checks. Risk and approval rules still apply.
 
-Esse par de provas define a entrega antes da primeira alteração. O agente reproduz o erro, faz a correção mínima e repete a jornada na versão que será revisada.
+Use trusted projects only. Tests and scripts run with your account's permissions. Keep private dashboard links, local profiles, logs, documents, and candidate evidence confidential. Avoid real customer records, production credentials, or active sprints in a preview.
+
+## Follow a change from test to delivery
+
+In the [sample cart](motor/exemplo/spec.md), two mugs at R$5 each must total R$10. Removing the last item must return the total to zero. Each behavior has its own acceptance check. The worker reproduces the failed check, makes a minimal change, repeats the journey and records the candidate revision.
 
 ```mermaid
 flowchart TD
-    A["Especificação e critérios de aceite"] --> B["Fatias, dependências e recursos"]
-    B --> C["Worktree da tarefa"]
-    C --> D["Teste falha pelo motivo esperado"]
-    D --> E["Correção e suíte local"]
-    E --> F["Provas sobre o commit candidato"]
-    F --> G{"Revisões independentes"}
-    G -->|"Correção dentro do limite"| C
-    G -->|"Decisão necessária"| H["Pausa com evidências"]
-    G -->|"Aprovadas"| I{"Entrega configurada"}
-    I -->|"Local"| J["Integrar na branch local"]
-    I -->|"GitHub autorizado"| K["Abrir PR e conferir CI"]
-    K --> L{"Regras atendidas?"}
-    L -->|"Sim"| M["Merge na branch da sprint"]
-    L -->|"Pendência"| H
-    J --> N["Validar integração"]
-    M --> N
-    N --> O["Próxima tarefa ou aceite humano"]
+    A[Specification and acceptance criteria] --> B[Plan slices and dependencies]
+    B --> C[Create a worktree and reproduce the failure]
+    C --> D[Implement and verify on the candidate]
+    D --> E{Independent reviews}
+    E -->|Changes requested within limit| C
+    E -->|Decision or exhausted limit| F[Pause with evidence]
+    E -->|Approved| G{Authorized delivery}
+    G -->|Local| H[Integrate on the local sprint branch]
+    G -->|GitHub| I[Open PR and check CI and policy]
+    I -->|Blocked| F
+    I -->|Allowed| J[Merge into the sprint branch]
+    H --> K[Test the integrated result]
+    J --> K
+    K --> L[Next card or human acceptance]
 ```
 
-**Revisões e implementação têm limites separados.** O plano pode usar de um a quatro revisores em paralelo. A construção começa em série. Duas tarefas só podem avançar juntas quando o plano permite e seus arquivos, testes, recursos e dependências são compatíveis. Use `ondas` para inspecionar essa decisão antes da execução.
+Independent reviewers cover verification, code quality, security and clarity. A review belongs to a specific round, base and candidate commit. An independent preview still needs checks on the final base before delivery.
 
-**A versão revisada importa.** Verificação, Código, Segurança e Clareza avaliam a candidata. Um parecer vale para uma base, uma rodada e um SHA. Se o código muda, o histórico continua guardado e a nova candidata passa por novas revisões.
+## Read the dashboard
 
-**A entrega padrão é local.** O modo GitHub exige autorização da fila, origem correspondente e checks definidos. As regras de risco e aprovação continuam valendo. O motor nativo deixa o aceite final e a integração em `main` para a pessoa responsável.
-
-## Como ler o painel
-
-| Onde olhar | Pergunta que a tela responde |
+| View | What to check |
 | --- | --- |
-| **Kanban** | Que cartões estão na fila, em construção, validação, entrega ou pausa? Quais já terminaram? Na coluna **Entrega**, acompanhe o PR, a CI e o pedido de merge até a confirmação da integração. |
-| **Fluxo** e **Entrega** | Em que etapa está a tarefa? O PR abriu? O CI terminou? O merge foi verificado? |
-| **Revisores** | Qual papel está trabalhando, quem pediu correção e quais pareceres já chegaram? |
-| **Código** e **Provas** | Que linhas mudaram e qual comportamento foi testado nessa versão? |
-| **Janela de contexto** e **Passagens** | Quanto contexto foi usado na última amostra? A próxima sessão confirmou a leitura? |
-| **Sessões do cartão** | Quanto durou o turno? Quantos tokens de entrada vieram do cache quando houve medição? |
-| **Doctor** | Qual causa foi detectada, que recuperação foi tentada e qual ação ainda falta? |
+| Kanban | Which cards can move, which need a decision, and which are verified |
+| Flow and delivery | Current step, PR, CI, merge confirmation and target test |
+| Reviewers | Received reports, missing roles and requested changes |
+| Code and checks | Diff and evidence for this exact candidate |
+| Context and handoffs | Last measured usage and confirmation of handoff read |
+| Card sessions | Turn duration and measured cached input |
+| Doctor | Cause, recovery history and next action |
 
-No motor nativo com telemetria, **50%** marca um checkpoint, **60%** pede a passagem e **65%** solicita a interrupção do turno. A medição pode chegar com atraso. A nova sessão lê a passagem e confirma o recebimento antes da remoção da cópia transitória. O histórico permanente continua na sprint.
+Where telemetry is available the native controller checkpoints near 50%, requests a handoff near 60%, and asks for a session change near 65%. A missing reading remains unknown. The receiving agent must confirm it read the temporary handoff.
 
-Selecione outra tarefa para investigar e clique em **Seguir** para voltar à atual. Ative os alertas no navegador se quiser receber avisos locais e use **M** no terminal para alternar o som. Mantenha o link do painel privado.
+### If the queue stops
 
-### Posso deixar o computador trabalhando?
+Keep the original terminal open. Use **P** for a read-only view, **D** to inspect, **I** for recovery history and **H** for the controller's handoff when offered. Check the exact candidate and outstanding reviews. If another executor owns the work, a manual pause is active, proof is missing or a retry limit is exhausted, preserve the checkpoint and inspect the cause before resuming. Restarting a window does not reset a limit. An accepted candidate still requires separate release authorization.
 
-Se a sprint já está em andamento, mantenha o terminal original aberto, o computador sem suspensão e a conexão disponível. Em outra janela, **P** acompanha a fila em leitura. Esse painel não inicia nem reinicia o executor.
+## Files and integrations
 
-| Sinal do controlador V5 | O que fazer |
+| Location | Contents |
 | --- | --- |
-| **Em execução** | O painel encontrou um sinal recente compatível com as reservas. O horário do último evento ajuda a conferir o progresso. |
-| **Aguardando resposta** | Leia a pergunta no terminal original. Responda ali para continuar. |
-| **Reserva presente** ou **Conferindo sinal** | Confira o terminal original. Uma reserva pode permanecer após uma interrupção. Preserve as travas e evite iniciar outro executor. |
-| **Em pausa** | Consulte a passagem com **H**, quando disponível. Uma rodada excepcional não altera o limite da tarefa seguinte. |
+| `.factory/sprint-01/` | `implementation-slices.md`, `dependencias.json`, `plano.json` and task cards |
+| `.factory/wt/` | Git worktrees |
+| `.factory/sprint-01/execucao/` | State, events, evidence and session handoffs |
+| `.factory/handoff.md` | Temporary pause handoff |
+| `~/.agentic-factory/` | Per-user preferences, private profiles and installed releases |
 
-## Quando a fila para
+See the [cart plan](motor/exemplo/plano.json), [retrieval checks](motor/exemplo/contratos/rag.test.mjs), [MCP contract](motor/exemplo/contratos/mcp.test.mjs) and [workspace example](motor/exemplo/factory.workspace.json). Workspace planning maps dependencies across clones. Complete cross-repository execution remains under development.
 
-Leia a causa e a ação acima das teclas. A tela adapta as colunas à largura do terminal. [Veja como ficam as descrições longas](docs/cli-eventos.png). Os eventos identificam hora local, tarefa quando disponível, agente, etapa e resultado. As linhas seguintes continuam o mesmo relato. A integração V5.2.3 reconhece mensagens específicas na cópia temporária da sessão assistida. Controladores externos podem apresentar a própria saída.
-
-Em terminais interativos com cores de 24 bits e pelo menos 58 colunas por 18 linhas, a abertura dura cerca de 1,2 segundo. **Espaço** pula a animação e **Ctrl+C** sai. Defina `FACTORY_MOTION=0` para abrir direto no menu. `NO_COLOR=1` também desliga as cores. A animação fica desativada em CI e em saídas redirecionadas.
-
-![Exemplo da saída do Doctor no projeto fictício Aurora, com o limite de construção atingido e a consulta disponível em H.](docs/terminal.png)
-
-Quando o controlador confirma o limite, **LIMITE_V5** identifica a rodada e preserva as evidências. Use **H** para ler a orientação local. Nessa tela, **A** apenas acompanha a fila. Uma passagem inconsistente continua bloqueada como **V5_DIVERGENTE**. A prévia usa um projeto fictício e as cores variam com o terminal.
-
-O Doctor compara reservas, estado salvo, Git e evidências antes de executar uma recuperação. **AFK** significa *away from keyboard*. O supervisor pode conduzir a fila sem acompanhamento contínuo enquanto as condições autorizadas forem atendidas.
-
-| Situação | O que o Doctor faz | O que cabe a você |
-| --- | --- | --- |
-| Já existe um executor ou uma reserva incerta | Preserva a execução e as reservas | Acompanhe com **P**. Confirme o dono da reserva se a situação persistir |
-| Falta confirmação de leitura de um ou mais revisores | Confere o lote e solicita só os papéis pendentes quando a causa é comprovada | Acompanhe os pareceres da mesma candidata |
-| Cache gerado reconhecido | Guarda os arquivos elegíveis com recibo e confere o resultado | Consulte **I** se quiser ver o que foi movido |
-| Indisponibilidade temporária prevista no perfil | Espera e reconcilia antes de uma nova tentativa | Intervenha apenas se a falha persistir e houver um aviso |
-| Limite esgotado, pausa manual, prova ausente ou causa ambígua | Mantém o checkpoint e informa o motivo | Confira **I**, **H** quando disponível e as provas antes de decidir |
-
-**Limite de rodadas atingido** no adaptador privado V5 indica que a fila está pausada. Use **Ler pareceres** para conferir os pedidos de correção ou **Ver passagens** se nenhum parecer estiver confirmado. No fim da rodada excepcional, preserve as evidências e não repita a construção. Abrir o painel em leitura não concede outra rodada.
-
-O supervisor tem até seis operações de recuperação por tarefa. As rodadas de implementação têm outro limite. Reiniciar a janela preserva os recibos. Atualizar a ferramenta também preserva essa contagem.
-
-<details>
-<summary><strong>Teclas disponíveis no terminal</strong></summary>
-
-Algumas opções aparecem somente quando o diagnóstico ou o controlador oferecem aquela ação.
-
-| Tecla | Ação |
-| --- | --- |
-| **N** / **C** / **G** | Preparar um projeto com orientação, anexar uma SPEC ou gerar o plano de uma entrada nova |
-| **A** | Abrir o painel e supervisionar de acordo com o diagnóstico |
-| **P** | Observar uma sprint em leitura |
-| **D** / **F** | Repetir o diagnóstico ou conferir a estrutura local |
-| **I** / **H** | Consultar incidentes ou ler o próximo passo da coordenação V5 |
-| **E** / **M** | Conferir ferramentas e skills ou alternar o som |
-| **R** / **V** | Guardar caches elegíveis ou restaurar um recibo compatível |
-| **U** | Gerenciar atualizações e restauração da versão instalada |
-| **L** | Mostrar o endereço privado quando o terminal estiver aguardando com o painel aberto |
-| **Enter** | Voltar ao menu do mesmo projeto depois da devolução do terminal. O painel permanece disponível na sessão interativa |
-| **B** | Trocar de projeto quando o menu oferecer essa opção. Cancelar a seleção mantém o projeto atual |
-| **S** | No menu interativo, solicitar a saída e confirmar com outro **S**. Enter cancela |
-| **X** | Conferir uma exceção compatível da V5. A execução exige confirmação escrita |
-
-</details>
-
-## Onde ficam o trabalho e a memória
-
-| Local | Conteúdo |
-| --- | --- |
-| `.factory/sprint-01/` | `implementation-slices.md`, `dependencias.json`, `plano.json` e cartões da sprint nativa |
-| `.factory/wt/` | Worktrees das tarefas |
-| `.factory/sprint-01/execucao/` | Estado, eventos, evidências e `HANDOFF-SESSION.md` |
-| `.factory/handoff.md` | Passagem transitória de uma pausa geral do motor nativo |
-| `%USERPROFILE%\.agentic-factory\projects` | Perfis e recibos privados por clone |
-| `%USERPROFILE%\.agentic-factory\app` | Versões instaladas, canal de atualização e restauração |
-
-## Planejar antes de executar
-
-No PowerShell, parta da raiz de um projeto de confiança. Ajuste o primeiro caminho para a pasta extraída da Factory e use um identificador de sprint livre. Planejar usa a sua sessão autenticada do Codex.
-
-```powershell
-$factory = 'C:\Ferramentas\agentic-software-factory-0.4.1\motor\factory.cmd'
-& $factory doctor --env
-& $factory planejar 07 .\spec.md
-& $factory conferir 07
-& $factory ondas 07
-```
-
-Revise o plano, as provas e os comandos da sprint. Quando quiser autorizar a execução local, rode `& $factory afk 07 --doctor`. A CLI acima usa a versão da pasta extraída. O atalho instalado acompanha as atualizações.
-
-## Adaptar a outros projetos
-
-O fluxo é compartilhado. Cada projeto define seus comandos, contratos e evidências.
-
-| Cenário | O que verificar cedo | Referência executável |
-| --- | --- | --- |
-| Regra de negócio | Comportamento visível e regressão no caso vizinho | [Carrinho](motor/exemplo/plano.json) |
-| RAG | Origem do trecho, ambiguidade e ausência de evidência com corpus sintético | [Testes de recuperação](motor/exemplo/contratos/rag.test.mjs) |
-| MCP | Argumentos da ferramenta, erros de transporte e repetição indevida com transporte simulado | [Testes do cliente](motor/exemplo/contratos/mcp.test.mjs) |
-| Vários repositórios | Ordem entre serviços e recursos compartilhados | [Manifesto de workspace](motor/exemplo/factory.workspace.json) |
-
-Os exemplos de RAG e MCP usam dublês locais. A qualidade de um índice real, o comportamento de um servidor externo e os ensaios em aparelho exigem provas próprias. O modo multi-repo produz um plano e observação conjunta. Cada repositório mantém sua autorização de entrega.
-
-## Atualizações e desenvolvimento
-
-O atalho **Agentic Factory.cmd** consulta a release estável ao abrir. Para versões posteriores à instalação inicial, o canal exige um pacote assinado por um editor confiável. A instalação mantém versões lado a lado. Sem acesso ao GitHub, a versão local continua disponível.
-
-- [Configurar a assinatura, verificar o canal e restaurar uma versão](docs/atualizacoes.md)
-- [Guia do motor, do planejamento ao aceite](motor/GUIA-DA-FACTORY.md)
-- [Detalhes da CLI, dos perfis e da compatibilidade V5](motor/README.md)
-- [Regras de operação e recuperação](motor/OPERACAO.md)
-
-Os módulos novos em `src/` usam TypeScript 7 em modo estrito. Os nomes internos seguem em inglês e a interface em português. A migração do motor JavaScript é gradual. O instalador executa o código gerado com Node.js. A prévia mantém os formatos de estado e de comunicação existentes.
-
-Para validar o código em um clone da Factory, use Node.js 24+, Git e Python 3. A suíte completa inclui simulações que dependem de Linux e um teste de atalho exclusivo do Windows. Inclua novos módulos gerados no índice Git antes de preparar o manifesto privado.
+## Development
 
 ```sh
 npm ci --ignore-scripts
 npm run build:check
 npm test
 npm run preview
+npm run preview:cli
 ```
 
-O último comando gera `dist/Agentic-Software-Factory-Preview.zip` por uma lista explícita de arquivos. A prévia é portátil, sem canal de atualização nem controlador legado. O repositório e o pacote npm permanecem privados.
-
-**Para experimentar no Windows**, extraia o ZIP em uma pasta nova e abra `Verificar Windows.cmd`. A [verificação local](docs/previa-0.4.1.md#verificar-a-prévia-no-windows) cria um projeto descartável e testa o cancelamento, a exclusão de `.factory/` pelo Git e a pausa manual. Não exige login. Para abrir o menu de um projeto de teste, arraste a pasta dele para `Agentic Software Factory.cmd` ou abra o lançador e selecione a pasta.
-
-**Para medir o servidor do painel**, rode `npm run measure -- 12` no clone de desenvolvimento. O [ensaio de 12 minutos](docs/previa-0.4.1.md#servidor-do-painel) usa dados fictícios e um diff real do Git. O relatório reúne latência e memória sem registrar caminhos ou o endereço do painel.
+Edit the TypeScript sources under `src/` and regenerate with `npm run preparar`. The two preview commands create `dist/Agentic-Software-Factory-Preview.zip` and `dist/Factory-CLI.html`. Neither publishes a release. The [engineering notes](docs/engineering.md), [preview matrix](docs/preview-0.4.1.md) and [update guide](docs/updates.md) document the existing controller and version-specific limits. Some diagnostic messages, legacy adapters, and the historical engine manuals remain in Portuguese. Machine-readable identifiers, filenames, project text and command names retain their original spelling.

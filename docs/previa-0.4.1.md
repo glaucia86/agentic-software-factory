@@ -1,10 +1,14 @@
 # O que já dá para ver na 0.4.1
 
+[English](preview-0.4.1.md) · **Português do Brasil**
+
 **Prévia privada em validação.** O atalho instalado pela 0.4.0 acompanha as releases. Um commit nesta branch não troca a versão instalada. Para observar uma sprint já ativa, mantenha o processo original aberto e use o painel de leitura da versão em uso.
 
 [Windows](#verificar-a-prévia-no-windows) · [Terminal](#terminal) · [Painel](#painel) · [Escopo e limites](#escopo-e-limites) · [Medições](#medições) · [Testes](#testes)
 
 ## Verificar a prévia no Windows
+
+Os resultados abaixo correspondem a versões anteriores da branch. A edição bilíngue com seleção de shell e animações ainda precisa de uma rodada nativa no Windows.
 
 O [GitHub Actions](https://github.com/glaucia86/agentic-software-factory/actions/runs/53006107107) aprovou os **14 testes de atalhos e do pacote portátil** no Windows Server 2025 com Node.js 24.24.0, sem pular nenhum. O Shell criou e releu o atalho `.lnk` em pastas temporárias. Os dois lançadores `.cmd` foram executados com entrada simulada. A instalação 0.4.0 permaneceu intacta.
 
@@ -18,11 +22,24 @@ Para abrir o menu de um clone de teste, arraste a pasta para **Agentic Software 
 
 ## Terminal
 
+[English](../README.md#open-the-cli) · [Português](../README.pt-BR.md#terminal-na-prévia-041)
+
+O lançador `node factory.mjs` permite escolher um shell disponível. Para iniciar diretamente, use `bash ./factory.sh` ou `.\factory.ps1`. As opções ficam no menu do projeto. A primeira abertura usa inglês. O painel possui um seletor independente.
+
+![Ajustes de tema, fonte e shell na prévia interativa](cli-settings.png)
+
 ![O ícone da fábrica se ilumina no centro do terminal. O menu apresenta a preparação guiada e o relatório indica quais dados o Codex poderá receber.](cli-0.4.1.gif)
 
-*Reprodução da abertura e do menu com o código da prévia. A última cena usa a saída capturada em um terminal de 96 colunas com o projeto fictício Aurora. As cores e a fonte dependem do terminal.*
+*Simulação local da abertura, do menu e da preparação com o projeto fictício Aurora. O exemplo usa a saída do renderizador do CLI em 100 colunas. As cores e a fonte variam conforme o terminal. A validação no Windows citada acima é anterior a estas mudanças visuais.*
 
-A abertura dura cerca de 1,2 segundo em terminais compatíveis. **Espaço** pula a animação. Para abrir direto no menu, use `FACTORY_MOTION=0`. [Ver os eventos sem animação](cli-eventos.png).
+A abertura com o Fábio entrando na fábrica dura cerca de 2,9 segundos em um terminal com espaço e cor de 24 bits. A alternativa compacta dura cerca de 1,35 segundo. **Espaço** pula a animação. `FACTORY_MOTION=0` também mantém o mascote parado. [Ver os eventos sem animação](cli-eventos.png).
+
+**N** abre a preparação guiada. O cabeçalho mostra o projeto e a etapa. A pergunta e o alcance da autorização ficam visíveis enquanto você consulta os detalhes.
+
+- **1** mostra o resumo ou os cartões. **2** abre as provas previstas, **3** mostra as skills e **4** abre os eventos da preparação. Use as setas horizontais para alternar abas e as verticais para mudar de página.
+- **E** segue a sugestão do [Fábio](identidade.md#o-fábio-na-preparação-guiada). Com o CI a confirmar, por exemplo, ele abre as verificações propostas. Essa navegação usa dados locais. As teclas de autorização continuam as mesmas.
+- **O** abre as opções do menu ou da preparação. **1** alterna a abertura, **2** mostra ou oculta o Fábio, **3** alterna seu movimento, **4** controla as dicas e **5** alterna a faixa de duas linhas. Use **6** para escolher o tema, **7** para os destaques, **8** para o shell e **9** para o idioma. **S** salva em `~/.agentic-factory/cli-visual.json` e **Enter** descarta o ajuste. O desenho do Fábio requer espaço no cabeçalho e suporte a cores. As teclas funcionam mesmo quando ele está oculto.
+- **?** mostra ajuda. Para obter o registro contínuo da preparação, use `FACTORY_VIEW=log`.
 
 | Onde você está | Como continuar | Como voltar |
 | --- | --- | --- |
@@ -47,7 +64,7 @@ O assistente repete uma pergunta se a tecla for inválida. Quando um controlador
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="preparo-escuro.png">
-  <img src="preparo-claro.png" width="100%" alt="No projeto Aurora, o painel identifica Python e RAG, orienta a verificação de fontes e aguarda G no terminal para planejar.">
+  <img src="preparo-claro.png" width="100%" alt="No exemplo do painel, a Factory identifica TypeScript e MCP e aguarda G no terminal para planejar.">
 </picture>
 
 [Ver em tema claro](preparo-claro.png) · [Ver em tema escuro](preparo-escuro.png) · [Exemplo de revisão em paralelo](painel-escuro.png)
@@ -58,7 +75,7 @@ O exemplo mostra a pergunta antes do planejamento. A tela acompanha o terminal e
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="cartoes-escuro.png">
-  <img src="cartoes-claro.png" width="100%" alt="Dois cartões independentes exercitam RAG e MCP. O terceiro depende dos dois e pede uma prova de reabertura e reversão.">
+  <img src="cartoes-claro.png" width="100%" alt="Dois cartões independentes tratam do catálogo via MCP e dos itens no carrinho. O terceiro depende dos dois e pede uma prova de reabertura e reversão.">
 </picture>
 
 [Ver em tema claro](cartoes-claro.png) · [Ver em tema escuro](cartoes-escuro.png)
@@ -83,7 +100,7 @@ Em **Sessões do cartão**, 40 de 100 tokens de entrada em cache representam 40%
 
 | Pedido | Na prévia | O que ainda exige validação ou implementação |
 | --- | --- | --- |
-| CLI e marca | Fábrica azul, abertura centralizada, menu persistente, colunas de eventos e continuação alinhada. O Shell do Windows confirmou a criação e a leitura do atalho | Conferir a abertura pelo menu Iniciar, a fonte e o teclado em uma sessão interativa. Alguns controladores ainda imprimem a própria saída |
+| CLI e marca | Fábrica amarela em vidro grafite, abertura centralizada, menu persistente, abas de decisão e orientações do Fábio | Conferir a abertura pelo menu Iniciar, a fonte e o teclado em uma sessão interativa. Alguns controladores ainda imprimem a própria saída |
 | Preparar projetos | A pasta `.factory/` tem exclusão local. O assistente protege conteúdo já rastreado e pode preparar uma pasta sem commit | O planejamento e a implementação exigem base Git válida. Uma exclusão não impede inclusão forçada |
 | Da entrevista aos cartões | O fluxo reconhece `respostas-grill-me.md`, `PRD.md` e `spec.md`. Gera o plano, `implementation-slices.md`, `implementation.md`, cartões, provas e dependências | A qualidade das fatias geradas por um modelo precisa de avaliação em projetos reais |
 | Contexto e regras | Mapeia stack, guias, indícios de CI e testes. Confere até 64 referências Markdown simples por guia local. Faz a contagem de guias por cartão e sugere provas para RAG, MCP, persistência e reversão | O mapa indica documentos ausentes ou não verificados. Não atesta a qualidade de todas as regras nem a correção do sistema |
@@ -97,7 +114,7 @@ Em **Sessões do cartão**, 40 de 100 tokens de entrada em cache representam 40%
 | Linguagens e provedores | TypeScript 7 com nomes em inglês nos módulos novos e testes com projetos de stacks diferentes. Codex como executor | Há JavaScript legado. Ainda faltam uma matriz maior de projetos reais e seleção de outros provedores |
 | Dados e memória | O resumo de preparação omite o corpo dos guias e da SPEC. O painel mostra cache de entrada quando há medição. O ensaio local mede memória e latência do servidor | Faltam a análise prévia à abertura do repositório e medições de sessões de várias horas no Windows com navegador, agentes e builds |
 
-Consulte o [guia de engenharia](engineering.md), os [limites de privacidade](../SECURITY.md) e o [fluxo de entrega](../README.md#uma-tarefa-de-ponta-a-ponta).
+Consulte o [guia de engenharia](engineering.pt-BR.md), os [limites de privacidade](../SECURITY.pt-BR.md) e o [fluxo de entrega](../README.pt-BR.md#uma-tarefa-de-ponta-a-ponta).
 
 ## Medições
 

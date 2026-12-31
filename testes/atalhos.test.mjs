@@ -73,16 +73,27 @@ test('Windows cria e relê o .lnk via Shell em pastas temporárias',{skip:proces
  assert.equal(desktop,x.lnk)
  assert.equal(fs.readFileSync(menu).readUInt32LE(0),76)
 })
-test('O painel e a demonstração usam a mesma marca do README, sem recursos externos',()=>{
+test('O painel e a demonstração usam a marca grafite do README e do Windows sem recursos externos',()=>{
   const ler=n=>fs.readFileSync(join(import.meta.dirname,'..',n),'utf8')
-  const svg=ler('docs/factory.svg').trim().replace(' width="256" height="256"','').replaceAll('\n','')
+  const arquivo=fs.readFileSync(ico)
+  const icone=size=>{
+    for(let i=6;i<6+16*arquivo.readUInt16LE(4);i+=16){
+      if((arquivo[i]||256)!==size)continue
+      const inicio=arquivo.readUInt32LE(i+12)
+      return arquivo.subarray(inicio,inicio+arquivo.readUInt32LE(i+8))
+    }
+    assert.fail('Tamanho ausente no ícone do Windows')
+  }
+  assert.ok(ler('README.md').includes('srcset="docs/vidro-grafite.png"'))
   assert.ok(ler('README.md').includes('src="docs/factory.svg"'))
-  const favicon=ler('motor/ui/painel.html').match(/<link rel="icon" href="data:image\/png;base64,([^"]+)">/)[1]
-  const png=Buffer.from(favicon,'base64')
+  assert.ok(icone(256).equals(fs.readFileSync(join(import.meta.dirname,'../docs/vidro-grafite.png'))))
+  const png=icone(64)
   assert.equal(png.readUInt32BE(16),64)
+  assert.equal(png.readUInt32BE(20),64)
+  const src='data:image/png;base64,'+png.toString('base64')
   for(const pagina of ['motor/ui/painel.html','Demonstracao.html']){
     const html=ler(pagina)
-    assert.ok(html.includes('<div class="brand">'+svg))
-    assert.ok(html.includes(favicon))
+    assert.ok(html.includes('<div class="brand"><img src="'+src+'" alt="">'))
+    assert.ok(html.includes('<link rel="icon" href="'+src+'">'))
   }
 })
