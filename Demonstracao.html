@@ -338,6 +338,36 @@ h1{font-size:clamp(23px,2vw,32px);font-weight:680;letter-spacing:-.9px}
 .single-review.done{background:var(--confirmed);color:var(--success)}
 .single-review.wait{background:var(--honey);color:var(--amber)}
 .kanban{min-width:0;overflow:hidden;margin-bottom:14px}
+.preparation{overflow:hidden;font-size:14px;line-height:1.5;margin-bottom:16px}
+.preparation p{margin:4px 0 0;color:var(--dim);overflow-wrap:anywhere}
+.preparation ol,.preparation dl{margin:0;list-style:none;padding:0}
+.preparation .prep-rail{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.prep-rail li{display:flex;align-items:center;gap:9px;color:var(--dim);font-size:13px;font-weight:600}
+.prep-rail li:not(:last-child){flex:1}
+.prep-rail li:not(:last-child)::after{content:"";height:1px;flex:1;min-width:18px;background:var(--line)}
+.prep-rail b{background:var(--alt);border:1px solid var(--line);border-radius:50%;width:27px;height:27px;display:grid;place-items:center;font:600 13px var(--mono)}
+.prep-rail [aria-current=step]{color:var(--accent)}
+.prep-rail [aria-current=step] b{background:var(--solid);border-color:var(--solid);color:white}
+.prep-rail .checked b{background:var(--confirmed);color:var(--success);border-color:transparent}
+.prep-action{display:flex;align-items:center;gap:18px;background:var(--tint);padding:21px 24px}
+.prep-action h2{font-size:19px;letter-spacing:-.4px;line-height:1.28;margin:0}
+.prep-action kbd{display:grid;place-items:center;flex:none;width:44px;height:45px;border-radius:10px;border:1px solid var(--line);border-bottom-width:4px;color:var(--accent);background:var(--white);font:700 21px var(--mono)}
+.preparation dl,.prep-groups{padding:6px 24px}
+.preparation dl div{display:grid;grid-template-columns:minmax(132px,19%) 1fr;gap:10px;padding:16px 0}
+.preparation dl div+div{border-top:1px solid var(--line)}
+.preparation dt{font-weight:600}.preparation dd{margin:0;overflow-wrap:anywhere;color:var(--dim)}
+.prep-groups h3{font-size:14px;margin:10px 0}
+.prep-groups ol{display:flex;flex-wrap:wrap;gap:8px;max-height:125px;overflow:auto}
+.prep-groups li{font:600 13px var(--mono);padding:7px 10px;border-radius:7px;background:var(--alt)}
+.prep-groups li span{color:var(--dim);font:13px 'Segoe UI',sans-serif;margin-right:6px}
+.prep-groups p{font-size:13px;margin:10px 0}
+@media(max-width:680px),(min-width:811px) and (max-width:980px){
+.preparation .prep-rail{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.prep-rail li{font-size:12px;gap:6px}.prep-rail li:not(:last-child)::after{display:none}
+.prep-rail b{height:22px;width:22px}.prep-action{align-items:flex-start;gap:10px;padding:15px 12px}
+.prep-action kbd{width:30px;height:33px;font-size:16px}.prep-action h2{font-size:16px}
+.preparation dl,.prep-groups{padding:4px 14px}.preparation dl div{display:block;padding:12px 0}.preparation dd{margin-top:4px}
+}
 .kanban .board-switch{display:flex;align-items:center;gap:12px;color:var(--ink);padding:13px 18px;width:100%;font-size:14px;text-align:left}
 .board-switch span,#board small{color:var(--dim);font-size:12px;font-weight:400}
 .board-switch b{margin-left:auto;font-size:13px;color:var(--accent)}
@@ -396,7 +426,7 @@ const session=(d)=>gravacao?'Demonstração local':d.legado?'Observador V5':d.si
 // Os diagramas são projeções dos registros em memória. Nenhuma transição é disparada pelo navegador.
 const short={codigo:'Código',limpeza:'Clareza',verificacao:'Verificação',seguranca:'Segurança'}
 const doctorFases={ESPERA:'Aguardando',ESTRUTURA:'Estrutura local',INCIDENTE:'Recuperação',PRD:'Requisitos',SPEC:'Especificação',MAPA:'Somente leitura',LIMPO:'Git limpo',ALTERACOES:'Alterações locais',CONFERIR:'Diagnóstico',CHECK:'Verificação',PREPARAR:'Preparação',RETESTE:'Nova prova',PLANEJAR:'Fatiando SPEC',PLANO:'Plano gerado',EXECUTAR:'Execução',REPARAR:'Reparo',REPARADO:'Reparado',RECONCILIAR:'Reconciliação',SESSAO:'Nova leitura',CONCLUIDO:'Encerrado',OBSERVAR:'Observando',INTERVENCAO:'Sua decisão',PARADO:'Em pausa'}
-Object.assign(etiquetas,doctorFases)
+Object.assign(etiquetas,doctorFases,{FONTE:'Documento',GUIAS:'Guias',PRIVACIDADE:'Privacidade',SKILLS:'Skills',PROVAS:'Verificação',REVISAR_PLANO:'Revisar plano',INICIAR:'Preparo',MENU:'Menu',OPÇÃO:'Escolha'})
 Object.assign(icones,{flow:'M3 4h6v6H3zM15 14h6v6h-6zM9 7h8v4m-3-2 3 3 3-3M6 13v4h6',moon:'M21 12a9 9 0 1 1-9-9 7 7 0 0 0 9 9',sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',plan:'M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h5',doctor:'M3 12h5l3-8 4 16 3-8h3'})
 let mapa='',tema='light'
 function mudarTema(v){
@@ -412,6 +442,7 @@ const duracao=s=>s==null?'—':s<60?s+' s':s<3600?Math.floor(s/60)+' min':Math.f
 function monitor(d){
  const a=d.doctor
  if(!a)return ''
+ if(a.preparation&&!a.pedido&&!a.desatualizado&&!a.instavel)return '<div class="sub row">'+icon('time')+'<span>Preparação · '+esc(etiquetas[a.fase]||a.fase)+' · '+hora(a.hora)+'</span></div>'
  const msg=a.fase==='ESPERA'?'Recuperação automática em curso.':a.desatualizado?'Leitura em transição. Última amostra preservada.':a.instavel?'Conferindo o sinal do controlador.':a.pedido?'Aguardando sua intervenção.':a.fase==='EXECUTAR'?'Supervisão ativa.':a.fase==='OBSERVAR'?'Somente leitura. Se a fila parar, este painel não a reinicia.':a.mensagem
  const causas={CACHE:'Cache local',RETOMADA_SOLICITADA:'Retomada autorizada',RECIBO_REVISAO:'Revisão exclusiva',LEITURA_REVISAO:'Leitura da passagem',SERVICO_REVISAO:'Serviço de revisão',SERVICO_PERFIL:'Serviço do projeto'}
  const intervalo=a.ate?Math.max(0,Math.ceil((a.ate-Date.now())/1000)):0
@@ -755,7 +786,7 @@ function mapaAtual(d,t,r){
 }
 
 function fila(d){
- if(d.perfil)return '<aside><div class="card pad"><div class="caps">Ambiente local</div><div class="sprint">'+esc(d.doctor.projeto)+'</div><p class="muted">'+esc(d.doctor.fonte==='git'?'Repositório Git':'Aguardando leitura da fila')+'</p></div></aside>'
+ if(d.perfil)return '<aside><div class="card pad"><div class="caps">Ambiente local</div><div class="sprint">'+esc(d.doctor.projeto)+'</div><p class="muted">'+esc(d.doctor.preparation?'Preparação guiada':d.doctor.fonte==='git'?'Repositório Git':'Aguardando leitura da fila')+'</p></div></aside>'
  const n=d.itens.filter(concluiu).length,total=d.itens.length
  return '<aside><div class="card queue"><div class="pad"><span class="caps">'+esc(d.doctor?.projeto||d.projeto||(d.legado?'V5 · T04 a T22':'Fila de execução'))+'</span><div class="sprint">Sprint '+esc(d.id)+'</div><div class="track">'+d.itens.map(t=>'<i class="'+cl(t,d)+'"></i>').join('')+'</div><div class="between sub"><span>'+n+' de '+total+' concluídos'+(d.legado?' na V5':'')+'</span><strong>'+Math.round(n/total*100)+'%</strong></div></div><div class="tasks" id="tasks">'+d.itens.map(t=>'<button data-id="'+t.id+'" aria-pressed="'+(t.id===d.atual)+'" class="task '+(t.id===d.atual?'sel':'')+'">'+circle(({done:'ok',running:'run',stop:'wait'}[cl(t,d)]||'time'),cl(t,d))+'<span class="tasktext"><span class="taskcode">'+esc(t.id)+'</span>'+(generico(t)?'':'<b>'+esc(t.titulo)+'</b>')+'<span class="sub">'+esc(status(t,d))+'</span></span></button>').join('')+'</div></div><div class="card pad mode"><div class="row">'+icon(d.simulacao?'lab':'link')+session(d)+'</div><p>'+(gravacao?'Dados simulados. A demonstração não acessa o projeto.':d.simulacao?'Git e testes reais. Autores e revisores simulados.':'Observação local em modo de leitura.')+'</p><p>'+icon('branch')+' <code>'+esc(d.alvo)+'</code></p></div></aside>'
 }
@@ -884,6 +915,96 @@ function repos(d,t){
  '<section class="card map"><h2>Dependências entre repositórios</h2><div class="diagram">'+m.svg+'</div>'+m.mobile+'<div class="mapfoot"><span>Recursos compartilhados · '+esc(t.recursos?.join(', ')||(t.recursos?'nenhum declarado':'desconhecidos'))+'</span><div class="dep-links">'+m.links+'</div></div></section>'+
  '<div class="card report"><div class="entry"><h2>Ordem proposta</h2><p>Planejamento com base no manifesto. As ondas não iniciam execução nem autorizam integrações. Cada clone conserva sua fila e sua política.</p></div>'+ondas+'</div></main></div>'
 }
+/*PREPARATION_INICIO*/
+// Gerado por TypeScript 7. Edite src/ui/preparation.mts.
+const guidance = {
+    source: {
+        index: 1,
+        title: 'Escolha sua especificação',
+        key: 'C',
+        detail: 'No terminal, selecione um arquivo Markdown. Uma cópia local fica em .factory. O original permanece no lugar.',
+    },
+    plan: {
+        index: 2,
+        title: 'Confira o projeto antes de planejar',
+        key: 'G',
+        detail: 'No terminal, autorize o planejamento com Codex. O provedor pode receber o documento e trechos do projeto. Enter volta ao menu.',
+    },
+    generating: {
+        index: 3,
+        title: 'Preparando o plano',
+        detail: 'Acompanhe a etapa no terminal. A implementação aguarda sua decisão.',
+    },
+    review: {
+        index: 3,
+        title: 'Revise os cartões e as provas',
+        key: 'A',
+        detail: 'No terminal, autorize o Codex a escrever em branches locais e executar testes. Enter guarda o plano para depois.',
+    },
+    start: {
+        index: 4,
+        title: 'Conferindo a autorização',
+        detail: 'A Factory vai conferir o plano, a base e as reservas antes de iniciar.',
+    },
+    idle: {
+        index: 0,
+        title: 'Preparação interrompida',
+        detail: 'Use N no menu do terminal para voltar à preparação. Nenhum executor iniciado.',
+    },
+    saved: {
+        index: 3,
+        title: 'Plano salvo',
+        detail: 'O Kanban está disponível em leitura. Volte à preparação com N no terminal quando quiser implementar.',
+    },
+    error: {
+        index: 0,
+        title: 'Preparação pendente',
+        detail: 'Confira o motivo no terminal antes de continuar. Nenhuma implementação iniciada.',
+    },
+};
+function renderPreparation(data, escapeText) {
+    if (!data || !Object.hasOwn(guidance, data.step))
+        return '';
+    const { index, title, detail, key } = guidance[data.step];
+    const steps = ['Projeto', 'Documento', 'Plano', 'Implementação'];
+    const rail = steps
+        .map((label, i) => {
+        const state = i + 1 === index ? ' aria-current="step"' : i + 1 < index ? ' class="checked"' : '';
+        return '<li' + state + '><b>' + (i + 1 < index ? '✓' : i + 1) + '</b>' + label + '</li>';
+    })
+        .join('');
+    const facts = [
+        ['Projeto', data.context],
+        ['Guias para a IA', data.guides],
+        ['Verificação', data.checks],
+        ['Skills locais', data.skills],
+    ];
+    const details = facts
+        .map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + escapeText(value) + '</dd></div>')
+        .join('');
+    const waves = (data.step === 'review' || data.step === 'saved' ? data.groups : undefined)
+        ?.map((group, i) => '<li><span>Onda ' + (i + 1) + '</span> ' + escapeText(group.join(' + ')) + '</li>')
+        .join('') ?? '';
+    const command = key ? '<kbd>' + key + '</kbd>' : '';
+    return ('<section class="card preparation" aria-label="Preparação guiada">' +
+        '<ol class="prep-rail">' +
+        rail +
+        '</ol>' +
+        '<div class="prep-action" role="status">' +
+        command +
+        '<div><h2>' +
+        title +
+        '</h2><p>' +
+        detail +
+        '</p></div></div>' +
+        (waves
+            ? '<div class="prep-groups"><h3>Ordem planejada</h3><ol>' +
+                waves +
+                '</ol><p>Cartões na mesma onda podem avançar em paralelo. A integração segue a ordem do plano.</p></div>'
+            : '<dl>' + details + '</dl>') +
+        '</section>');
+}
+/*PREPARATION_FIM*/
 /*ACTIVITY_INICIO*/
 // Gerado por TypeScript 7. Edite src/ui/activity.mts.
 function roundLabel(item) {
@@ -1053,13 +1174,14 @@ function render(){
  if(d.workspace)return repos(d,t)
  if(!d.perfil&&boardOpen===undefined)boardOpen=d.status==='PRONTA'
  const rota=d.perfil?{}:rotaDoCartao(d,t)
- const titulo=cabecalho(d,t,rota)
+ const prep=renderPreparation(d.doctor?.preparation,esc)
+ const titulo=prep&&d.perfil?'<div class="boardhead"><h1>Preparação do projeto</h1></div>':cabecalho(d,t,rota)
  if(aba==='plan'&&!t.plano||aba==='pass'&&!d.legado)aba='code'
  const tabs=d.perfil?'':'<nav class="tabs" aria-label="Inspeção">'+(d.legado?[['review','Revisões',semLote(d,t)?'Sem lote':t.recebidos+'/4'],['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['pass','Passagens',t.id===d.foco?d.passagens.length:0]]:[['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['review','Revisões',t.revisoes.length+'/4'],...(t.plano?[['plan','Plano',t.plano.provas.length]]:[])]).map(([k,v,n])=>'<button data-tab="'+k+'" class="'+(k===aba?'active':'')+'" aria-pressed="'+(k===aba)+'">'+icon(k)+v+' <span class="count">'+n+'</span></button>').join('')+'</nav>'
  const resumo=d.perfil?'':'<div class="card summary">'+circle('target','running')+'<div><h2>'+(d.legado?'Resumo registrado':'Comportamento esperado')+'</h2><p class="muted">'+esc(t.efeito)+'</p></div></div>'
  const old=['tasks','files','code','diagram','board'].map(id=>[id,$(id)?.scrollTop||0,$(id)?.scrollLeft||0])
  const foco=document.activeElement?.dataset
- $('app').innerHTML='<div class="shell">'+fila(d)+'<main class="main">'+alerta(d)+titulo+renderBoard(d,boardOpen,esc)+visaoPrincipal(d,t,rota)+monitor(d)+tabs+(d.perfil?historico(d):'<div class="work"><div class="main">'+detalhe(t)+resumo+'</div><div>'+timeline(d,t)+historico(d)+'</div></div>')+'</main></div><footer class="between"><span class="row">'+icon('link')+session(d)+' · '+(d.simulacao?'Agentes simulados':'Somente leitura')+'</span><span>Último registro '+hora(d.atualizado)+' · '+(d.legado?'formato V5':'v'+d.versao)+'</span></footer>'
+ $('app').innerHTML='<div class="shell">'+fila(d)+'<main class="main">'+alerta(d)+titulo+prep+renderBoard(d,boardOpen,esc)+(prep&&d.perfil?'':visaoPrincipal(d,t,rota))+monitor(d)+tabs+(d.perfil?(prep?'':historico(d)):'<div class="work"><div class="main">'+detalhe(t)+resumo+'</div><div>'+timeline(d,t)+historico(d)+'</div></div>')+'</main></div><footer class="between"><span class="row">'+icon('link')+session(d)+' · '+(d.simulacao?'Agentes simulados':'Somente leitura')+'</span><span>Último registro '+hora(d.atualizado)+' · '+(d.legado?'formato V5':'v'+d.versao)+'</span></footer>'
  for(const [id,top,left] of old)if($(id))$(id).scrollTo(left,top)
  boardPosition=boardOpen&&!d.perfil?followCard($('board'),t,d,boardPosition):''
  if(foco)for(const k of ['board','card','step','id','tab','file','map','agent','ajuda'])if(foco[k]!=null){
@@ -1073,6 +1195,7 @@ function render(){
  }
  const liveLabel=etiquetas[d.status]||d.status
  const estadoPainel=gravacao?'Demonstração':d.doctor?.desatualizado?'Dados anteriores':
+  d.doctor?.preparation&&!d.doctor.pedido?'Preparação · Só leitura':
   d.status==='AGUARDA_RESPOSTA'?liveLabel:d.doctor?.pedido?'Ação necessária':
   d.doctor?.instavel?'Conferindo sinal':d.doctor?.fase==='OBSERVAR'?liveLabel+' · Só leitura':liveLabel
  const sinalPainel=!gravacao&&d.legado&&d.sinal.em?' · Sinal '+hora(d.sinal.em):''

@@ -41,3 +41,19 @@ export function createSession(observe, wait) {
         },
     };
 }
+export async function confirmExit(ask) {
+    return (await ask('  Sair da Factory e fechar o painel local? S confirma · Enter cancela > ')) === 'S';
+}
+// A menu that cannot run agents. Re-check the folder after every local operation.
+export async function projectLobby(ask, show, message, prepare) {
+    show(message);
+    show('B   Trocar projeto     D   Conferir novamente     S   Sair com confirmação');
+    const key = await ask();
+    if (key === 'B')
+        return 'choose';
+    if (key === 'S' && (await confirmExit(ask)))
+        return 'exit';
+    if (key === 'A' && prepare)
+        await prepare();
+    return 'refresh';
+}

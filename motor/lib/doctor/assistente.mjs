@@ -1,13 +1,15 @@
 import {getLauncher} from './installation.mjs'
 import {childEnvironment} from '../privacy.mjs'
 import {guideSetup} from './setup.mjs'
-import {inspectProject,describeContext} from '../project-context.mjs'
+import {inspectProject,preparationReport} from '../project-context.mjs'
+import {inventarioSkills} from '../inventario-skills.mjs'
 import {recomendar} from '../produto.mjs'
 import {tela} from './visual.mjs'
 import {resumoHistorico} from './memoria.mjs'
 import {mostrarEstrutura,semBase,iniciarSemBase} from './estrutura.mjs'
 // A janela do Doctor é independente do servidor de leitura do painel.
-import {perguntar,opcao,mostrarPassagem} from './terminal.mjs'
+import {perguntar,opcao,mostrarPassagem,aguardarPainel} from './terminal.mjs'
+import {projectLobby,confirmExit} from './session.mjs'
 import {spawnSync} from 'node:child_process'
 import {join,resolve} from 'node:path'
 import {homedir} from 'node:os'
@@ -54,30 +56,60 @@ export async function assistente(pasta){
   if(!await abertura())return
   console.log(tela.titulo())
   const inicial=await getLauncher()
-  const instalado=!!inicial
-  const caminho=await selecionarProjeto(pasta)
-  if(!caminho)return
-  process.chdir(resolve(caminho))
-  console.log(tela.projeto(process.cwd()))
+  const interactive=!!(process.stdout.isTTY&&process.stdin.isTTY)
+  const display=message=>console.log(tela.corpo(message))
+  let current=await selecionarProjeto(pasta)
   const {detectar,abrirWorkspace}=await import('../workspace.mjs')
-  if(detectar(process.cwd())){
-    console.log('Coordenação multi-repo · A registra o plano na pasta de coordenação e abre o painel em leitura. Nenhum clone será alterado. Enter sai.')
-    if(await opcao()==='A')return abrirWorkspace(process.cwd())
-    return
-  }
-  const base=semBase()
-  if(base){
-    console.log('Este projeto ainda não tem uma base Git com commit. A cria apenas a pasta .factory local. Enter sai.')
-    if(await opcao()==='A'){
-      await iniciarSemBase(process.cwd(),base)
-      console.log('.factory criada. Para executar, prepare o Git com um commit de base, preserve a pasta fora do versionamento e abra o Doctor novamente.')
+  for(;;){
+    if(!current){
+      if(!interactive)return
+      const next=await projectLobby(opcao,display,'Escolha um projeto com B. Nenhum projeto aberto.')
+      if(next==='exit')return
+      current=await selecionarProjeto()
+      continue
     }
-    return
+    process.chdir(resolve(current))
+    console.log(tela.projeto(process.cwd()))
+    let next
+    const lobby=async(message,prepare)=>{
+      if(interactive)return projectLobby(opcao,display,message,prepare)
+      console.log(message+' Enter sai.')
+      if(await opcao()==='A')await prepare?.()
+      return 'exit'
+    }
+    try{
+      if(detectar(process.cwd())){
+        next=await lobby('Coordenação multi-repo · A registra o plano e abre o painel em leitura. Nenhum clone será alterado.',async()=>{
+          await abrirWorkspace(process.cwd(),true,interactive?async url=>{
+            display('Mapa em leitura. Nenhum executor foi iniciado.')
+            await aguardarPainel({fonte:'workspace',raiz:process.cwd(),url})
+          }:undefined)
+        })
+      }else{
+        const base=semBase(process.cwd(),interactive)
+        if(base){
+          const prepared=exists(join(process.cwd(),'.factory'))
+          next=await lobby(prepared?
+            '.factory já existe. Após o primeiro commit, use D para conferir a base Git.':
+            'Este projeto ainda não tem uma base Git com commit. A cria apenas a pasta .factory local.',
+            prepared?undefined:async()=>{
+              await iniciarSemBase(process.cwd(),base)
+              display('.factory criada. Para executar, prepare o Git com um commit de base e preserve a pasta fora do versionamento.')
+            })
+        }else{
+          const session=interactive?salaDoProjeto():undefined
+          try{next=await menuProjeto(!!inicial,session,inicial)}
+          finally{await session?.fechar()}
+        }
+      }
+    }catch(error){
+      if(!interactive)throw error
+      console.warn(tela.evento('ATENÇÃO',texto(error.message,350)))
+      next=await projectLobby(opcao,display,'Não foi possível concluir a operação. Confira o estado com D.')
+    }
+    if(!interactive||!next||next==='exit')return
+    if(next==='choose')current=(await selecionarProjeto())||current
   }
-  const presencial=!!(process.stdout.isTTY&&process.stdin.isTTY)
-  const sala=presencial?salaDoProjeto():undefined
-  try{return await menuProjeto(instalado,sala,inicial)}
-  finally{await sala?.fechar()}
 }
 async function menuProjeto(instalado,sala,inicial){
   let id,som=process.env.FACTORY_SOUND!=='0'
@@ -94,8 +126,11 @@ async function menuProjeto(instalado,sala,inicial){
     const automatica=process.stdin.isTTY&&process.stdout.isTTY&&r.codigo==='PRODUTO_V5'
     if(automatica)mostrarPassagem()
     if(r.codigo==='ESCOLHER_SPRINT'){
-      id=await perguntar('ID da sprint ou Enter para sair > ')
-      if(!id)return
+      id=await perguntar(sala?'ID da sprint ou Enter para voltar > ':'ID da sprint ou Enter para sair > ')
+      if(!id){
+        if(!sala)return
+        return projectLobby(opcao,message=>console.log(tela.corpo(message)),'Há mais de uma sprint. Use D para escolher outra.')
+      }
       continue
     }
     let recibo
@@ -110,9 +145,10 @@ async function menuProjeto(instalado,sala,inicial){
     const escolha=await opcao()
     if(!escolha||escolha==='S'){
       if(!sala)return
-      if(escolha==='S'&&await opcao('  Sair da Factory e fechar o painel local? S confirma · Enter cancela > ')==='S')return
+      if(escolha==='S'&&await confirmExit(opcao))return 'exit'
       continue
     }
+    if(escolha==='B'&&sala)return 'choose'
     if(escolha==='L'&&sala?.url){console.log('Link privado do painel local\n'+sala.url);continue}
     if(escolha==='C'&&anexo){
       try{
@@ -130,13 +166,14 @@ async function menuProjeto(instalado,sala,inicial){
       process.on('SIGINT',cancel)
       try{
         const panel=await sala.abrir({id:'01',fonte:'nativa',web:true,som,auto:true})
-        const notify=(stage,message)=>{
-          console.log(tela.evento(stage,message))
-          panel.atualizar(stage,message)
-        }
+        const header=tela.cabecalhoEventos()
+        if(header)console.log(header)
+        const notify=panel.atualizar
+        let inventory=[]
+        try{inventory=inventarioSkills(process.cwd())}catch{/* A partial inventory cannot grant a capability. */}
         await guideSetup({
           ask:opcao,notify,
-          inspect:spec=>describeContext(inspectProject(process.cwd(),recomendar(process.cwd()),spec)),
+          inspect:spec=>preparationReport(inspectProject(process.cwd(),recomendar(process.cwd()),spec),inventory),
           attach:async()=>{
             const path=await escolherSpec()
             if(path&&!abort.signal.aborted)return anexar(path,r)
@@ -159,7 +196,8 @@ async function menuProjeto(instalado,sala,inicial){
       process.on('SIGINT',cancelar)
       try{
         const panel=await sala?.abrir({id:novo.id,fonte:'nativa',web:true,som,auto:true})
-        const p=await produzir(novo,(k,m)=>{console.log(tela.evento(k,m));panel?.atualizar(k,m)},{soPlano:true,cancelado:()=>parar})
+        const notify=panel?.atualizar??((stage,message)=>console.log(tela.evento(stage,message)))
+        const p=await produzir(novo,notify,{soPlano:true,cancelado:()=>parar})
         for(const t of p.tarefas)console.log(tela.corpo([t.id,t.titulo,t.depende.length?'após '+t.depende.join(', '):'sem dependências'].join(' · ')))
         console.log(tela.corpo('Cartões em .factory/sprint-'+novo.id+'/tickets/. Implementação ainda não iniciada.'))
       }catch(e){console.warn(tela.corpo(texto(e.message)))}

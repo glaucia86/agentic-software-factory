@@ -55,9 +55,9 @@ export function mostrarEstrutura(cwd){
 
 // Antes do primeiro commit ainda não há HEAD para conferir. O menu pode
 // preparar a pasta local. Nunca cria .git, branch, commit ou sprint.
-export function semBase(root=process.cwd()){
+export function semBase(root=process.cwd(),includePrepared=false){
   if(Object.keys(process.env).some(x=>/^GIT_(DIR|WORK_TREE|INDEX_FILE|COMMON_DIR|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/i.test(x)&&process.env[x]))return
-  if(exists(local(root,'.factory'))||dirname(root)===root)return
+  if((!includePrepared&&exists(local(root,'.factory')))||dirname(root)===root)return
   const gitTop=processo(root,['git','rev-parse','--show-toplevel'])
   if(gitTop.code===0){
     const c=environment(root)

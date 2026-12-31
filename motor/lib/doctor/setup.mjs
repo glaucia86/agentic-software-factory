@@ -1,27 +1,68 @@
 // Gerado por TypeScript 7. Edite src/lib/doctor/setup.mts.
 export async function guideSetup(actions, input) {
     const { ask, notify, inspect } = actions;
-    notify('MAPA', '1/4 · ' + inspect(input?.spec ?? ''));
+    let summary = inspect(input?.spec ?? '');
+    const update = (step, stage, message, groups) => notify(stage, message, { preparation: { ...summary, step, groups } });
+    const choose = async (key, prompt) => {
+        for (;;) {
+            const answer = await ask(prompt);
+            if (answer === key)
+                return true;
+            if (!answer)
+                return false;
+            notify('OPÇÃO', 'Use ' + key + ' para continuar ou Enter para voltar ao menu.');
+        }
+    };
+    const stop = () => update('idle', 'MENU', 'Preparação interrompida. Nenhum executor iniciado.');
+    update('source', 'MAPA', '1/4 · ' + summary.context);
+    const hasInput = Boolean(input);
     if (!input) {
-        if ((await ask('  C seleciona uma SPEC local · Enter volta ao menu > ')) !== 'C')
-            return;
-        input = await actions.attach();
-        if (!input)
-            return;
+        if (!(await choose('C', '  C seleciona uma SPEC local · Enter volta ao menu > ')))
+            return stop();
+        try {
+            input = await actions.attach();
+            if (!input)
+                return stop();
+            summary = inspect(input.spec);
+        }
+        catch (error) {
+            update('error', 'ATENÇÃO', 'Confira o documento selecionado no terminal.');
+            throw error;
+        }
     }
-    notify('FONTE', '2/4 · ' + input.origem.tipo + ' · ' + inspect(input.spec));
+    const source = input.origem.tipo;
+    const path = source === 'ENTREVISTA' ? 'Entrevista → PRD → SPEC' : source === 'PRD' ? 'PRD → SPEC' : 'SPEC';
+    update(input.existente ? 'generating' : 'plan', 'FONTE', '2/4 · ' + path + ' → cartões' + (hasInput ? '' : ' · ' + summary.context));
+    notify('GUIAS', summary.guides);
+    notify('PROVAS', summary.checks);
+    notify('SKILLS', summary.skills);
     notify('PRIVACIDADE', 'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.');
-    if (!input.existente && (await ask('  G autoriza o planejamento com Codex · Enter volta > ')) !== 'G')
-        return;
-    const { tarefas } = await actions.plan(input);
+    if (!input.existente && !(await choose('G', '  G autoriza o planejamento com Codex · Enter volta > ')))
+        return stop();
+    update('generating', 'PLANEJAR', input.existente ? 'Conferindo o plano salvo.' : 'Preparando os cartões em leitura.');
+    let plan;
+    try {
+        plan = await actions.plan(input);
+    }
+    catch (error) {
+        update('error', 'ATENÇÃO', 'Não foi possível concluir a preparação. Consulte o motivo no terminal. Nenhum executor iniciado.');
+        throw error;
+    }
+    const { tarefas, ondas } = plan;
     notify('PLANO', '3/4 · ' +
         tarefas.length +
-        ' cartões no Kanban. Veja dependências e provas antes de autorizar a execução.');
+        (tarefas.length === 1 ? ' cartão' : ' cartões') +
+        ' no Kanban. Confira as provas e dependências.');
     for (const card of tarefas)
         notify(card.id, card.titulo + (card.depende.length ? ' · após ' + card.depende.join(', ') : ' · sem dependências'));
-    if ((await ask('  A autoriza Codex, escrita em branches locais e testes · Enter mantém o plano > ')) !==
-        'A')
+    const parallel = ondas?.filter((group) => group.length > 1) ?? [];
+    update('review', 'REVISAR_PLANO', parallel.length
+        ? 'Paralelismo possível · ' + parallel.map((group) => group.join(' + ')).join('  /  ')
+        : 'Execução prevista em série.', ondas);
+    if (!(await choose('A', '  A autoriza Codex, escrita em branches locais e testes · Enter mantém o plano > '))) {
+        update('saved', 'MENU', 'Plano preservado. Nenhuma implementação iniciada.', ondas);
         return;
-    notify('INICIAR', '4/4 · Revalidando o plano, a base e as reservas.');
+    }
+    update('start', 'INICIAR', '4/4 · Revalidando o plano, a base e as reservas.');
     await actions.implement(input);
 }

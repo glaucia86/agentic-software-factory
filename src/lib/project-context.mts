@@ -1,8 +1,76 @@
 import { lstatSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 type Source = { stack: string }
 type Task = { id: string }
+
+type Counts = { links: number; verified: number; missing: number; unchecked: number }
+function inspectLinks(root: string, file: string, text: string): Counts {
+  const counts = { links: 0, verified: 0, missing: 0, unchecked: 0 }
+  let fence = ''
+  for (const line of text.split(/\r?\n/)) {
+    const delimiter = line.match(/^\s*(`{3,}|~{3,})/)?.[1]
+    if (delimiter) {
+      if (!fence) fence = delimiter
+      else if (delimiter.startsWith(fence)) fence = ''
+      continue
+    }
+    if (fence) continue
+    const visible = line.replace(/`[^`]*`/g, '')
+    for (const match of visible.matchAll(/\]\(([^()\s#?]+\.md)(?:#[^)]*)?\)/gi)) {
+      const path = match[1]
+      if (/^[a-z]+:\/\//i.test(path)) continue
+      counts.links++
+      const parts = path.replace(/^\.\//, '').split('/')
+      if (
+        counts.links > 64 ||
+        parts.length > 10 ||
+        parts.some((p) => !p || p.startsWith('.') || !/^[-\p{L}\p{N}_.]+$/u.test(p))
+      ) {
+        counts.unchecked++
+        continue
+      }
+      // Check each component before descending. Do not open linked documents.
+      let cursor = dirname(join(root, file))
+      try {
+        for (const [i, part] of parts.entries()) {
+          cursor = join(cursor, part)
+          const stat = lstatSync(cursor, { throwIfNoEntry: false })
+          if (!stat) {
+            counts.missing++
+            break
+          }
+          if (stat.isSymbolicLink()) {
+            counts.unchecked++
+            break
+          }
+          if (i === parts.length - 1) {
+            if (stat.isFile()) counts.verified++
+            else counts.missing++
+          } else if (!stat.isDirectory()) {
+            counts.missing++
+            break
+          }
+        }
+      } catch {
+        counts.unchecked++
+      }
+    }
+  }
+  return counts
+}
+
+function linkSummary(guide: Counts) {
+  return [
+    guide.verified === 1 ? '1 link confirmado' : guide.verified + ' links confirmados',
+    guide.missing ? guide.missing + (guide.missing === 1 ? ' ausente' : ' ausentes') : '',
+    guide.unchecked
+      ? guide.unchecked + (guide.unchecked === 1 ? ' não verificado' : ' não verificados')
+      : '',
+  ]
+    .filter(Boolean)
+    .join(', ')
+}
 export function inspectProject(root: string, sources: Source[], input = '') {
   const kind = (name: string) => lstatSync(join(root, name), { throwIfNoEntry: false })
   const directory = (name: string) => kind(name)?.isDirectory() === true
@@ -19,12 +87,13 @@ export function inspectProject(root: string, sources: Source[], input = '') {
     const meta = kind(name)
     if (!meta?.isFile() || seen.has(name.toLowerCase())) return []
     seen.add(name.toLowerCase())
-    if (meta.size > 65536) return [{ arquivo: name, links: 0, extenso: true }]
+    if (meta.size > 65536)
+      return [{ arquivo: name, links: 0, verified: 0, missing: 0, unchecked: 0, extenso: true }]
     const text = readFileSync(join(root, name), 'utf8')
     return [
       {
         arquivo: name,
-        links: (text.match(/\]\((?!https?:|#|\/)[^)\s]+\.md(?:#[^)]*)?\)/gi) ?? []).length,
+        ...inspectLinks(root, name, text),
         extenso: text.split(/\r?\n/).length > 150,
       },
     ]
@@ -43,7 +112,7 @@ type Report = ReturnType<typeof inspectProject>
 export function describeContext(report: Report): string {
   return [
     report.stacks.join(', ') || 'Stack a confirmar',
-    report.guias.length + ' guia(s)',
+    report.guias.length + (report.guias.length === 1 ? ' guia' : ' guias'),
     report.ci ? 'CI detectado' : 'CI a confirmar',
     report.tests ? 'pasta de testes detectada' : 'testes a localizar',
     ...report.indicios,
@@ -57,8 +126,7 @@ export function planningNotes(report: Report, tasks: Task[]) {
     '',
     'Leia as instruções da raiz primeiro. Consulte guias específicos apenas no escopo do cartão.',
     ...report.guias.map(
-      (g) =>
-        '- ' + g.arquivo + ' · ' + g.links + ' links locais' + (g.extenso ? ' · revisar extensão' : ''),
+      (g) => '- ' + g.arquivo + ' · ' + linkSummary(g) + (g.extenso ? ' · revisar extensão' : ''),
     ),
     report.guias.length
       ? ''
@@ -93,4 +161,69 @@ export function planningNotes(report: Report, tasks: Task[]) {
     '',
   ]
   return { 'operacao/contexto.md': context.join('\n'), 'operacao/harness.md': harness.join('\n') }
+}
+type InventoryScope = { local: string; nomes: string[]; parcial?: boolean }
+
+// Only known names and counts leave the inspection. Files on disk are not proof of use.
+function skillSummary(inventory: InventoryScope[]) {
+  const locations = inventory.filter((item) => ['Usuário', 'Codex local', 'Raiz'].includes(item.local))
+  const present: string[] = []
+  const ambiguous: string[] = []
+  for (const name of [
+    'write-a-prd',
+    'to-prd',
+    'to-spec',
+    'to-tickets',
+    'tdd',
+    'handoff',
+    'code-review',
+    'code-review-and-quality',
+    'clean-code',
+    'ponytail',
+    'ponytail-review',
+  ]) {
+    const matches = locations.flatMap((x) =>
+      x.nomes.filter((n) => n === name || n === name + ' (repetida)'),
+    )
+    if (matches.length > 1 || matches[0]?.endsWith(' (repetida)')) ambiguous.push(name)
+    else if (matches.length === 1) present.push(name)
+  }
+  const notes = [
+    present.length
+      ? 'Encontradas em disco · ' + present.join(', ') + '.'
+      : 'Nenhuma correspondência identificada em disco.',
+    ambiguous.length ? 'Duplicadas · ' + ambiguous.join(', ') + '.' : '',
+    !locations.length || locations.some((s) => s.parcial) ? 'Consulta parcial.' : '',
+    'A disponibilidade depende do Codex. Se não houver uma única to-tickets habilitada, a Factory usa instruções internas.',
+  ]
+  return notes.filter(Boolean).join(' ')
+}
+
+export function preparationReport(report: Report, inventory: InventoryScope[]) {
+  const root = report.guias.find((g) => g.arquivo === 'AGENTS.md')
+  const guides = !root
+    ? 'Sem AGENTS.md na raiz. Registre os comandos e limites do projeto em um guia curto.'
+    : root.extenso
+      ? 'AGENTS.md extenso. Mantenha regras gerais na raiz e vincule guias específicos.'
+      : root.links
+        ? 'AGENTS.md · ' +
+          linkSummary(root) +
+          '. ' +
+          (root.missing
+            ? 'Revise os destinos ausentes.'
+            : 'Consulte apenas os guias relevantes para a tarefa.')
+        : 'AGENTS.md detectado. Considere links para as regras específicas de cada área.'
+  const checks = [
+    report.tests
+      ? 'Verifique o comportamento esperado em cada tarefa.'
+      : 'Localize o comando de teste de cada tarefa.',
+    report.ci ? 'Valide os checks obrigatórios.' : 'Confirme como validar a integração.',
+    report.indicios.includes('RAG')
+      ? 'RAG · teste as fontes, a ausência de evidência e o isolamento entre usuários.'
+      : '',
+    report.indicios.includes('MCP') ? 'MCP · teste o contrato, as permissões e a repetição segura.' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return { context: describeContext(report), guides, checks, skills: skillSummary(inventory) }
 }

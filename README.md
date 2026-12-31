@@ -22,7 +22,9 @@
 A **Agentic Software Factory** transforma uma especificação em tarefas verificáveis. A ferramenta isola as mudanças em worktrees do Git e registra qual versão do código passou por cada teste e revisão. O **Doctor** é o componente que verifica o ambiente, diagnostica pausas e recupera a fila quando há uma regra segura.
 
 > [!TIP]
-> **Quer conhecer a ferramenta sem tocar em um projeto?** Extraia o ZIP da release e abra `Demonstracao.html`. Clique em **Reproduzir** ou escolha uma das 13 cenas. Experimente a troca de sessão, abra o diff e acompanhe o PR até a próxima tarefa. A demonstração usa dados simulados e funciona offline, sem Codex.
+> **[Veja a CLI em movimento, as telas e o que falta na 0.4.1](docs/previa-0.4.1.md)** diretamente no GitHub. A prévia fica nesta branch. A instalação estável da 0.4.0 continua abrindo a versão que recebeu pelo canal de releases.
+>
+> Para explorar 13 cenas offline, abra `Demonstracao.html` da prévia. Os dados são simulados. A demonstração não exige Codex nem abre seu projeto.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/painel-escuro.png">
@@ -149,9 +151,9 @@ Se a sprint já está em andamento, mantenha o terminal original aberto, o compu
 
 ## Quando a fila para
 
-Leia a causa e a ação acima das teclas. A tela adapta as colunas à largura do terminal. Os eventos identificam hora local, tarefa quando disponível, agente, etapa e resultado. As linhas seguintes continuam o mesmo relato. A integração V5.2.3 reconhece mensagens específicas na cópia temporária da sessão assistida. Controladores externos podem apresentar a própria saída.
+Leia a causa e a ação acima das teclas. A tela adapta as colunas à largura do terminal. [Veja como ficam as descrições longas](docs/cli-eventos.png). Os eventos identificam hora local, tarefa quando disponível, agente, etapa e resultado. As linhas seguintes continuam o mesmo relato. A integração V5.2.3 reconhece mensagens específicas na cópia temporária da sessão assistida. Controladores externos podem apresentar a própria saída.
 
-Em terminais interativos com cores de 24 bits e pelo menos 58 colunas por 15 linhas, a abertura dura cerca de 1,2 segundo. **Espaço** pula a animação e **Ctrl+C** sai. Defina `FACTORY_MOTION=0` para abrir direto no menu. `NO_COLOR=1` também desliga as cores. A animação fica desativada em CI e em saídas redirecionadas.
+Em terminais interativos com cores de 24 bits e pelo menos 58 colunas por 18 linhas, a abertura dura cerca de 1,2 segundo. **Espaço** pula a animação e **Ctrl+C** sai. Defina `FACTORY_MOTION=0` para abrir direto no menu. `NO_COLOR=1` também desliga as cores. A animação fica desativada em CI e em saídas redirecionadas.
 
 ![Exemplo da saída do Doctor no projeto fictício Aurora, com o limite de construção atingido e a consulta disponível em H.](docs/terminal.png)
 
@@ -186,6 +188,7 @@ Algumas opções aparecem somente quando o diagnóstico ou o controlador oferece
 | **U** | Gerenciar atualizações e restauração da versão instalada |
 | **L** | Mostrar o endereço privado quando o terminal estiver aguardando com o painel aberto |
 | **Enter** | Voltar ao menu do mesmo projeto depois da devolução do terminal. O painel permanece disponível na sessão interativa |
+| **B** | Trocar de projeto quando o menu oferecer essa opção. Cancelar a seleção mantém o projeto atual |
 | **S** | No menu interativo, solicitar a saída e confirmar com outro **S**. Enter cancela |
 | **X** | Conferir uma exceção compatível da V5. A execução exige confirmação escrita |
 

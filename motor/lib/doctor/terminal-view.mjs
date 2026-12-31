@@ -184,7 +184,7 @@ export function createTerminalView(output = process.stdout, env = process.env) {
             items.push(['U', 'Atualizar ou restaurar']);
         items.push(['Enter', persistente ? 'Voltar ao menu' : 'Sair']);
         if (persistente)
-            items.push(['S', 'Sair com confirmação']);
+            items.push(['B', 'Trocar projeto'], ['S', 'Sair com confirmação']);
         lines.push('', '  ' + headline('Outras opções'));
         const column = Math.floor(width() / 2);
         for (let i = 0; i < items.length; i++) {
@@ -195,6 +195,20 @@ export function createTerminalView(output = process.stdout, env = process.env) {
             lines.push(l);
         }
         return lines.join('\n') + '\n';
+    }
+    const detailColumn = 49;
+    const hasColumns = () => width() - detailColumn >= 44;
+    function eventHeader() {
+        if (!output.isTTY || !hasColumns())
+            return '';
+        return (muted('  ' +
+            'Hora'.padEnd(10) +
+            'ID'.padEnd(5) +
+            'Agente'.padEnd(14) +
+            'Etapa'.padEnd(detailColumn - 31) +
+            'Descrição') +
+            '\n' +
+            divider());
     }
     function formatRow({ em, t, papel = 'Doctor', fase, info }) {
         const names = {
@@ -237,9 +251,15 @@ export function createTerminalView(output = process.stdout, env = process.env) {
                     : '  ' + style(label);
         if (!value)
             return l;
-        const indent = 51;
-        if (w >= 108 && n + 2 <= indent && value.length <= w - indent)
-            return l + ' '.repeat(indent - n) + value;
+        const available = w - detailColumn;
+        // Keep long file names intact if the full width can accommodate them.
+        if (hasColumns() &&
+            column &&
+            task.length <= 3 &&
+            n + 2 <= detailColumn &&
+            !value.split(/\s+/u).some((word) => word.length > available)) {
+            return (l + ' '.repeat(detailColumn - n) + wrap(value, available).join('\n' + ' '.repeat(detailColumn)));
+        }
         return l + '\n    ' + wrap(value, w - 4).join('\n    ');
     }
     function event(fase, message, displayed) {
@@ -254,5 +274,5 @@ export function createTerminalView(output = process.stdout, env = process.env) {
         const margem = label.length + 5;
         return '  ' + styleStage(label) + '   ' + wrap(msg, width() - margem).join('\n' + ' '.repeat(margem));
     }
-    return { title, project, diagnosis, menu, formatRow, event, body, key, muted };
+    return { title, project, diagnosis, menu, eventHeader, formatRow, event, body, key, muted };
 }

@@ -4,6 +4,7 @@ import {readdirSync,lstatSync} from 'node:fs'
 import {contexto,exclusivo,antigo,ok,hash,git,ref,validar,salvarNovo,sha} from '../base.mjs'
 import {str,local,exists,json} from '../perfil-io.mjs'
 import {planejar,plano} from '../pedidos.mjs'
+import {linhas as planGroups} from '../paralelo.mjs'
 import {documentos,consulta,recomendar} from '../produto.mjs'
 import {executar} from '../fluxo.mjs'
 import {criarRaiz} from './estrutura.mjs'
@@ -93,7 +94,7 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
     emitir('PLANO',metodo+tarefas.length+(tarefas.length===1?' fatia':' fatias')+' em .factory/sprint-'+c.id+'/implementation-slices.md.')
     if(soPlano){
       confirmar()
-      return {tarefas}
+      return {tarefas,ondas:planGroups(p)}
     }
     conferirInicio(p,origem)
     confirmar()

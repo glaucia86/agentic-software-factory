@@ -142,7 +142,7 @@ test('wizard requires separate consent before cloud planning and implementation'
     await guideSetup(
       {
         ask: async () => answers.shift(),
-        inspect: () => '',
+        inspect: () => ({ context: 'Example', guides: 'Local', checks: 'Tests', skills: 'Internal' }),
         notify: (stage) => seen.push(stage),
         plan: async () => {
           events.push('plan')
@@ -230,4 +230,147 @@ test('a narrow board follows a moving card once without pulling the reader back 
   task.etapa = 'RETORNO'
   assert.notEqual(followCard(board, task, data, key), key)
   assert.equal(moves.length, 2)
+})
+test('the local preparation screen explains context, available guidance and consent without publishing the input', async () => {
+  const { inspectProject, preparationReport } = await import('../motor/lib/project-context.mjs')
+  const { central } = await import('../motor/lib/doctor/painel.mjs')
+  const root = mkdtempSync(join(tmpdir(), 'guide-'))
+  const sentinel = 'INTERNAL_SAMPLE_DO_NOT_ECHO'
+  const spec = '# MCP and RAG\n' + sentinel
+  const input = { id: '01', spec, origem: { tipo: 'SPEC' } }
+  const viewer = await central({
+    fonte: 'nativa',
+    id: '01',
+    raiz: root,
+    web: false,
+    push: false,
+    som: false,
+  })
+  const updates = []
+  const screens = []
+  try {
+    writeFileSync(join(root, 'AGENTS.md'), '# Example ' + sentinel + '\n'.repeat(160))
+    let plans = 0
+    const choices = ['?', 'G', '']
+    await guideSetup(
+      {
+        ask: async () => {
+          await Promise.all(updates)
+          screens.push((await viewer.pagina()).doctor.preparation)
+          return choices.shift()
+        },
+        notify: (fase, mensagem, extra) => updates.push(viewer.mudar({ fase, mensagem, ...extra })),
+        inspect: (raw) =>
+          preparationReport(inspectProject(root, [{ stack: 'Python' }], raw), [
+            { local: 'Usuário', nomes: ['to-tickets', 'tdd', 'handoff'] },
+            { local: 'Raiz', nomes: ['tdd', 'clean-code (repetida)'] },
+            { local: 's03-t07', nomes: ['code-review'] },
+          ]),
+        plan: async () => {
+          plans++
+          return {
+            tarefas: [
+              { id: 'T01', titulo: 'First', depende: [] },
+              { id: 'T02', titulo: 'Other', depende: [] },
+            ],
+            ondas: [['T01', 'T02']],
+          }
+        },
+        implement: assert.fail,
+      },
+      input,
+    )
+    await Promise.all(updates)
+    assert.equal(plans, 1)
+    assert.deepEqual(
+      screens.map((s) => s.step),
+      ['plan', 'plan', 'review'],
+    )
+    assert.match(screens[0].context, /Python/)
+    assert.match(screens[0].guides, /AGENTS.md/)
+    assert.match(screens[0].checks, /MCP/)
+    assert.match(screens[0].checks, /RAG/)
+    assert.match(screens[0].skills, /to-tickets/)
+    assert.match(screens[0].skills, /duplicad.*tdd/i)
+    assert.match(screens[0].skills, /duplicad.*clean-code/i)
+    assert.doesNotMatch(screens[0].skills, /code-review/)
+    assert.deepEqual(screens[2].groups, [['T01', 'T02']])
+    assert.equal((await viewer.pagina()).doctor.preparation.step, 'saved')
+    await viewer.mudar({ fase: 'OBSERVAR', mensagem: 'Somente leitura' })
+    assert.equal((await viewer.pagina()).doctor.preparation, undefined)
+    assert.doesNotMatch(JSON.stringify(screens), new RegExp(sentinel))
+    assert.deepEqual(
+      readFileSync(join(root, 'AGENTS.md'), 'utf8'),
+      '# Example ' + sentinel + '\n'.repeat(160),
+    )
+  } finally {
+    await viewer.fechar()
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+test('the guided panel distinguishes read-only planning from implementation and reports saved plans', async () => {
+  const { renderPreparation } = await import('../src/ui/preparation.mts')
+  const data = {
+    context: 'Python · RAG',
+    guides: 'AGENTS.md',
+    skills: 'tdd',
+    checks: '<unsafe>',
+    groups: [['T01', 'T02'], ['T03']],
+  }
+  const render = (step) => renderPreparation({ ...data, step }, (s) => String(s).replaceAll('<', '&lt;'))
+  assert.equal(renderPreparation(undefined, String), '')
+  assert.match(render('source'), /<kbd>C<\/kbd>/)
+  assert.match(render('plan'), /<kbd>G<\/kbd>/)
+  assert.doesNotMatch(render('plan'), /<kbd>A|<unsafe>/)
+  assert.match(render('plan'), /Python · RAG/)
+  assert.match(render('plan'), /&lt;unsafe>/)
+  assert.doesNotMatch(render('generating'), /<kbd>G/)
+  assert.match(render('review'), /<kbd>A<\/kbd>/)
+  assert.match(render('review'), /T01 \+ T02/)
+  assert.match(render('saved'), /Plano salvo/)
+  assert.doesNotMatch(render('saved'), /<kbd>A/)
+  assert.doesNotMatch(render('error'), /<kbd>[AG]/)
+})
+test('preparation validates local Markdown references without copying paths or following links', async () => {
+  const { mkdirSync, symlinkSync } = await import('node:fs')
+  const { inspectProject, preparationReport, planningNotes } =
+    await import('../motor/lib/project-context.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'guide-'))
+  try {
+    const root = join(dir, 'repo')
+    mkdirSync(join(root, 'docs'), { recursive: true })
+    writeFileSync(join(root, 'docs', 'private-customer.md'), 'PRIVATE_BYTES')
+    writeFileSync(join(dir, 'outside.md'), 'EXTERNAL_SAMPLE')
+    const links = [
+      '[Valid](./docs/private-customer.md#run)',
+      '[Missing](docs/other.md)',
+      '[Out](../outside.md)',
+      '[Skip](https://example.invalid/guide.md)',
+      '[Hidden](.factory/notes.md)',
+      '`[snippet](example.md)`',
+      '~~~',
+      '[Not a link](example.md)',
+      '~~~',
+    ]
+    if (process.platform !== 'win32') {
+      symlinkSync(dir, join(root, 'redirect'), 'dir')
+      links.push('[Redirect](redirect/outside.md)')
+    }
+    writeFileSync(join(root, 'AGENTS.md'), links.join('\n'))
+    const report = inspectProject(root, [])
+    const result = preparationReport(report, [])
+    const notes = planningNotes(report, [])['operacao/contexto.md']
+    const guide = report.guias[0]
+    assert.equal(guide.verified, 1)
+    assert.equal(guide.missing, 1)
+    assert.equal(guide.unchecked, process.platform === 'win32' ? 2 : 3)
+    assert.match(result.guides, /1 ausente/)
+    assert.match(notes, /1 ausente/)
+    assert.doesNotMatch(
+      JSON.stringify({ result, notes, report }),
+      /private-customer|PRIVATE_BYTES|EXTERNAL_SAMPLE|outside.md|example.invalid/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

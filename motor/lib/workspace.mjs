@@ -61,21 +61,28 @@ export function visao(plano,escolha){
   ok(!escolha||itens.some(x=>x.id===escolha),'Repositório desconhecido.')
   return {id:'Multi',workspace:true,itens,ondas:plano.ondas,atual:escolha||'T01',foco:'T01',status:'MAPA',eventos:[]}
 }
-export async function abrirWorkspace(dir,web=true){
+export async function abrirWorkspace(dir,web=true,waitForMenu){
   const p=mapear(dir,true)
   console.log('Planejamento multi-repo · sem execução ou autorização de merge')
   p.ondas.forEach((x,i)=>console.log('Onda '+(i+1)+' · '+x.join(' + ')))
   console.log('Fotografia inicial · .factory/'+p.arquivo)
   if(!web)return
-  const {painelWeb}=await import('./dashboard.mjs')
+  const {painelWeb,servir,abrir}=await import('./dashboard.mjs')
   let ate=0,atual=p
-  await painelWeb({},true,(_,escolha)=>{
+  const read=(_,escolha)=>{
     if(Date.now()>ate){
       const novo=mapear(dir)
       ok(novo.manifesto===p.manifesto,'Manifesto mudou. Reabra o painel.')
       atual=novo;ate=Date.now()+12000
     }
     return visao(atual,escolha)
-  })
+  }
+  if(waitForMenu){
+    const panel=await servir({},read)
+    try{abrir(panel.url);await waitForMenu(panel.url)}
+    finally{await panel.fechar()}
+    return
+  }
+  await painelWeb({},true,read)
   console.log('Ctrl+C fecha a leitura. Nenhum executor foi iniciado.')
 }

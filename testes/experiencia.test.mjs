@@ -209,3 +209,29 @@ test('A reservation recommends observation without promising progress or a secon
     assert.match(view.diagnostico({...report,codigo:'LIMITE_V5'}),/DECISÃO NECESSÁRIA/)
   }
 })
+if(process.platform==='linux'){
+  test('Guided setup on a real terminal shows one copy of each event and cancels safely',async()=>{
+    const {execFileSync}=await import('node:child_process')
+    execFileSync('python3',['-B',join(import.meta.dirname,'terminal_session.py'),process.execPath],{timeout:45000,stdio:'pipe'})
+  })
+}
+test('Wide terminal events align wrapped descriptions below their own heading, including in color',()=>{
+  for(const columns of [96,104,119,140]){
+    for(const env of [{NO_COLOR:'1'},{COLORTERM:'truecolor'}]){
+      const t=visual({isTTY:true,columns},env)
+      const message='Aguardando a confirmação de leitura da passagem para continuar esta revisão com a mesma candidata e preservar os demais pareceres.'
+      const header=semCores(t.cabecalhoEventos())
+      const start=header.indexOf('Descrição')
+      assert.ok(start>0)
+      for(const event of [{papel:'verificacao',t:'T01',fase:'REVISAR'},{fase:'AÇÃO NECESSÁRIA'}]){
+        const rows=semCores(t.linha({...event,info:message})).split('\n')
+        assert.ok(rows.length>=2)
+        assert.equal(rows[0].indexOf('Aguardando'),start)
+        assert.equal(rows[0].indexOf(event.fase),header.indexOf('Etapa'))
+        assert.equal(rows.map(line=>line.slice(start).trim()).join(' '),message)
+        for(const row of rows.slice(1))assert.equal(row.search(/\S/),start)
+        assert.ok(rows.every(line=>line.length<columns))
+      }
+    }
+  }
+})
