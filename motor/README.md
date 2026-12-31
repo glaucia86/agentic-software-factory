@@ -85,13 +85,15 @@ Quando a passagem individual está vazia e não houve troca, a orientação expl
 Para experimentar o painel do ZIP sem selecionar um repositório, abra **Demonstracao.html** e clique em **Reproduzir**. Os 13 momentos usam dados simulados. O PR e os commits da demonstração são ilustrativos. A reprodução termina ao chegar à próxima tarefa.
 
 - A faixa superior indica a etapa atual, qual é o próximo passo e se alguém pediu correção. Selecione uma etapa para examinar o diagrama. **Automático** volta a acompanhar as mudanças.
-- Em **Revisores**, a seta em terracota indica uma análise em curso. Azul identifica aprovação e âmbar sinaliza um pedido de correção ou atenção. Na nova rodada, a contagem acompanha a nova candidata.
+- Em **Revisores**, a seta azul indica uma análise em curso. Verde-petróleo identifica aprovação e âmbar sinaliza um pedido de correção ou atenção. Na nova rodada, a contagem acompanha a nova candidata.
 - **Janela de contexto** mostra o último percentual publicado por agente e o horário da amostra. **Auto** seleciona o maior uso entre os agentes com atividade confirmada. Clique em um nome para observar aquele papel. Um traço significa que faltam dados.
 - A faixa de atenção visual começa em 55%. O painel indica a preparação do handoff a 60% e o limiar de troca a 65%. Os eventos do controlador confirmam os passos realizados. Os indicadores de contexto não iniciam sessões nem disparam notificações por si sós.
 - **Entrega** acompanha o PR, a CI, o pedido de merge, o commit integrado e os testes de integração. Em integrações locais, os passos remotos ficam ocultos. A leitura vem dos registros locais e não consulta o GitHub diretamente.
 - Selecione uma tarefa anterior na fila para examiná-la. **Seguir** volta à tarefa em execução. O tema pode ser alterado no cabeçalho. A animação respeita a preferência de redução de movimento do sistema.
 
-## Factory Doctor
+## Diagnóstico e recuperação com o Doctor
+
+O assistente da Agentic Software Factory oferece **C** para copiar uma especificação externa em um clone novo e limpo. **G** gera o plano com o Codex e permite conferir os cartões. **A** inicia a execução local quando as verificações permitem. Use **D** para refazer o diagnóstico. A abertura animada pode ser desligada com `FACTORY_MOTION=0`.
 
 Se o Git parar a fila por causa de arquivos gerados, o Doctor confere a origem de cada mudança e guarda os caches reconhecidos fora do repositório. Um arquivo desconhecido ou uma decisão de produto interrompe a recuperação. As provas e os pareceres continuam sob responsabilidade do executor original.
 

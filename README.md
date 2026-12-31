@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/factory.svg" width="72" height="72" alt="Ícone da Agentic Software Factory">
+  <picture>
+    <source srcset="docs/vidro-azul.png">
+    <img src="docs/factory.svg" width="84" height="84" alt="Ícone da Agentic Software Factory">
+  </picture>
 </p>
 <h1 align="center">Agentic Software Factory</h1>
 <p align="center">
@@ -16,7 +19,7 @@
 
 **0.4.1 em validação** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Node.js 24+ &nbsp; / &nbsp; Git &nbsp; / &nbsp; Codex CLI
 
-O **Factory Doctor** acompanha uma fila de desenvolvimento na sua máquina. Comece com uma `spec.md` ou conecte uma fila existente. A Factory divide a entrega em tarefas verificáveis, isola as alterações em worktrees do Git e registra qual versão do código passou por cada teste e revisão.
+A **Agentic Software Factory** transforma uma especificação em tarefas verificáveis. A ferramenta isola as mudanças em worktrees do Git e registra qual versão do código passou por cada teste e revisão. O **Doctor** é o componente que verifica o ambiente, diagnostica pausas e recupera a fila quando há uma regra segura.
 
 > [!TIP]
 > **Quer conhecer a ferramenta sem tocar em um projeto?** Extraia o ZIP da release e abra `Demonstracao.html`. Clique em **Reproduzir** ou escolha uma das 13 cenas. Experimente a troca de sessão, abra o diff e acompanhe o PR até a próxima tarefa. A demonstração usa dados simulados e funciona offline, sem Codex.
@@ -28,7 +31,7 @@ O **Factory Doctor** acompanha uma fila de desenvolvimento na sua máquina. Come
 
 *Na cena acima, três revisores responderam. Só Clareza precisa retomar a sessão. Os dois pedidos de correção permanecem visíveis, mesmo depois que o quarto parecer chega.*
 
-No painel, terracota marca a etapa em curso, azul indica uma etapa concluída e âmbar pede atenção. Os rótulos e símbolos também identificam cada estado.
+No painel, azul marca a etapa em curso, verde-petróleo indica conclusão e âmbar pede atenção. Os rótulos e símbolos também identificam cada estado. Consulte o [guia da marca e das cores](docs/identidade.md).
 
 ## Primeiros passos
 
@@ -38,6 +41,8 @@ No painel, terracota marca a etapa em curso, azul indica uma etapa concluída e 
 | --- | --- | --- |
 | Explorar o painel | Abra `Demonstracao.html` | Simulação local sem instalação |
 | Acompanhar uma sprint em andamento | Mantenha o terminal original aberto. Selecione o mesmo clone e pressione **P** | Painel em leitura, quando houver uma fila reconhecida |
+| Escolher uma especificação de outra pasta | Em um clone novo e limpo, pressione **C** e selecione o arquivo Markdown | Cópia em `.factory/spec.md`. O original fica intacto |
+| Conferir as tarefas antes de implementar | Com o documento detectado, pressione **G** | Plano e cartões locais, sem executar testes ou alterar o produto |
 | Começar um projeto novo | Salve a [especificação](motor/exemplo/spec.md), selecione a raiz do clone e pressione **A** | Planejamento e execução local se as verificações permitirem |
 | Entender uma pausa | Use **I** para ver o histórico, **H** para a passagem V5 quando disponível e **D** para conferir novamente | Diagnóstico e orientação antes de retomar |
 
@@ -46,7 +51,7 @@ No painel, terracota marca a etapa em curso, azul indica uma etapa concluída e 
 1. Tenha **Node.js 24 ou superior com SQLite** e **Git** no PATH. Para implementar com agentes, configure o **Codex CLI** autenticado com suporte ao App Server. Para receber atualizações privadas, autentique o **GitHub CLI** com acesso de leitura a este repositório.
 2. Abra a [release da Factory](https://github.com/glaucia86/agentic-software-factory/releases/latest), clique em **Source code (zip)** e use **Extrair tudo** em uma pasta fora dos seus projetos.
 3. Execute **`Instalar.cmd`** na raiz extraída. O instalador termina sem iniciar uma sprint. Se o nome do atalho já estiver ocupado, use o caminho que o terminal indicar.
-4. Procure **Agentic Factory** no menu Iniciar. O atalho com o ícone da fábrica abre o canal de atualizações e depois o Doctor. Se o Windows não permitir criar o ícone, abra `%USERPROFILE%\.agentic-factory\app\Agentic Factory.cmd`. Selecione a pasta principal do repositório.
+4. Procure **Agentic Factory** no menu Iniciar. O atalho com o ícone da fábrica consulta o canal de atualizações e abre o assistente. Se o Windows não permitir criar o ícone, abra `%USERPROFILE%\.agentic-factory\app\Agentic Factory.cmd`. Selecione a pasta principal do repositório.
 
 A prévia 0.4.1 está nesta branch. A release estável pode ser anterior. Para conferir o painel desta revisão, extraia o ZIP da branch e abra `Demonstracao.html`. A distribuição automática exige uma release assinada.
 
@@ -55,7 +60,7 @@ A prévia 0.4.1 está nesta branch. A release estável pode ser anterior. Para c
 
 ### Do primeiro documento à primeira sprint
 
-Use um projeto Git de confiança, com pelo menos um commit e a identidade do Git configurada. Salve o documento mais avançado que você já tem na raiz, em `docs/` ou em `.factory/`.
+Use um projeto Git de confiança, com pelo menos um commit e a identidade do Git configurada. Salve o documento mais avançado que você já tem na raiz, em `docs/` ou em `.factory/`. Se a SPEC estiver fora do projeto, use **C**. A cópia é local e não acompanha mudanças futuras do original. Arquivos Markdown em UTF-8 podem ter de 21 a 72.000 caracteres. A Factory não substitui documentos existentes.
 
 | Entrada disponível | O que a Factory prepara |
 | --- | --- |
@@ -65,7 +70,11 @@ Use um projeto Git de confiança, com pelo menos um commit e a identidade do Git
 
 Ao pressionar **A**, você autoriza o planejamento e os comandos locais reconhecidos. O Doctor cria `.factory/` quando necessário. A primeira sprint nativa usa `factory-local/01`. Acesso ao GitHub para **atualizar a ferramenta** e autorização para **publicar o produto** são decisões separadas.
 
-Prefere revisar o plano antes de permitir a primeira escrita no produto? Use o [fluxo em duas etapas pela CLI](#planejar-antes-de-executar).
+**G** permite revisar antes de executar. O planejamento usa o Codex em leitura e consome cota. A Factory solicita `to-tickets`, de Matt Pocock, se encontrar uma única cópia habilitada no catálogo do projeto. Sem uma escolha inequívoca, usa a orientação interna e exibe essa informação. Em ambos os casos, o motor valida o resultado e cria os arquivos locais. Nenhuma issue é publicada nessa etapa.
+
+Abra `.factory/sprint-01/LEIA-ME.md`. Cada cartão em `tickets/T01.md`, `tickets/T02.md` e seguintes explica o resultado observável, as dependências, o teste de regressão e a prova de aceite. `implementation-slices.md` reúne o plano, `dependencias.json` registra as ondas e `contexto.json` identifica o método solicitado. **A** reutiliza o plano conferido. Se a base ou o documento mudar, a execução para e conserva os arquivos. Para escolher outro ID, consulte o [fluxo pela CLI](#planejar-antes-de-executar).
+
+O planejamento busca um comportamento completo por janela nova, com margem antes de 60%. A telemetria real só fica disponível durante o turno. Quando a especificação requer instalação, serviços ou comandos fora do conjunto reconhecido, o plano fica disponível para conferência. Cada máquina precisa da sua própria configuração de Codex, das ferramentas da stack e das permissões do repositório. A pasta de uma sprint em andamento pertence ao clone de origem.
 
 ## Uma tarefa de ponta a ponta
 
@@ -116,7 +125,9 @@ Selecione outra tarefa para investigar e clique em **Seguir** para voltar à atu
 
 ## Quando a fila para
 
-Leia a causa e a ação acima das teclas. A tela adapta as colunas à largura do terminal. Em um terminal sem cores ou com `NO_COLOR=1`, os rótulos mantêm o mesmo significado.
+Leia a causa e a ação acima das teclas. A tela adapta as colunas à largura do terminal. Os eventos identificam hora local, tarefa quando disponível, agente, etapa e resultado. As linhas seguintes continuam o mesmo relato. A integração V5.2.3 reconhece mensagens específicas na cópia temporária da sessão assistida. Controladores externos podem apresentar a própria saída.
+
+Em terminais interativos com cores de 24 bits e pelo menos 58 colunas por 15 linhas, a abertura dura cerca de 1,2 segundo. **Espaço** pula a animação e **Ctrl+C** sai. Defina `FACTORY_MOTION=0` para abrir direto no menu. `NO_COLOR=1` também desliga as cores. A animação fica desativada em CI e em saídas redirecionadas.
 
 ![Exemplo da saída do Doctor no projeto fictício Aurora, com o limite de construção atingido e a consulta disponível em H.](docs/terminal.png)
 

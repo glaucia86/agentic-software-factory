@@ -3,6 +3,7 @@
 // O núcleo administra verificações, exclusividade e recibos. Somente o
 // controlador do projeto pode alterar a fila, as rodadas e as aprovações.
 import fs from 'node:fs'
+import {tela} from './doctor/visual.mjs'
 import {join, resolve, dirname, relative, sep, isAbsolute, basename} from 'node:path'
 import {homedir} from 'node:os'
 import {createHash, randomUUID} from 'node:crypto'
@@ -353,7 +354,7 @@ function run(c,o,initial) {
       }
       verifyV5(c,v,o.doctor)
       confirm()
-      console.log('Verificações prévias concluídas. Devolvendo o terminal ao controlador do projeto.')
+      console.log(process.stdout.isTTY&&o.doctor?tela.evento('PRONTO','Verificações prévias concluídas. Controle entregue ao projeto.'):'Verificações prévias concluídas. Devolvendo o terminal ao controlador do projeto.')
       const iniciar=argv=>{
         confirm()
         delegated=true
@@ -414,7 +415,7 @@ function run(c,o,initial) {
       mkdir(path)
       const name=join(path,receipt.ended.replace(/[:.]/g,'-')+'-'+randomUUID()+'.json')
       newFile(name,encode(receipt))
-      if(!o.json)console.log('Recibo local em '+name)
+      if(!o.json)console.log(process.stdout.isTTY&&o.doctor?tela.evento('RECIBO',name):'Recibo local em '+name)
     } finally { process.off('SIGINT',markStop);guard.close() }
   }
 }
@@ -511,12 +512,18 @@ export function executarPerfil(args,doctor=null) {
   if(doctor?.tipo==='git')o.recovery=json(c.profile).recovery
   if(o.action==='status')return show({...s.view,snapshot:s.stamp})
   if(o.snapshot)requireThat(o.snapshot===s.stamp,'O estado mudou desde a consulta. Repita a reconciliação. Nenhum executor foi iniciado.')
-  if(!o.json)show(s.view)
+  const terminal=process.stdout.isTTY&&doctor&&!o.json
+  if(terminal){
+    const {task,stage,round,kind,base,deferred}=s.view
+    console.log(tela.linha({t:task,fase:'CONFERIR',info:[kind,stage,round!=null?'rodada '+round:'',base?.slice(0,12)].filter(Boolean).join(' · ')}))
+    if(Array.isArray(deferred)&&deferred.length)console.log(tela.evento('ADIADO',deferred.join(', ')))
+  }else if(!o.json)show(s.view)
   let current=s
   const recovered=new Set()
   for(;;) {
     const result=run(c,o,current)
-    show(result)
+    if(terminal)console.log(tela.linha({t:s.view.task,fase:result.result,info:'Verificações do perfil '+result.checks+' · '+(result.delegated?'delegado':'sem delegação')+(result.exit!=null?' · saída '+result.exit:'')}))
+    else show(result)
     if (!current.v.controller || !o.online || result.exit!==1 || o.action!=='run') return
     // Só há uma retomada automática por tarefa/base. Se o teste offline
     // já passava, não existe evidência de reparo e o AFK permanece parado.

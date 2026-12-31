@@ -15,7 +15,7 @@ export async function opcao(rotulo=tela.tecla('  Escolha > ')){
     input.setRawMode(true);input.resume()
     const b=await new Promise(resolve=>input.once('data',resolve))
     const tecla=String(b).replace(/[\r\n]+$/,'').toUpperCase()
-    const valor=tecla==='\x03'?'':/^[APDEVRSMHFIXUL]?$/.test(tecla)?tecla:'?'
+    const valor=tecla==='\x03'?'':/^[APDEVRSMHFIXULCG]?$/.test(tecla)?tecla:'?'
     console.log(valor)
     return valor
   }finally{input.setRawMode(!!raw);input.pause()}

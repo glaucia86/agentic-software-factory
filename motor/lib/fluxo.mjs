@@ -1,4 +1,5 @@
 import {regressao} from './regressao.mjs'
+import {tela} from './doctor/visual.mjs'
 import {pedirRegressao,reproduzir,antecipar} from './antecipar.mjs'
 import {RECIBO} from './doctor/revisao.mjs'
 import {planoLeitura,conferirLeitura} from './revisao-nativa.mjs'
@@ -105,12 +106,21 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     if(evento==='alteracao'&&Date.now()-(ultimoDiff.get(x.t)||0)>5000){
       ultimoDiff.set(x.t,Date.now())
       const reserva=[f.atual,f.previa].find(s=>s?.id===x.t)
+      if(reserva&&process.stdout.isTTY)console.log(tela.linha({...x,fase:'DIFF',info:d.arquivos+(d.arquivos===1?' arquivo':' arquivos')+' · +'+d.adicoes+' −'+d.remocoes}))
       if(reserva)try{mostrarDiff(c,tarefas.find(t=>t.id===x.t),reserva,8)}catch{}
     }
     const rotulos={releitura:'Nova leitura da passagem',estacao:'',checkpoint:'Contexto salvo',preparar_handoff:'Preparando passagem',corte:'Troca de sessão',pausa:'Pausa',entrega:'Entrega',bloqueio:'Bloqueio',reaplicar:'Nova base',evidencia:'Verificação',revisoes:'Revisão'}
+    if(process.stdout.isTTY&&['remoto','metodo'].includes(evento)){
+      console.log(tela.linha({...x,fase:evento==='remoto'?'ENTREGA':'MÉTODO'}))
+    }
     if(Object.hasOwn(rotulos,evento)){
       const hora=new Date(x.em).toLocaleTimeString('pt-BR',{hour12:false})
       const titulo=evento==='estacao'&&d.info?.startsWith('ISOLAR')?tarefas.find(t=>t.id===x.t)?.titulo:''
+      if(process.stdout.isTTY){
+        const [fase,...detalhes]=evento==='estacao'?String(d.info).split(' · '):[rotulos[evento].toUpperCase(),d.info||d.resultado]
+        const pct=Number.isFinite(d.pct)?d.pct.toFixed(1).replace('.',',')+'%':''
+        return console.log(tela.linha({...x,fase,info:[titulo,...detalhes,pct].filter(Boolean).join(' · ')}))
+      }
       const resumo=[rotulos[evento],titulo,d.info||d.resultado,d.pct?d.pct.toFixed(1)+'%':''].filter(Boolean).join('  ·  ')
       console.log(hora+'  '+x.t+'  '+texto(resumo,165))
     }
@@ -228,6 +238,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
         ok(['APROVADO','REPROVADO','BLOQUEADA'].includes(saida.resultado)&&Array.isArray(saida.bloqueios),'Parecer incompleto.')
         s.revisoes[papel]={skills:skills[papel].map(v=>v.name),thread:ctx.id,modelo:ctx.modelo,resultado:saida.resultado,nota:saida.nota,base:s.base,sha:s.sha,resumo:texto(saida.resumo),bloqueios:saida.bloqueios.map(x=>texto([x.severidade,x.arquivo,x.linha,x.reproducao,x.correcao].join(' · '),550))}
         gravar()
+        if(process.stdout.isTTY)console.log(tela.linha({t:s.id,papel,fase:saida.resultado,info:Object.keys(s.revisoes).length+'/'+Object.keys(papeis).length+' · '+s.revisoes[papel].resumo}))
       }
       const falhas=respostas.flatMap((r,i)=>r.status==='rejected'?[{motivo:r.reason,papel:pendentes[i]}]:[])
       if(falhas.length){

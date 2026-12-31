@@ -32,7 +32,9 @@ export function materiais(p,id,tarefas,ondas){
     const ticket=implementation(p,id,[t],[[t.id]])
     const corpo=ticket.slice(ticket.indexOf('## '+t.id+' · '),ticket.indexOf('## Validação do conjunto'))
     const onda=ondas.findIndex(ids=>ids.includes(t.id))+1
-    docs['tickets/'+t.id+'.md']='# Sprint '+id+' · Onda '+onda+'\n\n'+corpo+'[Plano da sprint](../implementation-slices.md)\n'
+    docs['tickets/'+t.id+'.md']='# Sprint '+id+' · Onda '+onda+'\n\n'+corpo+
+      '### Contexto da sessão\n\nComece em uma janela nova. Aos 50% salve o progresso, aos 60% prepare a passagem e aos 65% interrompa o turno. A medição vem do Codex durante a execução.\n\n'+
+      '[Plano da sprint](../implementation-slices.md)\n'
     lista.push('- ['+t.id+'](tickets/'+t.id+'.md) · '+campo(t.titulo)+' · onda '+onda)
   }
   const fluxo='FLUXO-S'+id+'.md'

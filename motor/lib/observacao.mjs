@@ -56,7 +56,7 @@ export function mostrarDiff(c,t,s,max=60){
     console.log('  '+s.id+'  '+file.path+'   +'+file.add+'  −'+file.del)
     for(const l of file.linhas.filter(x=>max>20||'+-'.includes(x.op))){
       if(--limite<0)break
-      const cor=process.stdout.isTTY&&!process.env.NO_COLOR&&['+','-'].includes(l.op)
+      const cor=process.stdout.isTTY&&!('NO_COLOR' in process.env)&&process.env.FORCE_COLOR!=='0'&&process.env.TERM!=='dumb'&&['+','-'].includes(l.op)
       const str='       '+l.op+' '+l.v
       console.log(cor?'\x1b['+(l.op==='+'?32:31)+'m'+str+'\x1b[0m':str)
     }

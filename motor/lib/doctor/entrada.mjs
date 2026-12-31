@@ -52,7 +52,7 @@ async function fatiar(c,spec,branch,registro){
   const prompt=planejar(spec,branch)+'\nPrefira testes locais diretos do projeto e reprodutíveis, sem instalar dependências quando possível. Preserve a SPEC. Inclua todas as fatias. Não use comandos de publicação. Prefira node --test caminho.test.mjs, python -m pytest caminho.py ou testes equivalentes do projeto. Inclua o caminho exato do novo teste em redGreen. As provas podem executar o mesmo teste com trechos literais de sucesso. Se o projeto realmente precisar de outros comandos, inclua-os no plano para conferência.'
   return consulta(c,'SLICES',prompt,plano,registro)
 }
-export async function produzir(inicio,emitir,{planejador=fatiar,documento,iniciar=executar,cwd=process.cwd(),cancelado=()=>false}={}){
+export async function produzir(inicio,emitir,{planejador=fatiar,documento,iniciar=executar,cwd=process.cwd(),cancelado=()=>false,soPlano=false}={}){
   const c=contexto(cwd,inicio.id)
   return exclusivo(c,async marcas=>{
     const confirmar=()=>{
@@ -82,7 +82,14 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
       meta.plano===hash(str(local(c.dir,'plano.json')))&&meta.md===hash(str(local(c.dir,'implementation.md'))),
       'Plano, SPEC ou base divergem do material gerado. Nada foi sobrescrito.')
     const p=json(c.plano)
-    emitir('PLANO',p.tarefas.length+' fatia(s) em .factory/sprint-'+c.id+'/implementation-slices.md.')
+    const etapa=json(local(c.dir,'contexto.json')).etapas?.find(x=>x.fase==='SLICES')
+    const metodo=etapa?.solicitadas?.includes('to-tickets')?'to-tickets solicitado. ':etapa?.orientacaoInterna?'Planejamento interno. ':''
+    const tarefas=validar(p)
+    emitir('PLANO',metodo+tarefas.length+(tarefas.length===1?' fatia':' fatias')+' em .factory/sprint-'+c.id+'/implementation-slices.md.')
+    if(soPlano){
+      confirmar()
+      return {tarefas}
+    }
     conferirInicio(p,origem)
     confirmar()
     emitir('EXECUTAR','Plano conferido. Iniciando a implementação em branches locais.')

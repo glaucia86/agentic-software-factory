@@ -1,0 +1,141 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import fs from 'node:fs'
+import {EventEmitter} from 'node:events'
+import {stripVTControlCharacters as semCores} from 'node:util'
+import {git} from '../motor/lib/base.mjs'
+import {prepararLab} from '../motor/lib/laboratorio.mjs'
+import {doctor} from '../motor/lib/doctor/index.mjs'
+import {entrada,produzir} from '../motor/lib/doctor/entrada.mjs'
+import {visual} from '../motor/lib/doctor/visual.mjs'
+
+function projeto(t){
+  const dir=fs.mkdtempSync(join(tmpdir(),'sprint nova '))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const root=join(dir,'projeto'),arq=join(dir,'Autenticação simples.md')
+  fs.mkdirSync(root)
+  const c=prepararLab(root),p=JSON.parse(fs.readFileSync(c.plano))
+  fs.copyFileSync(c.spec,arq)
+  fs.rmSync(join(root,'.factory'),{recursive:true})
+  delete p.verificacao
+  for(const t of p.tarefas)t.provas=[{criterio:t.titulo,comando:t.redGreen,esperado:'pass 1'}]
+  return {root,arq,p}
+}
+test('C copia a SPEC para a área local e G planeja sem iniciar. A reutiliza o mesmo plano',async t=>{
+  const {anexar,podeAnexar}=await import('../motor/lib/doctor/anexo.mjs')
+  const {root,arq,p}=projeto(t),r=await doctor({cwd:root})
+  const base=git(root,'rev-parse','HEAD')
+  assert.equal(podeAnexar(r,root),true)
+  const inicio=await anexar(arq,r,root)
+  assert.equal(inicio.origem.fonte,'.factory/spec.md')
+  assert.equal(podeAnexar(r,root),false)
+  assert.equal(inicio.spec,fs.readFileSync(arq,'utf8'))
+  const dir=join(root,'.factory/sprint-01'),eventos=[]
+  const plano=await produzir(inicio,(k,m)=>eventos.push([k,m]),{cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
+  assert.equal(plano.tarefas.length,3)
+  assert.equal(eventos.at(-1)[0],'PLANO')
+  for(const path of ['tickets/T01.md','tickets/T02.md','tickets/T03.md','implementation.md','implementation-slices.md','plano.json','dependencias.json','contexto.json'])assert.ok(fs.existsSync(join(dir,path)),path)
+  assert.match(fs.readFileSync(join(dir,'tickets/T01.md'),'utf8'),/60%.*65%/)
+  assert.equal(fs.existsSync(join(dir,'execucao/estado.json')),false)
+  assert.equal(git(root,'status','--porcelain'),'')
+  assert.equal(git(root,'rev-parse','HEAD'),base)
+  assert.equal(git(root,'branch','--list','factory-local/*'),'')
+  let vezes=0
+  await produzir(entrada(root),()=>{},{cwd:root,planejador:assert.fail,iniciar(c,o){vezes++;assert.equal(o.repo,null)}})
+  assert.equal(vezes,1)
+})
+test('Anexo recusa reserva, arquivo inválido, concorrência e outra fila sem sobrescrever',async t=>{
+  const {anexar}=await import('../motor/lib/doctor/anexo.mjs')
+  const {root,arq}=projeto(t),r=await doctor({cwd:root})
+  const fab=join(root,'.factory'),lock=join(root,'.git/fabrica-afk.lock')
+  fs.writeFileSync(lock,'outro')
+  await assert.rejects(anexar(arq,r,root))
+  assert.equal(fs.readFileSync(lock,'utf8'),'outro')
+  fs.unlinkSync(lock)
+  for(const v of ['curto','x'.repeat(72001),'x'.repeat(30)+'\0',Buffer.alloc(40,255)]){
+    fs.writeFileSync(arq,v)
+    await assert.rejects(anexar(arq,r,root))
+  }
+  assert.equal(fs.existsSync(fab),false)
+  fs.writeFileSync(arq,'Entregar uma funcionalidade por sessão.')
+  fs.writeFileSync(join(root,'spec.md'),'Arquivo que apareceu no projeto.')
+  await assert.rejects(anexar(arq,r,root))
+  assert.equal(fs.existsSync(fab),false)
+  fs.unlinkSync(join(root,'spec.md'))
+  fs.mkdirSync(join(fab,'sprint-04'),{recursive:true})
+  await assert.rejects(anexar(arq,r,root))
+  assert.ok(!fs.existsSync(join(fab,'spec.md')))
+})
+test('Abertura interativa consome a tecla de pulo, restaura cursor e aceita cancelamento',async ()=>{
+  const {abertura,quadro}=await import('../motor/lib/doctor/abertura.mjs')
+  assert.notDeepEqual(quadro(0),quadro(1))
+  assert.match(semCores(quadro(1).join('\n')),/Agentic Software Factory/)
+  for(const motivo of ['A','\x03','resize','fim']){
+    const entrada=Object.assign(new EventEmitter(),{isTTY:true,isRaw:false,setRawMode(v){this.isRaw=v},resume(){},pause(){}})
+    let log=''
+    const saida=Object.assign(new EventEmitter(),{isTTY:true,columns:90,rows:30,write(v){log+=v}})
+    for(const env of [{NO_COLOR:''},{CI:'1'},{TERM:'dumb'},{FACTORY_MOTION:'0'}])assert.equal(await abertura({entrada,saida,env:{...env,WT_SESSION:'wt'}}),true)
+    assert.equal(await abertura({entrada,saida:{...saida,isTTY:false},env:{WT_SESSION:'wt'}}),true)
+    assert.equal(log,'')
+    const r=abertura({entrada,saida,env:{WT_SESSION:'wt'},duracao:32})
+    if(motivo==='resize')saida.emit('resize')
+    else if(motivo!=='fim')entrada.emit('data',Buffer.from(motivo))
+    assert.equal(await r,motivo!=='\x03')
+    assert.equal(entrada.isRaw,false)
+    assert.equal(entrada.listenerCount('data')+saida.listenerCount('resize'),0)
+    assert.ok(log.includes('\x1b[?1049h')&&log.endsWith('\x1b[?25h\x1b[?1049l'))
+  }
+})
+test('Eventos por horário, tarefa, agente e decisão. Sem controles de terminal ou links privados de terceiros',()=>{
+  for(const columns of [32,42,60,75,88,117]){
+    const t=visual({isTTY:true,columns},{NO_COLOR:'1'})
+    const s=t.linha({t:'T03',papel:'verificacao',fase:'CORRIGIR',info:'\x1b[33mTeste pendente. token=valorprivado http://127.0.0.1:1234/#segredo '+('ab'.repeat(85))})
+    assert.match(s,/\d\d:\d\d:\d\d/)
+    assert.match(s,/T03/)
+    assert.match(s,/Verificação/)
+    assert.match(s,/CORRIGIR/)
+    assert.doesNotMatch(s,/\x1b|valorprivado|segredo/)
+    assert.ok(s.split('\n').every(l=>l.length<columns),s)
+  }
+})
+test('O planejamento solicita to-tickets só com uma instalação habilitada e registra a escolha',async t=>{
+  const {Codex}=await import('../motor/lib/codex.mjs')
+  const disponivel={name:'to-tickets',path:join(tmpdir(),'to-tickets','SKILL.md'),enabled:true}
+  let catalogo,p
+  for(const nome of ['conectar','fechar'])t.mock.method(Codex.prototype,nome,async()=>{})
+  t.mock.method(Codex.prototype,'listarSkills',async()=>catalogo)
+  t.mock.method(Codex.prototype,'nova',async({escrita})=>{assert.equal(escrita,false);return {}})
+  t.mock.method(Codex.prototype,'turno',async(ctx,{skills,prompt})=>{
+    assert.match(prompt,/antes dos 60%/)
+    assert.match(prompt,/65% interrupção/)
+    assert.equal(skills.length,catalogo.length===1?1:0)
+    if(skills.length)assert.equal(skills[0].path,disponivel.path)
+    return {saida:p}
+  })
+  for(catalogo of [[disponivel],[],[disponivel,disponivel]]){
+    const lab=projeto(t)
+    p=lab.p
+    let nota=''
+    fs.copyFileSync(lab.arq,join(lab.root,'spec.md'))
+    await produzir(entrada(lab.root),(k,m)=>{if(k==='PLANO')nota=m},{cwd:lab.root,soPlano:true,iniciar:assert.fail})
+    const dados=JSON.parse(fs.readFileSync(join(lab.root,'.factory/sprint-01/contexto.json')))
+    const interna=catalogo.length!==1
+    assert.equal(dados.etapas.at(-1).orientacaoInterna,interna)
+    assert.match(nota,interna?/Planejamento interno/:/to-tickets solicitado/)
+  }
+})
+test('C e G são condicionais. Não são oferecidos ao observar uma fila existente',()=>{
+  const v=visual({isTTY:true,columns:84},{NO_COLOR:'1'})
+  assert.match(v.menu({tipo:'git'},{anexo:true}),/C   Carregar/)
+  assert.match(v.menu({tipo:'git'},{novo:{}}),/G   Gerar/)
+  for(const tipo of ['v5','nativa']){
+    assert.doesNotMatch(v.menu({tipo},{afk:true}),/\b[CG]   /)
+  }
+})
+test('O adaptador conserva integralmente uma fonte desconhecida ou incompleta',async()=>{
+  const {apresentarV5}=await import('../motor/compat/terminal-v5.mjs')
+  const parcial="if(livre)console.log(nome(),'·',s.fase,'·',papel)"
+  assert.equal(apresentarV5(parcial),parcial)
+})

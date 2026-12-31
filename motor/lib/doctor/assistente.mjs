@@ -11,7 +11,9 @@ import {ok,texto} from '../base.mjs'
 import {exists} from '../perfil-io.mjs'
 import {arquivoV5,LEGADO} from '../../compat/doctor-v5.mjs'
 import {doctor,mostrar,ultimoRecibo} from './index.mjs'
-import {entrada} from './entrada.mjs'
+import {entrada,produzir} from './entrada.mjs'
+import {podeAnexar,anexar,escolherSpec} from './anexo.mjs'
+import {abertura} from './abertura.mjs'
 import {afkAssistido} from './assistido.mjs'
 import {fileURLToPath} from 'node:url'
 async function projeto(){
@@ -43,6 +45,7 @@ async function selecionarProjeto(pasta){
   }
 }
 export async function assistente(pasta){
+  if(!await abertura())return
   console.log(tela.titulo())
   const inicial=join(homedir(),'.agentic-factory','app','iniciar.cjs')
   const instalado=exists(inicial)&&fileURLToPath(import.meta.url).startsWith(join(homedir(),'.agentic-factory','app')+sep)
@@ -75,13 +78,13 @@ export async function assistente(pasta){
   }
   let id,som=process.env.FACTORY_SOUND!=='0'
   for(;;){
-    let r=await doctor({id}),novo
+    let r=await doctor({id}),novo,anexo=false
     if(!id&&!r.recuperacao&&(r.tipo==='git'||r.codigo==='TRABALHO_LOCAL')){
-      try{novo=entrada()}catch(e){
+      try{novo=entrada();anexo=!novo&&podeAnexar(r)}catch(e){
         if(r.tipo==='git'||r.codigo==='TRABALHO_LOCAL')r={status:'BLOQUEADO',codigo:'ENTRADA',motivo:texto(e.message),proxima:'Confira a especificação e o estado da cópia local.'}
       }
     }
-    if(novo)console.log('\n'+novo.origem.tipo+' · '+novo.origem.fonte+' · '+novo.origem.branch+' · '+novo.origem.head.slice(0,12))
+    if(novo)console.log(tela.corpo(novo.origem.tipo+' · '+novo.origem.fonte+' · '+novo.origem.branch+' · '+novo.origem.head.slice(0,12)))
     else mostrar(r)
     const automatica=process.stdin.isTTY&&process.stdout.isTTY&&r.codigo==='PRODUTO_V5'
     if(automatica)mostrarPassagem()
@@ -98,9 +101,32 @@ export async function assistente(pasta){
     try{if(!painel&&exists(arquivoV5(process.cwd())))painel=LEGADO}catch{}
     let temPasso=false
     try{temPasso=painel===LEGADO&&exists(arquivoV5(process.cwd()))}catch{}
-    console.log(tela.menu(r,{novo,afk,automatica,recuperar,painel,temPasso,instalado,recibo,som}))
+    console.log(tela.menu(r,{novo,anexo,afk,automatica,recuperar,painel,temPasso,instalado,recibo,som}))
     const escolha=await opcao()
     if(!escolha||escolha==='S')return
+    if(escolha==='C'&&anexo){
+      try{
+        const caminho=await escolherSpec()
+        if(caminho){
+          await anexar(caminho,r)
+          console.log(tela.evento('SPEC','Cópia local em .factory/spec.md. O arquivo de origem foi preservado.'))
+        }
+      }catch(e){console.warn(tela.corpo(texto(e.message)))}
+      continue
+    }
+    if(escolha==='G'&&novo){
+      let parar=false
+      const cancelar=()=>{parar=true}
+      process.on('SIGINT',cancelar)
+      try{
+        const p=await produzir(novo,(k,m)=>console.log(tela.evento(k,m)),{soPlano:true,cancelado:()=>parar})
+        for(const t of p.tarefas)console.log(tela.corpo([t.id,t.titulo,t.depende.length?'após '+t.depende.join(', '):'sem dependências'].join(' · ')))
+        console.log(tela.corpo('Cartões em .factory/sprint-'+novo.id+'/tickets/. Implementação ainda não iniciada.'))
+      }catch(e){console.warn(tela.corpo(texto(e.message)))}
+      finally{process.off('SIGINT',cancelar)}
+      if(parar)return
+      continue
+    }
     if(escolha==='U'&&instalado){
       spawnSync(process.execPath,[inicial,'--canal'],{stdio:'inherit',cwd:homedir(),shell:false})
       continue

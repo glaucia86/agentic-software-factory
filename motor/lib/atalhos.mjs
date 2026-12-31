@@ -18,7 +18,7 @@ $link = $shell.CreateShortcut($env:FACTORY_LINK)
 $link.TargetPath = $env:FACTORY_TARGET
 $link.WorkingDirectory = [System.IO.Path]::GetDirectoryName($env:FACTORY_TARGET)
 $link.IconLocation = $env:FACTORY_ICON + ',0'
-$link.Description = 'Agentic Software Factory - Factory Doctor'
+$link.Description = 'Agentic Software Factory'
 $link.Save()
 $check = $shell.CreateShortcut($env:FACTORY_LINK)
 if ($check.TargetPath -ne $env:FACTORY_TARGET -or $check.Arguments -or
