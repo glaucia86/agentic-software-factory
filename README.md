@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/factory.svg" width="58" height="58" alt="">
+  <img src="docs/factory.svg" width="72" height="72" alt="João-de-barro com a entrada do ninho desenhada na silhueta">
 </p>
 <h1 align="center">Agentic Software Factory</h1>
 <p align="center">
@@ -44,7 +44,7 @@ O **Factory Doctor** acompanha uma fila de desenvolvimento na sua máquina. Come
 1. Tenha **Node.js 24 ou superior com SQLite** e **Git** no PATH. Para implementar com agentes, configure o **Codex CLI** autenticado com suporte ao App Server. Para receber atualizações privadas, autentique o **GitHub CLI** com acesso de leitura a este repositório.
 2. Abra a [release da Factory](https://github.com/glaucia86/agentic-software-factory/releases/latest), clique em **Source code (zip)** e use **Extrair tudo** em uma pasta fora dos seus projetos.
 3. Execute **`Instalar.cmd`** na raiz extraída. O instalador termina sem iniciar uma sprint. Se o nome do atalho já estiver ocupado, use o caminho que o terminal indicar.
-4. Procure **Agentic Factory** no menu Iniciar. O atalho com o F índigo e verde abre o canal de atualizações e depois o Doctor. Se o Windows não permitir criar o ícone, abra `%USERPROFILE%\.agentic-factory\app\Agentic Factory.cmd`. Selecione a pasta principal do repositório.
+4. Procure **Agentic Factory** no menu Iniciar. O atalho com o joão-de-barro abre o canal de atualizações e depois o Doctor. Se o Windows não permitir criar o ícone, abra `%USERPROFILE%\.agentic-factory\app\Agentic Factory.cmd`. Selecione a pasta principal do repositório.
 
 A prévia 0.4.1 está nesta branch. A release estável pode ser anterior. Para conferir o painel desta revisão, extraia o ZIP da branch e abra `Demonstracao.html`. A distribuição automática exige uma release assinada.
 

@@ -70,3 +70,16 @@ test('Windows cria e relê o .lnk via Shell em pastas temporárias',{skip:proces
  assert.equal(desktop,x.lnk)
  assert.equal(fs.readFileSync(menu).readUInt32LE(0),76)
 })
+test('O painel e a demonstração usam a mesma marca do README, sem recursos externos',()=>{
+  const ler=n=>fs.readFileSync(join(import.meta.dirname,'..',n),'utf8')
+  const svg=ler('docs/factory.svg').trim().replace(' width="256" height="256"','').replaceAll('\n','')
+  assert.ok(ler('README.md').includes('src="docs/factory.svg"'))
+  const favicon=ler('motor/ui/painel.html').match(/<link rel="icon" href="data:image\/png;base64,([^"]+)">/)[1]
+  const png=Buffer.from(favicon,'base64')
+  assert.equal(png.readUInt32BE(16),64)
+  for(const pagina of ['motor/ui/painel.html','Demonstracao.html']){
+    const html=ler(pagina)
+    assert.ok(html.includes('<div class="brand">'+svg))
+    assert.ok(html.includes(favicon))
+  }
+})
