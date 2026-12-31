@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -116,7 +117,8 @@ try {
   assert.ok(Number(process.versions.node.split('.')[0]) >= 24)
   console.log('Agentic Software Factory · Verificação local com dados fictícios')
   stage = 'Confira a permissão para criar uma pasta temporária.'
-  const temp = mkdtempSync(join(tmpdir(), 'Factory – teste '))
+  // The disposable profile must match the real path checked by the Doctor, even with an 8.3 TEMP.
+  const temp = mkdtempSync(join(realpathSync.native(tmpdir()), 'Factory – teste '))
   try {
     verify(temp)
   } finally {

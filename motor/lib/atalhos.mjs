@@ -36,9 +36,10 @@ function shell({app,alvo,icone}){
   try{
     const p=join(pasta,nome+'.lnk')
     const ps=join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe')
+    // O Shell expande nomes curtos (8.3) ao reler o atalho. Envie os caminhos completos já validados.
     const r=spawnSync(ps,['-NoProfile','-NonInteractive','-STA','-Command',criar],{
       windowsHide:true,timeout:15000,encoding:'utf8',
-      env:{...process.env,FACTORY_TARGET:alvo,FACTORY_LINK:p,FACTORY_ICON:icone}})
+      env:{...process.env,FACTORY_TARGET:abs(alvo),FACTORY_LINK:p,FACTORY_ICON:abs(icone)}})
     requireThat(r.status!==21,'O destino do atalho relido pelo Windows diverge do lançador.')
     requireThat(r.status!==22,'O Windows devolveu um atalho com argumentos inesperados.')
     requireThat(r.status!==23,'O ícone do atalho relido pelo Windows diverge do original.')

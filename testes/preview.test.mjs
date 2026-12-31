@@ -4,7 +4,15 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { unzipSync } from 'fflate'
 import { buildPreview, extractPreview } from '../tools/preview.mts'
 import { createSession } from '../motor/lib/doctor/session.mjs'
@@ -147,6 +155,25 @@ test('the extracted diagnostic checks cancellation, preparation and manual pause
   assert.match(output, windows ? /Lançador do Windows confirmado/ : /Lançador do Windows pendente/)
   assert.doesNotMatch(output, /127\.0\.0\.1|X-Fabrica|unrelated|Factory & Ação|[a-f0-9]{56}/i)
   assert.deepEqual(readdirSync(temp), ['Prévia portátil'])
+})
+
+test('a temporary path alias does not make the diagnostic look like a redirected profile', (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'Factory alias '))
+  t.after(() => rmSync(temp, { force: true, recursive: true, maxRetries: 3 }))
+  const bin = join(temp, 'prévia')
+  const target = join(temp, 'Pasta temporária')
+  const alias = join(temp, 'TEMP~1')
+  mkdirSync(target)
+  symlinkSync(target, alias, process.platform === 'win32' ? 'junction' : 'dir')
+  extractPreview(root, bin)
+  const output = execFileSync(process.execPath, [join(bin, 'verificar.mts')], {
+    cwd: temp,
+    env: { ...process.env, USERPROFILE: temp, HOME: temp, TEMP: alias, TMP: alias, TMPDIR: alias },
+    encoding: 'utf8',
+    timeout: 60000,
+  })
+  assert.match(output, /Pausa manual preservada/)
+  assert.deepEqual(readdirSync(target), [])
 })
 
 test('missing Git fails the diagnostic privately and removes only the synthetic folder', (t) => {
