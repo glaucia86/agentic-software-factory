@@ -172,7 +172,7 @@ async function menuProjeto(instalado,sala,inicial){
         let inventory=[]
         try{inventory=inventarioSkills(process.cwd())}catch{/* A partial inventory cannot grant a capability. */}
         await guideSetup({
-          ask:opcao,notify,
+          ask:prompt=>opcao(tela.decisao(prompt)),notify,
           inspect:spec=>preparationReport(inspectProject(process.cwd(),recomendar(process.cwd()),spec),inventory),
           attach:async()=>{
             const path=await escolherSpec()

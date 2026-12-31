@@ -1,20 +1,21 @@
 import type { Preparation } from '../lib/doctor/setup.mjs'
 
-type Action = { index: number; title: string; detail: string; key?: string }
+type Action = { index: number; title: string; detail: string; choice?: [string, string, string] }
+type MonitorState = { desatualizado?: boolean; instavel?: boolean; pedido?: string }
 const guidance: Record<Preparation['step'], Action> = {
   source: {
     index: 1,
     title: 'Escolha sua especificação',
-    key: 'C',
+    choice: ['C', 'Escolher arquivo', 'Voltar ao menu'],
     detail:
-      'No terminal, selecione um arquivo Markdown. Uma cópia local fica em .factory. O original permanece no lugar.',
+      'Selecione um arquivo Markdown. A cópia fica em .factory e o documento original permanece no lugar.',
   },
   plan: {
     index: 2,
     title: 'Confira o projeto antes de planejar',
-    key: 'G',
+    choice: ['G', 'Planejar com Codex', 'Voltar ao menu'],
     detail:
-      'No terminal, autorize o planejamento com Codex. O provedor pode receber o documento e trechos do projeto. Enter volta ao menu.',
+      'O provedor pode receber o documento e trechos do projeto. Você decide sobre a implementação depois de revisar os cartões.',
   },
   generating: {
     index: 3,
@@ -24,9 +25,9 @@ const guidance: Record<Preparation['step'], Action> = {
   review: {
     index: 3,
     title: 'Revise os cartões e as provas',
-    key: 'A',
+    choice: ['A', 'Autorizar implementação', 'Manter o plano'],
     detail:
-      'No terminal, autorize o Codex a escrever em branches locais e executar testes. Enter guarda o plano para depois.',
+      'A implementação permite ao Codex escrever em branches locais e executar testes. Se preferir decidir depois, retome com N sem gerar outro plano.',
   },
   paused: {
     index: 3,
@@ -99,9 +100,14 @@ function renderReadiness(report: Preparation['readiness'], escapeText: (text: st
   )
 }
 
-export function renderPreparation(data: Preparation | undefined, escapeText: (value: string) => string) {
+export function renderPreparation(
+  data: Preparation | undefined,
+  escapeText: (value: string) => string,
+  monitor?: MonitorState,
+) {
   if (!data || !Object.hasOwn(guidance, data.step)) return ''
-  const { index, title, detail, key } = guidance[data.step]
+  const { index, title, detail, choice } = guidance[data.step]
+  const uncertain = Boolean(monitor?.desatualizado || monitor?.instavel || monitor?.pedido)
   const steps = ['Projeto', 'Documento', 'Plano', 'Implementação']
   const rail = steps
     .map((label, i) => {
@@ -124,19 +130,42 @@ export function renderPreparation(data: Preparation | undefined, escapeText: (va
         (group, i) => '<li><span>Onda ' + (i + 1) + '</span> ' + escapeText(group.join(' + ')) + '</li>',
       )
       .join('') ?? ''
-  const command = key ? '<kbd>' + key + '</kbd>' : ''
+  const commands =
+    choice && !uncertain
+      ? '<div class="prep-keys" aria-label="Teclas no terminal">' +
+        '<span><kbd>' +
+        choice[0] +
+        '</kbd>' +
+        choice[1] +
+        '</span>' +
+        '<span><kbd>Enter</kbd>' +
+        choice[2] +
+        '</span>' +
+        '<span><kbd>?</kbd>Ajuda</span></div>'
+      : ''
+  const waiting = uncertain || ['manual', 'paused', 'error'].includes(data.step)
+  const status = uncertain ? 'Confira o terminal' : title
+  const message = uncertain
+    ? 'Aguarde uma leitura atualizada antes de decidir. O painel continua em modo de leitura.'
+    : detail
+  const label = commands ? 'No terminal' : waiting ? 'Atenção' : 'Só leitura'
   return (
     '<section class="card preparation" aria-label="Preparação guiada">' +
     '<ol class="prep-rail">' +
     rail +
     '</ol>' +
-    '<div class="prep-action" role="status">' +
-    command +
-    '<div><h2>' +
-    title +
+    '<div class="prep-action' +
+    (waiting ? ' prep-wait' : '') +
+    '" role="status">' +
+    '<div><div class="prep-label">' +
+    label +
+    '</div><h2>' +
+    status +
     '</h2><p>' +
-    detail +
-    '</p></div></div>' +
+    message +
+    '</p></div>' +
+    commands +
+    '</div>' +
     (waves
       ? '<div class="prep-groups"><h3>Ordem planejada</h3><ol>' +
         waves +

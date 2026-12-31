@@ -31,7 +31,9 @@ export function observarDoctor({raiz=process.cwd(),id,fonte='git',auto=true,web=
     p.once('message',({url})=>{
       clearTimeout(timeout);pronto=true
       if(url){
-        const link=auto&&process.stdout.isTTY&&linkPainel(url)?'Painel solicitado no navegador. Use L para mostrar o endereço.':url
+        const hint=process.env.FACTORY_BROWSER==='0'?'Painel em segundo plano. Use L no menu para mostrar o endereço.':
+          'Painel solicitado no navegador. Use L para mostrar o endereço.'
+        const link=auto&&process.stdout.isTTY&&linkPainel(url)?hint:url
         console.log('\n'+tela.evento('PAINEL','Somente leitura · mantenha o link privado')+'\n  '+link+'\n')
         if(auto)abrir(url)
       }
@@ -133,13 +135,22 @@ export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar
     }finally{lendo=false}
   }
   const pagina=async(_,escolha)=>{
-    let d
-    try{d=await ler(escolha)}catch{
-      if(ultimo)return {...ultimo,doctor:{...r,...termometro,desatualizado:true}}
+    let d,paused=false
+    try{
+      d=await ler(escolha)
+      if(fonte==='nativa'&&['source','plan','review'].includes(r.preparation?.step)){
+        paused=exists(local(raiz,'.factory/PAUSAR'))||
+          exists(local(raiz,'.factory/sprint-'+id+'/execucao/PAUSAR'))
+      }
+    }catch{
+      return {...(ultimo||resumo(r,projeto)),doctor:{...r,...termometro,desatualizado:true}}
     }
     if(!d)d=resumo(r,projeto)
     if(!d.perfil)ultimo=d
-    return {...d,doctor:{...r,...termometro}}
+    const doctor={...r,...termometro}
+    // Project a read-only pause without consuming or changing the terminal decision.
+    if(paused)doctor.preparation={...r.preparation,step:'paused',groups:undefined,readiness:undefined}
+    return {...d,doctor}
   }
   const app=web?await servir({},pagina):null
   const timer=setInterval(ciclo,1900)

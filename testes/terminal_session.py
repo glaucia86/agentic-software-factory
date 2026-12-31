@@ -1,24 +1,46 @@
-"""Exercise the interactive CLI over a real Linux pseudo-terminal in a disposable project."""
+"""Exercise the interactive CLI over Linux PTY or Windows ConPTY in disposable projects."""
 from pathlib import Path
-import fcntl
 import json
 import os
-import pty
+import re
 import select
-import struct
 import subprocess
 import sys
 import tempfile
-import termios
 import time
 
 CLI = Path(__file__).resolve().parents[1] / "motor" / "fabrica.mjs"
+WINDOWS = sys.platform == "win32"
+if WINDOWS:
+    from winpty import Backend, PtyProcess
+else:
+    import fcntl
+    import pty
+    import struct
+    import termios
+
+
+def isolated_env(folder):
+    home = str(Path(folder).resolve())
+    env = dict(PATH=os.environ["PATH"], HOME=home, TERM="xterm", NO_COLOR="1",
+               LC_ALL="C.UTF-8", FACTORY_MOTION="0", FACTORY_SOUND="0", FACTORY_BROWSER="0")
+    if WINDOWS:
+        for key in ("SystemRoot", "COMSPEC", "PATHEXT", "WINDIR"):
+            env[key] = os.environ[key]
+        env.update(USERPROFILE=home, TMP=home, TEMP=home, GIT_CONFIG_NOSYSTEM="1")
+    return env
 
 
 class Terminal:
     def __init__(self, project, env):
-        self.stream, child = pty.openpty()
         self.pending = b""
+        if WINDOWS:
+            self.proc = PtyProcess.spawn(
+                [sys.argv[1], str(CLI), "assistente", str(project)], cwd=str(project), env=env,
+                dimensions=(48, 112), backend=str(Backend.ConPTY))
+            self.stream = self.proc
+            return
+        self.stream, child = pty.openpty()
         fcntl.ioctl(child, termios.TIOCSWINSZ, struct.pack("HHHH", 34, 94, 0, 0))
         try:
             self.proc = subprocess.Popen([sys.argv[1], CLI, "assistente", project],
@@ -27,23 +49,29 @@ class Terminal:
             os.close(child)
 
     def until(self, label):
-        marker = label.encode()
-        end = time.monotonic() + 10
+        marker = label.rstrip().encode()
+        end = time.monotonic() + (25 if WINDOWS else 10)
         while marker not in self.pending:
             if not select.select([self.stream], [], [], max(0, end-time.monotonic()))[0]:
                 raise AssertionError("Terminal did not show " + label)
             try:
-                chunk = os.read(self.stream, 16384)
-            except OSError:
+                chunk = self.proc.read(16384).encode() if WINDOWS else os.read(self.stream, 16384)
+            except (EOFError, OSError):
                 chunk = b""
             if not chunk:
                 raise AssertionError("Terminal closed before " + label)
             self.pending += chunk
+            if WINDOWS:
+                # ConPTY uses VT cursor movements even for a monochrome child process.
+                self.pending = re.sub(rb"\x1b\[[0-?]*[ -/]*[@-~]", b"", self.pending)
         output, _, self.pending = self.pending.partition(marker)
         return output.decode("utf-8")
 
     def send(self, key):
-        os.write(self.stream, key.encode())
+        if WINDOWS:
+            self.proc.write(key)
+        else:
+            os.write(self.stream, key.encode())
 
     def finish(self):
         self.send("S")
@@ -53,9 +81,12 @@ class Terminal:
         self.send("S")
         self.until("Enter cancela > ")
         self.send("S")
-        assert self.proc.wait(timeout=6) == 0
+        assert (self.proc.wait() if WINDOWS else self.proc.wait(timeout=6)) == 0
 
     def close(self):
+        if WINDOWS:
+            self.proc.close(force=True)
+            return
         if self.proc.poll() is None:
             self.proc.terminate()
             self.proc.wait(timeout=5)
@@ -80,6 +111,9 @@ def guided(root, env):
         assert screen.count("2/4") == 1, "Document selection was printed more than once"
         assert "PRIVATE_FIXTURE" not in screen and "127.0.0.1" not in screen
         assert "Python" in screen and "RAG" in screen
+        assert "Painel em segundo plano" in screen
+        tty.send("?")
+        assert "AJUDA" in tty.until("Enter volta > ")
         tty.send("\r")
         tty.until("Escolha > ")
         tty.finish()
@@ -99,6 +133,8 @@ def paused_review(root, env):
         tty.send("N")
         screen = tty.until("Enter mantém o plano > ")
         assert "Conferindo o plano salvo" in screen and "G autoriza" not in screen
+        tty.send("?")
+        assert "AJUDA" in tty.until("Enter mantém o plano > ")
         pause.write_bytes(b"fixture")
         tty.send("A")
         paused = tty.until("Escolha > ")
@@ -118,14 +154,13 @@ def paused_review(root, env):
 
 
 if len(sys.argv) == 3:
-    paused_review(Path(sys.argv[2]), dict(PATH=os.environ["PATH"], HOME=os.environ["HOME"],
-                  TERM="xterm", NO_COLOR="1", LC_ALL="C.UTF-8", FACTORY_MOTION="0", FACTORY_SOUND="0"))
+    project = Path(sys.argv[2]).resolve()
+    paused_review(project, isolated_env(project.parent))
     sys.exit(0)
 
 
 with tempfile.TemporaryDirectory() as temp:
-    environment = dict(PATH=os.environ["PATH"], HOME=temp, TERM="xterm", NO_COLOR="1",
-                       LC_ALL="C.UTF-8", FACTORY_MOTION="0", FACTORY_SOUND="0")
+    environment = isolated_env(temp)
     root = Path(temp) / "Example project"
     root.mkdir()
     guided(root, environment)
@@ -162,14 +197,15 @@ with tempfile.TemporaryDirectory() as temp:
         tty.until("Escolha > ")
         assert (empty / ".factory/.gitignore").read_text().strip() == "*"
         assert not (empty / ".git").exists()
-        tty.send("B")
-        tty.until("projeto > ")
-        tty.send(str(root) + "\r")
-        assert "Preparação guiada" in tty.until("Escolha > ")
-        tty.send("B")
-        tty.until("projeto > ")
-        tty.send("\r")
-        assert "Preparação guiada" in tty.until("Escolha > ")
+        if not WINDOWS:  # Windows opens the native graphical folder picker.
+            tty.send("B")
+            tty.until("projeto > ")
+            tty.send(str(root) + "\r")
+            assert "Preparação guiada" in tty.until("Escolha > ")
+            tty.send("B")
+            tty.until("projeto > ")
+            tty.send("\r")
+            assert "Preparação guiada" in tty.until("Escolha > ")
         tty.finish()
     finally:
         tty.close()

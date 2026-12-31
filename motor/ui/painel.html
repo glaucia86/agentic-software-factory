@@ -349,9 +349,17 @@ h1{font-size:clamp(23px,2vw,32px);font-weight:680;letter-spacing:-.9px}
 .prep-rail [aria-current=step]{color:var(--accent)}
 .prep-rail [aria-current=step] b{background:var(--solid);border-color:var(--solid);color:white}
 .prep-rail .checked b{background:var(--confirmed);color:var(--success);border-color:transparent}
-.prep-action{display:flex;align-items:center;gap:18px;background:var(--tint);padding:21px 24px}
+.prep-action{display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--tint);padding:20px 24px}
+.prep-action>div:first-child{max-width:68ch;min-width:0}
+.prep-label{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:5px}
+.prep-wait{background:var(--honey)}.prep-wait .prep-label{color:var(--amber)}
+.prep-keys{flex:none;display:grid;gap:7px;border-left:1px solid var(--edge);padding-left:24px}
+.prep-keys span{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:10px;font-weight:600;font-size:13px}
+.prep-keys span:first-child{color:var(--accent)}
+[data-stale=true] .prep-keys,[data-stale=true] .prep-label{display:none}
 .prep-action h2{font-size:19px;letter-spacing:-.4px;line-height:1.28;margin:0}
-.prep-action kbd{display:grid;place-items:center;flex:none;width:44px;height:45px;border-radius:10px;border:1px solid var(--line);border-bottom-width:4px;color:var(--accent);background:var(--white);font:700 21px var(--mono)}
+.prep-action kbd{display:grid;place-items:center;min-width:28px;justify-self:end;padding:4px 6px;border-radius:6px;border:1px solid var(--edge);border-bottom-width:2px;background:var(--white);font:700 12px var(--mono)}
+.prep-keys span:first-child kbd{background:var(--solid);border-color:var(--solid);color:white}
 .preparation dl,.prep-groups{padding:6px 24px}
 .preparation dl div{display:grid;grid-template-columns:minmax(132px,19%) 1fr;gap:10px;padding:16px 0}
 .preparation dl div+div{border-top:1px solid var(--line)}
@@ -375,8 +383,9 @@ h1{font-size:clamp(23px,2vw,32px);font-weight:680;letter-spacing:-.9px}
 @media(max-width:680px),(min-width:811px) and (max-width:980px){
 .preparation .prep-rail{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
 .prep-rail li{font-size:12px;gap:6px}.prep-rail li:not(:last-child)::after{display:none}
-.prep-rail b{height:22px;width:22px}.prep-action{align-items:flex-start;gap:10px;padding:15px 12px}
-.prep-action kbd{width:30px;height:33px;font-size:16px}.prep-action h2{font-size:16px}
+.prep-rail b{height:22px;width:22px}.prep-action{align-items:stretch;flex-direction:column;gap:12px;padding:15px 14px}
+.prep-keys{padding:12px 0 0;border-left:0;border-top:1px solid var(--edge);grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.prep-action h2{font-size:16px}
 .preparation dl,.prep-groups{padding:4px 14px}.preparation dl div{display:block;padding:12px 0}.preparation dd{margin-top:4px}
 }
 .kanban .board-switch{display:flex;align-items:center;gap:12px;color:var(--ink);padding:13px 18px;width:100%;font-size:14px;text-align:left}
@@ -943,14 +952,14 @@ const guidance = {
     source: {
         index: 1,
         title: 'Escolha sua especificação',
-        key: 'C',
-        detail: 'No terminal, selecione um arquivo Markdown. Uma cópia local fica em .factory. O original permanece no lugar.',
+        choice: ['C', 'Escolher arquivo', 'Voltar ao menu'],
+        detail: 'Selecione um arquivo Markdown. A cópia fica em .factory e o documento original permanece no lugar.',
     },
     plan: {
         index: 2,
         title: 'Confira o projeto antes de planejar',
-        key: 'G',
-        detail: 'No terminal, autorize o planejamento com Codex. O provedor pode receber o documento e trechos do projeto. Enter volta ao menu.',
+        choice: ['G', 'Planejar com Codex', 'Voltar ao menu'],
+        detail: 'O provedor pode receber o documento e trechos do projeto. Você decide sobre a implementação depois de revisar os cartões.',
     },
     generating: {
         index: 3,
@@ -960,8 +969,8 @@ const guidance = {
     review: {
         index: 3,
         title: 'Revise os cartões e as provas',
-        key: 'A',
-        detail: 'No terminal, autorize o Codex a escrever em branches locais e executar testes. Enter guarda o plano para depois.',
+        choice: ['A', 'Autorizar implementação', 'Manter o plano'],
+        detail: 'A implementação permite ao Codex escrever em branches locais e executar testes. Se preferir decidir depois, retome com N sem gerar outro plano.',
     },
     paused: {
         index: 3,
@@ -1024,10 +1033,11 @@ function renderReadiness(report, escapeText) {
         checks +
         '</ol></section>');
 }
-function renderPreparation(data, escapeText) {
+function renderPreparation(data, escapeText, monitor) {
     if (!data || !Object.hasOwn(guidance, data.step))
         return '';
-    const { index, title, detail, key } = guidance[data.step];
+    const { index, title, detail, choice } = guidance[data.step];
+    const uncertain = Boolean(monitor?.desatualizado || monitor?.instavel || monitor?.pedido);
     const steps = ['Projeto', 'Documento', 'Plano', 'Implementação'];
     const rail = steps
         .map((label, i) => {
@@ -1047,18 +1057,40 @@ function renderPreparation(data, escapeText) {
     const waves = (data.step === 'review' || data.step === 'saved' || data.step === 'manual' ? data.groups : undefined)
         ?.map((group, i) => '<li><span>Onda ' + (i + 1) + '</span> ' + escapeText(group.join(' + ')) + '</li>')
         .join('') ?? '';
-    const command = key ? '<kbd>' + key + '</kbd>' : '';
+    const commands = choice && !uncertain
+        ? '<div class="prep-keys" aria-label="Teclas no terminal">' +
+            '<span><kbd>' +
+            choice[0] +
+            '</kbd>' +
+            choice[1] +
+            '</span>' +
+            '<span><kbd>Enter</kbd>' +
+            choice[2] +
+            '</span>' +
+            '<span><kbd>?</kbd>Ajuda</span></div>'
+        : '';
+    const waiting = uncertain || ['manual', 'paused', 'error'].includes(data.step);
+    const status = uncertain ? 'Confira o terminal' : title;
+    const message = uncertain
+        ? 'Aguarde uma leitura atualizada antes de decidir. O painel continua em modo de leitura.'
+        : detail;
+    const label = commands ? 'No terminal' : waiting ? 'Atenção' : 'Só leitura';
     return ('<section class="card preparation" aria-label="Preparação guiada">' +
         '<ol class="prep-rail">' +
         rail +
         '</ol>' +
-        '<div class="prep-action" role="status">' +
-        command +
-        '<div><h2>' +
-        title +
+        '<div class="prep-action' +
+        (waiting ? ' prep-wait' : '') +
+        '" role="status">' +
+        '<div><div class="prep-label">' +
+        label +
+        '</div><h2>' +
+        status +
         '</h2><p>' +
-        detail +
-        '</p></div></div>' +
+        message +
+        '</p></div>' +
+        commands +
+        '</div>' +
         (waves
             ? '<div class="prep-groups"><h3>Ordem planejada</h3><ol>' +
                 waves +
@@ -1303,7 +1335,7 @@ function render(){
  if(d.workspace)return repos(d,t)
  if(!d.perfil&&boardOpen===undefined)boardOpen=d.status==='PRONTA'
  const rota=d.perfil?{}:rotaDoCartao(d,t)
- const prep=renderPreparation(d.doctor?.preparation,esc)
+ const prep=renderPreparation(d.doctor?.preparation,esc,d.doctor)
  const titulo=prep&&d.perfil?'<div class="boardhead"><h1>Preparação do projeto</h1></div>':cabecalho(d,t,rota)
  if(aba==='plan'&&!t.plano||aba==='pass'&&!d.legado)aba='code'
  const tabs=d.perfil?'':'<nav class="tabs" aria-label="Inspeção">'+(d.legado?[['review','Revisões',semLote(d,t)?'Sem lote':t.recebidos+'/4'],['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['pass','Passagens',t.id===d.foco?d.passagens.length:0]]:[['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['review','Revisões',t.revisoes.length+'/4'],...(t.plano?[['plan','Plano',t.plano.provas.length]]:[])]).map(([k,v,n])=>'<button data-tab="'+k+'" class="'+(k===aba?'active':'')+'" aria-pressed="'+(k===aba)+'">'+icon(k)+v+' <span class="count">'+n+'</span></button>').join('')+'</nav>'

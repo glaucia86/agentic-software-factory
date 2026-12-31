@@ -326,12 +326,48 @@ test('the guided panel distinguishes read-only planning from implementation and 
   assert.match(render('plan'), /&lt;unsafe>/)
   assert.doesNotMatch(render('generating'), /<kbd>G/)
   assert.match(render('review'), /<kbd>A<\/kbd>/)
+  for (const step of ['source', 'plan', 'review']) {
+    assert.match(render(step), /No terminal/)
+    assert.match(render(step), /<kbd>Enter<\/kbd>/)
+    assert.match(render(step), /<kbd>\?<\/kbd>/)
+    assert.doesNotMatch(render(step), /<button/)
+  }
+  for (const state of [{ desatualizado: true }, { instavel: true }, { pedido: 'Atenção' }]) {
+    const pending = renderPreparation({ ...data, step: 'review' }, String, state)
+    assert.doesNotMatch(pending, /<kbd>A|<unsafe>/)
+    assert.match(pending, /Confira o terminal/)
+  }
   assert.match(render('review'), /T01 \+ T02/)
   assert.match(render('paused'), /Confirmação suspensa/)
   assert.doesNotMatch(render('paused'), /<kbd>[AG]|T01/)
   assert.match(render('saved'), /Plano salvo/)
   assert.doesNotMatch(render('saved'), /<kbd>A/)
   assert.doesNotMatch(render('error'), /<kbd>[AG]/)
+})
+test('help explains the current decision and leaves the saved plan untouched', async () => {
+  const replies = ['?', 'G', '?', '']
+  const events = []
+  let plans = 0
+  await guideSetup(
+    {
+      inspect: () => ({ context: 'Teste', guides: '', checks: '', skills: '' }),
+      ask: async () => replies.shift(),
+      notify: (stage, message) => events.push([stage, message]),
+      plan: async () => {
+        plans++
+        return { tarefas: [], planVersion: 'original', manualReview: false }
+      },
+      attach: assert.fail,
+      implement: assert.fail,
+    },
+    { existente: false, origem: { tipo: 'SPEC' }, spec: 'Local' },
+  )
+  const help = events.filter(([stage]) => stage === 'AJUDA')
+  assert.equal(help.length, 2)
+  assert.match(help[0][1], /planejar/)
+  assert.match(help[1][1], /escrita local/)
+  assert.equal(plans, 1)
+  assert.match(events.at(-1)[1], /Plano preservado/)
 })
 test('preparation validates local Markdown references without copying paths or following links', async () => {
   const { mkdirSync, symlinkSync } = await import('node:fs')

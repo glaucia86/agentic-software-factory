@@ -242,6 +242,40 @@ export function createTerminalView(output = process.stdout, env = process.env) {
     }
     return lines.join('\n') + '\n'
   }
+  function decision(prompt: string) {
+    const parts = prompt.trim().replace(/\s*>$/, '').split(' · Enter ')
+    if (parts.length !== 2 || !/^[CGA] /.test(parts[0])) return prompt
+    const [action, back] = parts
+    const w = width()
+    const help = '?  Ajuda'
+    const title = 'No terminal'
+    const heading =
+      w >= title.length + help.length + 6
+        ? '  ' + headline(title) + ' '.repeat(w - title.length - help.length - 2) + muted(help)
+        : '  ' + muted(help)
+    const line = (button: string, value: string) => {
+      const prefix = '  ' + key(button) + ' '
+      const margin = button.length + 3
+      return prefix + wrap(value, w - margin).join('\n' + ' '.repeat(margin))
+    }
+    const secondary = line('Enter', back)
+    const cursor =
+      secondary
+        .split('\n')
+        .at(-1)!
+        .replace(/\x1b\[[0-9;]*m/g, '').length +
+        3 >
+      w
+        ? '\n  > '
+        : ' > '
+    return [
+      '',
+      '  ' + muted('─'.repeat(w - 2)),
+      heading,
+      line(action[0], action.slice(2)),
+      secondary + cursor,
+    ].join('\n')
+  }
   const detailColumn = 49
   const hasColumns = () => width() - detailColumn >= 44
   function eventHeader() {
@@ -250,9 +284,9 @@ export function createTerminalView(output = process.stdout, env = process.env) {
       muted(
         '  ' +
           'Hora'.padEnd(10) +
-          'ID'.padEnd(5) +
+          'ID'.padEnd(6) +
           'Agente'.padEnd(14) +
-          'Etapa'.padEnd(detailColumn - 31) +
+          'Etapa'.padEnd(detailColumn - 32) +
           'Descrição',
       ) +
       '\n' +
@@ -287,8 +321,9 @@ export function createTerminalView(output = process.stdout, env = process.env) {
           ? ok
           : headline
     const w = width(),
-      column = w >= 66 && actor.length <= 12
-    const task = id && id !== '-' ? id : column ? '   ' : ''
+      column = w >= 66 && actor.length <= 12 && id.length <= 4
+    const rawTask = id && id !== '-' ? id : ''
+    const task = column ? rawTask.padEnd(4) : rawTask
     const base = '  ' + muted(time) + (task ? '  ' + key(task) : '')
     const agent = key(column ? actor.padEnd(12) : actor)
     const size = 10 + (task ? task.length + 2 : 0)
@@ -309,7 +344,6 @@ export function createTerminalView(output = process.stdout, env = process.env) {
     if (
       hasColumns() &&
       column &&
-      task.length <= 3 &&
       n + 2 <= detailColumn &&
       !value.split(/\s+/u).some((word) => word.length > available)
     ) {
@@ -323,11 +357,21 @@ export function createTerminalView(output = process.stdout, env = process.env) {
     const attention = fase === 'INTERVENCAO'
     const label = attention && color ? 'EM PAUSA' : cleanText(fase, 36)
     const msg = displayed && attention ? 'Aguardando a decisão indicada acima.' : cleanText(message, 500)
-    if (output.isTTY) return formatRow({ fase: label, info: msg })
+    if (output.isTTY) {
+      const card = /^(PROVA )?(T\d{2,3})$/.exec(label)
+      if (card)
+        return formatRow({
+          t: card[2],
+          papel: 'Planejamento',
+          fase: card[1] ? 'PROVA' : 'CARTÃO',
+          info: msg,
+        })
+      return formatRow({ fase: label, info: msg })
+    }
     const styleStage = attention ? highlight : fase === 'CONCLUIDO' ? ok : key
     if (width() - label.length < 24) return '  ' + styleStage(label) + '\n' + body(msg)
     const margem = label.length + 5
     return '  ' + styleStage(label) + '   ' + wrap(msg, width() - margem).join('\n' + ' '.repeat(margem))
   }
-  return { title, project, diagnosis, menu, eventHeader, formatRow, event, body, key, muted }
+  return { title, project, diagnosis, menu, decision, eventHeader, formatRow, event, body, key, muted }
 }

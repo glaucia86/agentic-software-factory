@@ -49,6 +49,7 @@ export async function servir(c,leitura=dados){
   return {url:'http://'+host+'/#'+segredo,finalizar:()=>{encerrando=true},fechar:()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections()})}
 }
 export function abrir(url){
+  if(process.env.FACTORY_BROWSER==='0')return
   const bin=process.platform==='win32'?'explorer.exe':process.platform==='darwin'?'open':'xdg-open'
   if(bin==='xdg-open'&&!process.env.DISPLAY&&!process.env.WAYLAND_DISPLAY)return
   const p=spawn(bin,[url],{env:childEnvironment('browser'),stdio:'ignore',windowsHide:true})

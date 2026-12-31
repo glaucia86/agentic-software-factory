@@ -61,12 +61,18 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
       },
     })
   }
-  const choose = async (key: string, prompt: string) => {
+  const help = {
+    C: 'C seleciona um arquivo Markdown e copia o conteúdo para .factory. Enter volta sem anexar.',
+    G: 'G permite ao Codex planejar os cartões com o documento e o contexto. A implementação aguarda outra decisão. Enter volta sem planejar.',
+    A: 'A autoriza o Codex, a escrita local e os testes após nova conferência. Enter guarda o plano. Use N para rever os cartões sem planejar de novo.',
+  }
+  const choose = async (key: keyof typeof help, prompt: string) => {
     for (;;) {
       const answer = await ask(prompt)
       if (answer === key) return true
       if (!answer) return false
-      notify('OPÇÃO', 'Use ' + key + ' para continuar ou Enter para voltar ao menu.')
+      if (answer === '?') notify('AJUDA', help[key])
+      else notify('OPÇÃO', 'Use ' + key + ' para continuar, ? para ajuda ou Enter para voltar ao menu.')
     }
   }
   const paused = (error: unknown) => {

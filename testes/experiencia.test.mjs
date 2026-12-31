@@ -212,12 +212,40 @@ test('A reservation recommends observation without promising progress or a secon
     assert.match(view.diagnostico({...report,codigo:'LIMITE_V5'}),/DECISÃO NECESSÁRIA/)
   }
 })
-if(process.platform==='linux'){
+const windowsTerminal=process.platform==='win32'&&process.env.FACTORY_TEST_CONPTY==='1'
+async function runTerminal(root){
+  const {execFileSync}=await import('node:child_process')
+  const args=['-B',join(import.meta.dirname,'terminal_session.py'),process.execPath]
+  if(root)args.push(root)
+  execFileSync(windowsTerminal?'python':'python3',args,{timeout:windowsTerminal?110000:45000,stdio:'pipe',encoding:'utf8'})
+}
+if(process.platform==='linux'||windowsTerminal){
   test('Guided setup on a real terminal shows one copy of each event and cancels safely',async()=>{
-    const {execFileSync}=await import('node:child_process')
-    execFileSync('python3',['-B',join(import.meta.dirname,'terminal_session.py'),process.execPath],{timeout:45000,stdio:'pipe'})
+    await runTerminal()
   })
 }
+test('guided choices fit narrow windows and keep Enter and help next to the authorization',()=>{
+  for(const columns of [24,36,52,80,120]){
+    const view=visual({isTTY:true,columns},{NO_COLOR:'1'})
+    const text=view.decisao('  A autoriza Codex, escrita em branches locais e testes · Enter mantém o plano > ')
+    assert.ok(text.split('\n').every(line=>line.length<columns),text)
+    assert.match(text.replace(/\s+/g,' '),/A autoriza Codex/)
+    assert.match(text.replace(/\s+/g,' '),/Enter mantém o plano/)
+    assert.match(text,/\?\s+Ajuda/)
+    assert.ok(text.endsWith(' > '))
+  }
+})
+test('task and evidence events use the ID column and stay aligned for three-digit cards',()=>{
+  const view=visual({isTTY:true,columns:108},{NO_COLOR:'1'})
+  const head=view.cabecalhoEventos().split('\n')[0]
+  for(const [stage,caption] of [['T01','CARTÃO'],['PROVA T123','PROVA']]){
+    const line=view.evento(stage,'Revise a evidência.')
+    assert.equal(line.indexOf(stage.split(' ').at(-1)),head.indexOf('ID'))
+    assert.equal(line.indexOf('Planejamento'),head.indexOf('Agente'))
+    assert.equal(line.indexOf(caption),head.indexOf('Etapa'))
+    assert.equal(line.indexOf('Revise'),head.indexOf('Descrição'))
+  }
+})
 test('Wide terminal events align wrapped descriptions below their own heading, including in color',()=>{
   for(const columns of [96,104,119,140]){
     for(const env of [{NO_COLOR:'1'},{COLORTERM:'truecolor'}]){
@@ -248,6 +276,29 @@ async function savedProject(t,manual=false){
   await produzir(input,()=>{},{cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
   return {root,input,p,plan,dir:join(root,'.factory/sprint-01')}
 }
+
+test('the dashboard hides a pending authorization on the first read after a manual pause',async t=>{
+  const {central}=await import('../motor/lib/doctor/painel.mjs')
+  const {renderPreparation}=await import('../src/ui/preparation.mts')
+  const {root,dir}=await savedProject(t)
+  const viewer=await central({fonte:'nativa',id:'01',raiz:root,web:false,som:false,push:false})
+  t.after(()=>viewer.fechar())
+  const preparation={step:'review',context:'Teste',guides:'',checks:'',skills:''}
+  await viewer.mudar({fase:'REVISAR_PLANO',mensagem:'Provas',preparation})
+  const html=async()=>{
+    const {doctor}=await viewer.pagina()
+    return renderPreparation(doctor.preparation,String,doctor)
+  }
+  for(const marker of [join(root,'.factory/PAUSAR'),join(dir,'execucao/PAUSAR')]){
+    assert.match(await html(),/<kbd>A<\/kbd>/)
+    fs.writeFileSync(marker,'preservar')
+    const stopped=await html()
+    assert.doesNotMatch(stopped,/<kbd>A/)
+    assert.match(stopped,/Confirmação suspensa/)
+    assert.equal(fs.readFileSync(marker,'utf8'),'preservar')
+    fs.unlinkSync(marker)
+  }
+})
 
 test('saved review refuses a different valid plan for the same source and base',async t=>{
   const {guideSetup}=await import('../motor/lib/doctor/setup.mjs')
@@ -321,13 +372,10 @@ test('manual plan shows cards but offers no implementation in the wizard, menu o
   assert.doesNotMatch(menu,/^\s*A\s+/m)
 })
 
-if(process.platform==='linux'){
+if(process.platform==='linux'||windowsTerminal){
   test('a pause at the decision prompt invalidates A and the same terminal reopens the saved plan',async t=>{
-    const {execFileSync}=await import('node:child_process')
     const {root}=await savedProject(t)
-    execFileSync('python3',['-B',join(import.meta.dirname,'terminal_session.py'),process.execPath,root],{
-      timeout:40000,stdio:'pipe',env:{PATH:process.env.PATH,HOME:join(root,'..')}
-    })
+    await runTerminal(root)
     assert.equal(git(root,'branch','--list','factory-local/*'),'')
     assert.equal(git(root,'status','--porcelain'),'')
   })
