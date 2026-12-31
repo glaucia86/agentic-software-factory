@@ -54,13 +54,21 @@ function gitBytes(cwd,...args) {
 }
 const git=(cwd,...args)=>gitBytes(cwd,...args).toString('utf8').trimEnd()
 const gitCommon = dir => abs(git(dir,'rev-parse','--path-format=absolute','--git-common-dir'))
+// The first run can precede creation of the profile. Resolve existing parents
+// without creating directories in a read-only diagnostic or ignoring broken links.
+function profileHome() {
+  const root=resolve(homedir())
+  let parent=root
+  while(!exists(parent)&&dirname(parent)!==parent)parent=dirname(parent)
+  return join(abs(parent),relative(parent,root),'.agentic-factory')
+}
 function environment(cwd=process.cwd()) {
   requireThat(Number(process.versions.node.split('.')[0])>=24,'Use Node.js 24 ou superior.')
   const root=abs(git(cwd,'rev-parse','--show-toplevel'))
   const common=gitCommon(root)
   const id=hash(win?common.toLowerCase():common).slice(0,24)
   // Use the same canonical home as Doctor, including Windows short profile paths.
-  const home=join(abs(homedir()),'.agentic-factory')
+  const home=profileHome()
   const dir=join(home,'projects',id)
   requireThat(!inside(root,home),'O diretório de instalação precisa ficar fora do repositório.')
   return {root,common,dir,profile:join(dir,'project.json'),mutex:join(common,'agentic-factory.lock')}

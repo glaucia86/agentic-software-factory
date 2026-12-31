@@ -195,7 +195,8 @@ test('Project onboarding, local checks and manual pause follow the selected lang
 test('Doctor accepts an alias for the profile root but still rejects redirected project storage', (t) => {
   const temp = work(t)
   const dir = join(temp, 'User profile')
-  const alias = join(temp, 'USERPR~1')
+  // Avoid NTFS generating our junction name as the automatic 8.3 alias of User profile.
+  const alias = join(temp, 'Profile alias')
   const project = join(temp, 'Project')
   const target = join(temp, 'Other folder')
   for (const item of [dir, project, target]) mkdirSync(item)
