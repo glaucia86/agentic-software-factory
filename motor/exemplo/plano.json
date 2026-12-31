@@ -1,0 +1,106 @@
+{
+  "versao": 1,
+  "base": "main",
+  "escopo": "TODOS_EM_SERIE",
+  "preparar": [],
+  "suite": [
+    [
+      "node",
+      "--test"
+    ]
+  ],
+  "smoke": [
+    "node",
+    "base.test.mjs"
+  ],
+  "checks": [],
+  "responsaveis": [],
+  "tarefas": [
+    {
+      "id": "T01",
+      "titulo": "Somar duas unidades",
+      "quem": "Pessoa comprando pela CLI",
+      "antes": "Duas unidades custam R$ 5",
+      "depois": "Duas unidades custam R$ 10",
+      "fora": "Preço unitário, cupom e frete",
+      "risco": "medio",
+      "referencia": "Seção A",
+      "reversao": "Restaurar a árvore anterior com uma reversão revisada. Sem dados persistidos.",
+      "depende": [],
+      "arquivos": [
+        "carrinho.mjs"
+      ],
+      "teste": "t01.test.mjs",
+      "redGreen": [
+        "node",
+        "--test",
+        "t01.test.mjs"
+      ],
+      "falha": "Quantidade ignorada",
+      "provas": [
+        {
+          "criterio": "Duas unidades custam R$ 10",
+          "comando": [
+            "node",
+            "cliente.mjs",
+            "2"
+          ],
+          "esperado": "Total R$ 10.00"
+        },
+        {
+          "criterio": "Uma única unidade continua a R$ 5",
+          "comando": [
+            "node",
+            "cliente.mjs",
+            "1"
+          ],
+          "esperado": "Total R$ 5.00"
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "titulo": "Zerar ao retirar a última unidade",
+      "quem": "Pessoa comprando pela CLI",
+      "antes": "Zero unidades custam R$ 5",
+      "depois": "Total zero",
+      "fora": "Preço unitário, cupom e frete",
+      "risco": "medio",
+      "referencia": "Seção B",
+      "reversao": "Restaurar a árvore anterior com uma reversão revisada. Sem dados persistidos.",
+      "depende": [
+        "T01"
+      ],
+      "arquivos": [
+        "carrinho.mjs"
+      ],
+      "teste": "t02.test.mjs",
+      "redGreen": [
+        "node",
+        "--test",
+        "t02.test.mjs"
+      ],
+      "falha": "Carrinho vazio incorreto",
+      "provas": [
+        {
+          "criterio": "Total zero",
+          "comando": [
+            "node",
+            "cliente.mjs",
+            "0"
+          ],
+          "esperado": "Total R$ 0.00"
+        },
+        {
+          "criterio": "Uma única unidade continua a R$ 5",
+          "comando": [
+            "node",
+            "cliente.mjs",
+            "1"
+          ],
+          "esperado": "Total R$ 5.00"
+        }
+      ]
+    }
+  ]
+}

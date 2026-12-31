@@ -1,2 +1,199 @@
-# agentic-software-factory
-Factory Doctor para orquestração local de tarefas, verificação, recuperação e atualizações assinadas.
+<p align="center">
+  <img src="docs/factory.svg" width="58" height="58" alt="">
+</p>
+<h1 align="center">Agentic Software Factory</h1>
+<p align="center">
+  <strong>Da especificação ao pull request, com uma prova para cada entrega.</strong><br>
+  Planeje tarefas, acompanhe o código e retome o trabalho do último ponto confirmado.
+</p>
+<p align="center">
+  <a href="https://github.com/glaucia86/agentic-software-factory/releases/latest"><strong>Baixar para Windows</strong></a> &nbsp; · &nbsp;
+  <a href="#primeiros-passos">Instalar</a> &nbsp; · &nbsp;
+  <a href="#uma-tarefa-de-ponta-a-ponta">Ver o fluxo</a> &nbsp; · &nbsp;
+  <a href="#quando-a-fila-para">Resolver uma pausa</a> &nbsp; · &nbsp;
+  <a href="docs/atualizacoes.md">Atualizações</a>
+</p>
+
+**0.4.0** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Node.js 24+ &nbsp; / &nbsp; Git &nbsp; / &nbsp; Codex CLI
+
+O **Factory Doctor** acompanha uma fila de desenvolvimento na sua máquina. Comece com uma `spec.md` ou conecte uma fila existente. A Factory divide a entrega em tarefas verificáveis, isola as alterações em worktrees do Git e registra qual versão do código passou por cada teste e revisão.
+
+> [!TIP]
+> **Quer conhecer a ferramenta sem tocar em um projeto?** Extraia o ZIP da release e abra `Demonstracao.html`. Clique em **Reproduzir** ou escolha uma das 13 cenas. Experimente a troca de sessão, abra o diff e acompanhe o PR até a próxima tarefa. A demonstração usa dados simulados e funciona offline, sem Codex.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/painel-escuro.png">
+  <img src="docs/painel-claro.png" width="100%" alt="Painel do projeto fictício Aurora. A revisão de clareza está em andamento, três pareceres foram preservados e a sessão usa 58,4% do contexto.">
+</picture>
+
+*Na cena acima, três revisores responderam. Só Clareza precisa retomar a sessão. Os dois pedidos de correção permanecem visíveis, mesmo depois que o quarto parecer chega.*
+
+## Primeiros passos
+
+**Escolha o que precisa fazer agora.**
+
+| Seu objetivo | Como começar | Resultado |
+| --- | --- | --- |
+| Explorar o painel | Abra `Demonstracao.html` | Simulação local sem instalação |
+| Acompanhar uma sprint em andamento | Mantenha o terminal original aberto. Selecione o mesmo clone e pressione **P** | Painel em leitura, quando houver uma fila reconhecida |
+| Começar um projeto novo | Salve a [especificação](motor/exemplo/spec.md), selecione a raiz do clone e pressione **A** | Planejamento e execução local se as verificações permitirem |
+| Entender uma pausa | Use **I** para ver o histórico, **H** para a passagem V5 quando disponível e **D** para conferir novamente | Diagnóstico e orientação antes de retomar |
+
+### Instalar no Windows
+
+1. Tenha **Node.js 24 ou superior com SQLite** e **Git** no PATH. Para implementar com agentes, configure o **Codex CLI** autenticado com suporte ao App Server. Para receber atualizações privadas, autentique o **GitHub CLI** com acesso de leitura a este repositório.
+2. Abra a [release da Factory](https://github.com/glaucia86/agentic-software-factory/releases/latest), clique em **Source code (zip)** e use **Extrair tudo** em uma pasta fora dos seus projetos.
+3. Execute **`Instalar.cmd`** na raiz extraída. O instalador termina sem iniciar uma sprint. Se o nome do atalho já estiver ocupado, use o caminho que o terminal indicar.
+4. Abra **`Agentic Factory.cmd`** na Área de Trabalho. Esse é o atalho com consulta às releases privadas. Selecione a pasta principal do repositório em que deseja trabalhar.
+
+> [!IMPORTANT]
+> Já existe um executor ativo? Mantenha o terminal que o iniciou e use **P**. Uma instalação nova preserva a sessão aberta. A supervisão continua enquanto o processo original estiver rodando.
+
+### Do primeiro documento à primeira sprint
+
+Use um projeto Git de confiança, com pelo menos um commit e a identidade do Git configurada. Salve o documento mais avançado que você já tem na raiz, em `docs/` ou em `.factory/`.
+
+| Entrada disponível | O que a Factory prepara |
+| --- | --- |
+| `respostas-grill-me.md` | Consolida as decisões em requisitos, detalha a especificação e planeja as tarefas |
+| `PRD.md` | Detalha a especificação e planeja as tarefas |
+| `spec.md` | Divide a entrega em fatias verticais e registra dependências e provas |
+
+Ao pressionar **A**, você autoriza o planejamento e os comandos locais reconhecidos. O Doctor cria `.factory/` quando necessário. A primeira sprint nativa usa `factory-local/01`. Acesso ao GitHub para **atualizar a ferramenta** e autorização para **publicar o produto** são decisões separadas.
+
+Prefere revisar o plano antes de permitir a primeira escrita no produto? Use o [fluxo em duas etapas pela CLI](#planejar-antes-de-executar).
+
+## Uma tarefa de ponta a ponta
+
+No [exemplo do carrinho](motor/exemplo/spec.md), duas canecas de R$ 5 aparecem como uma compra de R$ 5. O [plano](motor/exemplo/plano.json) transforma o relato em duas observações públicas. `node cliente.mjs 2` deve exibir `Total R$ 10.00` e `node cliente.mjs 1` deve continuar exibindo `Total R$ 5.00`.
+
+Esse par de provas define a entrega antes da primeira alteração. O agente reproduz o erro, faz a correção mínima e repete a jornada na versão que será revisada.
+
+```mermaid
+flowchart TD
+    A["Especificação e critérios de aceite"] --> B["Fatias, dependências e recursos"]
+    B --> C["Worktree da tarefa"]
+    C --> D["Teste falha pelo motivo esperado"]
+    D --> E["Correção e suíte local"]
+    E --> F["Provas sobre o commit candidato"]
+    F --> G{"Revisões independentes"}
+    G -->|"Correção dentro do limite"| C
+    G -->|"Decisão necessária"| H["Pausa com evidências"]
+    G -->|"Aprovadas"| I{"Entrega configurada"}
+    I -->|"Local"| J["Integrar na branch local"]
+    I -->|"GitHub autorizado"| K["Abrir PR e conferir CI"]
+    K --> L{"Regras atendidas?"}
+    L -->|"Sim"| M["Merge na branch da sprint"]
+    L -->|"Pendência"| H
+    J --> N["Validar integração"]
+    M --> N
+    N --> O["Próxima tarefa ou aceite humano"]
+```
+
+**Revisões e implementação têm limites separados.** O plano pode usar de um a quatro revisores em paralelo. A construção começa em série. Duas tarefas só podem avançar juntas quando o plano permite e seus arquivos, testes, recursos e dependências são compatíveis. Use `ondas` para inspecionar essa decisão antes da execução.
+
+**A versão revisada importa.** Verificação, Código, Segurança e Clareza avaliam a candidata. Um parecer vale para uma base, uma rodada e um SHA. Se o código muda, o histórico continua guardado e a nova candidata passa por novas revisões.
+
+**A entrega padrão é local.** O modo GitHub exige autorização da fila, origem correspondente e checks definidos. As regras de risco e aprovação continuam valendo. O motor nativo deixa o aceite final e a integração em `main` para a pessoa responsável.
+
+## Como ler o painel
+
+| Onde olhar | Pergunta que a tela responde |
+| --- | --- |
+| **Fluxo** e **Entrega** | Em que etapa está a tarefa? O PR abriu? O CI terminou? O merge foi verificado? |
+| **Revisores** | Qual papel está trabalhando, quem pediu correção e quais pareceres já chegaram? |
+| **Código** e **Provas** | Que linhas mudaram e qual comportamento foi testado nessa versão? |
+| **Janela de contexto** e **Passagens** | Quanto contexto foi usado na última amostra? A próxima sessão confirmou a leitura? |
+| **Doctor** | Qual causa foi detectada, que recuperação foi tentada e qual ação ainda falta? |
+
+No motor nativo com telemetria, **50%** marca um checkpoint, **60%** pede a passagem e **65%** solicita a interrupção do turno. A medição pode chegar com atraso. A nova sessão lê a passagem e confirma o recebimento antes da remoção da cópia transitória. O histórico permanente continua na sprint.
+
+Selecione outra tarefa para investigar e clique em **Seguir** para voltar à atual. Ative os alertas no navegador se quiser receber avisos locais e use **M** no terminal para alternar o som. Mantenha o link do painel privado.
+
+## Quando a fila para
+
+O Doctor compara reservas, estado salvo, Git e evidências antes de executar uma recuperação. **AFK** significa *away from keyboard*. O supervisor pode conduzir a fila sem acompanhamento contínuo enquanto as condições autorizadas forem atendidas.
+
+| Situação | O que o Doctor faz | O que cabe a você |
+| --- | --- | --- |
+| Já existe um executor ou uma reserva incerta | Preserva a execução e as reservas | Acompanhe com **P**. Confirme o dono da reserva se a situação persistir |
+| Falta confirmação de leitura de um ou mais revisores | Confere o lote e solicita só os papéis pendentes quando a causa é comprovada | Acompanhe os pareceres da mesma candidata |
+| Cache gerado reconhecido | Guarda os arquivos elegíveis com recibo e confere o resultado | Consulte **I** se quiser ver o que foi movido |
+| Indisponibilidade temporária prevista no perfil | Espera e reconcilia antes de uma nova tentativa | Intervenha apenas se a falha persistir e houver um aviso |
+| Limite esgotado, pausa manual, prova ausente ou causa ambígua | Mantém o checkpoint e informa o motivo | Confira **I**, **H** quando disponível e as provas antes de decidir |
+
+O supervisor tem até seis operações de recuperação por tarefa. As rodadas de implementação têm outro limite. Reiniciar a janela preserva os recibos. Atualizar a ferramenta também preserva essa contagem.
+
+<details>
+<summary><strong>Teclas disponíveis no terminal</strong></summary>
+
+Algumas opções aparecem somente quando o diagnóstico ou o controlador oferecem aquela ação.
+
+| Tecla | Ação |
+| --- | --- |
+| **A** | Abrir o painel e supervisionar de acordo com o diagnóstico |
+| **P** | Observar uma sprint em leitura |
+| **D** / **F** | Repetir o diagnóstico ou conferir a estrutura local |
+| **I** / **H** | Consultar incidentes ou ler o próximo passo da coordenação V5 |
+| **E** / **M** | Conferir ferramentas e skills ou alternar o som |
+| **R** / **V** | Guardar caches elegíveis ou restaurar um recibo compatível |
+| **U** | Gerenciar atualizações e restauração da versão instalada |
+| **X** | Conferir uma exceção compatível da V5. A execução exige confirmação escrita |
+
+</details>
+
+## Onde ficam o trabalho e a memória
+
+| Local | Conteúdo |
+| --- | --- |
+| `.factory/sprint-01/` | `implementation-slices.md`, `dependencias.json`, `plano.json` e cartões da sprint nativa |
+| `.factory/wt/` | Worktrees das tarefas |
+| `.factory/sprint-01/execucao/` | Estado, eventos, evidências e `HANDOFF-SESSION.md` |
+| `.factory/handoff.md` | Passagem transitória de uma pausa geral do motor nativo |
+| `%USERPROFILE%\.agentic-factory\projects` | Perfis e recibos privados por clone |
+| `%USERPROFILE%\.agentic-factory\app` | Versões instaladas, canal de atualização e restauração |
+
+## Planejar antes de executar
+
+No PowerShell, parta da raiz de um projeto de confiança. Ajuste o primeiro caminho para a pasta extraída da Factory e use um identificador de sprint livre. Planejar usa a sua sessão autenticada do Codex.
+
+```powershell
+$factory = 'C:\Ferramentas\agentic-software-factory-0.4.0\motor\factory.cmd'
+& $factory doctor --env
+& $factory planejar 07 .\spec.md
+& $factory conferir 07
+& $factory ondas 07
+```
+
+Revise o plano, as provas e os comandos da sprint. Quando quiser autorizar a execução local, rode `& $factory afk 07 --doctor`. A CLI acima usa a versão da pasta extraída. O atalho instalado acompanha as atualizações.
+
+## Adaptar a outros projetos
+
+O fluxo é compartilhado. Cada projeto define seus comandos, contratos e evidências.
+
+| Cenário | O que verificar cedo | Referência executável |
+| --- | --- | --- |
+| Regra de negócio | Comportamento visível e regressão no caso vizinho | [Carrinho](motor/exemplo/plano.json) |
+| RAG | Origem do trecho, ambiguidade e ausência de evidência com corpus sintético | [Testes de recuperação](motor/exemplo/contratos/rag.test.mjs) |
+| MCP | Argumentos da ferramenta, erros de transporte e repetição indevida com transporte simulado | [Testes do cliente](motor/exemplo/contratos/mcp.test.mjs) |
+| Vários repositórios | Ordem entre serviços e recursos compartilhados | [Manifesto de workspace](motor/exemplo/factory.workspace.json) |
+
+Os exemplos de RAG e MCP usam dublês locais. A qualidade de um índice real, o comportamento de um servidor externo e os ensaios em aparelho exigem provas próprias. O modo multi-repo produz um plano e observação conjunta. Cada repositório mantém sua autorização de entrega.
+
+## Atualizações e desenvolvimento
+
+O atalho **Agentic Factory.cmd** consulta a release estável ao abrir. Para versões posteriores à instalação inicial, o canal exige um pacote assinado por um editor confiável. A instalação mantém versões lado a lado. Sem acesso ao GitHub, a versão local continua disponível.
+
+- [Configurar a assinatura, verificar o canal e restaurar uma versão](docs/atualizacoes.md)
+- [Guia do motor, do planejamento ao aceite](motor/GUIA-DA-FACTORY.md)
+- [Detalhes da CLI, dos perfis e da compatibilidade V5](motor/README.md)
+- [Regras de operação e recuperação](motor/OPERACAO.md)
+
+Para validar o código em um clone da Factory, use Node.js 24+, Git e Python. A suíte completa inclui simulações que dependem de Linux.
+
+```sh
+npm run test:canal
+npm test
+```
+
+O primeiro comando verifica a distribuição. O segundo inclui a suíte do motor. O repositório é privado e o pacote npm também está marcado como privado.

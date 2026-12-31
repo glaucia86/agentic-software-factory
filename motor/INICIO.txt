@@ -1,0 +1,35 @@
+﻿FACTORY DOCTOR 0.4.0   |   WINDOWS
+
+Primeira vez
+1. Extraia a pasta inteira fora do projeto. Use Node.js 24 ou superior
+   com SQLite e Git. Não execute o instalador dentro do ZIP.
+2. Abra Instalar.cmd. O instalador termina sem pedir um projeto.
+3. Use o atalho Factory Doctor.cmd na Área de Trabalho.
+   Se esse nome já estiver ocupado, use o atalho indicado pelo instalador
+   em %USERPROFILE%\.agentic-factory\app.
+
+A instalação já inclui a correção de leitura da 0.3.10. Mantenha as
+versões anteriores. Não copie a pasta motor para o repositório.
+
+Na abertura
+Escolha apenas a raiz do projeto. Para uma sprint já em andamento,
+mantenha o terminal original. Use P para acompanhar em leitura.
+Para uma fila livre, confira o diagnóstico e use A uma vez.
+Se a supervisão já estiver ativa, não abra outra para a mesma fila.
+
+A   Supervisionar com painel e alertas, respeitando o diagnóstico.
+I   Ver recuperações do clone.
+F   Conferir a estrutura local.
+H   Ler a passagem na compatibilidade com V5.
+U   Ver o canal de atualizações ou voltar à versão anterior.
+P   Observar uma sprint identificada.
+
+Atualizações
+A pasta de recebimento local é verificada a cada abertura pelo atalho.
+A versão instalada continua disponível quando uma atualização falha.
+Para receber versões pela internet, configure uma origem e a chave
+pública de quem as distribui. Nenhum servidor vem conectado.
+Consulte OPERACAO.md para cadastrar uma origem e regras por projeto.
+
+O encerramento do terminal termina a supervisão. O Doctor não concede
+exceções, libera aparelhos, aprova PRs ou concede aceite humano.

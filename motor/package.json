@@ -1,0 +1,32 @@
+{
+  "name": "ai-soft-factory-local",
+  "version": "0.4.0",
+  "description": "Fábrica local de software com Codex, provas de comportamento e controle de sessões",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "fabrica-lab": "./fabrica.mjs",
+    "factory": "./fabrica.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/fabrica.test.mjs tests/perfis.test.mjs tests/afk.test.mjs tests/factory03.test.mjs tests/v5-monitor.test.mjs tests/doctor.test.mjs tests/supervisao.test.mjs tests/autonomia.test.mjs tests/leitura.test.mjs tests/instalacao.test.mjs tests/distribuicao.test.mjs exemplo/contratos/rag.test.mjs exemplo/contratos/mcp.test.mjs",
+    "demo": "node fabrica.mjs demo"
+  },
+  "files": [
+    "fabrica.mjs",
+    "lib",
+    "compat",
+    "exemplo",
+    "README.md",
+    "tests",
+    "ui",
+    "Factory Doctor.cmd",
+    "factory.cmd",
+    "INICIO.txt",
+    "GUIA-DA-FACTORY.md",
+    "OPERACAO.md"
+  ]
+}

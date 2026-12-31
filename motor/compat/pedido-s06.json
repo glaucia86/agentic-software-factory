@@ -1,0 +1,8 @@
+{
+  "tarefa": "T06",
+  "rodada": 3,
+  "base": "9054d28db9af0c572f04951c86594649c7963809",
+  "anterior": "ce631bf0d21c",
+  "pedido": "Controlador obter decisão explícita de Glaucia sobre exceção à regra de parada da T06 antes de delegar nova construção.",
+  "escopo": "Uma tentativa da rodada 3/3 para corrigir os dois defeitos de Voltar em V03 e completar as contraprovas e a prova de reversão de V13. Um único escritor com TDD. Exigir regressões, novo commit, quatro revisões independentes do novo SHA e CI. Se a causa persistir, faltar prova ou houver outra decisão, parar. Sem rodada extra, uso de aparelho, aceite humano, merge em main ou publicação. Em caso de sucesso, o AFK segue as regras vigentes da sprint."
+}

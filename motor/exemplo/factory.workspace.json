@@ -1,0 +1,8 @@
+{
+  "versao": 1,
+  "repositorios": [
+    {"id":"servico","pasta":"servico","depende":[],"recursos":["contrato-pedidos"]},
+    {"id":"app","pasta":"app","depende":["servico"],"recursos":["emulador-1"]},
+    {"id":"site","pasta":"site","depende":["servico"],"recursos":["porta-4200"]}
+  ]
+}

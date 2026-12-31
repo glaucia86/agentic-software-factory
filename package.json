@@ -1,0 +1,13 @@
+{
+  "name": "agentic-software-factory",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test testes/*.test.mjs && npm --prefix motor test",
+    "test:canal": "node --test testes/*.test.mjs",
+    "preparar": "node canal/preparar.mjs",
+    "publicar": "node canal/publicar.mjs"
+  }
+}

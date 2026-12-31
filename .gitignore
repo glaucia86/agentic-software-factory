@@ -1,0 +1,17 @@
+.factory/
+.agentic-factory/
+node_modules/
+.env
+.env.*
+*.log
+*.pem
+*.key
+*.sqlite*
+*.tgz
+*.zip
+*.jsonl
+factory-release.json
+.DS_Store
+Thumbs.db
+dist/
+coverage/

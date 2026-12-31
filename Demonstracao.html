@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory · Painel local</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--paper:#f5f6f9;--white:#fff;--ink:#171c2c;--dim:#626b7d;--line:#e0e4eb;--blue:#5146ce;--tint:#efeefd;--green:#087659;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--shadow:0 2px 4px #28354c04}
+*{box-sizing:border-box}
+body{background:var(--paper);margin:0;color:var(--ink);font:14px/1.5 'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-feature-settings:'tnum';-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+button:focus-visible,select:focus-visible{outline:3px solid #9284ff;outline-offset:2px}
+button:disabled{cursor:default}
+button:not(:disabled):hover{color:var(--blue);background:#f3f3fc}
+svg{width:17px;height:17px;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.3vw,34px);letter-spacing:-1.1px;font-weight:650;line-height:1.23}
+h2{font-size:15px;letter-spacing:-.23px;font-weight:650}
+b,strong{font-weight:620}
+code,.mono,time{font-family:var(--mono);font-size:12px}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1510px,94vw);margin:auto}
+.top,.row,.brand,.pill,.btn,.topnav,.split,.tabs,.file,.files,.between,.state,.titleline{display:flex;align-items:center;gap:9px}
+.between,.top,.split{justify-content:space-between}
+.top{min-height:70px;gap:15px;padding:12px 0;flex-wrap:wrap}
+.brand{font-size:18px;font-weight:680;letter-spacing:-.55px;white-space:nowrap}
+.brand svg{height:35px;width:35px}
+.version,.caps{font:600 10.5px/1.4 var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.9px}
+.version{background:#f3f4f8;border-radius:6px;padding:4px 6px;letter-spacing:0;font-size:11px}
+.topnav{flex-wrap:wrap;gap:15px}
+.btn{border:1px solid #d9dfe8;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:550;background:white;box-shadow:var(--shadow)}
+.topnav select{max-width:220px;min-width:140px}
+.state{font-size:13px;color:var(--dim);gap:7px}
+.dot{display:inline-block;border-radius:50%;width:7px;height:7px;background:currentColor;flex:none}
+.green{color:var(--green)}.violet{color:var(--blue)}.sub{color:var(--dim);font-size:13px}.muted{color:var(--dim)}
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);gap:clamp(18px,2.35vw,38px);padding:28px 0 16px}
+.card{background:white;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;min-width:0}
+aside{align-self:start;display:grid;gap:16px}
+.queue{overflow:hidden}
+.pad{padding:20px}
+.sprint{font-size:23px;letter-spacing:-.7px;font-weight:650;margin:4px 0 3px;overflow-wrap:anywhere}
+.track{display:flex;gap:4px;margin:17px 0 9px}
+.track i{display:block;height:5px;flex:1;background:var(--line);border-radius:4px}
+.track .done{background:#26a483}.track .running{background:#756ae1}.track .stop{background:#e88e40}
+.tasks{padding:8px;border-top:1px solid var(--line);max-height:58vh;overflow:auto}
+.task{border-radius:9px;display:flex;padding:13px 11px;gap:10px;width:100%;text-align:left;margin:2px 0}
+.task .circle{margin-top:2px}.task b{display:block;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+.task .sub{font-size:12px;display:block;margin-top:5px}.taskcode{display:block;font:bold 11px var(--mono);margin:4px 0 5px;letter-spacing:.55px}
+.task.sel{background:var(--tint);color:#3f37a6}
+.circle{display:inline-flex;align-items:center;justify-content:center;background:#e9edf4;color:#727d91;border-radius:50%;width:20px;height:20px;flex:none}
+.circle svg{width:13px;height:13px;stroke-width:2.6}
+.circle.done{background:#daf5ed;color:var(--green)}
+.circle.running{background:var(--blue);color:white}
+.circle.stop{background:#fff0db;color:#ba5b10}
+.mode{font-size:12px;color:var(--dim);overflow-wrap:anywhere}
+.mode p{margin:11px 0 0}.mode .row{font-weight:600;color:var(--ink);font-size:13px}
+.main{min-width:0}.card,.editor,.boardhead,.topnav,.row,.tasks,.mode,.titleline,.task>span:last-child{min-width:0}h1,b,.alert,.meta,.sprint{overflow-wrap:anywhere}.agent{padding:10px 16px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}.agent code{font-size:11px}.agent b{color:var(--ink)}.down{background:var(--blue);color:white;text-decoration:none}.down:hover{background:#453cb5}
+.boardhead{padding:3px 0 18px}
+.titleline{gap:11px;flex-wrap:wrap;margin-bottom:11px}
+.pill{border-radius:6px;background:#e1f5ed;color:var(--green);font-size:12px;padding:4px 9px;font-weight:600;display:inline-flex;gap:6px}
+.pill.run{color:var(--blue);background:#eae7fc}.pill.stop{background:#fff1db;color:#904408}
+.titleline .mono{font-weight:650;letter-spacing:.6px;color:var(--blue)}
+.meta{display:flex;flex-wrap:wrap;gap:9px 19px;margin-top:12px;color:var(--dim);font-size:12px}
+.meta span{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}.meta svg{width:15px;height:15px}
+.alert{display:flex;align-items:flex-start;gap:12px;padding:15px 17px;margin-bottom:20px;border-radius:10px;background:#fff4e2;color:#7a4107;border:1px solid #f6d8a9}
+.alert svg{margin-top:3px}.alert p{font-size:13px;overflow-wrap:anywhere;margin-top:3px}
+.alert .btn{margin-top:10px}.alert .contexto{max-width:98ch;border-top:1px solid currentColor;margin-top:13px;padding-top:9px}
+.alert .contexto p{margin:4px 0}.alert .contexto kbd{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:0 5px;font-weight:600}
+.alert.info{background:#eceefa;border-color:#d9ddf6;color:#3f4394}
+.tabs{justify-content:flex-start;gap:24px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs button{display:flex;align-items:center;gap:8px;padding:10px 1px 13px;font-weight:560;border-bottom:2px solid transparent;color:var(--dim);white-space:nowrap}
+.tabs .active{color:var(--blue);border-color:var(--blue)}
+.count{font:600 11px var(--mono);padding:3px 6px;border-radius:5px;background:#e7eaf0}
+.active .count{background:#e6e3fa}
+.work{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(240px,26%);align-items:start}
+.editor{border-radius:13px;overflow:hidden;background:#181e2c;color:#dbe1ed;box-shadow:0 6px 14px #0d17300b;min-width:0}
+.editor .head{min-height:54px;padding:11px 17px;gap:10px;flex-wrap:wrap}
+.editor .sub{color:#a3aec5;font-size:12px}
+.editor h2{color:#f7f9ff;font-weight:560}
+.add{color:#63d7ab}.del{color:#ff9da7}
+.files{gap:3px;overflow:auto;background:#1f2636;padding:0 10px;border-top:1px solid #343d52;border-bottom:1px solid #343d52}
+.file{font:12px var(--mono);padding:13px 10px;white-space:nowrap;color:#adb7ce;border-bottom:2px solid transparent}
+.file svg{width:14px;height:14px;color:#e8c675}
+.file.active,.file:not(:disabled):hover{color:white;background:#272f42;border-color:#aea2fc}
+.code{padding:11px 0 20px;overflow:auto;min-height:268px;max-height:60vh;font:13px/1.9 var(--mono);tab-size:2}
+.code .inner{width:max-content;min-width:100%}
+.ln{display:grid;grid-template-columns:38px 38px 26px auto;white-space:pre;padding:0 20px 0 0}
+.ln i,.ln em{font-style:normal;user-select:none;font-size:12px;color:#93a0b9;text-align:right;padding-right:9px}
+.ln em{text-align:center;font-weight:600;padding:0}
+.ln.plus{background:#153733;color:#c0f4de}.ln.minus{background:#412733;color:#ffc0c7}
+.ln.plus em{color:#6bdbaa}.ln.minus em{color:#ff879b}
+.ln.hunk{background:#25314c;color:#b0c9ff;margin:0 0 9px;font-size:12px}
+.filefoot{border-top:1px solid #323a4c;padding:11px 16px;color:#a6b0c4;font-size:12px;flex-wrap:wrap}
+.event-head{padding:17px 17px 14px;border-bottom:1px solid var(--line)}
+.timeline{padding:16px 18px 17px}
+.event{position:relative;padding:0 0 16px 21px}
+.event:last-child{padding-bottom:0}
+.event:before{content:'';position:absolute;left:0;top:6px;width:7px;height:7px;background:#c6cddd;border-radius:50%}
+.event:first-child:before{background:var(--blue);box-shadow:0 0 0 4px var(--tint)}
+.event:not(:last-child):after{content:'';position:absolute;left:3px;top:16px;bottom:-3px;width:1px;background:#dfe4ed}
+.event b{font-size:13px}.event p{color:var(--dim);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.event time{font-size:11px;color:#677187}
+.summary{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-top:16px}
+.summary .circle{height:34px;width:34px}.summary svg{height:18px;width:18px}.summary p{margin-top:3px;font-size:13px;overflow-wrap:anywhere}
+.summary .row{flex-wrap:wrap}
+.entry{padding:16px 19px;overflow-wrap:anywhere}
+.entry+.entry{border-top:1px solid var(--line)}
+.entry p{font-size:13px;color:var(--dim);margin:6px 0 0;padding-left:29px;word-break:break-word}
+.entry .row{flex-wrap:wrap}.entry .mono{margin-left:auto;font-size:11px}
+.blank{padding:35px 21px;text-align:center;line-height:1.6}
+footer{padding:5px 0 23px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+#note{font-size:13px;color:#8b480a;background:#ffefce;padding:10px 14px}
+[hidden]{display:none!important}
+@media(min-width:1550px){.code{font-size:14px}.ln{grid-template-columns:45px 45px 31px auto}.work{gap:22px}}
+@media(max-width:1160px){.work{grid-template-columns:minmax(0,1fr)}.timeline{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.event:after{display:none}.shell{grid-template-columns:228px minmax(0,1fr)}}
+@media(max-width:810px){.shell{display:block;padding-top:18px}.wrap{width:92vw}.mode{display:none}aside{margin-bottom:22px}.queue>.pad{padding:13px 15px}.sprint{font-size:17px;margin:0;display:inline-block}.queue>.pad>.caps{display:none}.track{margin:7px 0}.tasks{display:flex}.task{min-width:171px;flex:1;padding:9px;gap:8px}.task .sub{display:none}.task b{font-size:12px}.topnav{gap:10px}.brand{font-size:17px}.top{gap:10px;min-height:60px}.tabs{gap:18px}.tabs button{font-size:13px}.tabs svg{display:none}.titleline{margin-bottom:8px}.meta{gap:6px 12px}.code{font-size:12px;min-height:190px}.ln{grid-template-columns:26px 26px 20px auto}.ln i{font-size:10px;padding-right:4px}.tabs{margin-bottom:14px}.timeline{display:block}.filefoot{font-size:11px}.event:not(:last-child):after{display:block}.btn{font-size:12px;padding:7px 9px}.topnav .state{font-size:12px}.summary{padding:13px}.editor .head{min-height:46px}.btn select{max-width:150px}}
+
+.overview{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line);padding:0 0 13px;margin-bottom:19px}
+.overview strong{color:var(--ink);font-size:14px}
+.bridge{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:11px}
+.bridge code{padding:4px 7px;background:#e7eaf1;border-radius:5px}
+.pill.warn{color:#8b4400;background:#fff0d7}.pill.gray{background:#edf0f6;color:#48546b}
+.report .entry .row{justify-content:space-between}
+.report .entry p{padding-left:0;margin-top:10px;line-height:1.6}
+.report .entry{padding:16px 20px}
+.report .entry .pill{font-size:11px}
+.start{margin:8vh auto;max-width:670px;padding:clamp(20px,4vw,44px)}.start h1{margin:13px 0 18px}.start p{margin:14px 0;line-height:1.7;overflow-wrap:anywhere}.start .btn{margin:20px 0;padding:12px 19px}.start .down:hover{background:#4134b5;color:white}
+@media(max-width:810px){.overview{gap:6px 12px}.tabs{gap:15px}.report .entry{padding:14px}.tabs .count{font-size:10px}.meta code,.topnav .state{font-size:11px}}
+/* Console 0.4.0 */
+:root{--paper:#f4f5fa;--line:#dfe2ec;--ink:#1d2134;--dim:#566177;--tint:#efedff;--blue:#4e41c6;--green:#08755b;--mint:#e0f6ed;--amber:#8e450a;--honey:#fff2da;--wire:#8792a9;--alt:#f6f7fb;--shadow:none}
+:root[data-theme=dark]{color-scheme:dark;--paper:#10131e;--white:#181d2c;--alt:#202638;--line:#333b51;--ink:#f3f4fd;--dim:#bac3d9;--tint:#2d2a55;--blue:#b4aaff;--mint:#143c36;--green:#7bdfbc;--amber:#ffd38f;--honey:#3b2c20;--wire:#8190b5}
+body{font-family:Inter,'Segoe UI',Arial,sans-serif}
+header,.card,.btn{background:var(--white);border-color:var(--line)}
+.card{border-radius:12px}.btn{border-radius:8px}.brand{letter-spacing:-.55px}
+.wrap{width:min(1560px,94vw)}
+.shell{gap:clamp(16px,2vw,32px);padding-top:24px}
+.top{min-height:66px}.topnav{gap:10px}
+h1{font-size:clamp(23px,2.15vw,34px);letter-spacing:-.9px}
+.btn:hover:not(:disabled),.task.sel,.alert.info,.active .count,.pill.run,button:not(:disabled):hover{color:var(--blue);background:var(--tint)}
+.btn.down,.circle.running{background:#5045c9;color:white}
+.btn[aria-pressed=true]{background:var(--tint);border-color:var(--blue);color:var(--blue)}
+.version,.bridge code,.count,.pill.gray,.circle{background:var(--alt);color:var(--dim)}
+.pill.stop,.circle.stop,.pill.warn,.alert{background:var(--honey);color:var(--amber);border-color:var(--line)}
+.pill:not(.run,.stop,.gray,.warn),.circle.done{background:var(--mint);color:var(--green)}
+.overview{margin-bottom:14px}.bridge{margin-top:8px}
+.task{padding:10px}.tasks{max-height:59vh}.task .sub{margin-top:3px}
+.taskcode{margin:3px 0}.meta{margin-top:9px}.titleline{margin-bottom:7px}
+.boardhead{padding-bottom:16px}.sprint{font-size:21px}
+.track{gap:3px;margin:12px 0 9px}
+.tabs{gap:20px;margin-bottom:16px}.tabs button{padding-bottom:10px}
+.tabs button.active,.file.active{font-weight:650}
+.editor .file:not(:disabled):hover{color:white;background:#343750}.work{gap:16px}
+footer,.agent,.summary p,.card .blank,.event time,.event p{color:var(--dim)}
+aside{position:sticky;top:16px}
+.monitor{padding:12px 16px;border:1px solid var(--line);background:var(--white);border-radius:10px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.monitor b{font-size:13px}.monitor .sub{font-size:12px}.monitor .readings{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.monitor strong{font-weight:620;color:var(--ink)}
+.monitor .mark{width:8px;height:8px;background:var(--green);border-radius:50%}
+.monitor .mark.wait{background:var(--amber)}
+.monitor .row{flex-wrap:wrap}.monitor .row span{overflow-wrap:anywhere}
+.monitor .recovery{display:flex;flex:1 0 100%;gap:10px 18px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;color:var(--dim);font-size:12px}
+.recovery .slots{display:inline-flex;gap:3px;margin-right:7px;vertical-align:middle}
+.recovery .slots i{width:12px;height:7px;border-radius:2px;background:var(--line)}
+.recovery .slots i.used{background:var(--blue)}
+.recovery .next{color:var(--blue);margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
+.monitor .diag{color:var(--blue);font-weight:650}
+.alert{margin-bottom:14px}.alert p{max-width:100ch}
+.card.map{overflow:hidden;margin-bottom:12px}
+.figurehead,.mapfoot{padding:13px 18px;flex-wrap:wrap;gap:10px}
+.figurehead{border-bottom:1px solid var(--line);padding-block:11px}
+.figurehead h2 svg,.diag svg{color:var(--blue)}
+.choices{background:var(--alt);padding:3px;display:flex;gap:4px;border-radius:8px;max-width:100%;overflow:auto}
+.choices button{border:1px solid transparent;padding:5px 12px;font-size:12.5px;font-weight:570;border-radius:6px;color:var(--dim);white-space:nowrap}
+.choices button[aria-pressed=true]{border-color:var(--line);background:var(--white);color:var(--blue)}
+.choices button:focus-visible{outline-offset:-2px}
+.diagram{background-image:radial-gradient(var(--line) .8px,transparent .9px);background-size:16px 16px;background-position:8px 8px;padding:12px 18px;overflow:auto}
+.diagram svg{display:block;width:100%;min-width:740px;max-width:1080px;height:auto;margin:0 auto;stroke:none;fill:none}
+.diagram .wire{fill:none;stroke:var(--wire);stroke-width:1.6;stroke-linejoin:round}
+.diagram .wire.off{stroke-dasharray:5 5}
+.diagram .wire.ok{stroke:var(--green)}
+.diagram .wire.next{stroke:var(--blue);stroke-width:2.3}
+.diagram .tag{font:600 11px var(--mono);fill:var(--dim);letter-spacing:.5px}
+.diagram .paper{fill:var(--white)}
+.diagram .node rect{fill:var(--white);stroke:var(--wire);stroke-width:1}
+.diagram text{fill:var(--ink);stroke:none;text-anchor:middle;font:600 16px 'Segoe UI',Arial,sans-serif}
+.diagram text.detail{font-weight:500;font-size:14px;fill:var(--dim)}
+.diagram .after rect{stroke:var(--line);fill:var(--alt)}
+.diagram .after text{fill:var(--dim)}
+.diagram .passed rect{stroke:var(--green)}.diagram .passed .detail{fill:var(--green)}
+.diagram .now rect{stroke:var(--blue);stroke-width:2;fill:var(--tint)}.diagram .now text{fill:var(--blue)}
+.diagram .pending rect{stroke:var(--amber);fill:var(--honey)}.diagram .pending text{fill:var(--amber)}
+.mapfoot{border-top:1px solid var(--line);color:var(--dim);font-size:13px;line-height:1.5;overflow-wrap:anywhere;background:var(--alt)}
+.mapfoot button{color:var(--blue);font-weight:600}
+.mapfoot strong{color:var(--ink)}
+.planrow{padding:14px 18px;border-bottom:1px solid var(--line);line-height:1.6;overflow-wrap:anywhere}
+.planrow li{margin-block:4px}.planrow ul{padding-inline-start:20px;margin-bottom:2px}
+.planrow:last-child{border:0}.planrow p{margin-top:4px;color:var(--dim)}
+.planrow h2{margin-bottom:5px}
+.planrow code{word-break:break-word;color:var(--blue)}
+#note{color:var(--amber);background:var(--honey);border-bottom:1px solid var(--line)}
+#theme svg{width:16px;height:16px}
+.history{margin-top:16px}.history .entry{padding:13px 18px}
+.history p{padding-left:0;overflow-wrap:anywhere;margin-top:5px}
+.history time{color:var(--dim)}
+.mobilemap{display:none}
+@media(max-width:1040px){.wrap{width:94%}.shell{grid-template-columns:200px minmax(0,1fr)}.topnav .state{font-size:12px}.diagram{padding-inline:10px}.monitor{gap:6px}.tasks{max-height:65vh}.mode{display:none}}
+@media(max-width:810px){aside{position:static;margin-bottom:14px}.shell{padding-top:14px}.top{gap:9px}.topnav{gap:6px}.brand svg{height:28px;width:28px}.brand{font-size:16px}.topnav .state{margin-right:auto}.topnav{flex:1}.state{white-space:nowrap}.task{min-width:142px;padding:8px}.task b{max-height:34px;overflow:hidden}.queue .pad{padding:9px 14px}.sprint{font-size:16px}.monitor{padding:10px 12px;margin-bottom:12px}.meta{gap:6px 10px}.bridge code,.meta code{font-size:11px}.figurehead,.mapfoot{padding:10px 12px}.figurehead h2{font-size:14px}.choices button{padding:6px 10px}.tabs{gap:14px}.count{font-size:10px}.work{display:block}.work>.card{margin-top:16px}.task .sub{display:none}.boardhead{padding-bottom:12px}.topnav .btn{white-space:nowrap}.timeline{display:block}.row{flex-wrap:wrap}.editor .head .row{gap:6px}.event-head{padding:12px}.overview{margin-bottom:12px}}
+@media(max-width:680px),(min-width:811px) and (max-width:980px){
+ .diagram{display:none}.mobilemap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px}
+ .mobilemap>div{border-radius:6px;padding:8px;font-size:12px;border:1px solid var(--line);background:var(--alt);overflow-wrap:anywhere}
+ .mobilemap>div b{display:block;margin-bottom:1px}.mobilemap .passed{color:var(--green);background:var(--mint)}
+ .mobilemap .now{background:var(--tint);color:var(--blue);border-color:var(--blue)}.mobilemap .pending{color:var(--amber);background:var(--honey)}
+ .mobilemap>div:last-child:nth-child(odd){grid-column:1/-1}
+ .topnav{min-width:min(100%,290px)}.topnav select{max-width:160px}.choices{width:100%}.choices button{flex:1}.mapfoot{font-size:12px}
+ .card.map{margin-bottom:6px}.monitor .readings{gap:4px 12px}.topnav .btn{padding:7px 8px}
+}
+@media print{.topnav,aside,.tabs,.choices,.mapfoot button,.mobilemap{display:none}.shell{display:block}.diagram{display:block}.diagram svg{min-width:0}:root[data-theme]{--ink:#111827;--line:#aaa;--paper:white;--white:white;--tint:#edecff;--alt:#fafafa;--green:#164e3c;--blue:#362b9e;--dim:#475167;--wire:#535d70;--honey:#fff4df;--amber:#813c05}.map{break-inside:avoid}}
+.mapfoot .dep-links{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px 20px}
+.mapfoot .dep-links button{max-width:100%;overflow-wrap:anywhere;text-align:left}
+@media(max-width:680px){.choices button{font-size:12px;padding:6px}.choices{flex-wrap:wrap}.meta span code{overflow-wrap:anywhere}.event time{font-size:11px}}
+/* Painel de execução */
+:root{--paper:#f5f6fa;--ink:#161c32;--blue:#5142cc;--tint:#efedff;--line:#e0e4ef;--dim:#5f6981;--green:#08745c;--wire:#a5afc2;--amber:#99500d;--honey:#fff5e4;--edge:#d7dcea;--hint:#f1f2f8}
+:root[data-theme=dark]{--paper:#0e1120;--white:#181c2f;--ink:#f4f5ff;--alt:#20253b;--tint:#302b59;--line:#313851;--dim:#b5bfd8;--wire:#75829f;--blue:#b4adff;--edge:#45516c;--hint:#252b42;--green:#78e5c1;--amber:#ffce83;--honey:#392c24}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+button:focus-visible{outline-offset:-2px}
+.wrap{width:min(1610px,95.4vw)}
+.top{min-height:62px;padding:10px 0}.brand{letter-spacing:-.55px;font-weight:700}.brand svg{width:31px;height:31px}
+#connection{font-weight:550;margin-right:7px}.dot.green{box-shadow:0 0 0 4px var(--mint)}
+.shell{grid-template-columns:clamp(196px,15vw,238px) minmax(0,1fr);gap:clamp(18px,1.75vw,30px);padding-top:24px}
+.card,.monitor{border-radius:14px;box-shadow:0 2px 4px #17223c03,0 1px 1px #17223c02}
+aside{top:18px;gap:12px;min-width:0}.pad{padding:18px}.sprint{margin:3px 0;font-size:22px}.track{margin:12px 0 8px;gap:2px}.track i{height:6px}
+.queue .sub{font-size:12px}.queue strong{color:var(--ink)}.queue .tasks{padding:7px;max-height:calc(100vh - 384px);min-height:226px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.queue button.task{border-radius:9px;align-items:center;padding:10px 9px;gap:9px;position:relative}.task .circle{margin-top:0}.task.sel:before{content:'';position:absolute;left:0;top:20%;height:60%;width:3px;background:var(--blue);border-radius:10px}
+.taskcode{margin:2px 0;font-size:13px;letter-spacing:0}.task .sub{margin:2px 0}.task.sel .sub{color:var(--blue)}.task b{font-size:12px}
+.task .tasktext{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 6px;width:100%}.tasktext b{flex-basis:100%;order:2;margin-top:3px}
+.mode{padding:15px 18px}.mode p{margin-top:6px}.mode svg{width:15px}
+.boardhead{padding:2px 1px 17px}.heading{flex-wrap:wrap;justify-content:flex-start;gap:8px 14px}
+h1{font-size:clamp(23px,2vw,32px);font-weight:680;letter-spacing:-.9px}
+.title-id{display:inline-block;padding-right:14px;margin-right:13px;border-right:1px solid var(--edge);color:var(--blue);font:650 .85em/1.04 var(--mono);letter-spacing:-1px}
+.pill{border-radius:20px;align-items:center}.heading .pill{padding:5px 10px}.meta{gap:6px 17px;margin:8px 0 0;font-size:12.5px;line-height:1.4}.meta code{color:var(--dim);overflow-wrap:anywhere}
+.previous,#follow{margin-left:auto}.previous{font-size:12px;color:var(--green);display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:7px}
+.previous svg{width:15px;stroke-width:2.3}
+.route{margin-bottom:16px;overflow:hidden}.rail{display:flex;align-items:stretch;padding:18px 6px 14px}
+.station{flex:1 1 0;min-width:0;position:relative;display:grid;grid-template-rows:35px auto;justify-items:center;gap:7px;color:var(--dim);border-radius:8px}
+.station b{font-size:12px;letter-spacing:-.1px;line-height:1.22;font-weight:550;padding:0 3px;overflow-wrap:anywhere}
+.step-icon{height:34px;width:34px;border-radius:50%;background:var(--alt);border:1px solid var(--edge);display:grid;place-items:center}
+.step-icon svg{width:17px;height:17px;stroke-width:1.9}
+.station.done .step-icon{background:var(--mint);border-color:transparent;color:var(--green)}.done .step-icon svg{stroke-width:2.7}
+.station.done{color:var(--green)}.station.at{color:var(--blue)}.station.at b,.station.attention b{font-weight:700}
+.station.at .step-icon{background:#5747d7;border-color:#5747d7;color:white;box-shadow:0 0 0 4px var(--tint)}
+.station.attention{color:var(--amber)}.station.attention .step-icon{background:var(--honey);border-color:var(--amber)}
+.station+.station:before{content:'';position:absolute;height:2px;top:16px;right:calc(50% + 24px);width:calc(100% - 48px);background:repeating-linear-gradient(90deg,var(--edge) 0 4px,transparent 4px 8px)}
+.station+.station:after{content:'';position:absolute;right:calc(50% + 24px);top:14px;border:solid var(--edge);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);width:5px;height:5px}
+.station+.station.done:before{height:1.5px;background:var(--green)}.station+.station.done:after{border-color:var(--green)}
+.station+.station.animada:before{background:repeating-linear-gradient(90deg,var(--blue) 0 6px,transparent 6px 12px);animation:avancar .72s linear infinite}
+.station+.station.animada:after{border-color:var(--blue)}
+.route-note{display:flex;align-items:center;gap:8px;padding:10px 17px;background:var(--alt);color:var(--dim);border-top:1px solid var(--line);font-size:13px}
+.route-note svg{color:var(--blue);height:16px;width:16px}.route-note.has-problem{background:var(--honey);color:var(--amber)}.has-problem svg{color:inherit}
+.control{display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,21.5vw,340px);gap:16px;margin-bottom:14px;align-items:stretch}
+.control .map{margin:0;display:flex;flex-direction:column}
+.control .diagram{flex:1 1 auto;display:flex;align-items:center;padding:12px 16px;background-color:var(--white);background-size:15px 15px}
+.control .diagram svg{min-width:0;max-height:310px;overflow:visible}
+.diagram .node rect{rx:12;stroke-width:1.3}
+.diagram .node.now rect{stroke-width:2}.diagram .node.passed rect{fill:var(--white)}.diagram .node.after rect{stroke:var(--edge)}
+.diagram text{font-size:17px;font-weight:650}.diagram text.detail{font-size:15px}.diagram .node.now .detail,.diagram .node.pending .detail{font-weight:550}
+.diagram .wire{stroke-width:1.8}.diagram .wire.off{stroke-dasharray:4 5;stroke:var(--edge)}.diagram .wire.ok{stroke:var(--green)}
+.diagram .wire.live{stroke:var(--blue);stroke-width:2.7;stroke-dasharray:8 6;animation:passagem .8s linear infinite}
+.diagram .wire.correction{stroke:var(--amber)}
+@keyframes avancar{to{background-position:24px 0}}
+@keyframes passagem{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){.station+.station.animada:before,.diagram .wire.live{animation:none}}
+[data-stale=true] .station+.station.animada:before,[data-stale=true] .diagram .wire.live{animation:none;opacity:.5}
+.figurehead,.ctx-head{padding:11px 16px;min-height:57px;gap:8px}
+.figurehead h2,.ctx-head h2{font-weight:650;font-size:14px}.figurehead h2 svg,.ctx-head h2 svg{color:var(--blue);width:18px;height:18px}
+.choices button{padding:5px 10px}.choices{gap:1px;flex-wrap:wrap}
+.mapfoot{font-size:12.5px;padding:12px 16px;gap:8px 12px}.mapfoot span{flex:1;min-width:145px}.mapfoot button{font-size:12px;white-space:nowrap}.mapfoot .follow-map{display:flex;align-items:center;gap:4px}.follow-map svg{width:14px}
+.context{overflow:hidden;display:flex;flex-direction:column;min-width:0;--level:var(--blue)}
+.context.near,.context.warn{--level:var(--amber)}.context.limit{--level:#c33c4d}.context.empty{--level:var(--dim)}
+:root[data-theme=dark] .context.limit{--level:#ff91a0}
+.ctx-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.ctx-head time{color:var(--dim);font-size:11px}.ctx-content{padding:17px 17px 13px}
+.ctx-data{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.ctx-data b{font-size:14px}.ctx-data span{display:block;font-size:12px;color:var(--dim)}
+.value{letter-spacing:-1.8px;font-size:clamp(28px,2.4vw,39px);color:var(--level);font-weight:650;line-height:1.07}
+.meter{width:100%;height:12px;stroke:none;border-radius:4px;overflow:visible}
+.bar-shell{margin:14px 0 7px;line-height:1}.bed{fill:var(--hint)}.fill{fill:var(--level)}.meter path{stroke-width:2.3;stroke-linecap:round}
+.warnline{stroke:#e49423}.cutline{stroke:#e35767}
+.thresholds{display:flex;align-items:center;gap:8px 12px;justify-content:space-between;font-size:11.5px;color:var(--dim)}.thresholds span{display:flex;align-items:center;gap:6px}
+.thresholds i{width:3px;height:11px;border-radius:3px;background:#e49423}.thresholds span+span i{background:#e35767}
+.ctx-hint,.tokens{color:var(--dim);font-size:12px;margin-top:12px;line-height:1.45}
+.near .ctx-hint,.warn .ctx-hint,.limit .ctx-hint{color:var(--level);font-weight:550;background:var(--honey);padding:8px 10px;border-radius:7px}
+.tokens{font-family:var(--mono);font-size:11px}
+.ctx-receipt{display:flex;align-items:center;gap:5px;margin-top:8px;color:var(--green);font-size:11.5px;line-height:1.35}.ctx-receipt svg{width:14px;height:14px;stroke-width:2.5}
+.agents{margin:auto 0 0;padding:12px 15px 14px;border-top:1px solid var(--line);display:flex;gap:5px;flex-wrap:wrap}
+.agents button{border-radius:6px;border:1px solid var(--line);padding:5px 7px;display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--dim)}
+.agents button[aria-pressed=true]{background:var(--tint);color:var(--blue);border-color:transparent;font-weight:650}.agents .dot{color:var(--blue);width:5px;height:5px}
+.session-entry time{font-size:11px}.session-entry strong{margin-left:auto}.session-entry p{padding:0;margin-top:4px}
+.monitor{margin:0 0 9px;padding:10px 15px;gap:6px 10px}.monitor .recovery{padding-top:7px;font-size:11.5px}.monitor .row{gap:7px}
+.tabs{margin-bottom:13px}.tabs button{font-size:14px}
+@media(max-width:1270px){
+ .control{grid-template-columns:minmax(0,1fr) 260px;gap:12px}.control .diagram{padding:12px 8px}.choices button{padding-inline:8px}.figurehead,.ctx-head{padding:10px 13px}
+ .station b{font-size:11px}.ctx-data b{font-size:13px}.ctx-content{padding:14px}.control .figurehead h2{font-size:13px}
+ .control .diagram text{font-size:18px}.control .diagram text.detail{font-size:16px}
+}
+@media(max-width:1120px){
+ .shell{grid-template-columns:184px minmax(0,1fr);gap:14px}.wrap{width:96%}.queue button.task{padding:8px 6px}.queue .pad{padding:15px}
+ .station b{font-size:10.5px}.control{grid-template-columns:minmax(0,1fr)}.context{order:-1;display:grid;grid-template-columns:165px 1fr minmax(170px,30%);align-items:center}
+ .ctx-head{border-bottom:0;display:grid}.ctx-content{border-inline:1px solid var(--line);padding:11px 16px}.agents{margin:0;border-top:0;padding:10px}.bar-shell{margin:7px 0 5px}
+ .ctx-hint,.tokens{margin-top:5px}.value{font-size:28px}.ctx-data span{display:inline;padding-left:6px}.control .diagram svg{max-height:265px}
+}
+@media(max-width:980px){.rail{padding-inline:7px}.rail .step-icon{height:28px;width:28px}.station{grid-template-rows:30px auto;gap:4px}.station+.station:before{top:13px;width:calc(100% - 40px);right:calc(50% + 20px)}.station+.station:after{top:11px;right:calc(50% + 20px)}.station b{font-size:10px}.context{grid-template-columns:134px 1fr minmax(170px,31%)}.ctx-data span{display:block;padding:0}.control .mobilemap{display:none}.control .diagram{display:flex}.control .diagram text{font-size:17px}}
+@media(max-width:810px){
+ .shell{display:block;padding-top:12px}.wrap{width:94vw}.queue .tasks{min-height:0;max-height:94px}.queue button.task{min-width:84px;padding:8px}.tasktext b{display:none}.queue .task:has(.tasktext b){min-width:80px}.mode{display:none}
+ .queue>.pad{display:flex;align-items:center;gap:10px;padding:9px 12px}.queue>.pad .track{flex:1}.queue>.pad .sub{font-size:11px;gap:5px}
+ .sprint{font-size:15px;white-space:nowrap}.boardhead{padding-bottom:12px}.heading{gap:8px}aside{margin-bottom:13px}.title-id{padding-right:9px;margin-right:8px}
+ .agent{font-size:12px}.rail{overflow-x:auto;scrollbar-width:thin}.station{min-width:73px}.previous{display:none}
+}
+@media(min-width:681px){
+ .control .mobilemap{display:none}
+}
+@media(max-width:680px){
+ .control .diagram{display:none}.control .mobilemap{display:grid}.context{display:flex;align-items:stretch}.ctx-head{display:flex;min-height:0;padding:12px 14px 0}.ctx-content{border:0}.agents{padding:0 14px 12px}
+ .agents button{font-size:11px}.ctx-data span{display:inline;padding-left:6px}.value{font-size:26px}.ctx-hint{margin-top:7px}.thresholds{font-size:11px}
+ .rail{padding:12px 5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:13px}.station{min-width:0}.station:nth-child(3n+1):before,.station:nth-child(3n+1):after{display:none}
+ .route-note{font-size:12px;padding:9px 12px}.topnav{min-width:0;gap:8px;flex-wrap:wrap}.topnav select{max-width:150px}.brand{font-size:16px}.top{gap:8px}
+ .queue>.pad>.sub span{display:none}.heading h1{font-size:21px}.meta{font-size:11.5px}.meta code{font-size:11px}.tabs{gap:14px}.tabs button{font-size:12px}
+ .control .choices{width:100%}.choices button{padding:5px 6px;font-size:11.5px}.control .mapfoot{align-items:flex-start}.mapfoot span{flex:1 0 100%}
+}
+
+.single-review{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;background:var(--tint);padding:10px 16px;color:var(--blue);font-size:12px;line-height:1.5}
+.single-review b{display:inline-flex;align-items:center;gap:7px;font-weight:650}
+.single-review span{color:var(--ink)}.single-review svg{width:16px;height:16px}
+.single-review.done{background:var(--mint);color:var(--green)}
+.single-review.wait{background:var(--honey);color:var(--amber)}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="#5146ce" stroke="none"/><path d="m8 14 10-6 10 6-10 6z" stroke="white" fill="#fff"/><path stroke="#f1efff" d="m8 19 10 6 10-6m-20 5 10 6 10-6" stroke-width="2"/></svg>Agentic Factory <span class="version">v0.4.0</span></div>
+<div class="topnav"><span class="state" id="connection" role="status"></span><select class="btn" id="scene" aria-label="Selecionar momento da demonstração" hidden></select><button class="btn" id="playDemo" hidden>Reproduzir</button><button class="btn" id="theme" aria-label="Trocar tema"></button><button class="btn" id="notify" hidden></button></div>
+</div></header>
+<div id="note" role="status" hidden></div>
+<div id="app" class="wrap"><div class="blank">Lendo o estado local…</div></div>
+<script>
+'use strict'
+const gravacao=[{"nome":"01 · Recuperação exclusiva","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"REVISAR","depende":[],"provas":[{"tipo":"V5","criterio":"Provas locais","resultado":"REGISTRADAS","observado":"Evidências vinculadas à candidata."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"limpeza","recebida":false,"resultado":"EM_ANALISE","resumo":"Analisando clareza e duplicação no fluxo de pedidos.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"CORRIGIR","resumo":"Exemplo de revisão. Falta uma prova de recuperação após uma interrupção.","skills":[]},{"papel":"verificacao","recebida":true,"resultado":"CORRIGIR","resumo":"V03 · Descartar o rascunho ao voltar depois de uma nova autenticação.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"O fluxo respeita o limite de autorização neste cenário simulado.","skills":[]}],"recebidos":3,"entrega":{"remota":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":1,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"e1475c2dda83","gitEstado":"HEAD e branch conferem"},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"limpeza","id":"agente00","ativo":true,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:37:08.000Z","pct":58.4,"evento":"uso"},{"papel":"codigo","id":"agente01","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:55.000Z","pct":36.2,"evento":"fim"},{"papel":"verificacao","id":"agente02","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:42.000Z","pct":44.7,"evento":"fim"},{"papel":"seguranca","id":"agente03","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:29.000Z","pct":29.3,"evento":"fim"}],"atualizado":"2026-12-30T18:37:08.000Z","revisao":{"recebidos":3,"pendentes":["limpeza"],"correcao":["verificacao","codigo"],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RECIBO_REVISAO","numero":1,"limite":1,"usados":3,"orcamento":6,"tentativa":0,"historico":[{"fase":"SESSAO","em":"2026-12-30T18:37:08.000Z","mensagem":"Sessão exclusiva de limpeza. Três pareceres preservados."},{"fase":"CONFERIR","em":"2026-12-30T18:37:08.000Z","mensagem":"A passagem e a cópia anterior conferem."}],"exclusiva":{"papel":"limpeza","recebidos":3,"alvo":"T06","candidata":"e1475c2dda83","rodada":1}},"eventos":[{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Clareza · 3 pareceres preservados","papel":"limpeza"}]},"jornada":true},{"nome":"02 · Preparar handoff","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"REVISAR","depende":[],"provas":[{"tipo":"V5","criterio":"Provas locais","resultado":"REGISTRADAS","observado":"Evidências vinculadas à candidata."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"limpeza","recebida":false,"resultado":"EM_ANALISE","resumo":"Analisando clareza e duplicação no fluxo de pedidos.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"CORRIGIR","resumo":"Exemplo de revisão. Falta uma prova de recuperação após uma interrupção.","skills":[]},{"papel":"verificacao","recebida":true,"resultado":"CORRIGIR","resumo":"V03 · Descartar o rascunho ao voltar depois de uma nova autenticação.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"O fluxo respeita o limite de autorização neste cenário simulado.","skills":[]}],"recebidos":3,"entrega":{"remota":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":1,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"e1475c2dda83","gitEstado":"HEAD e branch conferem"},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"limpeza","id":"agente00","ativo":true,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:37:32.000Z","pct":61.2,"evento":"uso","marco":"preparar_handoff"},{"papel":"codigo","id":"agente01","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:55.000Z","pct":36.2,"evento":"fim"},{"papel":"verificacao","id":"agente02","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:42.000Z","pct":44.7,"evento":"fim"},{"papel":"seguranca","id":"agente03","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:29.000Z","pct":29.3,"evento":"fim"}],"atualizado":"2026-12-30T18:37:32.000Z","revisao":{"recebidos":3,"pendentes":["limpeza"],"correcao":["verificacao","codigo"],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RECIBO_REVISAO","numero":1,"limite":1,"usados":3,"orcamento":6,"tentativa":0,"historico":[{"fase":"SESSAO","em":"2026-12-30T18:37:32.000Z","mensagem":"Sessão exclusiva de limpeza. Três pareceres preservados."},{"fase":"CONFERIR","em":"2026-12-30T18:37:32.000Z","mensagem":"A passagem e a cópia anterior conferem."}],"exclusiva":{"papel":"limpeza","recebidos":3,"alvo":"T06","candidata":"e1475c2dda83","rodada":1}},"eventos":[{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Clareza · 61,2%","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Clareza · 3 pareceres preservados","papel":"limpeza"}]}},{"nome":"03 · Troca de sessão","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"REVISAR","depende":[],"provas":[{"tipo":"V5","criterio":"Provas locais","resultado":"REGISTRADAS","observado":"Evidências vinculadas à candidata."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"limpeza","recebida":false,"resultado":"PAUSADO","resumo":"Analisando clareza e duplicação no fluxo de pedidos.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"CORRIGIR","resumo":"Exemplo de revisão. Falta uma prova de recuperação após uma interrupção.","skills":[]},{"papel":"verificacao","recebida":true,"resultado":"CORRIGIR","resumo":"V03 · Descartar o rascunho ao voltar depois de uma nova autenticação.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"O fluxo respeita o limite de autorização neste cenário simulado.","skills":[]}],"recebidos":3,"entrega":{"remota":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":1,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"e1475c2dda83","gitEstado":"HEAD e branch conferem"},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"limpeza","id":"agente00","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:37:56.000Z","pct":65.1,"evento":"uso","marco":"corte"},{"papel":"codigo","id":"agente01","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:55.000Z","pct":36.2,"evento":"fim"},{"papel":"verificacao","id":"agente02","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:42.000Z","pct":44.7,"evento":"fim"},{"papel":"seguranca","id":"agente03","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:29.000Z","pct":29.3,"evento":"fim"}],"atualizado":"2026-12-30T18:37:56.000Z","revisao":{"recebidos":3,"pendentes":["limpeza"],"correcao":["verificacao","codigo"],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RECIBO_REVISAO","numero":1,"limite":1,"usados":3,"orcamento":6,"tentativa":0,"historico":[{"fase":"SESSAO","em":"2026-12-30T18:37:56.000Z","mensagem":"Sessão exclusiva de limpeza. Três pareceres preservados."},{"fase":"CONFERIR","em":"2026-12-30T18:37:56.000Z","mensagem":"A passagem e a cópia anterior conferem."}],"exclusiva":{"papel":"limpeza","recebidos":3,"alvo":"T06","candidata":"e1475c2dda83","rodada":1}},"eventos":[{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Clareza · 65,1%","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Clareza · 61,2%","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Clareza · 3 pareceres preservados","papel":"limpeza"}]}},{"nome":"04 · Nova sessão","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"REVISAR","depende":[],"provas":[{"tipo":"V5","criterio":"Provas locais","resultado":"REGISTRADAS","observado":"Evidências vinculadas à candidata."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"limpeza","recebida":false,"resultado":"EM_ANALISE","resumo":"Analisando clareza e duplicação no fluxo de pedidos.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"CORRIGIR","resumo":"Exemplo de revisão. Falta uma prova de recuperação após uma interrupção.","skills":[]},{"papel":"verificacao","recebida":true,"resultado":"CORRIGIR","resumo":"V03 · Descartar o rascunho ao voltar depois de uma nova autenticação.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"O fluxo respeita o limite de autorização neste cenário simulado.","skills":[]}],"recebidos":3,"entrega":{"remota":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":1,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"e1475c2dda83","gitEstado":"HEAD e branch conferem"},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"limpeza","id":"nova0001","evento":"inicio","pct":null,"ativo":true,"medidaEm":"2026-12-30T18:38:20.000Z"},{"papel":"codigo","id":"agente01","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:55.000Z","pct":36.2,"evento":"fim"},{"papel":"verificacao","id":"agente02","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:42.000Z","pct":44.7,"evento":"fim"},{"papel":"seguranca","id":"agente03","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:29.000Z","pct":29.3,"evento":"fim"}],"atualizado":"2026-12-30T18:38:20.000Z","revisao":{"recebidos":3,"pendentes":["limpeza"],"correcao":["verificacao","codigo"],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RECIBO_REVISAO","numero":1,"limite":1,"usados":3,"orcamento":6,"tentativa":0,"historico":[{"fase":"SESSAO","em":"2026-12-30T18:38:20.000Z","mensagem":"Sessão exclusiva de limpeza. Três pareceres preservados."},{"fase":"CONFERIR","em":"2026-12-30T18:38:20.000Z","mensagem":"A passagem e a cópia anterior conferem."}],"exclusiva":{"papel":"limpeza","recebidos":3,"alvo":"T06","candidata":"e1475c2dda83","rodada":1}},"eventos":[{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Clareza · nova janela","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Clareza · 65,1%","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Clareza · 61,2%","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Clareza · 3 pareceres preservados","papel":"limpeza"}]}},{"nome":"05 · Leitura confirmada","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"REVISAR","depende":[],"provas":[{"tipo":"V5","criterio":"Provas locais","resultado":"REGISTRADAS","observado":"Evidências vinculadas à candidata."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"limpeza","recebida":false,"resultado":"EM_ANALISE","resumo":"Analisando clareza e duplicação no fluxo de pedidos.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"CORRIGIR","resumo":"Exemplo de revisão. Falta uma prova de recuperação após uma interrupção.","skills":[]},{"papel":"verificacao","recebida":true,"resultado":"CORRIGIR","resumo":"V03 · Descartar o rascunho ao voltar depois de uma nova autenticação.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"O fluxo respeita o limite de autorização neste cenário simulado.","skills":[]}],"recebidos":3,"entrega":{"remota":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":1,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"e1475c2dda83","gitEstado":"HEAD e branch conferem"},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"limpeza","id":"nova0001","evento":"inicio","pct":9.8,"ativo":true,"medidaEm":"2026-12-30T18:38:44.000Z","leituraEm":"2026-12-30T18:38:44.000Z"},{"papel":"codigo","id":"agente01","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:55.000Z","pct":36.2,"evento":"fim"},{"papel":"verificacao","id":"agente02","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:42.000Z","pct":44.7,"evento":"fim"},{"papel":"seguranca","id":"agente03","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:29.000Z","pct":29.3,"evento":"fim"}],"atualizado":"2026-12-30T18:38:44.000Z","revisao":{"recebidos":3,"pendentes":["limpeza"],"correcao":["verificacao","codigo"],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RECIBO_REVISAO","numero":1,"limite":1,"usados":3,"orcamento":6,"tentativa":0,"historico":[{"fase":"SESSAO","em":"2026-12-30T18:38:44.000Z","mensagem":"Sessão exclusiva de limpeza. Três pareceres preservados."},{"fase":"CONFERIR","em":"2026-12-30T18:38:44.000Z","mensagem":"A passagem e a cópia anterior conferem."}],"exclusiva":{"papel":"limpeza","recebidos":3,"alvo":"T06","candidata":"e1475c2dda83","rodada":1}},"eventos":[{"t":"T06","em":"2026-12-30T18:38:44.000Z","evento":"handoff_lido","info":"Clareza · passagem conferida","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Clareza · nova janela","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Clareza · 65,1%","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Clareza · 61,2%","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Clareza · 3 pareceres preservados","papel":"limpeza"}]}},{"nome":"06 · Consolidar pareceres","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"CONSOLIDAR","depende":[],"provas":[{"tipo":"V5","criterio":"Provas locais","resultado":"REGISTRADAS","observado":"Evidências vinculadas à candidata."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"limpeza","recebida":true,"resultado":"APROVADO","resumo":"As responsabilidades da interface estão bem separadas.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"CORRIGIR","resumo":"Exemplo de revisão. Falta uma prova de recuperação após uma interrupção.","skills":[]},{"papel":"verificacao","recebida":true,"resultado":"CORRIGIR","resumo":"V03 · Descartar o rascunho ao voltar depois de uma nova autenticação.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"O fluxo respeita o limite de autorização neste cenário simulado.","skills":[]}],"recebidos":4,"entrega":{"remota":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":1,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"e1475c2dda83","gitEstado":"HEAD e branch conferem"},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"limpeza","id":"nova0001","evento":"inicio","pct":9.8,"ativo":false,"medidaEm":"2026-12-30T18:38:44.000Z","leituraEm":"2026-12-30T18:38:44.000Z"},{"papel":"codigo","id":"agente01","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:55.000Z","pct":36.2,"evento":"fim"},{"papel":"verificacao","id":"agente02","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:42.000Z","pct":44.7,"evento":"fim"},{"papel":"seguranca","id":"agente03","ativo":false,"em":"2026-12-30T18:37:08.000Z","medidaEm":"2026-12-30T18:36:29.000Z","pct":29.3,"evento":"fim"}],"atualizado":"2026-12-30T18:39:08.000Z","revisao":{"recebidos":4,"pendentes":[],"correcao":["verificacao","codigo"],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RECIBO_REVISAO","numero":1,"limite":1,"usados":3,"orcamento":6,"tentativa":0,"historico":[{"fase":"SESSAO","em":"2026-12-30T18:39:08.000Z","mensagem":"Sessão exclusiva de limpeza. Três pareceres preservados."},{"fase":"CONFERIR","em":"2026-12-30T18:39:08.000Z","mensagem":"A passagem e a cópia anterior conferem."}],"exclusiva":{"papel":"limpeza","recebidos":3,"alvo":"T06","candidata":"e1475c2dda83","rodada":1}},"eventos":[{"t":"T06","em":"2026-12-30T18:39:08.000Z","evento":"revisoes","info":"Quatro pareceres concluídos","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:38:44.000Z","evento":"handoff_lido","info":"Clareza · passagem conferida","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Clareza · nova janela","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Clareza · 65,1%","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Clareza · 61,2%","papel":"limpeza"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Clareza · 3 pareceres preservados","papel":"limpeza"}]}},{"nome":"07 · Correção","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"CONSTRUIR","depende":[],"provas":[],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":2,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":null,"gitEstado":"HEAD diferente da base · sem candidata registrada"},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"coordenacao","id":"nova0002","evento":"uso","pct":22.7,"ativo":true,"medidaEm":"2026-12-30T18:39:32.000Z"}],"atualizado":"2026-12-30T18:39:32.000Z","revisao":{"recebidos":0,"pendentes":["verificacao","codigo","seguranca","limpeza"],"correcao":[],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RETOMADA_SOLICITADA","numero":1,"limite":1,"usados":1,"orcamento":6,"tentativa":0,"historico":[{"fase":"EXECUTAR","em":"2026-12-30T18:37:08.000Z","mensagem":"Retomada da revisão com três pareceres preservados."}]},"eventos":[{"t":"T06","em":"2026-12-30T18:39:32.000Z","evento":"inicio","info":"Coordenação · corrigir V03","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:08.000Z","evento":"revisoes","info":"Quatro pareceres concluídos","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:44.000Z","evento":"handoff_lido","info":"Verificação · passagem conferida","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Verificação · nova janela","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Verificação · 65,1%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Verificação · 61,2%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Verificação · 3 pareceres preservados","papel":"verificacao"}]}},{"nome":"08 · Segunda rodada","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"REVISAR","depende":[],"provas":[{"criterio":"Testes da nova candidata","resultado":"OK","observado":"Provas simuladas da rodada 2."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"verificacao","recebida":false,"resultado":"EM_ANALISE","resumo":"Análise em andamento.","skills":[]},{"papel":"codigo","recebida":false,"resultado":"EM_ANALISE","resumo":"Análise em andamento.","skills":[]},{"papel":"seguranca","recebida":false,"resultado":"EM_ANALISE","resumo":"Análise em andamento.","skills":[]},{"papel":"limpeza","recebida":false,"resultado":"EM_ANALISE","resumo":"Análise em andamento.","skills":[]}],"recebidos":0,"entrega":{"remota":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":2,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"ab12345fe9b0","gitEstado":"HEAD e branch conferem"},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"verificacao","pct":11.4,"id":"nova0020","evento":"uso","ativo":true,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"codigo","pct":23.1,"id":"nova0021","evento":"uso","ativo":true,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"seguranca","pct":17.9,"id":"nova0022","evento":"uso","ativo":true,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"limpeza","pct":9.4,"id":"nova0023","evento":"uso","ativo":true,"medidaEm":"2026-12-30T18:39:56.000Z"}],"atualizado":"2026-12-30T18:39:56.000Z","revisao":{"recebidos":0,"pendentes":["verificacao","codigo","seguranca","limpeza"],"correcao":[],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RETOMADA_SOLICITADA","numero":1,"limite":1,"usados":1,"orcamento":6,"tentativa":0,"historico":[{"fase":"EXECUTAR","em":"2026-12-30T18:37:08.000Z","mensagem":"Retomada da revisão com três pareceres preservados."}]},"eventos":[{"t":"T06","em":"2026-12-30T18:39:56.000Z","evento":"revisao_paralela","info":"Nova candidata · quatro revisões","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:39:32.000Z","evento":"inicio","info":"Coordenação · corrigir V03","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:08.000Z","evento":"revisoes","info":"Quatro pareceres concluídos","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:44.000Z","evento":"handoff_lido","info":"Verificação · passagem conferida","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Verificação · nova janela","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Verificação · 65,1%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Verificação · 61,2%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Verificação · 3 pareceres preservados","papel":"verificacao"}]}},{"nome":"09 · Abrir PR","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"PUBLICAR","depende":[],"provas":[{"criterio":"Testes da nova candidata","resultado":"OK","observado":"Provas simuladas da rodada 2."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"verificacao","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"limpeza","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]}],"recebidos":4,"entrega":{"remota":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":2,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"ab12345fe9b0","gitEstado":"HEAD e branch conferem"},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"verificacao","pct":11.4,"id":"nova0020","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"codigo","pct":23.1,"id":"nova0021","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"seguranca","pct":17.9,"id":"nova0022","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"limpeza","pct":9.4,"id":"nova0023","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"}],"atualizado":"2026-12-30T18:40:20.000Z","revisao":{"recebidos":4,"pendentes":[],"correcao":[],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RETOMADA_SOLICITADA","numero":1,"limite":1,"usados":1,"orcamento":6,"tentativa":0,"historico":[{"fase":"EXECUTAR","em":"2026-12-30T18:37:08.000Z","mensagem":"Retomada da revisão com três pareceres preservados."}]},"eventos":[{"t":"T06","em":"2026-12-30T18:40:20.000Z","evento":"github","info":"Abrindo PR","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:56.000Z","evento":"revisao_paralela","info":"Nova candidata · quatro revisões","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:39:32.000Z","evento":"inicio","info":"Coordenação · corrigir V03","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:08.000Z","evento":"revisoes","info":"Quatro pareceres concluídos","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:44.000Z","evento":"handoff_lido","info":"Verificação · passagem conferida","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Verificação · nova janela","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Verificação · 65,1%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Verificação · 61,2%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Verificação · 3 pareceres preservados","papel":"verificacao"}]}},{"nome":"10 · Acompanhar CI","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"ACOMPANHAR","depende":[],"provas":[{"criterio":"Testes da nova candidata","resultado":"OK","observado":"Provas simuladas da rodada 2."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"verificacao","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"limpeza","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]}],"recebidos":4,"entrega":{"remota":true,"pr":42,"remoto":"ci"},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":2,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"ab12345fe9b0","gitEstado":"HEAD e branch conferem","pr":42},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"verificacao","pct":11.4,"id":"nova0020","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"codigo","pct":23.1,"id":"nova0021","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"seguranca","pct":17.9,"id":"nova0022","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"limpeza","pct":9.4,"id":"nova0023","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"}],"atualizado":"2026-12-30T18:40:44.000Z","revisao":{"recebidos":4,"pendentes":[],"correcao":[],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RETOMADA_SOLICITADA","numero":1,"limite":1,"usados":1,"orcamento":6,"tentativa":0,"historico":[{"fase":"EXECUTAR","em":"2026-12-30T18:37:08.000Z","mensagem":"Retomada da revisão com três pareceres preservados."}]},"eventos":[{"t":"T06","em":"2026-12-30T18:40:44.000Z","evento":"github","info":"PR #42 · aguardando as verificações","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:40:20.000Z","evento":"github","info":"Abrindo PR","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:56.000Z","evento":"revisao_paralela","info":"Nova candidata · quatro revisões","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:39:32.000Z","evento":"inicio","info":"Coordenação · corrigir V03","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:08.000Z","evento":"revisoes","info":"Quatro pareceres concluídos","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:44.000Z","evento":"handoff_lido","info":"Verificação · passagem conferida","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Verificação · nova janela","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Verificação · 65,1%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Verificação · 61,2%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Verificação · 3 pareceres preservados","papel":"verificacao"}]}},{"nome":"11 · Solicitar merge","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"ACOMPANHAR","depende":[],"provas":[{"criterio":"Testes da nova candidata","resultado":"OK","observado":"Provas simuladas da rodada 2."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"verificacao","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"limpeza","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]}],"recebidos":4,"entrega":{"remota":true,"pr":42,"remoto":"liberada","pedido":true},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":2,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"ab12345fe9b0","gitEstado":"HEAD e branch conferem","pr":42},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"verificacao","pct":11.4,"id":"nova0020","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"codigo","pct":23.1,"id":"nova0021","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"seguranca","pct":17.9,"id":"nova0022","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"limpeza","pct":9.4,"id":"nova0023","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"}],"atualizado":"2026-12-30T18:41:08.000Z","revisao":{"recebidos":4,"pendentes":[],"correcao":[],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RETOMADA_SOLICITADA","numero":1,"limite":1,"usados":1,"orcamento":6,"tentativa":0,"historico":[{"fase":"EXECUTAR","em":"2026-12-30T18:37:08.000Z","mensagem":"Retomada da revisão com três pareceres preservados."}]},"eventos":[{"t":"T06","em":"2026-12-30T18:41:08.000Z","evento":"github","info":"Pedido de merge registrado","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:40:44.000Z","evento":"github","info":"PR #42 · aguardando as verificações","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:40:20.000Z","evento":"github","info":"Abrindo PR","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:56.000Z","evento":"revisao_paralela","info":"Nova candidata · quatro revisões","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:39:32.000Z","evento":"inicio","info":"Coordenação · corrigir V03","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:08.000Z","evento":"revisoes","info":"Quatro pareceres concluídos","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:44.000Z","evento":"handoff_lido","info":"Verificação · passagem conferida","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Verificação · nova janela","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Verificação · 65,1%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Verificação · 61,2%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Verificação · 3 pareceres preservados","papel":"verificacao"}]}},{"nome":"12 · Pós-merge","dados":{"id":"06","atual":"T06","foco":"T06","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"EM_EXECUCAO","etapa":"POS_MERGE","depende":[],"provas":[{"criterio":"Testes da nova candidata","resultado":"OK","observado":"Provas simuladas da rodada 2."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"verificacao","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"limpeza","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]}],"recebidos":4,"entrega":{"remota":true,"pr":42,"remoto":"liberada","pedido":true,"integrada":"b2a331ef987a"},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":2,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"ab12345fe9b0","gitEstado":"HEAD e branch conferem","pr":42},{"id":"T07","titulo":"Cartão T07","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[{"papel":"verificacao","pct":11.4,"id":"nova0020","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"codigo","pct":23.1,"id":"nova0021","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"seguranca","pct":17.9,"id":"nova0022","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"},{"papel":"limpeza","pct":9.4,"id":"nova0023","evento":"uso","ativo":false,"medidaEm":"2026-12-30T18:39:56.000Z"}],"atualizado":"2026-12-30T18:41:32.000Z","revisao":{"recebidos":4,"pendentes":[],"correcao":[],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":"RETOMADA_SOLICITADA","numero":1,"limite":1,"usados":1,"orcamento":6,"tentativa":0,"historico":[{"fase":"EXECUTAR","em":"2026-12-30T18:37:08.000Z","mensagem":"Retomada da revisão com três pareceres preservados."}]},"eventos":[{"t":"T06","em":"2026-12-30T18:41:32.000Z","evento":"github","info":"Merge confirmado · teste de integração","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:41:08.000Z","evento":"github","info":"Pedido de merge registrado","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:40:44.000Z","evento":"github","info":"PR #42 · aguardando as verificações","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:40:20.000Z","evento":"github","info":"Abrindo PR","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:56.000Z","evento":"revisao_paralela","info":"Nova candidata · quatro revisões","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:39:32.000Z","evento":"inicio","info":"Coordenação · corrigir V03","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:08.000Z","evento":"revisoes","info":"Quatro pareceres concluídos","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:44.000Z","evento":"handoff_lido","info":"Verificação · passagem conferida","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Verificação · nova janela","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Verificação · 65,1%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Verificação · 61,2%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Verificação · 3 pareceres preservados","papel":"verificacao"}]}},{"nome":"13 · Próxima tarefa","dados":{"id":"06","atual":"T07","foco":"T07","status":"RODANDO","legado":true,"simulacao":true,"alvo":"sprint/06","itens":[{"id":"T04","titulo":"Cartão T04","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T05","titulo":"Cartão T05","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T06","titulo":"Rascunhos de pedidos","estado":"INTEGRADA","etapa":null,"depende":[],"provas":[{"criterio":"Testes da nova candidata","resultado":"OK","observado":"Provas simuladas da rodada 2."}],"arquivos":[{"path":"src/pedidos.ts","add":2,"del":1,"linhas":[{"op":"@","v":"@@ -1,3 +1,4 @@"},{"op":" ","v":"function cancelar() {"},{"op":"-","v":"  fechar()"},{"op":"+","v":"  limparRascunho()"},{"op":"+","v":"  fechar()"},{"op":" ","v":"}"}]}],"revisoes":[{"papel":"verificacao","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"codigo","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"seguranca","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]},{"papel":"limpeza","recebida":true,"resultado":"APROVADO","resumo":"Aprovado neste cenário simulado.","skills":[]}],"recebidos":4,"entrega":{"remota":true,"pr":42,"remoto":"liberada","pedido":true,"integrada":"b2a331ef987a"},"efeito":"Preservar o pedido e descartar o rascunho ao sair.","rodada":2,"branch":"feat/s06-t06","base":"a41d7e5f090c","sha":"ab12345fe9b0","gitEstado":"HEAD e branch conferem","pr":42},{"id":"T07","titulo":"Cartão T07","estado":"EM_EXECUCAO","etapa":"ISOLAR","depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão.","base":"b2a331ef987a","branch":"feat/s06-t07"},{"id":"T08","titulo":"Cartão T08","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T09","titulo":"Cartão T09","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T10","titulo":"Cartão T10","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T11","titulo":"Cartão T11","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T12","titulo":"Cartão T12","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T13","titulo":"Cartão T13","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T14","titulo":"Cartão T14","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T15","titulo":"Cartão T15","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T16","titulo":"Cartão T16","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T17","titulo":"Cartão T17","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T18","titulo":"Cartão T18","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T19","titulo":"Cartão T19","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T20","titulo":"Cartão T20","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T21","titulo":"Cartão T21","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."},{"id":"T22","titulo":"Cartão T22","estado":"PENDENTE","etapa":null,"depende":[],"provas":[],"arquivos":[],"revisoes":[],"recebidos":0,"entrega":{"remota":true},"efeito":"Sem atividade neste cartão."}],"agentes":[],"atualizado":"2026-12-30T18:41:56.000Z","revisao":{"recebidos":0,"pendentes":["verificacao","codigo","seguranca","limpeza"],"correcao":[],"descartados":0},"sinal":{"reserva":"Duas reservas coincidentes","etapa":"EM_CURSO","recente":true,"em":"2026-12-30T18:37:08.000Z"},"fisica":{"ADIADA":["V01","V03","V04","V06","V08","V09","V13","V15"]},"passagens":[{"papel":"coordenacao","estado":"Íntegra"}],"doctor":{"projeto":"Aurora","fase":"EXECUTAR","sinal":1,"fonte":"v5","som":true,"causa":null,"numero":1,"limite":1,"usados":1,"orcamento":6,"tentativa":0,"historico":[{"fase":"EXECUTAR","em":"2026-12-30T18:37:08.000Z","mensagem":"Retomada da revisão com três pareceres preservados."}]},"eventos":[{"t":"T07","em":"2026-12-30T18:41:56.000Z","evento":"inicio","info":"Coordenação · preparar T07","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:41:32.000Z","evento":"github","info":"Merge confirmado · teste de integração","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:41:08.000Z","evento":"github","info":"Pedido de merge registrado","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:40:44.000Z","evento":"github","info":"PR #42 · aguardando as verificações","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:40:20.000Z","evento":"github","info":"Abrindo PR","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:56.000Z","evento":"revisao_paralela","info":"Nova candidata · quatro revisões","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:39:32.000Z","evento":"inicio","info":"Coordenação · corrigir V03","papel":"coordenacao"},{"t":"T06","em":"2026-12-30T18:39:08.000Z","evento":"revisoes","info":"Quatro pareceres concluídos","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:44.000Z","evento":"handoff_lido","info":"Verificação · passagem conferida","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:38:20.000Z","evento":"nova_sessao","info":"Verificação · nova janela","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:56.000Z","evento":"corte","info":"Verificação · 65,1%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:32.000Z","evento":"preparar_handoff","info":"Verificação · 61,2%","papel":"verificacao"},{"t":"T06","em":"2026-12-30T18:37:08.000Z","evento":"nova_sessao","info":"Verificação · 3 pareceres preservados","papel":"verificacao"}]}}]
+const portatil=/*PORTATIL*/false
+let origemLocal=null
+const $=id=>document.getElementById(id)
+const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
+const icones={branch:'M6 3v12m0 0a3 3 0 1 0 0 6 3 3 0 1 0 0-6m0 0c9 0 12-2 12-6m0 0a3 3 0 1 0 0-6 3 3 0 1 0 0 6',ok:'m5 12 4 4L19 6',time:'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0',code:'m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16',files:'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6',prove:'m8 12 3 3 5-6m4-4-8-3-8 3v7q0 7 8 10 8-3 8-10z',review:'M4 4h16v13H9l-5 4zm4 5h8m-8 4h6',alert:'M12 8v5m0 3v.2M12 2 1.5 21h21z',bell:'M18 9a6 6 0 1 0-12 0c0 4-1 6-3 8h18c-2-2-3-4-3-8m-8 11q2 3 4 0',hash:'M10 3 6 21M18 3l-4 18M4 9h17M3 15h17',wait:'M9 5v14m6-14v14',run:'M7 5v14l12-7z',lab:'M9 3h6m-5 0v7L4 20h16l-6-10V3M7 15h10',pulse:'M2 12h5l3-8 4 16 3-8h5',link:'M3 6h18v12H3zM8 21h8m-4-3v3',target:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0m-5 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0'}
+icones.pass=icones.files
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icones[k]+'"/></svg>'
+const circle=(k,classe='')=>'<span class="circle '+classe+'">'+icon(k)+'</span>'
+const hora=x=>x?new Date(x).toLocaleTimeString('pt-BR',{hour12:false}):'—'
+const etiquetas={ISOLAR:'Preparando',RED:'Teste inicial',CONSTRUIR:'Construindo',PROVAR:'Verificando',REVISAR:'Em revisão',ENTREGAR:'Integrando',SMOKE:'Testando integração',AGUARDA_ACEITE:'Aguardando aceite',PAUSADA:'Em pausa',BLOQUEADA:'Bloqueada',PRONTA:'Pronta',RODANDO:'Em execução',VERIFICADA_LOCAL:'Verificada',INTEGRADA:'Integrada',PENDENTE:'Na fila',EM_EXECUCAO:'Em andamento'}
+Object.assign(etiquetas,{RESERVADA:'Reserva presente',PAUSA_SOLICITADA:'Pausa solicitada',INDEFINIDA:'Atividade incerta',SEM_RESERVA:'Sem reserva',ENCERRADA:'Fila encerrada',CONSOLIDAR:'Consolidando',PUBLICAR:'Publicando',ACOMPANHAR:'Acompanhando PR',RETORNO:'Retorno do PR',POS_MERGE:'Pós-merge',QUALIFICAR:'Qualificação',ACEITE:'Aceite',FECHAR:'Fechamento',LIMITE:'Limite atingido'})
+const verbos={fisica:'Prova física',revisao_paralela:'Revisão',fluxo:'Fluxo da fila',nova_sessao:'Nova sessão',ocorrencia:'Ocorrência',handoff:'Passagem salva',handoff_lido:'Leitura confirmada',inicio:'Início de turno',fim:'Fim de turno',github:'GitHub',ISOLAR:'Worktree reservado',RED:'Teste de regressão',CONSTRUIR:'Implementação',PROVAR:'Verificação',REVISAR:'Revisão independente',ENTREGAR:'Integração',SMOKE:'Teste de integração',entrega:'Entrega confirmada',reaplicar:'Nova base',evidencia:'Provas aprovadas',revisoes:'Pareceres recebidos',pausa:'Pausa registrada',bloqueio:'Bloqueio',remoto:'GitHub',checkpoint:'Checkpoint',preparar_handoff:'Preparando passagem',corte:'Troca de sessão'}
+const nomes={codigo:'Código e qualidade',limpeza:'Clareza e simplicidade',seguranca:'Segurança e privacidade',verificacao:'Verificação independente',RED:'Falha esperada na base',GREEN:'Teste após a correção',suite:'Suíte de regressão',smoke:'Teste após integração','reversao-git':'Reversão da árvore Git',iniciar:'Preparação do ambiente',prontidao:'Prontidão do ambiente',encerrar:'Limpeza do ambiente'}
+let estado,escolha='',aba='code',abaFixada=false,file=0,ultimo='',enviada='',pedido=0,alertas=false,concluida=false
+const chave=location.hash.slice(1)
+const concluiu=t=>['INTEGRADA','VERIFICADA_LOCAL'].includes(t.estado)
+const parado=d=>['PAUSADA','BLOQUEADA'].includes(d.status)
+const cl=(t,d)=>parado(d)&&t.id===d.foco?'stop':concluiu(t)?'done':t.etapa?'running':''
+const status=(t,d)=>parado(d)&&t.id===d.foco?etiquetas[d.status]:t.previa&&t.etapa==='PROVAR'?'Prévia pronta':etiquetas[t.etapa||t.estado]||'Na fila'
+const session=(d)=>gravacao?'Demonstração local':d.legado?'Observador V5':d.simulacao?'Laboratório local':'Painel local'
+// Os diagramas são projeções dos registros em memória. Nenhuma transição é disparada pelo navegador.
+const short={codigo:'Código',limpeza:'Clareza',verificacao:'Verificação',seguranca:'Segurança'}
+const doctorFases={ESPERA:'Aguardando',ESTRUTURA:'Estrutura local',INCIDENTE:'Recuperação',PRD:'Requisitos',SPEC:'Especificação',MAPA:'Somente leitura',LIMPO:'Git limpo',ALTERACOES:'Alterações locais',CONFERIR:'Diagnóstico',CHECK:'Verificação',PREPARAR:'Preparação',RETESTE:'Nova prova',PLANEJAR:'Fatiando SPEC',PLANO:'Plano gerado',EXECUTAR:'Execução',REPARAR:'Reparo',REPARADO:'Reparado',RECONCILIAR:'Reconciliação',SESSAO:'Nova leitura',CONCLUIDO:'Encerrado',OBSERVAR:'Observando',INTERVENCAO:'Sua decisão',PARADO:'Em pausa'}
+Object.assign(etiquetas,doctorFases)
+Object.assign(icones,{flow:'M3 4h6v6H3zM15 14h6v6h-6zM9 7h8v4m-3-2 3 3 3-3M6 13v4h6',moon:'M21 12a9 9 0 1 1-9-9 7 7 0 0 0 9 9',sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',plan:'M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h5',doctor:'M3 12h5l3-8 4 16 3-8h3'})
+let mapa='',tema='light'
+function mudarTema(v){
+ tema=v
+ document.documentElement?.setAttribute('data-theme',v)
+ $('theme').innerHTML=icon(v==='dark'?'sun':'moon')
+ $('theme').title=v==='dark'?'Usar tema claro':'Usar tema escuro'
+ $('theme').setAttribute?.('aria-label',$('theme').title)
+}
+mudarTema(tema)
+$('theme').onclick=()=>{mudarTema(tema==='dark'?'light':'dark')}
+const duracao=s=>s==null?'—':s<60?s+' s':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'
+function monitor(d){
+ const a=d.doctor
+ if(!a)return ''
+ const msg=a.fase==='ESPERA'?'Recuperação automática em curso.':a.desatualizado?'Leitura em transição. Última amostra preservada.':a.instavel?'Conferindo o sinal do controlador.':a.pedido?'Aguardando sua intervenção.':a.fase==='EXECUTAR'?'Supervisão ativa.':a.mensagem
+ const causas={CACHE:'Cache local',RETOMADA_SOLICITADA:'Retomada autorizada',RECIBO_REVISAO:'Revisão exclusiva',LEITURA_REVISAO:'Leitura da passagem',SERVICO_REVISAO:'Serviço de revisão',SERVICO_PERFIL:'Serviço do projeto'}
+ const intervalo=a.ate?Math.max(0,Math.ceil((a.ate-Date.now())/1000)):0
+ const slots=a.orcamento===6?Array.from({length:6},(_,i)=>'<i class="'+(i<a.usados?'used':'')+'"></i>').join(''):''
+ const extra=a.causa?'<div class="recovery"><strong>'+esc(causas[a.causa]||'Recuperação')+'</strong><span>Tentativa '+esc(a.numero)+' de '+esc(a.limite)+'</span><span><span class="slots" aria-hidden="true">'+slots+'</span>'+esc(a.usados)+' de '+esc(a.orcamento)+' recuperações da tarefa</span><span class="next">'+(a.fase==='ESPERA'?(intervalo?'Nova conferência em '+intervalo+' s':'Revalidando…'):a.pedido?'Aguardando você':'Último incidente')+'</span></div>':''
+ const leitura=d.legado?'<span>Sinal <strong>'+esc(duracao(a.sinal))+'</strong></span>':''
+ return '<section class="monitor" aria-label="Supervisão"><div class="row"><i class="mark '+(a.pedido||a.instavel?'wait':'')+'"></i><b class="diag">Doctor</b><span class="sub">'+esc(msg)+'</span></div><div class="readings">'+leitura+
+ '<span>Último evento <strong>'+hora(d.atualizado||a.hora)+'</strong></span><span>Novas tentativas <strong>'+esc(a.tentativa||0)+'</strong></span><span>Som <strong>'+(a.som?'ligado':'desligado')+'</strong></span></div>'+extra+'</section>'
+}
+function historico(d){
+ const xs=d.doctor?.historico
+ if(!xs?.length)return ''
+ return '<div class="card history"><div class="event-head between"><h2>Factory Doctor</h2>'+icon('doctor')+'</div>'+xs.slice(0,5).map(x=>'<div class="entry"><div class="between"><b>'+esc(doctorFases[x.fase]||x.fase)+'</b><time>'+hora(x.em)+'</time></div><p>'+esc(x.mensagem)+'</p></div>').join('')+'</div>'
+}
+function planoDoCartao(t){
+ const p=t.plano
+ if(!p)return ''
+ const bloco=(label,valor)=>'<div class="planrow"><h2>'+esc(label)+'</h2><p>'+esc(valor)+'</p></div>'
+ return '<section class="card">'+bloco('Origem na SPEC',p.referencia)+bloco('Para quem',p.quem)+bloco('Antes',p.antes)+bloco('Resultado esperado',t.efeito)+
+ '<div class="planrow"><h2>Critérios de aceite</h2><ul>'+p.provas.map(x=>'<li>'+esc(x.criterio)+' · <code>'+esc(x.esperado)+'</code></li>').join('')+'</ul></div>'+
+ bloco('Risco',p.risco)+bloco('Teste de regressão',p.teste)+bloco('Arquivos previstos',p.arquivos.join(' · '))+bloco('Fora do escopo',p.fora)+bloco('Reversão',p.reversao)+'</section>'
+}
+// A trilha usa somente o estado do cartão e os recibos do executor.
+Object.assign(icones,{
+ build:'m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16',
+ pull:'M6 7v10m0-10a2 2 0 1 1 0-4 2 2 0 0 1 0 4m0 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 17v-7q0-5-5-5h-2m3-3-3 3 3 3m4 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+ ci:'M3 4h18v13H3zm5 17h8m-4-4v4m-4-11 3 3 5-5',
+ merge:'M6 3v14m0 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6 6q1 6 9 6h1m2 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+ next:'M4 12h15m-6-6 6 6-6 6',
+ context:'M3 18a10 10 0 1 1 18 0M12 14l4-6M6 13h.5m5-6v.5M18 13h.5M11 15a1 1 0 1 1 2 0 1 1 0 1 1-2 0',
+ focus:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m11-3a3 3 0 1 0-6 0 3 3 0 0 0 6 0'
+})
+const agenteNome=p=>short[p]||({coordenacao:'Coordenação',implementacao:'Implementação',implementador:'Implementação',engenharia:'Engenharia',autor:'Autor',teste:'Testes',prova:'Provas'}[p])||p
+const percentual=n=>([55,60,65].some(k=>n<k&&n>=k-.05)?Math.floor(10*n)/10:n).toFixed(1).replace('.',',')+'%'
+const rodando=(d,t)=>d.status==='RODANDO'&&!d.encerrando&&!d.doctor?.desatualizado&&!d.doctor?.instavel&&!d.doctor?.pedido&&
+ !['ESPERA','PARADO','INTERVENCAO','CONCLUIDO'].includes(d.doctor?.fase)&&(t.id===d.foco||t.previa)&&!concluiu(t)&&!!t.etapa
+const saiuDaRevisao=t=>['PUBLICAR','ACOMPANHAR','RETORNO','ENTREGAR','SMOKE','POS_MERGE','QUALIFICAR','ACEITE','FECHAR'].includes(t.etapa)
+function rotaDoCartao(d,t){
+ const e=t.entrega||{},pr=e.pr||t.pr,remota=d.legado||e.remota||pr
+ const fase=t.etapa,feito=concluiu(t),aceite=d.legado&&t.id==='T22',qualificar=d.legado&&t.id==='T21'
+ const seguinte=d.itens[d.itens.findIndex(x=>x.id===t.id)+1]
+ const prox=d.legado&&seguinte?seguinte.id:seguinte?'Próxima':'Aceite'
+ const local= !remota
+ const etapas=aceite?[['aceite','Aceite','prove'],['fechar','Conclusão','ok']]:
+ [['base','Preparação','branch'],['build','Construção','build'],['provas','Provas','prove'],['review','Revisão','review'],
+ ...(local?[['merge','Integração','merge']]:[['pr',pr?'PR #'+pr:'PR','pull'],['ci','CI','ci'],['merge','Merge','merge']]),
+ ['smoke','Pós-merge','pulse'],...(qualificar?[['qualificar','Dispositivo','prove']]:[]),['next',prox,'next']]
+ let chave=({ISOLAR:'base',RED:'base',CONSTRUIR:'build',PROVAR:'provas',REVISAR:'review',CONSOLIDAR:'review',
+   PUBLICAR:'pr',ACOMPANHAR:'ci',RETORNO:'ci',ENTREGAR:local?'merge':'pr',SMOKE:'smoke',POS_MERGE:'smoke',QUALIFICAR:'qualificar',ACEITE:'aceite',FECHAR:'fechar'})[fase]
+ if(!aceite&&!qualificar&&e.integrada)chave='smoke'
+ else if(['ENTREGAR','PUBLICAR','ACOMPANHAR'].includes(fase)&&pr){
+   chave=e.pedido||['fila','liberada','politica','humana'].includes(e.remoto)?'merge':'ci'
+ }
+ if(feito)chave=aceite?'fechar':'next'
+ const idx=etapas.findIndex(x=>x[0]===chave)
+ const recusas=t.revisoes.filter(x=>['CORRIGIR','REPROVADO'].includes(x.resultado)).map(x=>agenteNome(x.papel))
+ const recebidos=t.revisoes.filter(x=>x.recebida??true).length
+ const pendentes=pap.filter(p=>!t.revisoes.some(x=>x.papel===p&&(x.recebida??true))).map(agenteNome)
+ const retro=fase==='RETORNO'||['falha','corrigir','discussao'].includes(e.remoto)
+ const pausa=!!(t.id===d.foco&&(parado(d)||d.status==='PAUSA_SOLICITADA'||d.doctor?.pedido))
+ const vivo=rodando(d,t)&&!pausa&&fase!=='ACEITE'&&!retro&&!e.humana&&e.remoto!=='humana'&&!e.incerta
+ const pedido=!!e.pedido&&!e.integrada
+ const proxima=seguinte?(d.legado?seguinte.id:'a próxima tarefa disponível'):'o aceite'
+ let mensagem=({
+  base:'Preparar a base e os testes antes da implementação.',
+  build:'A próxima etapa é conferir as provas da candidata.',
+  provas:'A revisão depende das provas desta versão.',
+  review:recebidos===4?'Os quatro pareceres estão disponíveis para consolidação.':pendentes.length===1?'Falta o parecer de '+pendentes[0]+'.':'Aguardando '+pendentes.length+' pareceres.',
+  pr:e.incerta?'A abertura do PR precisa de confirmação.':'A publicação do PR precede as verificações de CI.',
+  ci:retro?'O PR voltou para análise. Confira os achados antes de outra tentativa.':e.remoto==='ci'?'Aguardando as verificações do GitHub.':'Aguardando o resultado do PR e da CI.',
+  merge:local?'Integrando na branch local.':pedido?'Merge solicitado. Aguardando confirmação do GitHub.':e.humana||e.remoto==='humana'?'O PR precisa de revisão humana no GitHub.':e.remoto==='fila'?'PR na fila de merge.':e.remoto==='politica'?'Aguardando a política de integração.':'Aguardando a integração do PR.',
+  smoke:'Os testes pós-integração precedem '+(qualificar?'a qualificação física.':proxima+'.'),
+  qualificar:'A T22 exige provas físicas na mesma candidata.',aceite:'O aceite final depende de uma pessoa.',fechar:'Conferindo o registro do aceite final.'
+ })[chave]||'Aguardando o início desta tarefa.'
+ if(chave==='review'&&recusas.length)mensagem+=' '+recusas.join(' e ')+(recusas.length===1?' pediu':' pediram')+' correção.'
+ if(chave==='build'&&t.rodada>1)mensagem=t.sha?'Nova rodada de implementação. A candidata exige novas provas e revisões.':
+   'Rodada '+t.rodada+' sem candidata registrada. A contagem de pareceres recomeça para a nova versão.'
+ if(feito)mensagem=aceite?'Aceite registrado.':seguinte&&d.legado?'Tarefa concluída. Próxima na fila · '+seguinte.id+'.':'Tarefa concluída.'
+ if(pausa)mensagem='Execução pausada. '+mensagem
+ if(!feito&&!vivo&&!pausa&&d.legado&&d.status!=='RODANDO'&&t.id===d.foco)mensagem='Última etapa registrada. A execução ainda não foi confirmada.'
+ return {etapas,idx,chave,local,aceite,qualificar,pr,feito,prox,pausa,vivo,retro,mensagem,recusas,recebidos,pedido}
+}
+function trilho(d,t,r){
+ const {etapas,idx,chave,pausa,vivo,feito}=r
+ const etapasHTML=etapas.map(([k,label,simbolo],i)=>{
+   const atual=i===idx&&!feito
+   const terminado=i<idx||feito&&k!=='next'
+   const classe=terminado?'done':atual?(pausa||r.retro?'attention':'at'):'wait'
+   const seta=atual&&vivo?' animada':''
+   const desc=terminado?'Etapa anterior':atual?pausa?'Em pausa':'Etapa atual':'Na sequência'
+   const alvo=['pr','ci','merge','smoke','qualificar','next','aceite','fechar'].includes(k)?'delivery':k==='review'?'review':'flow'
+   return '<button class="station '+classe+seta+'" data-map="'+alvo+'" data-step="'+k+'" title="'+esc(label+' · '+desc)+'" '+(atual?'aria-current="step" ':'')+'aria-label="'+esc(label+' · '+desc)+'"><span class="step-icon">'+icon(terminado?'ok':simbolo)+'</span><b>'+esc(label)+'</b></button>'
+ }).join('')
+ return '<section class="card route" aria-label="Fluxo da tarefa"><div class="rail">'+etapasHTML+'</div><div class="route-note '+(r.recusas.length||r.retro?'has-problem':'')+'">'+icon(r.recusas.length?'alert':pausa?'time':'next')+'<span>'+esc(r.mensagem)+'</span></div></section>'
+}
+let papelEscolhido=''
+function contextoVisual(d,t,r){
+ const todos=d.agentes||[]
+ const ativos=todos.filter(x=>x.ativo&&r.vivo&&(!pap.includes(x.papel)||!t.revisoes.some(p=>p.papel===x.papel&&p.recebida!==false)))
+ const maior=lista=>lista.reduce((a,x)=>!a||(x.pct??-1)>(a.pct??-1)?x:a,null)
+ const recente=lista=>lista.reduce((a,x)=>!a||String(a.medidaEm||a.em||'')<String(x.medidaEm||x.em||'')?x:a,null)
+ const papel=todos.find(x=>x.papel===papelEscolhido)
+ const emRevisao=t.etapa==='REVISAR'&&t.revisoes.some(x=>x.resultado==='EM_ANALISE')
+ const padrao=maior(ativos)||(emRevisao?todos.find(x=>t.revisoes.some(v=>v.papel===x.papel&&v.resultado==='EM_ANALISE')):recente(todos))
+ const a=papel||padrao
+ const atual=!!a&&ativos.includes(a)
+ const pct=Number.isFinite(a?.pct)?a.pct:null
+ const nivel=pct==null?'empty':pct>=65?'limit':pct>=60?'warn':pct>=55?'near':'normal'
+ const titulo=a?agenteNome(a.papel):emRevisao?'Revisor':'Sessão'
+ const nome=papel?(atual?'Sessão ativa':'Último registro'):ativos.length>1?'Maior uso ativo':atual?'Sessão ativa':'Último registro'
+ const meta=percentual(Math.max(0.1,60-(pct||0))).replace('%','')
+ const aviso=pct==null?(a?'Aguardando a primeira medição desta sessão.':'Sem medição de contexto neste cartão.'):
+   !atual?(a.marco==='corte'?'Limite de contexto registrado. Aguardando a nova sessão.':'Último uso registrado. Sessão sem atividade confirmada.'):
+   a.marco==='corte'?'Limite de contexto registrado. Aguardando a nova sessão.':a.marco==='preparar_handoff'?'Preparação do handoff solicitada.':
+   pct>=65?'Limiar de troca atingido. Aguardando o registro da nova sessão.':pct>=60?'Faixa de preparação do handoff.':pct>=55?'Faltam '+meta+' p.p. para preparar o handoff.':'Abaixo do limiar de handoff.'
+ const leitura=a?.leituraEm?'<div class="ctx-receipt">'+icon('ok')+'Leitura da passagem confirmada · '+hora(a.leituraEm)+'</div>':''
+ const medidor='<div class="bar-shell"><svg class="meter" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="300" height="10" rx="5" class="bed"/>'+
+  (pct!=null?'<rect x="0" y="1" width="'+Math.min(300,3*pct)+'" height="10" rx="5" class="fill"/>':'')+
+  '<path d="M180 0V12" class="warnline"/><path d="M195 0V12" class="cutline"/></svg></div>'
+ const escolhas=todos.length?'<div class="agents" role="group" aria-label="Escolher sessão"><button data-agent="" aria-pressed="'+(!papel)+'">Auto</button>'+todos.map((x,i)=>'<button data-agent="'+i+'" aria-pressed="'+(papel===x)+'" title="'+esc(agenteNome(x.papel))+'">'+(ativos.includes(x)?'<i class="dot"></i>':'')+esc(agenteNome(x.papel))+' <strong>'+esc(x.pct==null?'—':percentual(x.pct))+'</strong></button>').join('')+'</div>':''
+ const tokens=Number.isFinite(a?.tokens)&&a?.janela>0?'<div class="tokens">'+a.tokens.toLocaleString('pt-BR')+' / '+a.janela.toLocaleString('pt-BR')+' tokens</div>':''
+ return '<section class="card context '+nivel+'" aria-label="Janela de contexto"><div class="ctx-head"><h2 class="row">'+icon('context')+'Janela de contexto</h2>'+(a?.medidaEm?'<time title="Hora da medição">'+hora(a.medidaEm)+'</time>':'')+'</div><div class="ctx-content"><div class="ctx-data"><div><b>'+esc(titulo)+'</b><span>'+esc(nome)+'</span></div><strong class="value">'+(pct==null?'—':percentual(pct))+'</strong></div>'+medidor+'<div class="thresholds"><span><i></i>60% · Handoff</span><span><i></i>65% · Troca</span></div><p class="ctx-hint">'+esc(aviso)+'</p>'+tokens+leitura+'</div>'+escolhas+'</section>'
+}
+function entregaVisual(d,t,r){
+ const e=t.entrega||{}
+ const emCurso=saiuDaRevisao(t)
+ const confirmou=!!e.integrada
+ const recebido=!!r.pr
+ const pronto=r.feito||confirmou
+ const remoto=emCurso?e.remoto:null
+ const ci=remoto==='ci'?'Em andamento':r.retro?'Conferir PR':remoto==='liberada'?'Liberada':
+   remoto==='humana'||e.humana?'Revisão humana':remoto==='politica'?'Política da branch':
+   pronto?'Etapa anterior':r.pedido||remoto==='fila'?'Consultada':recebido?'Sem resultado':'Aguardando PR'
+ const merge=confirmou?'Confirmado':r.pedido?'Solicitado':remoto==='fila'?'Na fila':e.humana||remoto==='humana'?'Aguarda revisão':'Pendente'
+ const check=r.feito?'Concluído':r.chave==='smoke'?'Validando':'Pendente'
+ const blocos=r.aceite?[['aceite','Aceite humano',r.feito?'Registrado':'Obrigatório'],['fechar','Conclusão',r.feito?'Concluída':'Pendente']]:
+ [...(!r.local?[['pr','Pull request',r.pr?'#'+r.pr:e.incerta?'A confirmar':'Sem registro'],['ci','CI',ci]]:[]),
+  ['merge',r.local?'Integração':'Merge',merge],['smoke','Pós-merge',check],
+  ...(r.qualificar?[['qualificar','Dispositivo',r.feito?'Qualificado':'Exige prova']]:[])]
+ const passos=blocos.map(([k,n,nota])=>{
+   const destaque=r.chave===k&&!r.feito
+   const classe=destaque?(r.pausa||r.retro||e.humana||e.incerta||remoto==='humana'?'pending':'now'):
+     k==='merge'&&confirmou||k==='pr'&&recebido||k==='ci'&&remoto==='liberada'||k==='smoke'&&r.feito||r.aceite&&r.feito||k==='qualificar'&&r.feito?'passed':'after'
+   return [n,nota,classe]
+ })
+ const msg=r.aceite?'A conclusão requer aceite humano.':r.local?'Integração local sem PR remoto.':
+   confirmou?'Commit integrado · '+e.integrada:r.pedido?'O pedido de merge ainda não confirma a integração.':
+   !recebido?'O número do PR aparecerá quando o controlador registrar a abertura.':'A leitura usa o registro local do controlador.'
+ let svg=inicioSVG('entrega','Etapas da entrega',msg,210)
+ const w=Math.min(205,Math.floor(960/passos.length)-43),dx=(960-passos.length*w)/(passos.length+1)
+ const x=i=>Math.round(dx+i*(w+dx))
+ for(let i=1;i<passos.length;i++){
+   const linha='M'+(x(i-1)+w)+' 91H'+(x(i)-3)
+   svg+=ligar(linha,passos[i][2]==='now'&&r.vivo?'live':passos[i-1][2]==='passed'?'ok':'off')
+ }
+ passos.forEach((p,i)=>{svg+=caixa(x(i),45,w,92,p,true)})
+ const alvo=r.aceite?'Aceite da sprint':r.feito?'Tarefa concluída':r.qualificar?'Qualificar antes do aceite':r.prox==='Aceite'?'Depois · aceite':'Depois · '+r.prox
+ svg+='<text x="480" y="180" class="detail">'+esc(alvo)+'</text></svg>'
+ return {svg,mobile:compacto(passos),texto:msg,acao:'Ver provas',tab:'prove'}
+}
+function visaoPrincipal(d,t,r){
+ const perfil=d.perfil
+ if(perfil)return mapaAtual(d,t,r)
+ return trilho(d,t,r)+'<div class="control">'+mapaAtual(d,t,r)+contextoVisual(d,t,r)+'</div>'
+}
+const generico=t=>!t.titulo||t.titulo==='Cartão '+t.id
+function cabecalho(d,t,r){
+ const titulo=generico(t)?({review:'Revisão da candidata',base:'Preparação da tarefa',build:'Implementação',provas:'Validação',pr:'Publicação do PR',ci:'Acompanhamento do PR',merge:'Integração',smoke:'Validação pós-merge',qualificar:'Qualificação no dispositivo',aceite:'Aceite humano',fechar:'Fechamento',next:'Tarefa concluída'})[r.chave]||'Tarefa planejada':t.titulo
+ const codigo=t.id&&t.id!==titulo?'<span class="title-id">'+esc(t.id)+'</span>':''
+ const voltar=escolha?'<button id="follow" class="btn">'+icon('focus')+' Seguir '+esc(d.foco)+'</button>':''
+ const vivo=r.vivo??rodando(d,t)
+ const etiqueta=concluiu(t)?'done':r.pausa||t.id===d.foco&&parado(d)?'stop':'gray'
+ const dados=[t.branch?icon('branch')+'<code>'+esc(t.branch)+'</code>':'',t.rodada>0?'Rodada '+t.rodada+'/3':'',
+   t.base?'Base <code>'+esc(t.base)+'</code>':'',t.sha?'Candidata <code>'+esc(t.sha)+'</code>':'',
+   t.pr?'PR <code>#'+esc(t.pr)+'</code>':'',t.entrega?.integrada?'Merge <code>'+esc(t.entrega.integrada)+'</code>':'',
+   t.previa?'Em paralelo':''].filter(Boolean)
+ const anterior=d.itens[d.itens.findIndex(x=>x.id===t.id)-1]
+ const origem=d.legado&&anterior&&concluiu(anterior)&&t.id===d.foco?'<button class="previous" data-id="'+esc(anterior.id)+'">'+icon('ok')+esc(anterior.id)+(anterior.pr?' · PR #'+esc(anterior.pr):'')+' concluída</button>':''
+ return '<div class="boardhead"><div class="between heading"><h1>'+codigo+esc(titulo)+'</h1><span class="pill '+(vivo?'run':etiqueta)+'"><i class="dot"></i>'+esc(status(t,d))+'</span>'+voltar+(voltar?'':origem)+'</div><div class="meta">'+dados.map(x=>'<span>'+x+'</span>').join('')+'</div></div>'
+}
+function telemetriaDetalhada(d,t){
+ const dados=d.agentes||[]
+ const linhas=dados.map(a=>'<div class="entry session-entry"><div class="row"><b>'+esc(agenteNome(a.papel))+'</b><code>'+esc(a.id)+'</code><strong>'+esc(a.pct!=null?percentual(a.pct):'—')+'</strong></div><p>'+esc(a.medidaEm?'Medição às '+hora(a.medidaEm):'Sem medição')+(a.marco?' · '+esc(verbos[a.marco]||a.marco):'')+(a.cache!=null?' · '+esc(a.cache.toLocaleString('pt-BR'))+' tokens em cache':'')+(a.duracaoMs!=null?' · '+esc((a.duracaoMs/1000).toFixed(1))+' s':'')+'</p></div>').join('')
+ const resumo=d.legado?'<div class="entry"><h2>Leitura do projeto</h2><p>'+esc(d.sinal.reserva)+(t.gitEstado?' · '+esc(t.gitEstado):'')+'</p></div>':''
+ return resumo+(linhas?'<div class="event-head"><h2>Sessões do cartão</h2></div>'+linhas:'')
+}
+
+function inicioSVG(id,titulo,descricao,h){
+ return '<svg viewBox="0 0 960 '+h+'" role="img" aria-labelledby="'+id+'-title '+id+'-desc"><title id="'+id+'-title">'+esc(titulo)+'</title><desc id="'+id+'-desc">'+esc(descricao)+'</desc><defs>'+
+ ['basic','ok','next','correction'].map((s,i)=>'<marker id="seta-'+s+'" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--'+['wire','green','blue','amber'][i]+')"/></marker>').join('')+'</defs>'
+}
+const ligar=(path,k='')=>'<path class="wire '+k+'" d="'+path+'" marker-end="url(#seta-'+(k==='live'?'next':['ok','next','correction'].includes(k)?k:'basic')+')"/>'
+const tag=(x,y,s,w=84)=>'<rect class="paper" x="'+(x-w/2)+'" y="'+(y-14)+'" width="'+w+'" height="20"/><text x="'+x+'" y="'+y+'" class="tag">'+esc(s)+'</text>'
+function caixa(x,y,w,h,[nome,nota,classe],centro=false){
+ const cx=x+w/2,cy=y+h/2
+ return '<g class="node '+classe+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8"/><text x="'+cx+'" y="'+(cy-(centro?8:3))+'">'+esc(nome)+'</text><text class="detail" x="'+cx+'" y="'+(cy+(centro?18:17))+'">'+esc(nota)+'</text></g>'
+}
+function compacto(nodes){
+ return '<div class="mobilemap">'+nodes.map(([nome,nota,classe])=>'<div class="'+classe+'"><b>'+esc(nome)+'</b>'+esc(nota)+'</div>').join('')+'</div>'
+}
+const pap=['verificacao','codigo','seguranca','limpeza']
+const semLote=(d,t)=>d.legado&&t.etapa==='CONSTRUIR'&&!t.sha
+function revisores(t,d){
+ if(semLote(d,t)){
+   const nos=[['Construção','Rodada '+t.rodada,rodando(d,t)?'now':'pending'],['Sem candidata','Provas locais pendentes','after'],['Revisão','Sem lote','after']]
+   let svg=inicioSVG('revisoes','Revisão ainda não iniciada','É preciso registrar uma candidata antes de solicitar pareceres.',126)
+   svg+=ligar('M267 63H360','off')+ligar('M600 63H693','off')
+   nos.forEach((n,i)=>{svg+=caixa(27+333*i,20,240,86,n,true)})
+   return {svg:svg+'</svg>',mobile:compacto(nos),texto:'Os pareceres são específicos de cada versão. Aguarde a nova candidata.',tab:'prove',acao:'Ver provas'}
+ }
+ const nomes={APROVADO:'Aprovado',CORRIGIR:'Correção solicitada',REPROVADO:'Reprovado',BLOQUEADA:'Bloqueada',EM_ANALISE:'Em análise',BLOQUEADO:'Bloqueado',PAUSADO:'Em pausa',INFRAESTRUTURA:'Infraestrutura'}
+ const xs=pap.map(p=>{
+   const registro=t.revisoes.find(x=>x.papel===p)
+   if(registro||d.legado||t.etapa!=='REVISAR'||!rodando(d,t))return registro
+   const agente=d.agentes?.find(x=>x.papel===p)
+   return agente?.ativo?{resultado:'EM_ANALISE',recebida:false}:null
+ })
+ const recebidos=xs.filter(x=>x&&(x.recebida??true)).length
+ const corrigir=xs.filter(x=>['CORRIGIR','REPROVADO'].includes(x?.resultado)).length
+ const aprovados=xs.filter(x=>x?.resultado==='APROVADO').length
+ const falta=4-recebidos
+ const vivo=rodando(d,t)&&t.etapa==='REVISAR'
+ const destino=falta?'Aguardando '+falta:aprovados===4?'4 aprovações':corrigir?'Requer correção':'Conferir resultado'
+ const nos=xs.map((x,i)=>{
+   const r=x?.resultado==='EM_ANALISE'&&!vivo?'PAUSADO':x?.resultado
+   return [short[pap[i]],nomes[r]||'Pendente',r==='APROVADO'?'passed':r==='EM_ANALISE'?'now':r&&r!=='PENDENTE'?'pending':'after']
+ })
+ const msg=recebidos+' de 4 pareceres recebidos. '+aprovados+(aprovados===1?' aprovação':' aprovações')+(corrigir?' e '+corrigir+(corrigir===1?' pedido de correção':' pedidos de correção'):'')+'.'
+ const esquerda=['Candidata',t.sha||'Sem versão',t.sha?'':'after']
+ const direita=[recebidos+' de 4',destino,aprovados===4?'passed':falta&&vivo?'now':'pending']
+ let svg=inicioSVG('revisoes','Revisões independentes',msg+' '+nos.map(x=>x[0]+' · '+x[1]).join('. ')+'.',278).replace('0 0 960 278','0 0 760 278')
+ const curva=(x,y,w,z,dy,xx)=>'M'+x+' '+y+'H'+(w-9)+'Q'+w+' '+y+' '+w+' '+(y+9*dy)+'V'+(z-9*dy)+'Q'+w+' '+z+' '+(w+9)+' '+z+'H'+xx
+ for(let i=0;i<4;i++){
+   const a=100+i*26,b=37+i*68,s=Math.sign(b-a),k=nos[i][2]
+   const concluido=k==='passed'?'ok':xs[i]?.resultado==='CORRIGIR'?'correction':'off'
+   const entrada=k==='now'&&vivo?'live':k==='after'?'off':concluido
+   svg+=ligar(curva(162,a,i===0||i===3?197:229,b,s,264),entrada)
+   svg+=ligar(curva(494,b,i===0||i===3?563:531,a,-s,596),concluido)
+ }
+ svg+=caixa(6,85,156,108,esquerda,true)+caixa(598,85,156,108,direita,true)
+ nos.forEach((n,i)=>{
+   svg+=caixa(266,10+i*68,228,54,n)
+   const cor=n[2]==='passed'?'green':n[2]==='now'?'blue':n[2]==='pending'?'amber':'wire'
+   const path=n[2]==='passed'?'m-5 0 3 3 7-7':n[2]==='pending'?'M0 -5v6m0 4v0.3':n[2]==='now'?'M-2 -4 3 0-2 4Z':'M0 -5V0L3 2'
+   svg+='<g transform="translate(290 '+(37+i*68)+')" stroke="var(--'+cor+')" fill="none"><circle r="10" stroke-width="1.6"/><path d="'+path+'" stroke-width="2.1"/></g>'
+ })
+ svg+='</svg>'
+ return {svg,mobile:compacto([esquerda,...nos,direita]),texto:msg,tab:'review',acao:'Ver pareceres'}
+}
+
+function processo(d,t,r){
+ const etapas=[['ISOLAR','RED','PRONTA'],['CONSTRUIR'],['PROVAR'],['REVISAR','CONSOLIDAR'],['PUBLICAR','ENTREGAR','ACOMPANHAR','RETORNO','SMOKE','POS_MERGE','QUALIFICAR','ACEITE','FECHAR']]
+ const nomes=['Preparação','Construção','Provas','Revisão','Entrega']
+ const qual=etapas.findIndex(xs=>xs.includes(t.etapa))
+ const pos=concluiu(t)?5:qual
+ const recebeu=t.revisoes.filter(x=>x.recebida??true).length
+ const correcoes=t.revisoes.filter(x=>['CORRIGIR','REPROVADO'].includes(x.resultado)).length
+ const espera=!r.vivo&&t.id===d.foco&&!concluiu(t)
+ const volta=t.rodada>1&&t.etapa==='CONSTRUIR'
+ const notas=[t.etapa==='RED'?'Teste inicial':'Base e teste',t.rodada?'Rodada '+t.rodada:'Worktree',t.provas.length?t.provas.length+' registros':'Critérios',semLote(d,t)?'Sem lote':recebeu+' de 4',t.pr?'PR #'+t.pr:'Integração']
+ const nos=nomes.map((n,i)=>[n,i===pos&&espera?'Em pausa':i===pos?notas[i]:i<pos?'Etapa anterior':notas[i],i===pos?(espera?'pending':'now'):i<pos?'passed':'after'])
+ let svg=inicioSVG('fluxo','Fluxo do cartão',t.id+' · '+(etiquetas[t.etapa]||etiquetas[t.estado]||t.estado)+'. Uma correção pode devolver a candidata à construção.',164)
+ for(let i=0;i<4;i++){
+   const x=164+i*196
+   svg+=ligar('M'+x+' 60H'+(x+42),i+1===pos&&!volta&&r.vivo?'live':i<pos?'ok':'off')
+ }
+ svg+=ligar('M676 100V128Q676 136 668 136H292Q284 136 284 128V102',volta&&r.vivo?'live':correcoes?'correction':'off')
+ svg+=tag(480,124,correcoes||t.rodada>1?'CORRIGIR':'SE NECESSÁRIO',132)
+ nos.forEach((n,i)=>{svg+=caixa(12+i*196,20,152,80,n)})
+ svg+='</svg>'
+ const nota=pos===5?'Cartão concluído.':pos<0?'Sem etapa ativa neste cartão.':(espera?'Pausa durante a etapa de ':'Etapa atual · ')+nomes[pos].toLowerCase()+'.'
+ return {svg,mobile:compacto(nos),texto:nota+(correcoes?' Há pedido de correção nesta candidata.':' A linha de retorno indica o caminho de correção.'),tab:pos===3?'review':pos===2?'prove':'code',acao:pos===3?'Ver pareceres':pos===2?'Ver provas':'Ver código'}
+}
+function trilha(a){
+ const eventos=a.historico.slice(0,4).reverse()
+ if(!eventos.length)eventos.push({fase:a.fase,mensagem:a.mensagem,em:a.hora})
+ const nos=eventos.map((v,i)=>[doctorFases[v.fase]||v.fase,hora(v.em),i===eventos.length-1?(a.pedido?'pending':'now'):''])
+ let svg=inicioSVG('supervisao','Últimos passos do Doctor',nos.map(x=>x[0]).join(', ')+'.',136)
+ const w=960/nos.length
+ for(let i=0;i<nos.length-1;i++)svg+=ligar('M'+(w*(i+1)-32)+' 68H'+(w*(i+1)+30))
+ nos.forEach((n,i)=>{svg+=caixa(w*i+32,24,w-64,88,n)})
+ return {svg:svg+'</svg>',mobile:compacto(nos),texto:a.mensagem}
+}
+function dependencias(d,t){
+ const antes=d.itens.filter(x=>t.depende.includes(x.id))
+ const depois=d.itens.filter(x=>x.depende.includes(t.id))
+ const desc='Para '+t.id+', pré-requisitos · '+(antes.map(x=>x.id).join(', ')||'nenhum')+'. Dependentes · '+(depois.map(x=>x.id).join(', ')||'nenhum')+'.'
+ const rotulo=x=>[d.workspace?x.titulo.slice(0,17):x.id, status(x,d), x.id===t.id?'now':concluiu(x)?'passed':parado(d)&&x.id===d.foco?'pending':'after']
+ const zonas=[antes.slice(0,3),[t],depois.slice(0,3)].filter(z=>z.length)
+ const X=(i,n)=>480+(i-(n-1)/2)*296
+ const h=zonas.length*128-32
+ let svg=inicioSVG('dependencias','Dependências de '+t.id,desc,h),caixas=''
+ zonas.forEach((zona,fila)=>{
+   const y=16+128*fila
+   zona.forEach((x,i)=>{
+     const a=X(i,zona.length),b=480+(i-(zona.length-1)/2)*56
+     caixas+=caixa(a-112,y,224,64,rotulo(x))
+     if(x.id===t.id)return
+     const origem=fila===0?a:b,fim=fila===0?b:a
+     const dy=fila===0?y+64:y-64
+     const sx=Math.sign(fim-origem)
+     const path=sx===0?'M'+origem+' '+dy+'V'+(dy+62):'M'+origem+' '+dy+'V'+(dy+24)+'Q'+origem+' '+(dy+32)+' '+(origem+8*sx)+' '+(dy+32)+'H'+(fim-8*sx)+'Q'+fim+' '+(dy+32)+' '+fim+' '+(dy+40)+'V'+(dy+62)
+     svg+=ligar(path,concluiu(fila===0?x:t)?'ok':'off')
+   })
+ })
+ const links=[...antes,...depois].map(x=>'<button data-id="'+x.id+'">'+x.id+' · '+esc(x.titulo)+'</button>').join('')
+ const extra=antes.length>3||depois.length>3?' O diagrama mostra até três por lado.':''
+ return {svg:svg+caixas+'</svg>',mobile:compacto(zonas.flat().map(rotulo)),texto:desc+extra,links}
+}
+function sessaoExclusiva(d,t){
+ const a=d.doctor?.exclusiva
+ if(!a||d.doctor.desatualizado||t.id!==d.foco||t.id!==a.alvo||!t.sha||!a.candidata.startsWith(t.sha)||
+    a.rodada!==t.rodada||!['REVISAR','CONSOLIDAR'].includes(t.etapa))return ''
+ if(Array.isArray(a.papeis)&&a.papeis.length>1&&a.papeis.every(p=>pap.includes(p))){
+   const faltam=a.papeis.filter(p=>!t.revisoes.some(v=>v.papel===p&&v.recebida===true))
+   const total=a.papeis.length,pronto=faltam.length===0
+   const pausa=!pronto&&(d.doctor.pedido||d.doctor.fase==='INTERVENCAO')
+   const titulo=pronto?'Pareceres recebidos':pausa?'Revisão em pausa':'Retomada em paralelo'
+   const nota=a.recebidos+' pareceres preservados · '+(total-faltam.length)+' de '+total+' novos pareceres recebidos. '+
+     (pronto?'A coordenação confere o lote.':'Pendentes · '+faltam.map(p=>agenteNome(p)).join(' e ')+'.')
+   return '<div class="single-review '+(pronto?'done':pausa?'wait':'')+'"><b>'+icon(pronto?'ok':pausa?'alert':'doctor')+titulo+'</b><span>'+esc(nota)+'</span></div>'
+ }
+ if(!pap.includes(a.papel))return ''
+ const x=t.revisoes.find(v=>v.papel===a.papel)
+ const aceito=x&&(x.recebida??true)
+ const fim=aceito||d.doctor.pedido||d.doctor.fase==='INTERVENCAO'
+ const titulo=aceito?'Parecer registrado':fim?'Parecer ainda pendente':'Sessão exclusiva'
+ const nota=aceito?'Resultado recebido. A coordenação confere o lote.':
+   a.recebidos+' pareceres preservados. '+(fim?'Confira a mensagem do Doctor.':'Só esse papel recebeu a solicitação.')
+ return '<div class="single-review '+(aceito?'done':fim?'wait':'')+'"><b>'+icon(aceito?'ok':fim?'alert':'doctor')+titulo+' · '+esc(agenteNome(a.papel)+(a.papel==='limpeza'?' (limpeza)':''))+'</b><span>'+esc(nota)+'</span></div>'
+}
+function mapaAtual(d,t,r){
+ const temDeps=!d.perfil&&!d.legado&&(t.depende.length||d.itens.some(x=>x.depende.includes(t.id)))
+ const opcoes=[...(!d.perfil?[['flow','Fluxo'],['review','Revisores'],['delivery','Entrega']]:[]),...(temDeps?[['deps','Dependências']]:[]),...(d.doctor?[['doctor','Doctor']]:[])]
+ const padrao=d.perfil?'doctor':r.chave==='review'?'review':r.feito||saiuDaRevisao(t)?'delivery':'flow'
+ const atual=opcoes.some(x=>x[0]===mapa)?mapa:padrao
+ const info=atual==='delivery'?entregaVisual(d,t,r):atual==='deps'?dependencias(d,t):atual==='review'?revisores(t,d):atual==='flow'?processo(d,t,r):trilha(d.doctor)
+ const titulo={review:'Revisões em paralelo',flow:'Desenvolvimento',delivery:'Entrega',deps:'Dependências',doctor:'Decisões do Doctor'}[atual]
+ const auto=mapa&& !d.perfil?'<button class="follow-map" data-map="auto" title="Voltar a seguir a etapa atual">'+icon('focus')+' Automático</button>':''
+ return '<section class="card map" aria-label="Diagrama do processo"><div class="between figurehead"><h2 class="row">'+icon('flow')+titulo+'</h2><div class="choices">'+opcoes.map(([id,n])=>'<button data-map="'+id+'" aria-pressed="'+(atual===id)+'">'+n+'</button>').join('')+'</div></div>'+(atual==='review'?sessaoExclusiva(d,t):'')+'<div class="diagram" id="diagram" tabindex="0">'+info.svg+'</div>'+info.mobile+'<div class="mapfoot between"><span>'+esc(info.texto)+'</span>'+auto+(info.tab?'<button data-tab="'+info.tab+'">'+info.acao+' →</button>':'')+(info.links?'<div class="dep-links">'+info.links+'</div>':'')+'</div></section>'
+}
+
+function fila(d){
+ if(d.perfil)return '<aside><div class="card pad"><div class="caps">Ambiente local</div><div class="sprint">'+esc(d.doctor.projeto)+'</div><p class="muted">'+esc(d.doctor.fonte==='git'?'Repositório Git':'Aguardando leitura da fila')+'</p></div></aside>'
+ const n=d.itens.filter(concluiu).length,total=d.itens.length
+ return '<aside><div class="card queue"><div class="pad"><span class="caps">'+esc(d.doctor?.projeto||d.projeto||(d.legado?'V5 · T04 a T22':'Fila de execução'))+'</span><div class="sprint">Sprint '+esc(d.id)+'</div><div class="track">'+d.itens.map(t=>'<i class="'+cl(t,d)+'"></i>').join('')+'</div><div class="between sub"><span>'+n+' de '+total+' concluídos'+(d.legado?' na V5':'')+'</span><strong>'+Math.round(n/total*100)+'%</strong></div></div><div class="tasks" id="tasks">'+d.itens.map(t=>'<button data-id="'+t.id+'" aria-pressed="'+(t.id===d.atual)+'" class="task '+(t.id===d.atual?'sel':'')+'">'+circle(({done:'ok',running:'run',stop:'wait'}[cl(t,d)]||'time'),cl(t,d))+'<span class="tasktext"><span class="taskcode">'+esc(t.id)+'</span>'+(generico(t)?'':'<b>'+esc(t.titulo)+'</b>')+'<span class="sub">'+esc(status(t,d))+'</span></span></button>').join('')+'</div></div><div class="card pad mode"><div class="row">'+icon(d.simulacao?'lab':'link')+session(d)+'</div><p>'+(gravacao?'Dados simulados. A demonstração não acessa o projeto.':d.simulacao?'Git e testes reais. Autores e revisores simulados.':'Observação local em modo de leitura.')+'</p><p>'+icon('branch')+' <code>'+esc(d.alvo)+'</code></p></div></aside>'
+}
+function blocoCodigo(f){
+ let a=0,b=0
+ const html=f.linhas.map(l=>{
+   const h=l.op==='@',del=l.op==='-',add=l.op==='+',ign=l.op==='\\'
+   if(h){const m=l.v.match(/-(\d+)(?:,\d+)? \+(\d+)/);if(m){a=+m[1];b=+m[2]}}
+   return '<div class="ln '+(h?'hunk':del?'minus':add?'plus':'')+'"><i>'+(h||add||ign?'':a++)+'</i><i>'+(h||del||ign?'':b++)+'</i><em>'+(h?'':esc(l.op))+'</em><span>'+(h?'@':'')+esc(l.v)+'</span></div>'
+ }).join('')
+ return '<div id="code" tabindex="0" class="code" aria-label="Diff de código"><div class="inner">'+html+'</div>'+(f.cortado||f.nota?'<p class="blank">'+esc(f.nota||'Trecho limitado. Veja o restante no editor.')+'</p>':'')+'</div>'
+}
+function diff(t){
+ const fs=t.arquivos,add=fs.reduce((n,f)=>n+f.add,0),del=fs.reduce((n,f)=>n+f.del,0)
+ if(!fs[file])file=0
+ return '<div class="editor"><div class="head between"><h2 class="row">'+icon('code')+' Alterações no código</h2><div class="row"><span class="sub">'+fs.length+(fs.length===1?' arquivo':' arquivos')+'</span><code class="add">+'+add+'</code><code class="del">−'+del+'</code></div></div>'+
+ (fs.length?'<div id="files" class="files">'+fs.map((f,i)=>'<button class="file '+(file===i?'active':'')+'" data-file="'+i+'">'+icon('files')+esc(f.path)+'</button>').join('')+'</div>'+blocoCodigo(fs[file]):'<div class="blank">'+esc(t.aviso||'Aguardando alterações no escopo deste cartão.')+'</div>')+
+ '<div class="between filefoot"><span class="row">'+icon('branch')+'<code>'+esc(t.base||'Base pendente')+' → '+esc(t.sha||'worktree')+'</code></span><span>'+(t.tipoDiff?esc(t.tipoDiff)+(t.omitidos?' · '+t.omitidos+' omitido(s)':''):t.preparadaEm?'Revalidado na nova base':t.sha?'Candidata local':'Diff do Git')+'</span></div></div>'
+}
+function v5Recibos(d,t){
+ const partes=t.id===d.foco?d.passagens:[]
+ return '<div class="card report"><div class="entry"><h2>Passagens do cartão atual</h2><p>'+esc(d.foco)+' · A conferência compara o conteúdo local ao hash salvo. Ela não confirma a leitura pelo agente.</p></div>'+
+ (partes.length?partes.map(x=>'<div class="entry"><div class="row"><b>'+esc(nomes[x.papel]||x.papel)+'</b><span class="pill '+(x.estado==='Íntegra'?'':'warn')+'">'+esc(x.estado)+'</span></div></div>').join(''):'<div class="entry sub">Sem passagem disponível para o cartão selecionado.</div>')+'</div>'
+}
+function v5Detalhe(d,t){
+ if(aba==='pass')return v5Recibos(d,t)
+ const prova=aba==='prove'
+ const xs=prova?t.provas:t.revisoes
+ let html='<div class="card report">'
+ if(!prova&&xs.length){
+   const rotulo=(n,um,muitos)=>n+' '+(n===1?um:muitos)
+   const quantos=x=>xs.filter(v=>v.resultado===x).length
+   html+='<div class="entry"><h2>'+t.recebidos+' de 4 pareceres recebidos</h2><p>'+rotulo(quantos('APROVADO'),'aprovação','aprovações')+' · '+rotulo(quantos('CORRIGIR'),'pedido de correção','pedidos de correção')+' · '+rotulo(xs.filter(x=>!x.recebida).length,'pendente','pendentes')+'</p></div>'
+ }
+ if(!xs.length)html+='<div class="entry sub">'+(!prova&&semLote(d,t)?'Sem candidata registrada para esta rodada. As revisões começam após as provas locais.':'Nenhum registro detalhado disponível para este cartão.')+'</div>'
+ for(const x of xs){
+   const cor=['OK','APROVADO'].includes(x.resultado)?'':x.resultado==='CORRIGIR'||x.resultado==='BLOQUEADO'?'warn':'gray'
+   html+='<div class="entry"><div class="row"><b>'+esc(prova?x.criterio:nomes[x.papel])+'</b><span class="pill '+cor+'">'+esc(x.resultado.replaceAll('_',' '))+'</span></div><p>'+esc(prova?x.observado:x.resumo)+'</p></div>'
+ }
+ if(prova){
+   html+='<div class="entry"><h2>Fila física da sprint</h2>'
+   const lista=Object.entries(d.fisica)
+   for(const [k,itens] of lista)html+='<p>'+esc(k)+' · '+esc(itens.join(' · '))+'</p>'
+   if(!lista.length)html+='<p>Sem itens adiados ou pendentes informados.</p>'
+   html+='</div>'
+ }
+ return html+'</div>'
+}
+function detalhe(t){
+ if(aba==='plan')return planoDoCartao(t)
+ if(estado.perfil)return ''
+ if(aba==='code')return diff(t)
+ if(estado.legado)return v5Detalhe(estado,t)
+ const prova=aba==='prove',xs=prova?t.provas:t.revisoes
+ const finais=prova&&estado.validacoesFinais?.length?'<div class="card report"><div class="entry"><h2>Validação integrada · sprint</h2><p>Reservada para a entrega. As provas locais não concluem estes itens.</p>'+estado.validacoesFinais.map(x=>'<p>• '+esc(x)+'</p>').join('')+'</div></div>':''
+ if(!xs.length)return finais+'<div class="card blank">Aguardando '+(prova?'provas desta versão.':'pareceres dos revisores.')+'</div>'
+ return finais+'<div class="card">'+xs.map(x=>{
+   const bom=['PASS','APROVADO'].includes(x.resultado)
+   return '<div class="entry"><div class="row">'+circle(bom?'ok':'alert',bom?'done':'stop')+'<b>'+esc(nomes[x.papel||x.tipo]||x.criterio||x.tipo)+'</b><span class="mono">'+esc(prova?x.resultado+(x.ms!=null?' · '+x.ms+' ms':''):x.resultado+' · '+x.nota+'/5')+'</span></div><p>'+esc(prova?x.observado:x.resumo)+'</p>'+(!prova&&x.skills.length?'<p>'+esc(x.skills.join(' · '))+'</p>':'')+'</div>'
+ }).join('')+'</div>'
+}
+function timeline(d,t){
+ const xs=[]
+ for(const x of d.eventos){
+   if(x.t!==t.id)continue
+   const anterior=xs.at(-1)
+   if(x.evento==='fisica'&&anterior?.evento===x.evento&&anterior.info===x.info&&anterior.em.slice(0,19)===x.em.slice(0,19))anterior.total++
+   else if(xs.length<6)xs.push({...x,total:1})
+   else break
+ }
+ const agentes=telemetriaDetalhada(d,t)
+ return '<div class="card"><div class="event-head between"><h2>Atividade</h2><span class="violet">'+icon('pulse')+'</span></div><div class="timeline">'+(xs.map(x=>{
+   const etapa=x.evento==='estacao'?x.info.split(' ')[0]:x.evento
+   return '<div class="event"><div class="between"><time>'+hora(x.em)+'</time></div><b>'+esc(verbos[etapa]||etapa)+(x.total>1?' ×'+x.total:'')+'</b><p>'+esc(x.evento==='estacao'?x.info.split(' · ').slice(1).join(' '):x.evento==='revisoes'?'Quatro revisores':x.info||x.papel)+'</p></div>'
+ }).join('')||'<p class="sub">Sem eventos ainda.</p>')+'</div>'+agentes+'</div>'
+}
+let ajudaAberta='',interrompida=false
+function pausaProduto(d){
+ return d?.legado&&d.status==='PAUSADA'&&d.ocorrencia==='BLOQUEIO · PRODUTO'&&d.itens.find(t=>t.id===d.foco)
+}
+const idAjuda=t=>[t.id,t.rodada,t.etapa,t.sha,t.efeito].join('|')
+function alternarAjuda(){
+ const t=pausaProduto(estado)
+ if(!t)return
+ ajudaAberta=ajudaAberta===idAjuda(t)?'':idAjuda(t)
+ render()
+}
+document.addEventListener?.('keydown',e=>{
+ if(e.key?.toLowerCase()!=='h'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target?.isContentEditable||
+   ['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return
+ alternarAjuda()
+})
+function alerta(d){
+ const t=pausaProduto(d)
+ if(t){
+   const relato=t.provas.find(v=>v.resultado==='RELATO')?.observado
+   const expandida=ajudaAberta===idAjuda(t)
+   const ajuda=expandida?'<div id="ajuda-produto" class="contexto">'+(relato?'<b>Última evidência</b><p>'+esc(relato)+'</p>':'')+
+    '<p>No terminal do Doctor, pressione <kbd>H</kbd> para conferir o próximo passo da coordenação. Se a janela fechou, reabra Factory Doctor.cmd e selecione o projeto.</p>'+
+    '<p>O painel é somente leitura. Este atalho não autoriza uma nova tentativa.</p></div>':''
+   return '<section class="alert" role="status">'+icon('alert')+'<div><strong>Pausa de produto · '+esc(d.foco)+'</strong>'+
+    '<p>'+esc(t.efeito)+'</p>'+(d.doctor?.desatualizado?'<p>Última leitura preservada. Aguardando atualização.</p>':'')+
+    (d.doctor?.codigo&&d.doctor.codigo!=='PRODUTO_V5'?'<p>'+esc(d.doctor.pedido||d.doctor.codigo)+'</p>':'')+
+    '<button data-ajuda="pausa" class="btn" aria-keyshortcuts="H" aria-expanded="'+expandida+'">'+(expandida?'Ocultar orientação':'Ver orientação')+' · H</button>'+ajuda+'</div></section>'
+ }
+ ajudaAberta=''
+ if(d.doctor){
+   const a=d.doctor
+   if(!a.pedido&&!a.desatualizado)return ''
+   if(!a.pedido)return '<div class="alert info">A última leitura está desatualizada. O painel tentará novamente.</div>'
+   return '<div role="alert" class="alert">'+icon('alert')+'<div><strong>Sua ação é necessária</strong>'+(a.codigo?'<p><code>'+esc(a.codigo)+'</code></p>':'')+'<p>'+esc(a.pedido)+'</p></div></div>'
+ }
+ if(!d.proxima)return ''
+ const stop=parado(d)
+ return '<div role="status" class="alert '+(stop?'':'info')+'">'+icon(stop?'alert':'prove')+'<div><strong>'+esc(stop?d.foco+' precisa de atenção':d.legado?'Conferir a execução V5':'Candidata pronta para avaliação')+'</strong>'+(d.ocorrencia?'<p>'+esc(d.ocorrencia)+'</p>':'')+'<p>'+esc(d.proxima)+'</p></div></div>'
+}
+function repos(d,t){
+ $('connection').textContent='Mapa · só leitura'
+ $('notify').hidden=true
+ document.title='Multi-repo · Agentic Factory'
+ const nav=d.itens.map(x=>'<button class="task '+(x.id===t.id?'sel':'')+'" data-id="'+x.id+'">'+circle('branch')+'<span><b>'+esc(x.titulo)+'</b><span class="sub">Onda '+x.onda+' · '+esc(status(x,d))+'</span></span></button>').join('')
+ const m=dependencias(d,t)
+ const ondas=d.ondas.map((g,i)=>'<div class="entry"><b>Onda '+(i+1)+'</b><p>'+g.map(esc).join(' + ')+'</p></div>').join('')
+ $('app').innerHTML='<div class="shell"><aside><div class="card queue"><div class="pad"><div class="caps">Planejamento</div><div class="sprint">Repositórios</div></div><div id="tasks" class="tasks">'+nav+'</div></div></aside><main class="main"><div class="boardhead"><div class="caps">Multi-repo · somente leitura</div><h1>'+esc(t.titulo)+'</h1><div class="meta"><code>'+esc(t.branch)+' · '+esc(t.sha)+'</code><span>'+esc(status(t,d))+'</span></div></div>'+
+ '<section class="card map"><h2>Dependências entre repositórios</h2><div class="diagram">'+m.svg+'</div>'+m.mobile+'<div class="mapfoot"><span>Recursos compartilhados · '+esc(t.recursos?.join(', ')||(t.recursos?'nenhum declarado':'desconhecidos'))+'</span><div class="dep-links">'+m.links+'</div></div></section>'+
+ '<div class="card report"><div class="entry"><h2>Ordem proposta</h2><p>Planejamento com base no manifesto. As ondas não iniciam execução nem autorizam integrações. Cada clone conserva sua fila e sua política.</p></div>'+ondas+'</div></main></div>'
+}
+function render(){
+ const d=estado,t=d.itens.find(x=>x.id===d.atual)
+ if(d.workspace)return repos(d,t)
+ const rota=d.perfil?{}:rotaDoCartao(d,t)
+ const titulo=cabecalho(d,t,rota)
+ if(aba==='plan'&&!t.plano||aba==='pass'&&!d.legado)aba='code'
+ const tabs=d.perfil?'':'<nav class="tabs" aria-label="Inspeção">'+(d.legado?[['review','Revisões',semLote(d,t)?'Sem lote':t.recebidos+'/4'],['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['pass','Passagens',t.id===d.foco?d.passagens.length:0]]:[['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['review','Revisões',t.revisoes.length+'/4'],...(t.plano?[['plan','Plano',t.plano.provas.length]]:[])]).map(([k,v,n])=>'<button data-tab="'+k+'" class="'+(k===aba?'active':'')+'" aria-pressed="'+(k===aba)+'">'+icon(k)+v+' <span class="count">'+n+'</span></button>').join('')+'</nav>'
+ const resumo=d.perfil?'':'<div class="card summary">'+circle('target','running')+'<div><h2>'+(d.legado?'Resumo registrado':'Comportamento esperado')+'</h2><p class="muted">'+esc(t.efeito)+'</p></div></div>'
+ const old=['tasks','files','code','diagram'].map(id=>[id,$(id)?.scrollTop||0,$(id)?.scrollLeft||0])
+ const foco=document.activeElement?.dataset
+ $('app').innerHTML='<div class="shell">'+fila(d)+'<main class="main">'+alerta(d)+titulo+visaoPrincipal(d,t,rota)+monitor(d)+tabs+(d.perfil?historico(d):'<div class="work"><div class="main">'+detalhe(t)+resumo+'</div><div>'+timeline(d,t)+historico(d)+'</div></div>')+'</main></div><footer class="between"><span class="row">'+icon('link')+session(d)+' · '+(d.simulacao?'Agentes simulados':'Somente leitura')+'</span><span>Último registro '+hora(d.atualizado)+' · '+(d.legado?'formato V5':'v'+d.versao)+'</span></footer>'
+ for(const [id,top,left] of old)if($(id))$(id).scrollTo(left,top)
+ if(foco)for(const k of ['step','id','tab','file','map','agent','ajuda'])if(foco[k]!=null){
+   document.querySelector((k==='map'?'.map ':'')+'[data-'+k+'="'+foco[k]+'"]')?.focus?.({preventScroll:true})
+   break
+ }
+ if(!escolha&&!d.perfil){
+   const sel=document.querySelector('.task.sel'),cont=$('tasks')
+   if(sel&&cont&&(sel.offsetLeft<cont.scrollLeft||sel.offsetLeft+sel.offsetWidth>cont.scrollLeft+cont.clientWidth))cont.scrollLeft=sel.offsetLeft-cont.offsetLeft
+   if(sel&&cont&&(sel.offsetTop-cont.offsetTop<cont.scrollTop||sel.offsetTop-cont.offsetTop+sel.offsetHeight>cont.scrollTop+cont.clientHeight))cont.scrollTop=sel.offsetTop-cont.offsetTop
+ }
+ const estadoPainel=gravacao?'Demonstração':d.doctor?.pedido?'Ação necessária':d.doctor?.desatualizado?'Dados anteriores':d.doctor?.instavel?'Conferindo sinal':d.doctor?.fase==='OBSERVAR'?'Só leitura':etiquetas[d.status]||d.status
+ const sinalPainel=!gravacao&&d.legado&&d.sinal.em?' · Sinal '+hora(d.sinal.em):''
+ $('connection').innerHTML='<i class="dot '+(parado(d)||d.doctor?.pedido?'violet':d.status!=='RODANDO'||d.doctor?.desatualizado||d.doctor?.instavel?'muted':'green')+'"></i>'+esc(estadoPainel+sinalPainel)
+ if(interrompida)$('connection').textContent='Leitura interrompida'
+ document.title=(parado(d)?'Atenção · ':'')+d.foco+' · Agentic Factory'
+ notificar()
+}
+function aviso(msg){$('note').hidden=!msg;$('note').textContent=msg}
+function notificar(){
+ if(!estado||!alertas||estado.simulacao)return
+ const acao=estado.doctor?.pedido
+ const id=estado.doctor?estado.doctor.evento:estado.notificacao||estado.atualizado
+ if((estado.doctor?!acao:!parado(estado))||enviada===id)return
+ try{const n=new Notification(estado.foco+' · Sua ação é necessária',{body:acao||estado.proxima,tag:'factory-'+estado.id,silent:!!estado.doctor?.som});n.onclick=()=>window.focus();enviada=id}catch{aviso('Notificação indisponível. Consulte o aviso deste painel.')}
+}
+function botao(){$('notify').innerHTML=icon('bell')+(alertas?'Alertas ativos':'Ativar alertas')}
+$('notify').onclick=async()=>{
+ if(alertas){alertas=false;botao();return}
+ if(!('Notification'in window)){aviso('Este navegador não oferece alertas locais.');return}
+ try{alertas=(await Notification.requestPermission())==='granted'}catch{alertas=false}
+ aviso(alertas?'':'Permita notificações para este endereço nas configurações do navegador.')
+ botao();notificar()
+}
+async function carregar(force=false){
+ const req=++pedido
+ try{
+   let novo
+   if(concluida&&!gravacao){
+     if(!force)return
+     const id=escolha||estado.foco
+     if(estado.itens.some(x=>x.id===id&&x.provas)){
+       estado={...estado,atual:id,agentes:id===estado.atual?estado.agentes:[]}
+       render()
+       return
+     }
+   }
+   if(gravacao){
+     const d=gravacao[+$('scene').value].dados
+     const visto=escolha||d.foco
+     novo={...d,atual:visto,agentes:visto===d.foco?d.agentes:[]}
+   }else if(portatil){
+     if(!origemLocal)return
+     novo=await lerV5(origemLocal,escolha)
+   }else{
+     const res=await fetch('/dados'+(escolha?'?id='+escolha:''),{headers:{'X-Fabrica':chave},cache:'no-store'})
+     if(!res.ok)throw Error()
+     novo=await res.json()
+   }
+   if(req!==pedido)return
+   interrompida=false
+   document.documentElement?.setAttribute('data-stale','false')
+   if(!gravacao&&novo.encerrando)concluida=true
+   const k=JSON.stringify(novo)
+   if(force||k!==ultimo||$('connection').textContent==='Leitura interrompida'){
+     if($('connection').textContent==='Leitura interrompida')aviso('')
+     const outro=(estado?.perfil&&!novo.perfil)||estado?.atual!==novo.atual
+     if(outro){file=0;papelEscolhido='';abaFixada=false;if(!escolha||mapa!=='deps')mapa=''}
+     const etapa=novo.itens.find(x=>x.id===novo.atual)?.etapa
+     if(!abaFixada&&!novo.workspace&&!novo.perfil){
+       aba=etapa==='REVISAR'||etapa==='CONSOLIDAR'?'review':portatil||['PROVAR','SMOKE','POS_MERGE','QUALIFICAR','ACEITE'].includes(etapa)?'prove':'code'
+     }
+     estado=novo;ultimo=k;render()
+   }
+ }catch{
+   if(req!==pedido)return
+   interrompida=true
+   document.documentElement?.setAttribute('data-stale','true')
+   $('connection').textContent='Leitura interrompida'
+   if(estado)aviso('Última leitura preservada. O painel tenta reconectar.'+(portatil?' Confira o acesso à pasta.':estado.legado?' Se fechou o terminal, reabra o Doctor e use P para observar.':''))
+   if(!estado&&!portatil)$('app').textContent='Aguardando uma leitura consistente. Confira a raiz do projeto, o estado e o endereço privado do painel.'
+   if(portatil&&!estado)aviso('Não foi possível ler a fila V5. Escolha a raiz do Lubbli ou a pasta execucao da Sprint 06.')
+ }
+}
+$('app').onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.ajuda==='pausa')return alternarAjuda()
+ if(b.dataset.map){mapa=b.dataset.map==='auto'?'':b.dataset.map;render()}
+ else if(b.dataset.agent!=null){papelEscolhido=b.dataset.agent===''?'':estado.agentes[Number(b.dataset.agent)]?.papel||'';render()}
+ else if(b.dataset.tab){abaFixada=true;aba=b.dataset.tab;render();if(!b.classList?.contains('active')&&b.closest?.('.mapfoot'))document.querySelector('.tabs')?.scrollIntoView?.({block:'start'})}
+ else if(b.dataset.file!=null){file=+b.dataset.file;render();$('code')?.scrollTo(0,0)}
+ else if(b.dataset.id||b.id==='follow'){escolha=b.dataset.id===estado.foco&&!estado.workspace?'':b.dataset.id||'';file=0;mapa='';papelEscolhido='';carregar(true)}
+}
+if(gravacao){
+ $('scene').hidden=false
+ $('scene').innerHTML=gravacao.map((x,i)=>'<option value="'+i+'">'+esc(x.nome)+'</option>').join('')
+ let intervalo=null
+ const tocar=$('playDemo'),cenas=$('scene')
+ const parar=()=>{if(intervalo!=null)clearInterval(intervalo);intervalo=null;tocar.textContent='Reproduzir'}
+ const mostrar=()=>{escolha='';file=0;abaFixada=false;mapa='';papelEscolhido='';carregar(true)}
+ cenas.onchange=()=>{parar();mostrar()}
+ if(gravacao[0]?.jornada){
+   tocar.hidden=false
+   tocar.onclick=()=>{
+     if(intervalo!=null){parar();return}
+     if(+cenas.value===gravacao.length-1){cenas.value='0';mostrar()}
+     tocar.textContent='Pausar demo'
+     intervalo=setInterval(()=>{
+       cenas.value=String(+cenas.value+1)
+       mostrar()
+       if(+cenas.value===gravacao.length-1)parar()
+     },4200)
+   }
+ }
+}else if(portatil){
+ iniciarLocal()
+}else{
+ alertas=typeof Notification!=='undefined'&&Notification.permission==='granted';$('notify').hidden=false;botao()
+ let lendoPainel=false
+ setInterval(async()=>{if(lendoPainel)return;lendoPainel=true;try{await carregar()}finally{lendoPainel=false}},1800)
+}
+if(!portatil)carregar(true)
+</script></body></html>
