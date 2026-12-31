@@ -85,7 +85,7 @@ Quando a passagem individual está vazia e não houve troca, a orientação expl
 Para experimentar o painel do ZIP sem selecionar um repositório, abra **Demonstracao.html** e clique em **Reproduzir**. Os 13 momentos usam dados simulados. O PR e os commits da demonstração são ilustrativos. A reprodução termina ao chegar à próxima tarefa.
 
 - A faixa superior indica a etapa atual, qual é o próximo passo e se alguém pediu correção. Selecione uma etapa para examinar o diagrama. **Automático** volta a acompanhar as mudanças.
-- Em **Revisores**, a seta índigo em movimento indica uma análise em curso. Verde identifica aprovação e âmbar sinaliza um pedido de correção ou atenção. Na nova rodada, a contagem acompanha a nova candidata.
+- Em **Revisores**, a seta em terracota indica uma análise em curso. Azul identifica aprovação e âmbar sinaliza um pedido de correção ou atenção. Na nova rodada, a contagem acompanha a nova candidata.
 - **Janela de contexto** mostra o último percentual publicado por agente e o horário da amostra. **Auto** seleciona o maior uso entre os agentes com atividade confirmada. Clique em um nome para observar aquele papel. Um traço significa que faltam dados.
 - A faixa de atenção visual começa em 55%. O painel indica a preparação do handoff a 60% e o limiar de troca a 65%. Os eventos do controlador confirmam os passos realizados. Os indicadores de contexto não iniciam sessões nem disparam notificações por si sós.
 - **Entrega** acompanha o PR, a CI, o pedido de merge, o commit integrado e os testes de integração. Em integrações locais, os passos remotos ficam ocultos. A leitura vem dos registros locais e não consulta o GitHub diretamente.
@@ -260,7 +260,7 @@ Para estender as regras, adicione um detector de caminho, uma prova de origem e 
 
 ## Observar a Sprint 06 do Lubbli
 
-A versão 0.4.1 inclui um painel em índigo com temas claro e escuro, diagramas e inspeção de alterações e um adaptador de leitura para a fila V5 da T04 até a T22. A V5 permanece dona da fila. O laboratório, o inventário de skills e o observador funcionam sem autenticação no Codex. Nenhum desses comandos exige configuração de perfil de projeto.
+A versão 0.4.1 inclui um painel em tons de barro com temas claro e escuro, diagramas e inspeção de alterações e um adaptador de leitura para a fila V5 da T04 até a T22. A V5 permanece dona da fila. O laboratório, o inventário de skills e o observador funcionam sem autenticação no Codex. Nenhum desses comandos exige configuração de perfil de projeto.
 
 **Para observar a sprint, use P no menu, o HTML local ou o comando `dashboard 06`.** O comando `afk` tem outra função e pode iniciar trabalho real. Não use o laboratório para tentar continuar o Lubbli.
 

@@ -6,7 +6,8 @@ import pacote from '../../package.json' with {type:'json'}
 export function visual(saida=process.stdout,env=process.env){
   const cor=saida.isTTY&&env.TERM!=='dumb'&&!Object.hasOwn(env,'NO_COLOR')&&env.FORCE_COLOR!=='0'
   const pintar=(estilo,t)=>cor?styleText(estilo,t,{validateStream:false}):t
-  const tituloForte=t=>pintar(['bold','magentaBright'],t)
+  const rgb=cor&&(env.WT_SESSION||/^(truecolor|24bit)$/.test(env.COLORTERM)||saida.getColorDepth?.()===24)
+  const tituloForte=t=>rgb?'\x1b[1m\x1b[38;2;246;143;84m'+t+'\x1b[39m\x1b[22m':pintar(['bold','yellowBright'],t)
   const tecla=t=>pintar(['bold','cyanBright'],t)
   const leve=t=>pintar('gray',t)
   const destaque=t=>pintar(['bold','yellow'],t)

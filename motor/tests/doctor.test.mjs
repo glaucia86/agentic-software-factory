@@ -1339,7 +1339,7 @@ test('Terminal compacto preserva os atalhos, limita linhas e só usa cores em co
  const {visual}=await import('../lib/doctor/visual.mjs')
  const {stripVTControlCharacters:limpo}=await import('node:util')
  const dados={status:'BLOQUEADO',codigo:'LIMITE_V5',motivo:'\x1b[34mUma condição repetida.\x1b[0m',proxima:'Preserve a fila.'}
- for(const columns of [40,65,80,140])for(const env of [{},{NO_COLOR:'1'},{TERM:'dumb'}])for(const isTTY of [true,false]){
+ for(const columns of [40,65,80,140])for(const env of [{},{COLORTERM:'truecolor'},{WT_SESSION:'ativo'},{NO_COLOR:'1'},{TERM:'dumb'}])for(const isTTY of [true,false]){
    const v=visual({isTTY,columns},env)
    const tela=[v.titulo(),v.projeto('C:\\Projetos\\'+'exemplo'.repeat(13)),v.diagnostico(dados),v.menu(dados,{painel:true,temPasso:true,instalado:true,som:true})].join('\n')
    assert.equal(limpo(tela)!==tela,isTTY&&!env.NO_COLOR&&!env.TERM)
