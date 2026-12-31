@@ -2,7 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { join, resolve } from 'node:path'
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs'
+import {
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  readdirSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { stripVTControlCharacters as plain } from 'node:util'
 import { configure, defaults, loadAppearance } from '../motor/lib/doctor/appearance.mjs'
@@ -182,6 +190,57 @@ test('Project onboarding, local checks and manual pause follow the selected lang
     assert.match(menu, lang === 'en' ? /Manual pause in effect/ : /Pausa manual presente/)
     assert.equal(readFileSync(join(project, '.factory', 'PAUSAR'), 'utf8'), 'Keep paused.')
   }
+})
+
+test('Doctor accepts an alias for the profile root but still rejects redirected project storage', (t) => {
+  const temp = work(t)
+  const dir = join(temp, 'User profile')
+  const alias = join(temp, 'USERPR~1')
+  const project = join(temp, 'Project')
+  const target = join(temp, 'Other folder')
+  for (const item of [dir, project, target]) mkdirSync(item)
+  const link = process.platform === 'win32' ? 'junction' : 'dir'
+  symlinkSync(dir, alias, link)
+  const options = {
+    cwd: project,
+    encoding: 'utf8',
+    input: '\n',
+    timeout: 15000,
+    env: {
+      ...process.env,
+      HOME: alias,
+      USERPROFILE: alias,
+      GIT_CONFIG_NOSYSTEM: '1',
+      FACTORY_LANG: 'en',
+      FACTORY_MOTION: '0',
+    },
+  }
+  execFileSync('git', ['init', '-q', '-b', 'sample'], options)
+  execFileSync(
+    'git',
+    [
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.invalid',
+      '-c',
+      'commit.gpgSign=false',
+      'commit',
+      '--allow-empty',
+      '-qm',
+      'Sample',
+    ],
+    options,
+  )
+  const inspect = () =>
+    execFileSync(process.execPath, [join(root, 'motor/fabrica.mjs'), 'assistente', project], options)
+  assert.match(inspect(), /No cache repair needed/)
+  mkdirSync(join(dir, '.agentic-factory'), { recursive: true })
+  symlinkSync(target, join(dir, '.agentic-factory', 'projects'), link)
+  const menu = inspect()
+  assert.match(menu, /BLOCKED/)
+  assert.doesNotMatch(menu, /No cache repair needed/)
+  assert.deepEqual(readdirSync(target), [])
 })
 
 test('Read-only viewer accepts the same keys in both languages without exposing the address', async () => {

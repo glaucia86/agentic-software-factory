@@ -409,6 +409,8 @@ const english = {
     'Confirme a situação no controlador original. A pausa foi preservada.': 'Check the original controller. The pause remains in effect.',
     'Há uma reserva de execução.': 'An execution reservation is in place.',
     'Aguarde o controlador original. Não remova travas.': 'Wait for the original controller. Keep the locks in place.',
+    'Área de recuperação redirecionada.': 'The recovery directory was redirected.',
+    'Aguarde o fim da escrita e repita o diagnóstico.': 'Wait for writes to finish and run diagnostics again.',
     'Nenhuma correção de cache necessária.': 'No cache repair needed.',
     'O controlador pode reavaliar a retomada.': 'The controller can reassess whether to resume.',
     'A recuperação move somente os caches identificados para uma pasta privada.': 'Recovery only moves identified caches to a private folder.',

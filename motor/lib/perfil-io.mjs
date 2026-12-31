@@ -3,7 +3,6 @@ import {join, resolve, dirname, relative, sep, isAbsolute, basename} from 'node:
 import {homedir} from 'node:os'
 import {createHash, randomUUID} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
-const home=join(homedir(),'.agentic-factory')
 const win = process.platform === 'win32'
 const hash = data => createHash('sha256').update(data).digest('hex')
 const encode = data => JSON.stringify(data,null,2)+'\n'
@@ -60,6 +59,8 @@ function environment(cwd=process.cwd()) {
   const root=abs(git(cwd,'rev-parse','--show-toplevel'))
   const common=gitCommon(root)
   const id=hash(win?common.toLowerCase():common).slice(0,24)
+  // Use the same canonical home as Doctor, including Windows short profile paths.
+  const home=join(abs(homedir()),'.agentic-factory')
   const dir=join(home,'projects',id)
   requireThat(!inside(root,home),'O diretório de instalação precisa ficar fora do repositório.')
   return {root,common,dir,profile:join(dir,'project.json'),mutex:join(common,'agentic-factory.lock')}
