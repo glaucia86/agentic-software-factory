@@ -82,6 +82,8 @@ Use um projeto Git de confiança, com pelo menos um commit e a identidade do Git
 
 Para revisar cada fase, pressione **N**. A Factory abre o painel, identifica sinais da stack, procura guias como `AGENTS.md`, verifica a presença de testes e CI e indica se há menções a MCP ou RAG. **C** permite anexar uma SPEC. **G** autoriza o planejamento no Codex. Confira o Kanban e os arquivos `operacao/contexto.md` e `operacao/harness.md` dentro de `.factory/sprint-01/`. **Enter** preserva o plano e retorna ao menu. **A** autoriza a implementação e os testes.
 
+Na preparação guiada, confira **[Antes de implementar](docs/previa-0.4.1.md#antes-de-implementar)**. Cada cartão mostra dependências, guias no escopo, quantidade de provas planejadas e sugestões de teste. Por exemplo, para um cartão que salva dados, a Factory sugere reabrir o aplicativo pela entrada pública e verificar o estado salvo e as permissões. O painel distingue skills encontradas em disco das solicitadas ao Codex. Nenhuma skill é instalada durante a consulta.
+
 Ao pressionar **A** diretamente com uma entrada nova, você autoriza o planejamento e os comandos locais reconhecidos. O Doctor cria `.factory/` quando necessário. A primeira sprint nativa usa `factory-local/01`. Acesso ao GitHub para **atualizar a ferramenta** e autorização para **publicar o produto** são decisões separadas.
 
 **G** permite revisar antes de executar. O planejamento usa o Codex em leitura e consome cota. A Factory solicita `to-tickets`, de Matt Pocock, se encontrar uma única cópia habilitada no catálogo do projeto. Sem uma escolha inequívoca, usa a orientação interna e exibe essa informação. Em ambos os casos, o motor valida o resultado e cria os arquivos locais. Nenhuma issue é publicada nessa etapa.
@@ -132,6 +134,7 @@ flowchart TD
 | **Revisores** | Qual papel está trabalhando, quem pediu correção e quais pareceres já chegaram? |
 | **Código** e **Provas** | Que linhas mudaram e qual comportamento foi testado nessa versão? |
 | **Janela de contexto** e **Passagens** | Quanto contexto foi usado na última amostra? A próxima sessão confirmou a leitura? |
+| **Sessões do cartão** | Quanto durou o turno? Quantos tokens de entrada vieram do cache quando houve medição? |
 | **Doctor** | Qual causa foi detectada, que recuperação foi tentada e qual ação ainda falta? |
 
 No motor nativo com telemetria, **50%** marca um checkpoint, **60%** pede a passagem e **65%** solicita a interrupção do turno. A medição pode chegar com atraso. A nova sessão lê a passagem e confirma o recebimento antes da remoção da cópia transitória. O histórico permanente continua na sprint.
@@ -168,6 +171,8 @@ O Doctor compara reservas, estado salvo, Git e evidências antes de executar uma
 | Cache gerado reconhecido | Guarda os arquivos elegíveis com recibo e confere o resultado | Consulte **I** se quiser ver o que foi movido |
 | Indisponibilidade temporária prevista no perfil | Espera e reconcilia antes de uma nova tentativa | Intervenha apenas se a falha persistir e houver um aviso |
 | Limite esgotado, pausa manual, prova ausente ou causa ambígua | Mantém o checkpoint e informa o motivo | Confira **I**, **H** quando disponível e as provas antes de decidir |
+
+**Limite de rodadas atingido** no adaptador privado V5 indica que a fila está pausada. Use **Ler pareceres** para conferir os pedidos de correção ou **Ver passagens** se nenhum parecer estiver confirmado. No fim da rodada excepcional, preserve as evidências e não repita a construção. Abrir o painel em leitura não concede outra rodada.
 
 O supervisor tem até seis operações de recuperação por tarefa. As rodadas de implementação têm outro limite. Reiniciar a janela preserva os recibos. Atualizar a ferramenta também preserva essa contagem.
 

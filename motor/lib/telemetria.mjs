@@ -1,45 +1,105 @@
-// Funções puras para os dois leitores e para a página sem servidor.
-// Os eventos chegam do mais recente para o mais antigo. Uma sessão nova
-// encerra a busca, inclusive quando dois eventos têm o mesmo timestamp.
-const porcentagemValida=x=>Number.isFinite(x)&&x>=0&&x<=160
-const instanteValido=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))?Date.parse(x):0
-const inteiroValido=x=>Number.isSafeInteger(x)&&x>=0?x:null
-export function medirSessao(papel,lista,participante,emExecucao){
- const sessao=lista.find(x=>x.thread&&['nova_sessao','inicio','uso','fim','checkpoint','corte','preparar_handoff'].includes(x.evento))
- if(!participante&&!sessao)return null
- const id=sessao?.thread
- const janela=[]
- for(const x of lista){
-   if(x.evento==='nova_sessao'&&id&&x.thread!==id)break
-   if(!x.thread||x.thread===id)janela.push(x)
-   if(x.evento==='nova_sessao')break
- }
- const abertura=janela.find(x=>x.evento==='nova_sessao')
- const turno=janela.find(x=>['inicio','fim','corte','uso','checkpoint','preparar_handoff','nova_sessao'].includes(x.evento))
- const medida=janela.find(x=>porcentagemValida(x.pct)&&(x.evento!=='handoff'||(id&&x.thread===id)))
- const leitura=janela.find(x=>x.evento==='handoff_lido'&&id&&x.thread===id)
- const marco=janela.find(x=>['corte','preparar_handoff','checkpoint'].includes(x.evento))?.evento
- const quando=instanteValido(participante?.quando)
- const estadoAtual=!abertura||quando>=instanteValido(abertura.em)
- const preferirEstado=porcentagemValida(participante?.pct)&&estadoAtual&&(!medida||quando>instanteValido(medida.em))
- const pct=preferirEstado?participante.pct:medida?.pct??null
- const medidaEm=preferirEstado?(quando?new Date(quando).toISOString():null):medida?.em||null
- const uso=janela.find(x=>x.evento==='uso'&&x.pct===pct)
- const final=turno?.evento==='fim'||turno?.evento==='corte'||participante?.fimEm
- const aberto=participante?participante.estado==='EM_ANALISE':!!turno&&turno.evento!=='nova_sessao'
- const ultimo=janela[0]
- return {papel,id:id?.slice(-8)||'—',pct,medidaEm,leituraEm:leitura?.em||null,marco:marco||null,ativo:!!(emExecucao&&aberto&&!final),
-   em:ultimo?.em||medidaEm,evento:turno?.evento||'',
-   tokens:inteiroValido(uso?.tokens),janela:inteiroValido(uso?.janela),
-   cache:inteiroValido(janela.find(x=>x.cache!=null)?.cache),duracaoMs:inteiroValido(ultimo?.duracaoMs)}
+// Gerado por TypeScript 7. Edite src/lib/telemetria.mts.
+const percent = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 160;
+const timestamp = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? Date.parse(value) : 0;
+const count = (value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+export function cachedInput(input, cached, total) {
+    const size = count(input), hits = count(cached), tokens = count(total);
+    return size && hits !== null && tokens !== null && size <= tokens && hits <= size ? hits : null;
 }
-const shaCurto=x=>typeof x==='string'&&/^[0-9a-f]{40}$/.test(x)?x.slice(0,12):null
-export function observarEntrega(s,remota,integrada,etapa){
- const pr=Number.isSafeInteger(s?.pr)&&s.pr>0?s.pr:null
- const operacao=typeof s?.operacao==='string'?s.operacao:''
- const consultando=['PUBLICAR','ACOMPANHAR','RETORNO','ENTREGAR','SMOKE','POS_MERGE','QUALIFICAR','FECHAR'].includes(etapa)
- const situacao=s?.remoto||operacao.replace(/^AGUARDAR_/,'').toLowerCase()
- const remoto=consultando&&pr&&['ci','fila','humana','politica','liberada','corrigir','falha','discussao'].includes(situacao)?situacao:null
- return {remota:!!remota,pr,remoto,pedido:!!(consultando&&pr&&(s?.mergePedido===true||operacao==='PEDIR_MERGE')),
-  integrada:shaCurto(integrada),humana:!!(consultando&&pr&&s?.esperaExterna),incerta:s?.aberturaIncerta===true}
+// Newest first. A session can have many turns. Cache counts belong only to
+// the latest usage report of the current turn, even if two percentages match.
+function turnMetrics(events) {
+    let usage, end;
+    for (const event of events) {
+        if (event.evento === 'inicio' || event.evento === 'nova_sessao')
+            break;
+        if (event.evento === 'fim') {
+            if (end)
+                break;
+            end = event;
+        }
+        if (event.evento === 'uso') {
+            usage = event;
+            break;
+        }
+    }
+    return {
+        entrada: count(usage?.entrada),
+        cache: cachedInput(usage?.entrada, usage?.cache, usage?.tokens),
+        duracaoMs: count(end?.duracaoMs),
+    };
+}
+// Public adapter names and the serialized fields are shared by both readers.
+export function medirSessao(role, events, participant, running) {
+    const session = events.find((e) => e.thread &&
+        ['nova_sessao', 'inicio', 'uso', 'fim', 'checkpoint', 'corte', 'preparar_handoff'].includes(e.evento));
+    if (!participant && !session)
+        return null;
+    const id = session?.thread;
+    const windowEvents = [];
+    for (const event of events) {
+        if (event.evento === 'nova_sessao' && id && event.thread !== id)
+            break;
+        if (!event.thread || event.thread === id)
+            windowEvents.push(event);
+        if (event.evento === 'nova_sessao')
+            break;
+    }
+    const start = windowEvents.find((e) => e.evento === 'nova_sessao');
+    const turn = windowEvents.find((e) => ['inicio', 'fim', 'corte', 'uso', 'checkpoint', 'preparar_handoff', 'nova_sessao'].includes(e.evento));
+    const sample = windowEvents.find((e) => percent(e.pct) && (e.evento !== 'handoff' || (id && e.thread === id)));
+    const receipt = windowEvents.find((e) => e.evento === 'handoff_lido' && id && e.thread === id);
+    const milestone = windowEvents.find((e) => ['corte', 'preparar_handoff', 'checkpoint'].includes(e.evento))?.evento;
+    const time = timestamp(participant?.quando);
+    const current = !start || time >= timestamp(start.em);
+    const preferred = percent(participant?.pct) && current && (!sample || time > timestamp(sample.em));
+    const pct = preferred ? participant.pct : (sample?.pct ?? null);
+    const measuredAt = preferred ? (time ? new Date(time).toISOString() : null) : sample?.em || null;
+    const usage = windowEvents.find((e) => e.evento === 'uso' && e.pct === pct);
+    const finished = turn?.evento === 'fim' || turn?.evento === 'corte' || participant?.fimEm;
+    const open = participant
+        ? participant.estado === 'EM_ANALISE'
+        : !!turn && turn.evento !== 'nova_sessao';
+    return {
+        papel: role,
+        id: id?.slice(-8) || '—',
+        pct,
+        medidaEm: measuredAt,
+        leituraEm: receipt?.em || null,
+        marco: milestone || null,
+        ativo: !!(running && open && !finished),
+        em: windowEvents[0]?.em || measuredAt,
+        evento: turn?.evento || '',
+        tokens: count(usage?.tokens),
+        janela: count(usage?.janela),
+        ...turnMetrics(windowEvents),
+    };
+}
+export function observarEntrega(state, remote, merged, stage) {
+    const pr = count(state?.pr) || null;
+    const operation = typeof state?.operacao === 'string' ? state.operacao : '';
+    const watching = [
+        'PUBLICAR',
+        'ACOMPANHAR',
+        'RETORNO',
+        'ENTREGAR',
+        'SMOKE',
+        'POS_MERGE',
+        'QUALIFICAR',
+        'FECHAR',
+    ].includes(stage ?? '');
+    const status = state?.remoto || operation.replace(/^AGUARDAR_/, '').toLowerCase();
+    return {
+        remota: !!remote,
+        pr,
+        remoto: watching &&
+            pr &&
+            ['ci', 'fila', 'humana', 'politica', 'liberada', 'corrigir', 'falha', 'discussao'].includes(status)
+            ? status
+            : null,
+        pedido: !!(watching && pr && (state?.mergePedido === true || operation === 'PEDIR_MERGE')),
+        integrada: typeof merged === 'string' && /^[0-9a-f]{40}$/.test(merged) ? merged.slice(0, 12) : null,
+        humana: !!(watching && pr && state?.esperaExterna),
+        incerta: state?.aberturaIncerta === true,
+    };
 }

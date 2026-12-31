@@ -71,7 +71,7 @@ function eventos(c){
     const tamanho=fs.fstatSync(fd).size,len=Math.min(131072,tamanho),b=Buffer.alloc(len)
     fs.readSync(fd,b,0,len,tamanho-len)
     return b.toString().split('\n').flatMap(l=>{
-      try{const x=JSON.parse(l);return [{em:x.em,t:x.t,papel:texto(x.papel,30),evento:x.evento,thread:texto(x.thread,100).slice(-8),oculto:!['estacao','reaplicar','evidencia','revisoes','entrega','bloqueio','pausa','checkpoint','preparar_handoff','corte','remoto'].includes(x.evento),info:texto(x.info||x.resultado,130),pct:x.pct,cache:x.cache,duracaoMs:x.duracaoMs,tokens:x.tokens,janela:x.janela}]}catch{return []}
+      try{const x=JSON.parse(l);return [{em:x.em,t:x.t,papel:texto(x.papel,30),evento:x.evento,thread:texto(x.thread,100).slice(-8),oculto:!['estacao','reaplicar','evidencia','revisoes','entrega','bloqueio','pausa','checkpoint','preparar_handoff','corte','remoto'].includes(x.evento),info:texto(x.info||x.resultado,130),pct:x.pct,entrada:x.entrada,cache:x.cache,duracaoMs:x.duracaoMs,tokens:x.tokens,janela:x.janela}]}catch{return []}
     }).slice(-350).reverse()
   }finally{fs.closeSync(fd)}
 }

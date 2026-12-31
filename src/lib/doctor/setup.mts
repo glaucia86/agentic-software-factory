@@ -1,3 +1,4 @@
+import { taskReadiness, type TaskScope, type PlanningMethod } from '../task-readiness.mjs'
 import type { preparationReport } from '../project-context.mjs'
 
 type Entry = {
@@ -7,7 +8,7 @@ type Entry = {
   planVersion?: string
   origem: { digest: string; branch: string; head: string; tipo: string }
 }
-type Card = { id: string; titulo: string; depende: string[] }
+type Card = TaskScope & { titulo: string; depende: string[] }
 type Summary = ReturnType<typeof preparationReport>
 type Phase =
   | 'source'
@@ -20,23 +21,46 @@ type Phase =
   | 'saved'
   | 'idle'
   | 'error'
-export type Preparation = Summary & { step: Phase; groups?: string[][] }
+export type Preparation = Omit<Summary, 'inventory'> & {
+  step: Phase
+  groups?: string[][]
+  readiness?: ReturnType<typeof taskReadiness>
+}
 type SetupActions = {
   ask: (prompt: string) => Promise<string>
   notify: (stage: string, message: string, details?: { preparation: Preparation }) => void
   inspect: (spec: string) => Summary
   attach: () => Promise<Entry | undefined>
-  plan: (
-    input: Entry,
-  ) => Promise<{ tarefas: Card[]; ondas?: string[][]; planVersion: string; manualReview: boolean }>
+  plan: (input: Entry) => Promise<{
+    tarefas: Card[]
+    planningMethod?: PlanningMethod
+    scopedGuides?: Record<string, string>
+    ondas?: string[][]
+    planVersion: string
+    manualReview: boolean
+  }>
   implement: (input: Entry) => Promise<void>
 }
 
 export async function guideSetup(actions: SetupActions, input?: Entry) {
   const { ask, notify, inspect } = actions
   let summary = inspect(input?.spec ?? '')
-  const update = (step: Phase, stage: string, message: string, groups?: string[][]) =>
-    notify(stage, message, { preparation: { ...summary, step, groups } })
+  let readiness: Preparation['readiness']
+  const update = (step: Phase, stage: string, message: string, groups?: string[][]) => {
+    const { context, guides, checks, skills } = summary
+    const visible = step === 'review' || step === 'manual' || step === 'saved'
+    notify(stage, message, {
+      preparation: {
+        context,
+        guides,
+        checks,
+        skills,
+        step,
+        groups,
+        readiness: visible ? readiness : undefined,
+      },
+    })
+  }
   const choose = async (key: string, prompt: string) => {
     for (;;) {
       const answer = await ask(prompt)
@@ -112,11 +136,14 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
       (tarefas.length === 1 ? ' cartão' : ' cartões') +
       ' no Kanban. Confira as provas e dependências.',
   )
-  for (const card of tarefas)
-    notify(
-      card.id,
-      card.titulo + (card.depende.length ? ' · após ' + card.depende.join(', ') : ' · sem dependências'),
-    )
+  readiness = taskReadiness(tarefas, plan.planningMethod, summary.inventory, plan.scopedGuides)
+  notify('MÉTODO', readiness.planning + ' ' + readiness.usage)
+  notify('SKILLS', readiness.skills)
+  for (const [index, card] of tarefas.entries()) {
+    const row = readiness.cards[index]
+    notify(card.id, card.titulo + ' · ' + row.context)
+    notify('PROVA ' + card.id, row.check + ' Foco sugerido · ' + row.focus)
+  }
   if (plan.manualReview) {
     update(
       'manual',

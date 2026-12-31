@@ -376,3 +376,227 @@ test('preparation validates local Markdown references without copying paths or f
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('a saved plan scopes preventive checks by card and keeps available skills distinct from requests', async (t) => {
+  const { inspectProject, preparationReport } = await import('../motor/lib/project-context.mjs')
+  const { renderPreparation } = await import('../src/ui/preparation.mts')
+  const { central } = await import('../motor/lib/doctor/painel.mjs')
+  const root = mkdtempSync(join(tmpdir(), 'cards-'))
+  const viewer = await central({
+    fonte: 'nativa',
+    id: '01',
+    raiz: root,
+    web: false,
+    push: false,
+    som: false,
+  })
+  t.after(async () => {
+    await viewer.fechar()
+    rmSync(root, { recursive: true, force: true })
+  })
+  const marker = 'DATA_MUST_STAY_LOCAL'
+  const cards = [
+    {
+      id: 'T01',
+      titulo: 'Consultar fontes',
+      depois: 'Resposta RAG',
+      depende: [],
+      arquivos: [marker],
+      risco: 'baixo',
+      provas: [{ criterio: marker }],
+    },
+    {
+      id: 'T02',
+      titulo: 'Registrar pedido',
+      depois: 'Salvar e reabrir',
+      depende: ['T01'],
+      arquivos: ['a', 'b'],
+      risco: 'alto',
+      provas: [{ criterio: 'MCP com ' + marker }],
+    },
+    {
+      id: 'T03',
+      titulo: 'Formatar valor',
+      fora: 'MCP e RAG',
+      depende: [],
+      arquivos: ['a'],
+      risco: 'baixo',
+      provas: [],
+    },
+  ]
+  const input = { id: '01', spec: marker + ' MCP RAG', existente: true, origem: { tipo: 'SPEC' } }
+  const events = [],
+    queue = []
+  let step
+  const actions = {
+    inspect: (spec) =>
+      preparationReport(inspectProject(root, [], spec), [
+        { local: 'Raiz', nomes: ['tdd', 'code-review', marker, 'ponytail-review'] },
+        { local: 'Usuário', nomes: ['code-review', 'handoff'], parcial: true },
+        { local: 's20-t03', nomes: ['clean-code'] },
+      ]),
+    plan: async () => ({
+      tarefas: cards,
+      ondas: [['T01', 'T03'], ['T02']],
+      planVersion: 'version',
+      planningMethod: 'requested',
+    }),
+    implement: assert.fail,
+    attach: assert.fail,
+    ask: async (prompt) => {
+      assert.match(prompt, /A autoriza/)
+      await Promise.all(queue)
+      step = (await viewer.pagina()).doctor.preparation
+      return ''
+    },
+    notify: (fase, mensagem, data) => {
+      events.push(mensagem)
+      queue.push(viewer.mudar({ fase, mensagem, ...data }))
+    },
+  }
+  await guideSetup(actions, input)
+  await Promise.all(queue)
+  assert.equal(step.step, 'review')
+  const saved = (await viewer.pagina()).doctor.preparation
+  assert.equal(saved.step, 'saved')
+  assert.deepEqual(saved.readiness, step.readiness)
+  const { cards: rows, planning, skills } = step.readiness
+  assert.match(planning, /to-tickets solicitada/)
+  assert.match(skills, /tdd · em disco/)
+  assert.match(skills, /code-review · duplicada/)
+  assert.match(skills, /clean-code · a confirmar/)
+  assert.doesNotMatch(skills, /ponytail · em disco/)
+  assert.match(rows[0].check, /RAG/)
+  assert.doesNotMatch(rows[0].check, /MCP/)
+  assert.match(rows[1].check, /MCP/)
+  assert.match(rows[1].check, /reabrir/)
+  assert.match(rows[1].context, /T01/)
+  assert.match(rows[1].context, /risco alto/)
+  assert.doesNotMatch(rows[2].check, /RAG|MCP|reabrir/)
+  assert.match(rows[2].check, /prova pública/)
+  for (const row of rows) assert.ok(events.some((s) => s.includes(row.check)))
+  const html = renderPreparation(saved, String)
+  assert.match(html, /Antes de implementar/)
+  assert.match(html, /Uso efetivo não comprovado/)
+  assert.match(html, /RAG/)
+  assert.match(html, /MCP/)
+  assert.doesNotMatch(JSON.stringify([step, saved, events]), new RegExp(marker))
+  assert.doesNotMatch(html, /<kbd>A/)
+  await viewer.mudar({ fase: 'OBSERVAR', mensagem: 'Observação' })
+  assert.equal((await viewer.pagina()).doctor.preparation, undefined)
+})
+
+test('only the planning record identifies the method, even when to-tickets is on disk', async () => {
+  const { renderPreparation } = await import('../src/ui/preparation.mts')
+  for (const [planningMethod, expected] of [
+    ['internal', /Orientação interna/],
+    [undefined, /Método de planejamento sem registro/],
+  ]) {
+    const log = []
+    await guideSetup(
+      {
+        inspect: () => ({ context: '', guides: '', checks: '', skills: 'to-tickets em disco' }),
+        plan: async () => ({
+          tarefas: [{ id: 'T01', titulo: 'Example', depende: [] }],
+          manualReview: true,
+          planningMethod,
+        }),
+        implement: assert.fail,
+        attach: assert.fail,
+        ask: assert.fail,
+        notify: (stage, message, data) => log.push(data),
+      },
+      { id: '01', existente: true, spec: '', origem: { tipo: 'SPEC' } },
+    )
+    const html = renderPreparation(log.at(-1).preparation, String)
+    assert.match(html, expected)
+    assert.match(html, /Uso efetivo não comprovado/)
+    assert.doesNotMatch(html, /to-tickets solicitada|<kbd>A/)
+  }
+})
+
+test('the dashboard measures cached input on one turn, never borrowing missing reports from an earlier turn', async (t) => {
+  const { Codex } = await import('../motor/lib/codex.mjs')
+  const { dados: readSnapshot } = await import('../motor/lib/observacao.mjs')
+  const { turnSummary } = await import('../src/ui/activity.mts')
+  const root = mkdtempSync(join(tmpdir(), 'turn-'))
+  t.after(() => rmSync(root, { force: true, recursive: true }))
+  const project = prepareFixture(root)
+  const entries = []
+  const instance = new Codex(root, (role, event, payload) => {
+    entries.push({ em: new Date().toISOString(), t: 'T01', papel: role, evento: event, ...payload })
+    writeFileSync(project.log, JSON.stringify(entries.at(-1)) + '\n', { flag: 'a' })
+  })
+  const ctx = { id: 'synthetic-thread', encerrados: new Set(), pct: null }
+  let last
+  const snapshot = () => readSnapshot(project).agentes[0]
+  instance.send = ({ id, method }) => {
+    assert.equal(method, 'turn/start')
+    const turnId = 'sample-' + id
+    const emit = (method, params) =>
+      instance.receber({ method, params: { threadId: ctx.id, turnId, ...params } })
+    instance.receber({ id, result: { turn: { id: turnId } } })
+    if (last) emit('thread/tokenUsage/updated', { tokenUsage: { last, modelContextWindow: 2000 } })
+    emit('item/completed', { item: { type: 'agentMessage', text: '{"resultado":"OK"}' } })
+    emit('turn/completed', { turn: { id: turnId, status: 'completed' } })
+  }
+  const runTurn = async (usage) => {
+    last = usage
+    await instance.turno(ctx, { cwd: root, papel: 'autor', prompt: 'fixture' })
+    return snapshot()
+  }
+  let row = await runTurn({ inputTokens: 100, cachedInputTokens: 40, totalTokens: 120 })
+  assert.equal(row.cache, 40)
+  assert.equal(row.entrada, 100)
+  assert.match(turnSummary(row), /40 de 100 tokens de entrada em cache .*40%/)
+  assert.match(turnSummary(row), /Duração do turno/)
+  assert.doesNotMatch(turnSummary(row), /economia|latência/)
+  row = await runTurn()
+  assert.equal(entries.at(-1).cache, null)
+  assert.equal(row.cache, null)
+  assert.equal(row.entrada, null)
+  assert.doesNotMatch(turnSummary(row), /em cache/)
+  row = await runTurn({ inputTokens: 100, cachedInputTokens: 0, totalTokens: 120 })
+  assert.equal(row.cache, 0)
+  assert.match(turnSummary(row), /0 de 100 tokens de entrada em cache .*0%/)
+  for (const [inputTokens, cachedInputTokens] of [
+    [20, 21],
+    [0, 0],
+    [10.5, 2],
+    [180, 15],
+    [90, -1],
+    [80, 2.5],
+  ]) {
+    row = await runTurn({ inputTokens, cachedInputTokens, totalTokens: 120 })
+    assert.equal(row.cache, null)
+    assert.doesNotMatch(turnSummary(row), /em cache/)
+  }
+  assert.equal(turnSummary({ cache: 12 }), '')
+})
+
+test('a limit alert discloses no reviewer text and cannot suppress a separate operator decision', async () => {
+  const { limitNotice, limitNotification } = await import('../src/ui/activity.mts')
+  const panel = {
+    legado: true,
+    status: 'PAUSADA',
+    foco: 'T08',
+    atual: 'T07',
+    proxima: 'LOCAL_SAMPLE',
+    itens: [{ id: 'T08', etapa: 'LIMITE', revisoes: [], recebidos: 0 }],
+    doctor: { fase: 'OBSERVAR', pedido: 'Limit' },
+  }
+  assert.match(limitNotice(panel, String), /Ver cartão pausado/)
+  assert.match(limitNotification(panel), /Limite de rodadas atingido/)
+  assert.doesNotMatch(limitNotification(panel), /LOCAL_SAMPLE|T08/)
+  panel.atual = 'T08'
+  assert.match(limitNotice(panel, String), /Ver passagens/)
+  for (const doctor of [
+    { desatualizado: true },
+    { instavel: true },
+    { fase: 'INTERVENCAO', codigo: 'OUTRA', pedido: 'Another request' },
+  ]) {
+    assert.equal(limitNotice({ ...panel, doctor }, String), '')
+    assert.equal(limitNotification({ ...panel, doctor }), '')
+  }
+  assert.equal(limitNotification({ ...panel, status: 'RODANDO' }), '')
+})

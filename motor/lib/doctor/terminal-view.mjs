@@ -52,7 +52,9 @@ export function createTerminalView(output = process.stdout, env = process.env) {
         const status = r.codigo === 'OCUPADO'
             ? 'RESERVA DETECTADA'
             : limit
-                ? 'DECISÃO NECESSÁRIA'
+                ? r.rodada === 4
+                    ? 'LIMITE ATINGIDO'
+                    : 'DECISÃO NECESSÁRIA'
                 : ready
                     ? 'REVISÃO PRONTA PARA RETOMAR'
                     : choice

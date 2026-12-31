@@ -119,10 +119,13 @@ test('O planejamento solicita to-tickets só com uma instalação habilitada e r
     p=lab.p
     let nota=''
     fs.copyFileSync(lab.arq,join(lab.root,'spec.md'))
-    await produzir(entrada(lab.root),(k,m)=>{if(k==='PLANO')nota=m},{cwd:lab.root,soPlano:true,iniciar:assert.fail})
+    const planned=await produzir(entrada(lab.root),(k,m)=>{if(k==='PLANO')nota=m},{cwd:lab.root,soPlano:true,iniciar:assert.fail})
     const dados=JSON.parse(fs.readFileSync(join(lab.root,'.factory/sprint-01/contexto.json')))
     const interna=catalogo.length!==1
     assert.equal(dados.etapas.at(-1).orientacaoInterna,interna)
+    assert.equal(planned.planningMethod,interna?'internal':'requested')
+    const recovered=await produzir(entrada(lab.root),()=>{},{cwd:lab.root,soPlano:true,planejador:assert.fail,iniciar:assert.fail})
+    assert.equal(recovered.planningMethod,planned.planningMethod)
     assert.match(nota,interna?/Planejamento interno/:/to-tickets solicitado/)
   }
 })
@@ -350,4 +353,48 @@ test('new and reopened plans each require their own decision and share the same 
   await guideSetup(actions,saved)
   assert.equal(entrada(root).planVersion,saved.planVersion)
   assert.deepEqual([plans,starts,options.length],[1,1,0])
+})
+
+test('the public wizard counts only guides on card paths and refreshes them without invoking a planner',async t=>{
+  const {guideSetup}=await import('../motor/lib/doctor/setup.mjs')
+  const {inspectProject,preparationReport}=await import('../motor/lib/project-context.mjs')
+  const {root,arq,p}=projeto(t)
+  const marker='private_fixture_value'
+  for(const dir of ['accounts','accounts/billing','other']){
+    fs.mkdirSync(join(root,dir),{recursive:true})
+    fs.writeFileSync(join(root,dir,'AGENTS.md'),marker)
+  }
+  if(process.platform!=='win32')fs.symlinkSync(join(root,'other'),join(root,'alias'),'dir')
+  git(root,'add','.')
+  git(root,'commit','-qm','Add scoped guide fixtures')
+  fs.copyFileSync(arq,join(root,'spec.md'))
+  p.tarefas[0].arquivos=['accounts/billing/total.ts','accounts/billing/format.ts']
+  p.tarefas[1].arquivos=['accounts/pricing.py']
+  if(process.platform!=='win32')p.tarefas[2].arquivos=['alias/entry.go']
+  const screens=[],events=[]
+  let plans=0
+  const actions={
+    inspect:spec=>preparationReport(inspectProject(root,[],spec),[]),
+    notify:(stage,message,data)=>{
+      events.push(message)
+      if(stage==='REVISAR_PLANO')screens.push(data.preparation.readiness)
+    },
+    attach:assert.fail,implement:assert.fail,
+    ask:async prompt=>prompt.includes('G autoriza')?'G':'',
+    plan:input=>produzir(input,()=>{},{cwd:root,soPlano:true,planejador:()=>{plans++;return p},iniciar:assert.fail})
+  }
+  for (let n=0;n<2;n++)await guideSetup(actions,entrada(root))
+  assert.equal(plans,1)
+  assert.deepEqual(screens[0],screens[1])
+  const [a,b,c]=screens[0].cards
+  assert.match(a.context,/2 guias no escopo/)
+  assert.match(b.context,/1 guia no escopo/)
+  if(process.platform!=='win32'){
+    assert.match(c.context,/guias a confirmar/)
+    assert.doesNotMatch(c.context,/1 guia/)
+  }
+  assert.ok(events.some(line=>line.includes('2 guias no escopo')))
+  assert.doesNotMatch(JSON.stringify([screens,events]),/private_fixture_value|accounts|billing|alias\/entry/)
+  assert.equal(fs.readFileSync(join(root,'accounts','AGENTS.md'),'utf8'),marker)
+  assert.equal(fs.existsSync(join(root,'.factory/sprint-01/execucao/estado.json')),false)
 })

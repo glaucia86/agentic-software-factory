@@ -118,14 +118,17 @@ function dicaV5(v,s,revs,passagens){
  if(v.status==='ENCERRADA')return {ocorrencia:'',proxima:''}
  if(['RESERVADA','PAUSA_SOLICITADA'].includes(v.status))return {ocorrencia,proxima:'Confira o terminal original. Preserve as reservas e não abra outro executor.'}
  if(v.status!=='PAUSADA')return {ocorrencia,proxima:'Atividade não confirmada. Confira o terminal do controlador e as reservas antes de qualquer ação.'}
- if(obs?.tipo==='BLOQUEIO'&&obs.origem==='PRODUTO')return {ocorrencia,
+ const stopped=s?.fase==='LIMITE'
+ if(!stopped&&obs?.tipo==='BLOQUEIO'&&obs.origem==='PRODUTO')return {ocorrencia,
    proxima:'Confira a pendência de produto e consulte a orientação com H no terminal do Doctor. A fila continua pausada.'}
  const msg=[]
+ if(stopped)msg.push(s.rodada===4?'Rodada excepcional encerrada. Não repita a construção.':'Limite atingido. Consulte a passagem antes de qualquer nova decisão.')
  const nomes={verificacao:'verificação',codigo:'código',seguranca:'segurança',limpeza:'limpeza'}
  if(parcial)msg.push((revs.pendentes.length===1?'Parecer pendente de ':'Pareceres pendentes de ')+revs.pendentes.map(x=>nomes[x]).join(', ')+'.')
  if(revs.correcao.length)msg.push('Correção solicitada por '+revs.correcao.map(x=>nomes[x]).join(', ')+'.')
  if(revs.descartados)msg.push('Há pareceres incompatíveis com a candidata ou duplicados.')
  if(passagens.some(x=>x.estado!=='Íntegra'))msg.push('Confira as passagens divergentes ou ausentes. Preserve os arquivos originais.')
+ else if(stopped)msg.push('Preserve a rodada e as evidências.')
  else if(parcial)msg.push('O Doctor confere as leituras no terminal. Uma passagem íntegra ainda exige confirmação de quem a recebeu.')
  else msg.push('Confira o último diagnóstico e o cartão no controlador V5.')
  return {ocorrencia,proxima:msg.join(' ')}

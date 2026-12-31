@@ -1,6 +1,6 @@
 import {isAbsolute} from 'node:path'
 import {ok} from './base.mjs'
-const porPapel={codigo:['code-review','code-review-and-quality'],limpeza:['clean-code','ponytail'],verificacao:[],seguranca:[]}
+import {reviewSkills as porPapel} from './task-readiness.mjs'
 export function inspecionarSkills(skills,estrito){
   const saida={},pendentes=[]
   for(const [papel,nomes] of Object.entries(porPapel)){

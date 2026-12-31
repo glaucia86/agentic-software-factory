@@ -12,6 +12,8 @@ A successful run links a requirement to its regression, the candidate commit, th
 | --- | --- | --- |
 | CLI layout, animation and viewer lifetime | `src/lib/doctor/` | Narrow TTY, canceled exit, reduced motion and one observer |
 | Guided preparation | `src/lib/doctor/setup.mts` and `src/lib/project-context.mts` | Separate planning and writing decisions. No remote operation during inspection |
+| Card preparation | `src/lib/task-readiness.mts` and `src/lib/project-context.mts` | Match the card's own criteria. Keep raw guide text, paths and commands out of the new summary |
+| Session metrics | `src/lib/telemetria.mts` and `src/ui/activity.mts` | A new turn cannot inherit cached input or duration. Missing measurements differ from a measured zero |
 | Handling sensitive data | `src/lib/privacy.mts` | Synthetic fixtures for documents, child environments and local responses |
 | GitHub account context | `src/lib/github-binding.mts` | Stop when account, repository, permission or visibility changes |
 | Board | `src/ui/kanban.mts` | A card belongs to one lane. Local verification and remote integration have different labels |
@@ -27,6 +29,13 @@ Run `npm ci --ignore-scripts`, `npm run build`, `npm run preparar` and `npm test
 Keep root instructions short and link to scoped rules. Review applicable instructions before a card. Map likely test commands and checks before starting implementation. The guided inspection counts links and checks for conventional manifests, test directories and CI locations. A hint cannot prove coverage or discover every package in a monorepo. See the [harness guide](https://harness-guide.com/guide/what-is-harness/).
 
 Use the existing Codex connection for now. New provider adapters should expose availability, capabilities, planning, implementation, cancellation, session metrics and typed outcomes. Keep authorization, provider configuration, repository policy, eligibility for recovery and proof checks outside prompts. Never silently switch providers or transfer session content between accounts. Multiple providers remain future work.
+
+### Evidence before implementation
+
+- Count candidate guide files along each validated target path, including the regression test. Only inspect metadata for this count. The separate root guide audit still reads bounded Markdown. Never descend through symlinks. Report an incomplete scan when a link, unreadable directory or budget prevents inspection. Bounds are 64 target files per card plus its test, 12 directory levels and 256 distinct directories across the plan. Recompute on reopening without changing the saved plan.
+- Project keywords may inform the shared harness. Per-card checks use the title, intended result, reference, failure and acceptance criteria. Recommendations do not authorize commands or imply passage. Skill presence, an unambiguous request recorded during planning and verified execution are separate facts. Never infer the third from the first two.
+- The private observer needs an explicit paused state and the active card's limit marker. A fourth round by itself is insufficient. Preserve separate interventions and stale-reading warnings. The portable ZIP excludes the private adapter and launcher binding.
+- Cache metrics use a single valid usage event from the current turn. The percentage uses input tokens as its denominator. Elapsed turn time includes tool work. Avoid estimating cost savings or network latency from either measure.
 
 ## Optional skills to evaluate
 

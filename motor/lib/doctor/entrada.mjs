@@ -1,8 +1,9 @@
-import {inspectProject,describeContext} from '../project-context.mjs'
+import {inspectProject,describeContext,inspectTaskGuides} from '../project-context.mjs'
 import {assertSafeDocument} from '../privacy.mjs'
 import {readdirSync,lstatSync} from 'node:fs'
 import {contexto,exclusivo,antigo,ok,hash,git,ref,validar,salvarNovo,sha} from '../base.mjs'
 import {str,local,exists,json} from '../perfil-io.mjs'
+import {planningMethodOf} from '../task-readiness.mjs'
 import {planejar,plano} from '../pedidos.mjs'
 import {linhas as planGroups} from '../paralelo.mjs'
 import {documentos,consulta,recomendar} from '../produto.mjs'
@@ -102,12 +103,14 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
       'Plano, SPEC ou base divergem do material gerado. Nada foi sobrescrito.')
     const p=JSON.parse(content)
     const etapa=json(local(c.dir,'contexto.json')).etapas?.find(x=>x.fase==='SLICES')
-    const metodo=etapa?.solicitadas?.includes('to-tickets')?'to-tickets solicitado. ':etapa?.orientacaoInterna?'Planejamento interno. ':''
+    const planningMethod=planningMethodOf(etapa)
+    const metodo=planningMethod==='requested'?'to-tickets solicitado. ':planningMethod==='internal'?'Planejamento interno. ':''
     const tarefas=validar(p)
     emitir('PLANO',metodo+tarefas.length+(tarefas.length===1?' fatia':' fatias')+' em .factory/sprint-'+c.id+'/implementation-slices.md.')
     if(soPlano){
+      const scopedGuides=inspectTaskGuides(c.r,tarefas)
       confirmar()
-      return {tarefas,ondas:planGroups(p),planVersion:expected,manualReview:requiresReview(p,origem)}
+      return {tarefas,planningMethod,scopedGuides,ondas:planGroups(p),planVersion:expected,manualReview:requiresReview(p,origem)}
     }
     conferirInicio(p,origem)
     confirmar()

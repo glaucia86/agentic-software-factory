@@ -7,6 +7,7 @@ export type Diagnosis = {
   sprint?: string
   tarefa?: string
   etapa?: string
+  rodada?: number
   branch?: string
   head?: string
   exclusiva?: { leituras?: unknown[] }

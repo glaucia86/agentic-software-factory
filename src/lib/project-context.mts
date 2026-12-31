@@ -1,8 +1,9 @@
 import { lstatSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
+import { taskCheck, type TaskScope } from './task-readiness.mjs'
+
 type Source = { stack: string }
-type Task = { id: string }
 
 type Counts = { links: number; verified: number; missing: number; unchecked: number }
 function inspectLinks(root: string, file: string, text: string): Counts {
@@ -118,7 +119,7 @@ export function describeContext(report: Report): string {
     ...report.indicios,
   ].join(' · ')
 }
-export function planningNotes(report: Report, tasks: Task[]) {
+export function planningNotes(report: Report, tasks: TaskScope[]) {
   const context = [
     '# Contexto do projeto',
     '',
@@ -155,7 +156,8 @@ export function planningNotes(report: Report, tasks: Task[]) {
         t.id +
         ' · conferir tickets/' +
         t.id +
-        '.md, teste vermelho, verde, regressão e pareceres no mesmo SHA.',
+        '.md, teste vermelho, verde, regressão e pareceres no mesmo SHA. ' +
+        taskCheck(t),
     ),
     'Registre provas externas como pendentes até confirmação. Proteja a conta, os dados de teste e o destino.',
     '',
@@ -188,15 +190,16 @@ function skillSummary(inventory: InventoryScope[]) {
     if (matches.length > 1 || matches[0]?.endsWith(' (repetida)')) ambiguous.push(name)
     else if (matches.length === 1) present.push(name)
   }
+  const partial = !locations.length || locations.some((s) => s.parcial)
   const notes = [
     present.length
       ? 'Encontradas em disco · ' + present.join(', ') + '.'
       : 'Nenhuma correspondência identificada em disco.',
     ambiguous.length ? 'Duplicadas · ' + ambiguous.join(', ') + '.' : '',
-    !locations.length || locations.some((s) => s.parcial) ? 'Consulta parcial.' : '',
+    partial ? 'Consulta parcial.' : '',
     'A disponibilidade depende do Codex. Se não houver uma única to-tickets habilitada, a Factory usa instruções internas.',
   ]
-  return notes.filter(Boolean).join(' ')
+  return { skills: notes.filter(Boolean).join(' '), inventory: { present, ambiguous, partial } }
 }
 
 export function preparationReport(report: Report, inventory: InventoryScope[]) {
@@ -225,5 +228,65 @@ export function preparationReport(report: Report, inventory: InventoryScope[]) {
   ]
     .filter(Boolean)
     .join(' ')
-  return { context: describeContext(report), guides, checks, skills: skillSummary(inventory) }
+  return { context: describeContext(report), guides, checks, ...skillSummary(inventory) }
+}
+
+// Called only after validation of the local plan. Inspect metadata from the
+// checkout down to each file's parent, never the file contents or sibling trees.
+export function inspectTaskGuides(root: string, cards: TaskScope[]): Record<string, string> {
+  type Directory = { found: number; partial?: boolean; stop?: boolean }
+  const cache = new Map<string, Directory>()
+  const inspect = (directory: string): Directory => {
+    const known = cache.get(directory)
+    if (known) return known
+    if (cache.size >= 256) return { found: 0, partial: true, stop: true }
+    const result: Directory = { found: 0 }
+    cache.set(directory, result)
+    try {
+      const folder = lstatSync(directory, { throwIfNoEntry: false })
+      if (!folder) return Object.assign(result, { stop: true })
+      if (!folder.isDirectory() || folder.isSymbolicLink())
+        return Object.assign(result, { stop: true, partial: true })
+      for (const name of ['AGENTS.md', 'AGENTS.override.md']) {
+        const guide = lstatSync(join(directory, name), { throwIfNoEntry: false })
+        if (guide?.isFile()) result.found++
+        else if (guide) result.partial = true
+      }
+    } catch {
+      result.partial = result.stop = true
+    }
+    return result
+  }
+  const counts: Record<string, string> = {}
+  for (const card of cards) {
+    const files = card.arquivos ?? []
+    const visited = new Set<string>()
+    let partial = files.length > 64,
+      found = 0
+    for (const file of [card.teste, ...files.slice(0, 64)]) {
+      if (!file) continue
+      const dirs = file.split('/').slice(0, -1)
+      let directory = root
+      if (dirs.length > 12 || dirs.some((p) => !p || p.startsWith('.') || /[\\:]/.test(p))) {
+        partial = true
+        continue
+      }
+      for (let i = 0; i <= dirs.length; i++) {
+        const result = inspect(directory)
+        if (!visited.has(directory)) found += result.found
+        visited.add(directory)
+        if (result.partial) partial = true
+        if (result.stop || i === dirs.length) break
+        directory = join(directory, dirs[i])
+      }
+    }
+    counts[card.id] = partial
+      ? 'guias a confirmar'
+      : found === 0
+        ? 'sem guia AGENTS no escopo'
+        : found === 1
+          ? '1 guia no escopo'
+          : found + ' guias no escopo'
+  }
+  return counts
 }

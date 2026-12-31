@@ -361,6 +361,17 @@ h1{font-size:clamp(23px,2vw,32px);font-weight:680;letter-spacing:-.9px}
 .prep-groups li{font:600 13px var(--mono);padding:7px 10px;border-radius:7px;background:var(--alt)}
 .prep-groups li span{color:var(--dim);font:13px 'Segoe UI',sans-serif;margin-right:6px}
 .prep-groups p{font-size:13px;margin:10px 0}
+.readiness{border-top:1px solid var(--line);padding:16px clamp(14px,2vw,24px) 0;overflow-wrap:anywhere}
+.readiness h3{font-size:15px;margin:0}
+.readiness p{font-size:13px}
+.readiness ul{display:flex;flex-wrap:wrap;padding:0;margin:12px 0 16px;gap:6px;list-style:none}
+.readiness ul li{padding:4px 8px;border:1px solid var(--line);border-radius:6px;color:var(--dim);font-size:12px}
+.readiness ul b{font:600 12px var(--mono);color:var(--ink);margin-right:4px}
+.readiness ol{max-height:clamp(190px,32vh,350px);overflow:auto;scrollbar-gutter:stable}
+.readiness ol:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.readiness ol li{display:flex;align-items:flex-start;gap:12px;padding:14px 6px 14px 0;border-top:1px solid var(--line);font-size:13px}
+.prep-id{font:600 13px var(--mono);background:var(--tint);color:var(--accent);padding:4px 7px;border-radius:6px}
+.readiness .prep-focus{font-size:12px;color:var(--accent)}
 @media(max-width:680px),(min-width:811px) and (max-width:980px){
 .preparation .prep-rail{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
 .prep-rail li{font-size:12px;gap:6px}.prep-rail li:not(:last-child)::after{display:none}
@@ -496,6 +507,8 @@ function rotaDoCartao(d,t){
  else if(['ENTREGAR','PUBLICAR','ACOMPANHAR'].includes(fase)&&pr){
    chave=e.pedido||['fila','liberada','politica','humana'].includes(e.remoto)?'merge':'ci'
  }
+ const stopped=stoppedCard(d)?.id===t.id
+ if(stopped&&t.recebidos)chave='review'
  if(feito)chave=aceite?'fechar':'next'
  const idx=etapas.findIndex(x=>x[0]===chave)
  const recusas=t.revisoes.filter(x=>['CORRIGIR','REPROVADO'].includes(x.resultado)).map(x=>agenteNome(x.papel))
@@ -522,6 +535,7 @@ function rotaDoCartao(d,t){
    'Rodada '+t.rodada+' sem candidata registrada. A contagem de pareceres recomeça para a nova versão.'
  if(feito)mensagem=aceite?'Aceite registrado.':seguinte&&d.legado?'Tarefa concluída. Próxima na fila · '+seguinte.id+'.':'Tarefa concluída.'
  if(pausa)mensagem=d.status==='AGUARDA_RESPOSTA'?'Aguardando sua resposta para continuar esta etapa.':'Execução pausada. '+mensagem
+ if(stopped)mensagem='Fila pausada no limite. '+(recusas.length?recusas.join(' e ')+(recusas.length===1?' pediu':' pediram')+' correção.':'Consulte a passagem da coordenação.')
  if(!feito&&!vivo&&!pausa&&d.legado&&d.status!=='RODANDO'&&t.id===d.foco)mensagem='Última etapa registrada. A execução ainda não foi confirmada.'
  return {etapas,idx,chave,local,aceite,qualificar,pr,feito,prox,pausa,vivo,retro,mensagem,recusas,recebidos,pedido}
 }
@@ -588,7 +602,8 @@ function entregaVisual(d,t,r){
      k==='merge'&&confirmou||k==='pr'&&recebido||k==='ci'&&remoto==='liberada'||k==='smoke'&&r.feito||r.aceite&&r.feito||k==='qualificar'&&r.feito?'passed':'after'
    return [n,nota,classe]
  })
- const msg=r.aceite?'A conclusão requer aceite humano.':r.local?'Integração local sem PR remoto.':
+ const stopped=stoppedCard(d)?.id===t.id
+ const msg=stopped?'Entrega suspensa no limite de rodadas. Consulte os registros do cartão.':r.aceite?'A conclusão requer aceite humano.':r.local?'Integração local sem PR remoto.':
    confirmou?'Commit integrado · '+e.integrada:r.pedido?'O pedido de merge ainda não confirma a integração.':
    !recebido?'O número do PR aparecerá quando o controlador registrar a abertura.':'A leitura usa o registro local do controlador.'
  let svg=inicioSVG('entrega','Etapas da entrega',msg,210)
@@ -599,7 +614,7 @@ function entregaVisual(d,t,r){
    svg+=ligar(linha,passos[i][2]==='now'&&r.vivo?'live':passos[i-1][2]==='passed'?'ok':'off')
  }
  passos.forEach((p,i)=>{svg+=caixa(x(i),45,w,92,p,true)})
- const alvo=r.aceite?'Aceite da sprint':r.feito?'Tarefa concluída':r.qualificar?'Qualificar antes do aceite':r.prox==='Aceite'?'Depois · aceite':'Depois · '+r.prox
+ const alvo=stopped?'Entrega suspensa':r.aceite?'Aceite da sprint':r.feito?'Tarefa concluída':r.qualificar?'Qualificar antes do aceite':r.prox==='Aceite'?'Depois · aceite':'Depois · '+r.prox
  svg+='<text x="480" y="180" class="detail">'+esc(alvo)+'</text></svg>'
  return {svg,mobile:compacto(passos),texto:msg,acao:'Ver provas',tab:'prove'}
 }
@@ -625,7 +640,10 @@ function cabecalho(d,t,r){
 }
 function telemetriaDetalhada(d,t){
  const dados=d.agentes||[]
- const linhas=dados.map(a=>'<div class="entry session-entry"><div class="row"><b>'+esc(agenteNome(a.papel))+'</b><code>'+esc(a.id)+'</code><strong>'+esc(a.pct!=null?percentual(a.pct):'—')+'</strong></div><p>'+esc(a.medidaEm?'Medição às '+hora(a.medidaEm):'Sem medição')+(a.marco?' · '+esc(verbos[a.marco]||a.marco):'')+(a.cache!=null?' · '+esc(a.cache.toLocaleString('pt-BR'))+' tokens em cache':'')+(a.duracaoMs!=null?' · '+esc((a.duracaoMs/1000).toFixed(1))+' s':'')+'</p></div>').join('')
+ const linhas=dados.map(a=>{
+   const summary=turnSummary(a)
+   return '<div class="entry session-entry"><div class="row"><b>'+esc(agenteNome(a.papel))+'</b><code>'+esc(a.id)+'</code><strong>'+esc(a.pct!=null?percentual(a.pct):'—')+'</strong></div><p>'+esc(a.medidaEm?'Medição às '+hora(a.medidaEm):'Sem medição')+(a.marco?' · '+esc(verbos[a.marco]||a.marco):'')+'</p>'+(summary?'<p>'+esc(summary)+'</p>':'')+'</div>'
+ }).join('')
  const resumo=d.legado?'<div class="entry"><h2>Leitura do projeto</h2><p>'+esc(d.sinal.reserva)+(t.gitEstado?' · '+esc(t.gitEstado):'')+'</p></div>':''
  return resumo+(linhas?'<div class="event-head"><h2>Sessões do cartão</h2></div>'+linhas:'')
 }
@@ -665,7 +683,7 @@ function revisores(t,d){
  const aprovados=xs.filter(x=>x?.resultado==='APROVADO').length
  const falta=4-recebidos
  const vivo=rodando(d,t)&&t.etapa==='REVISAR'
- const destino=falta?'Aguardando '+falta:aprovados===4?'4 aprovações':corrigir?'Requer correção':'Conferir resultado'
+ const destino=stoppedCard(d)?.id===t.id?'Fila pausada':falta?'Aguardando '+falta:aprovados===4?'4 aprovações':corrigir?'Requer correção':'Conferir resultado'
  const nos=xs.map((x,i)=>{
    const r=x?.resultado==='EM_ANALISE'&&!vivo?'PAUSADO':x?.resultado
    return [short[pap[i]],nomes[r]||'Pendente',r==='APROVADO'?'passed':r==='EM_ANALISE'?'now':r&&r!=='PENDENTE'?'pending':'after']
@@ -696,7 +714,8 @@ function revisores(t,d){
 function processo(d,t,r){
  const etapas=[['ISOLAR','RED','PRONTA'],['CONSTRUIR'],['PROVAR'],['REVISAR','CONSOLIDAR'],['PUBLICAR','ENTREGAR','ACOMPANHAR','RETORNO','SMOKE','POS_MERGE','QUALIFICAR','ACEITE','FECHAR']]
  const nomes=['Preparação','Construção','Provas','Revisão','Entrega']
- const qual=etapas.findIndex(xs=>xs.includes(t.etapa))
+ const stopped=stoppedCard(d)?.id===t.id
+ const qual=stopped&&r.chave==='review'?3:etapas.findIndex(xs=>xs.includes(t.etapa))
  const pos=concluiu(t)?5:qual
  const recebeu=t.revisoes.filter(x=>x.recebida??true).length
  const correcoes=t.revisoes.filter(x=>['CORRIGIR','REPROVADO'].includes(x.resultado)).length
@@ -704,15 +723,16 @@ function processo(d,t,r){
  const volta=t.rodada>1&&t.etapa==='CONSTRUIR'
  const notas=[t.etapa==='RED'?'Teste inicial':'Base e teste',t.rodada?'Rodada '+t.rodada:'Worktree',t.provas.length?t.provas.length+' registros':'Critérios',semLote(d,t)?'Sem lote':recebeu+' de 4',t.pr?'PR #'+t.pr:'Integração']
  const nos=nomes.map((n,i)=>[n,i===pos&&espera?'Em pausa':i===pos?notas[i]:i<pos?'Etapa anterior':notas[i],i===pos?(espera?'pending':'now'):i<pos?'passed':'after'])
- let svg=inicioSVG('fluxo','Fluxo do cartão',t.id+' · '+(etiquetas[t.etapa]||etiquetas[t.estado]||t.estado)+'. Uma correção pode devolver a candidata à construção.',164)
+ let svg=inicioSVG('fluxo','Fluxo do cartão',stopped?'Sem nova construção. A fila está pausada.':t.id+' · '+(etiquetas[t.etapa]||etiquetas[t.estado]||t.estado)+'. Uma correção pode devolver a candidata à construção.',164)
  for(let i=0;i<4;i++){
    const x=164+i*196
    svg+=ligar('M'+x+' 60H'+(x+42),i+1===pos&&!volta&&r.vivo?'live':i<pos?'ok':'off')
  }
- svg+=ligar('M676 100V128Q676 136 668 136H292Q284 136 284 128V102',volta&&r.vivo?'live':correcoes?'correction':'off')
- svg+=tag(480,124,correcoes||t.rodada>1?'CORRIGIR':'SE NECESSÁRIO',132)
+ if(!stopped)svg+=ligar('M676 100V128Q676 136 668 136H292Q284 136 284 128V102',volta&&r.vivo?'live':correcoes?'correction':'off')
+ if(!stopped)svg+=tag(480,124,correcoes||t.rodada>1?'CORRIGIR':'SE NECESSÁRIO',132)
  nos.forEach((n,i)=>{svg+=caixa(12+i*196,20,152,80,n)})
  svg+='</svg>'
+ if(stopped)return {svg,mobile:compacto(nos),texto:'Sem nova construção. Preserve os registros desta rodada.',tab:t.recebidos?'review':'pass',acao:t.recebidos?'Ver pareceres':'Ver passagens'}
  const nota=pos===5?'Cartão concluído.':pos<0?'Sem etapa ativa neste cartão.':(espera?'Pausa durante a etapa de ':'Etapa atual · ')+nomes[pos].toLowerCase()+'.'
  return {svg,mobile:compacto(nos),texto:nota+(correcoes?' Há pedido de correção nesta candidata.':' A linha de retorno indica o caminho de correção.'),tab:pos===3?'review':pos===2?'prove':'code',acao:pos===3?'Ver pareceres':pos===2?'Ver provas':'Ver código'}
 }
@@ -814,7 +834,7 @@ function v5Recibos(d,t){
 function v5Detalhe(d,t){
  if(aba==='pass')return v5Recibos(d,t)
  const prova=aba==='prove'
- const xs=prova?t.provas:t.revisoes
+ const xs=prova?t.provas:stoppedCard(d)?.id===t.id?reviewOrder(t):t.revisoes
  let html='<div class="card report">'
  if(!prova&&xs.length){
    const rotulo=(n,um,muitos)=>n+' '+(n===1?um:muitos)
@@ -845,7 +865,7 @@ function detalhe(t){
  if(!xs.length)return finais+'<div class="card blank">Aguardando '+(prova?'provas desta versão.':'pareceres dos revisores.')+'</div>'
  return finais+'<div class="card">'+xs.map(x=>{
    const bom=['PASS','APROVADO'].includes(x.resultado)
-   return '<div class="entry"><div class="row">'+circle(bom?'ok':'alert',bom?'done':'stop')+'<b>'+esc(nomes[x.papel||x.tipo]||x.criterio||x.tipo)+'</b><span class="mono">'+esc(prova?x.resultado+(x.ms!=null?' · '+x.ms+' ms':''):x.resultado+' · '+x.nota+'/5')+'</span></div><p>'+esc(prova?x.observado:x.resumo)+'</p>'+(!prova&&x.skills.length?'<p>'+esc(x.skills.join(' · '))+'</p>':'')+'</div>'
+   return '<div class="entry"><div class="row">'+circle(bom?'ok':'alert',bom?'done':'stop')+'<b>'+esc(nomes[x.papel||x.tipo]||x.criterio||x.tipo)+'</b><span class="mono">'+esc(prova?x.resultado+(x.ms!=null?' · '+x.ms+' ms':''):x.resultado+' · '+x.nota+'/5')+'</span></div><p>'+esc(prova?x.observado:x.resumo)+'</p>'+(!prova&&x.skills.length?'<p>Skills solicitadas · '+esc(x.skills.join(' · '))+'. Uso efetivo não comprovado.</p>':'')+'</div>'
  }).join('')+'</div>'
 }
 function timeline(d,t){
@@ -880,6 +900,8 @@ document.addEventListener?.('keydown',e=>{
  alternarAjuda()
 })
 function alerta(d){
+ const notice=limitNotice(d,esc)
+ if(notice)return '<section role="status" class="alert">'+icon('alert')+'<div>'+notice+'</div></section>'
  const t=pausaProduto(d)
  if(t){
    const relato=t.provas.find(v=>v.resultado==='RELATO')?.observado
@@ -972,6 +994,36 @@ const guidance = {
         detail: 'Confira o motivo no terminal antes de continuar. Volte ao menu e confira o estado do projeto.',
     },
 };
+function renderReadiness(report, escapeText) {
+    if (!report || !report.cards.length)
+        return '';
+    const skills = report.availability
+        .map(({ name, state }) => '<li><b>' + escapeText(name) + '</b> ' + escapeText(state) + '</li>')
+        .join('');
+    const checks = report.cards
+        .map(({ id, context, check, focus }) => '<li><div class="prep-id">' +
+        escapeText(id) +
+        '</div><div><strong>' +
+        escapeText(context) +
+        '</strong><p>' +
+        escapeText(check) +
+        '</p><p class="prep-focus">Foco sugerido · ' +
+        escapeText(focus) +
+        '</p></div></li>')
+        .join('');
+    return ('<section class="readiness" aria-labelledby="before-start"><h3 id="before-start">Antes de implementar</h3>' +
+        '<p>' +
+        escapeText(report.planning) +
+        ' ' +
+        escapeText(report.usage) +
+        '</p>' +
+        '<ul aria-label="Inventário local de skills">' +
+        skills +
+        '</ul>' +
+        '<ol id="task-checks" aria-label="Provas sugeridas por cartão" tabindex="0">' +
+        checks +
+        '</ol></section>');
+}
 function renderPreparation(data, escapeText) {
     if (!data || !Object.hasOwn(guidance, data.step))
         return '';
@@ -1012,6 +1064,7 @@ function renderPreparation(data, escapeText) {
                 waves +
                 '</ol><p>Cartões na mesma onda podem avançar em paralelo. A integração segue a ordem do plano.</p></div>'
             : '<dl>' + details + '</dl>') +
+        renderReadiness(data.readiness, escapeText) +
         '</section>');
 }
 /*PREPARATION_FIM*/
@@ -1025,6 +1078,72 @@ function roundLabel(item) {
     if (item.excepcional === true)
         return name + ' · excepcional';
     return limit && Number.isSafeInteger(limit) && value <= limit ? name + '/' + limit : name;
+}
+function stoppedCard(state) {
+    if (!state.legado ||
+        state.status !== 'PAUSADA' ||
+        state.doctor?.desatualizado ||
+        state.doctor?.instavel)
+        return;
+    return state.itens.find((item) => item.id === state.foco && item.etapa === 'LIMITE');
+}
+function limitNotification(state) {
+    const request = state.doctor;
+    if (request?.pedido && request.codigo !== 'LIMITE_V5' && request.fase !== 'OBSERVAR')
+        return '';
+    return stoppedCard(state) ? 'Limite de rodadas atingido' : '';
+}
+function limitNotice(state, escape) {
+    const item = stoppedCard(state);
+    const title = limitNotification(state);
+    if (!item || !title)
+        return '';
+    const action = item.id !== state.atual
+        ? '<button class="btn" data-id="' + escape(item.id) + '">Ver cartão pausado</button>'
+        : item.recebidos
+            ? '<button class="btn" data-tab="review">Ler pareceres</button>'
+            : '<button class="btn" data-tab="pass">Ver passagens</button>';
+    return ('<strong>' +
+        title +
+        ' · ' +
+        escape(item.id) +
+        '</strong><p>' +
+        escape(state.proxima || 'Fila pausada. Preserve as evidências.') +
+        '</p>' +
+        action);
+}
+function reviewOrder(item) {
+    return item.revisoes
+        .slice()
+        .sort((a, b) => Number(b.resultado === 'CORRIGIR') - Number(a.resultado === 'CORRIGIR'));
+}
+function turnSummary(record) {
+    const { entrada: input, cache: cached, duracaoMs: duration } = record;
+    const parts = [];
+    if (input != null &&
+        cached != null &&
+        Number.isSafeInteger(input) &&
+        input > 0 &&
+        Number.isSafeInteger(cached) &&
+        cached >= 0 &&
+        cached <= input) {
+        const fraction = (cached / input).toLocaleString('pt-BR', {
+            style: 'percent',
+            maximumFractionDigits: 1,
+        });
+        parts.push(cached.toLocaleString('pt-BR') +
+            ' de ' +
+            input.toLocaleString('pt-BR') +
+            ' tokens de entrada em cache (' +
+            fraction +
+            ')');
+    }
+    if (duration != null && Number.isSafeInteger(duration) && duration >= 0)
+        parts.push('Duração do turno · ' +
+            (duration < 1000
+                ? duration + ' ms'
+                : (duration / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' s'));
+    return parts.join(' · ');
 }
 /*ACTIVITY_FIM*/
 /*KANBAN_INICIO*/
@@ -1189,7 +1308,7 @@ function render(){
  if(aba==='plan'&&!t.plano||aba==='pass'&&!d.legado)aba='code'
  const tabs=d.perfil?'':'<nav class="tabs" aria-label="Inspeção">'+(d.legado?[['review','Revisões',semLote(d,t)?'Sem lote':t.recebidos+'/4'],['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['pass','Passagens',t.id===d.foco?d.passagens.length:0]]:[['code','Código',t.arquivos.length],['prove','Provas',t.provas.length],['review','Revisões',t.revisoes.length+'/4'],...(t.plano?[['plan','Plano',t.plano.provas.length]]:[])]).map(([k,v,n])=>'<button data-tab="'+k+'" class="'+(k===aba?'active':'')+'" aria-pressed="'+(k===aba)+'">'+icon(k)+v+' <span class="count">'+n+'</span></button>').join('')+'</nav>'
  const resumo=d.perfil?'':'<div class="card summary">'+circle('target','running')+'<div><h2>'+(d.legado?'Resumo registrado':'Comportamento esperado')+'</h2><p class="muted">'+esc(t.efeito)+'</p></div></div>'
- const old=['tasks','files','code','diagram','board'].map(id=>[id,$(id)?.scrollTop||0,$(id)?.scrollLeft||0])
+ const old=['tasks','files','code','diagram','board','task-checks'].map(id=>[id,$(id)?.scrollTop||0,$(id)?.scrollLeft||0])
  const foco=document.activeElement?.dataset
  $('app').innerHTML='<div class="shell">'+fila(d)+'<main class="main">'+alerta(d)+titulo+prep+renderBoard(d,boardOpen,esc)+(prep&&d.perfil?'':visaoPrincipal(d,t,rota))+monitor(d)+tabs+(d.perfil?(prep?'':historico(d)):'<div class="work"><div class="main">'+detalhe(t)+resumo+'</div><div>'+timeline(d,t)+historico(d)+'</div></div>')+'</main></div><footer class="between"><span class="row">'+icon('link')+session(d)+' · '+(d.simulacao?'Agentes simulados':'Somente leitura')+'</span><span>Último registro '+hora(d.atualizado)+' · '+(d.legado?'formato V5':'v'+d.versao)+'</span></footer>'
  for(const [id,top,left] of old)if($(id))$(id).scrollTo(left,top)
@@ -1222,7 +1341,8 @@ function notificar(){
  if(!acao&&estado.status==='RODANDO')enviada=''
  const id=estado.doctor?estado.doctor.evento:estado.notificacao||estado.atualizado
  if((estado.doctor?!acao:!parado(estado))||enviada===id)return
- try{const n=new Notification(estado.foco+' · Sua ação é necessária',{body:'Confira a ação pendente no terminal ou painel local.',tag:'factory-'+estado.id,silent:!!estado.doctor?.som});n.onclick=()=>window.focus();enviada=id}catch{aviso('Notificação indisponível. Consulte o aviso deste painel.')}
+ const title=limitNotification(estado)
+ try{const n=new Notification(title||estado.foco+' · Sua ação é necessária',{body:title?'A fila permanece pausada. Consulte o painel local.':'Confira a ação pendente no terminal ou painel local.',tag:'factory-'+estado.id,silent:!!estado.doctor?.som});n.onclick=()=>window.focus();enviada=id}catch{aviso('Notificação indisponível. Consulte o aviso deste painel.')}
 }
 function botao(){
  const button=$('notify')
@@ -1276,7 +1396,7 @@ async function carregar(force=false){
      if(outro){file=0;papelEscolhido='';abaFixada=false;if(!escolha||mapa!=='deps')mapa=''}
      const etapa=novo.itens.find(x=>x.id===novo.atual)?.etapa
      if(!abaFixada&&!novo.workspace&&!novo.perfil){
-       aba=etapa==='REVISAR'||etapa==='CONSOLIDAR'?'review':portatil||['PROVAR','SMOKE','POS_MERGE','QUALIFICAR','ACEITE'].includes(etapa)?'prove':'code'
+       aba=etapa==='REVISAR'||etapa==='CONSOLIDAR'||etapa==='LIMITE'&&stoppedCard(novo)?.recebidos?'review':portatil||['PROVAR','SMOKE','POS_MERGE','QUALIFICAR','ACEITE'].includes(etapa)?'prove':'code'
      }
      estado=novo;ultimo=k;render()
    }
@@ -1302,7 +1422,7 @@ $('app').onclick=e=>{
  if(b.dataset.ajuda==='pausa')return alternarAjuda()
  if(b.dataset.map){mapa=b.dataset.map==='auto'?'':b.dataset.map;render()}
  else if(b.dataset.agent!=null){papelEscolhido=b.dataset.agent===''?'':estado.agentes[Number(b.dataset.agent)]?.papel||'';render()}
- else if(b.dataset.tab){abaFixada=true;aba=b.dataset.tab;render();if(!b.classList?.contains('active')&&b.closest?.('.mapfoot'))document.querySelector('.tabs')?.scrollIntoView?.({block:'start'})}
+ else if(b.dataset.tab){abaFixada=true;aba=b.dataset.tab;render();if(b.closest?.('.alert')||!b.classList?.contains('active')&&b.closest?.('.mapfoot'))document.querySelector('.tabs')?.scrollIntoView?.({block:'start'})}
  else if(b.dataset.file!=null){file=+b.dataset.file;render();$('code')?.scrollTo(0,0)}
  else if(b.dataset.id||b.id==='follow'){escolha=b.dataset.id===estado.foco&&!estado.workspace?'':b.dataset.id||'';file=0;mapa='';papelEscolhido='';carregar(true)}
 }

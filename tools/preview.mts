@@ -7,7 +7,7 @@ const names = (list: string) => list.trim().split(/\s+/)
 const core =
   names(`antecipar avisos base codex dashboard demo fluxo github github-binding handoff implementacao
   inventario-skills jornada laboratorio observacao painel paralelo pedidos perfil-io perfis prevoo privacy
-  produto project-context provas regressao revisao-nativa revisores telemetria troca workspace`)
+  produto project-context task-readiness provas regressao revisao-nativa revisores telemetria troca workspace`)
 const cli =
   names(`abertura alvo anexo assistente assistido cli decisao entrada erros estrategia estrutura incidente index
   memoria painel politica recuperacao regras reserva revisao sala session setup splash terminal terminal-view vigia visual`)

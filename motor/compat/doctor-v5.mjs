@@ -40,7 +40,8 @@ function limiteV5(c,s,tarefa,raw,sinal){
     repetida?'A mesma causa se repetiu na rodada '+s.rodada+'.':'O controlador encerrou as tentativas na rodada '+s.rodada+'.'
   throw Object.assign(Error(tarefa+' · '+motivo),{
     codigo:'LIMITE_V5',tarefa,rodada:s.rodada,sprint:LEGADO,
-    acao:'Consulte H no Doctor para ler a decisão solicitada. A só acompanha a fila. As evidências foram preservadas.'
+    acao:s.rodada===4?'Não repita a construção. Preserve as evidências. H consulta a passagem e A abre o painel em leitura.':
+      'Consulte H no Doctor para ler a decisão solicitada. A só acompanha a fila. As evidências foram preservadas.'
   })
 }
 export function alvoV5(c,examinarPedido){

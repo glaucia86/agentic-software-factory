@@ -1359,3 +1359,16 @@ test('L revela só o link do próprio painel durante a consulta',async()=>{
    assert.equal(log[0].includes(url),url===valido)
  }
 })
+
+test('An exhausted exceptional round offers consultation only, without requesting another decision',t=>{
+ const x=filaNoLimite(t,4)
+ const before=[x.state,x.doc].map(ler)
+ const result=x.invoke(['assistente',x.root],{input:'A\n',env:{...x.env,NO_COLOR:'1'}})
+ assert.equal(result.status,2,result.stderr)
+ assert.match(result.stdout,/LIMITE ATINGIDO/)
+ assert.match(result.stdout,/Não repita a construção/)
+ assert.match(result.stdout,/H\s+Ler a passagem/)
+ assert.doesNotMatch(result.stdout,/DECISÃO NECESSÁRIA|decisão solicitada|supervisionar em AFK|Iniciando o controlador/)
+ assert.deepEqual([x.state,x.doc].map(ler),before)
+ assert.ok(!fs.existsSync(join(x.home,'.agentic-factory','projects')))
+})

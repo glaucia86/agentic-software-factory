@@ -64,6 +64,41 @@ const guidance: Record<Preparation['step'], Action> = {
   },
 }
 
+function renderReadiness(report: Preparation['readiness'], escapeText: (text: string) => string) {
+  if (!report || !report.cards.length) return ''
+  const skills = report.availability
+    .map(({ name, state }) => '<li><b>' + escapeText(name) + '</b> ' + escapeText(state) + '</li>')
+    .join('')
+  const checks = report.cards
+    .map(
+      ({ id, context, check, focus }) =>
+        '<li><div class="prep-id">' +
+        escapeText(id) +
+        '</div><div><strong>' +
+        escapeText(context) +
+        '</strong><p>' +
+        escapeText(check) +
+        '</p><p class="prep-focus">Foco sugerido · ' +
+        escapeText(focus) +
+        '</p></div></li>',
+    )
+    .join('')
+  return (
+    '<section class="readiness" aria-labelledby="before-start"><h3 id="before-start">Antes de implementar</h3>' +
+    '<p>' +
+    escapeText(report.planning) +
+    ' ' +
+    escapeText(report.usage) +
+    '</p>' +
+    '<ul aria-label="Inventário local de skills">' +
+    skills +
+    '</ul>' +
+    '<ol id="task-checks" aria-label="Provas sugeridas por cartão" tabindex="0">' +
+    checks +
+    '</ol></section>'
+  )
+}
+
 export function renderPreparation(data: Preparation | undefined, escapeText: (value: string) => string) {
   if (!data || !Object.hasOwn(guidance, data.step)) return ''
   const { index, title, detail, key } = guidance[data.step]
@@ -107,6 +142,7 @@ export function renderPreparation(data: Preparation | undefined, escapeText: (va
         waves +
         '</ol><p>Cartões na mesma onda podem avançar em paralelo. A integração segue a ordem do plano.</p></div>'
       : '<dl>' + details + '</dl>') +
+    renderReadiness(data.readiness, escapeText) +
     '</section>'
   )
 }

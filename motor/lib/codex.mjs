@@ -1,3 +1,4 @@
+import {cachedInput} from './telemetria.mjs'
 import {childEnvironment} from './privacy.mjs'
 import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
@@ -82,9 +83,8 @@ export class Codex{
       if(pct===null)return
       a.pct=a.ctx.pct=pct
       const {inputTokens,cachedInputTokens}=p.tokenUsage.last
-      const medido=Number.isSafeInteger(cachedInputTokens)&&cachedInputTokens>=0&&cachedInputTokens<=inputTokens
-      a.ctx.cache=medido?cachedInputTokens:null
-      info('uso',{pct,janela:p.tokenUsage.modelContextWindow,tokens:p.tokenUsage.last.totalTokens,entrada:inputTokens,cache:a.ctx.cache})
+      a.cache=cachedInput(inputTokens,cachedInputTokens,p.tokenUsage.last.totalTokens)
+      info('uso',{pct,janela:p.tokenUsage.modelContextWindow,tokens:p.tokenUsage.last.totalTokens,entrada:inputTokens,cache:a.cache})
       if(nivel>=50&&!a.ctx.check){
         a.ctx.check=true
         info('checkpoint',{pct})
@@ -150,7 +150,7 @@ export class Codex{
       let saida
       if(!interrompido)try{saida=json(a.msg)}catch{ok(a.corte,'Resposta do Codex sem JSON válido.')}
       if(!saida)saida={resultado:'HANDOFF',resumo:'Corte observado. Reconciliar o diff antes de continuar.'}
-      this.emit(papel,'fim',{thread:ctx.id,turno:t.id,pct:a.pct,cache:ctx.cache,duracaoMs:Date.now()-a.inicio,resultado:texto(saida.resultado,30)})
+      this.emit(papel,'fim',{thread:ctx.id,turno:t.id,pct:a.pct,cache:a.cache??null,duracaoMs:Date.now()-a.inicio,resultado:texto(saida.resultado,30)})
       return {saida,trocar}
     }finally{clearTimeout(timer);clearTimeout(a.limite);clearInterval(ouvir);this.ativos.delete(ctx.id)}
   }

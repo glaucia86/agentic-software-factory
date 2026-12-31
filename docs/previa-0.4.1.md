@@ -42,6 +42,31 @@ O assistente repete uma pergunta se a tecla for inválida. Quando um controlador
 
 O exemplo mostra a pergunta antes do planejamento. A tela acompanha o terminal em leitura. O painel indica o que foi identificado, o que precisa de confirmação e qual tecla usar. Ver uma pasta de testes só confirma a presença dela. O resultado dos testes depende da execução.
 
+### Antes de implementar
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="cartoes-escuro.png">
+  <img src="cartoes-claro.png" width="100%" alt="Dois cartões independentes exercitam RAG e MCP. O terceiro depende dos dois e pede uma prova de reabertura e reversão.">
+</picture>
+
+[Ver em tema claro](cartoes-claro.png) · [Ver em tema escuro](cartoes-escuro.png)
+
+As telas mostram um plano fictício aberto no Chromium com o código do ZIP da prévia. O planejador foi simulado. A área **Antes de implementar** aparece na preparação com **N** e acompanha o plano salvo. **Enter** permite adiar a decisão. Quando a confirmação é suspensa, o painel retira o atalho **A** e as sugestões do plano anterior.
+
+- **Escopo.** Cada cartão mostra dependências declaradas, contagem de arquivos, provas previstas e quantos arquivos `AGENTS.md` e `AGENTS.override.md` existem da raiz às pastas dos alvos e do teste. A contagem usa metadados e elimina repetições. Links, falhas de leitura ou limites da inspeção geram “guias a confirmar”. A contagem não determina qual guia prevalece.
+- **Prova sugerida.** Os sinais vêm do próprio cartão. RAG sugere verificar fontes e isolamento. MCP sugere simular o servidor, incluindo recusas e repetições. Para persistência, confirme a reabertura pela entrada pública. Um cartão de risco alto também pede uma prova de reversão. O roteiro fica em `operacao/harness.md` nos novos planos. Nenhuma dessas sugestões executa um teste.
+- **Skills.** “Em disco” indica uma cópia encontrada. “Duplicada” sinaliza ambiguidade. “A confirmar” indica consulta incompleta. O registro do planejamento distingue solicitação de `to-tickets`, orientação interna e método sem registro. O foco sugerido por cartão não muda a política de revisão. Só um registro da solicitação não comprova uso efetivo.
+
+### Quando a fila chega ao limite
+
+No adaptador privado V5, o painel exige a fase de limite e a pausa confirmada. Ele conserva o cartão, interrompe as setas do fluxo e oferece os pareceres válidos, com pedidos de correção primeiro. Dois pedidos podem descrever o mesmo defeito. Sem parecer confirmado, o atalho leva às passagens. Uma nova leitura pode remover o alerta.
+
+Uma rodada excepcional em andamento continua visível como tal. Se ela terminou no limite, **não repita a construção**. O terminal permite consultar a passagem e abrir o painel em leitura. A prévia portátil para testes de novos projetos exclui o adaptador privado.
+
+### Como ler o cache
+
+Em **Sessões do cartão**, 40 de 100 tokens de entrada em cache representam 40% da entrada daquela amostra. Zero medido aparece como 0%. A linha de cache fica oculta sem uma amostra válida do turno. A duração é do turno completo e pode incluir ferramentas. Esses dados não medem a latência da interface nem a economia financeira.
+
 ## Escopo e limites
 
 | Pedido | Na prévia | O que ainda exige validação ou implementação |
@@ -49,8 +74,8 @@ O exemplo mostra a pergunta antes do planejamento. A tela acompanha o terminal e
 | CLI e marca | Fábrica azul, abertura centralizada, menu persistente, colunas de eventos e continuação alinhada. Saída compacta em telas estreitas | Conferir o atalho, a fonte e o teclado no Windows real. Alguns controladores ainda imprimem a própria saída |
 | Preparar projetos | A pasta `.factory/` tem exclusão local. O assistente protege conteúdo já rastreado e pode preparar uma pasta sem commit | O planejamento e a implementação exigem base Git válida. Uma exclusão não impede inclusão forçada |
 | Da entrevista aos cartões | O fluxo reconhece `respostas-grill-me.md`, `PRD.md` e `spec.md`. Gera o plano, `implementation-slices.md`, `implementation.md`, cartões, provas e dependências | A qualidade das fatias geradas por um modelo precisa de avaliação em projetos reais |
-| Contexto e regras | Mapeia stack, guias, indícios de CI e testes. Confere até 64 referências Markdown simples por guia local e sugere provas para sinais de RAG e MCP | O mapa indica documentos ausentes ou não verificados. Não atesta a qualidade de todas as regras nem a correção do sistema |
-| Skills | Mostra as cópias locais e alerta sobre ambiguidades. O planejamento solicita `to-tickets` se houver uma cópia habilitada inequívoca. Há instruções internas de reserva | Encontrar um arquivo não comprova que o agente o usou. Instalação automática de terceiros e seleção confiável por stack seguem pendentes |
+| Contexto e regras | Mapeia stack, guias, indícios de CI e testes. Confere até 64 referências Markdown simples por guia local. Faz a contagem de guias por cartão e sugere provas para RAG, MCP, persistência e reversão | O mapa indica documentos ausentes ou não verificados. Não atesta a qualidade de todas as regras nem a correção do sistema |
+| Skills | Distingue inventário local, sugestões por cartão e método solicitado. O planejamento solicita `to-tickets` se houver uma cópia habilitada inequívoca. Há instruções internas de reserva | Encontrar um arquivo não comprova que o agente o usou. A consulta é local e não instala nada. A seleção automática por stack e a comprovação de uso continuam pendentes |
 | Kanban e entrega | Cartões acompanham os registros. O painel mostra revisões, diff, PR, CI, merge e próxima tarefa conforme os dados disponíveis | A entrega no GitHub depende de configuração e autorização. O preparo guiado usa o fluxo local |
 | Decisão do plano | CLI e painel distinguem plano salvo, revisão, pausa manual e conferência obrigatória. A confirmação fica vinculada à versão do plano | A validação da pausa interativa no Windows ainda está pendente |
 | Continuidade | Telemetria disponível orienta a passagem perto de 60% e a troca perto de 65%. A passagem temporária do motor nativo é retirada após confirmação de leitura | Uma sessão sem telemetria não ganha um percentual presumido. A abertura de outra sessão depende do adaptador |
@@ -58,7 +83,7 @@ O exemplo mostra a pergunta antes do planejamento. A tela acompanha o terminal e
 | Paralelismo e múltiplos repositórios | A preparação mostra grupos de tarefas compatíveis. O motor admite até duas tarefas simultâneas com autorização e recursos separados | O mapa de vários repositórios não orquestra alterações e merges entre repositórios |
 | Alertas | Acompanhamento local com som configurável e alertas do navegador quando permitidos | Validar entrega no Windows e em segundo plano. Não há garantia de aviso remoto no celular |
 | Linguagens e provedores | TypeScript 7 com nomes em inglês nos módulos novos e testes com projetos de stacks diferentes. Codex como executor | Há JavaScript legado. Ainda faltam uma matriz maior de projetos reais e seleção de outros provedores |
-| Dados e memória | O resumo de preparação omite o corpo dos guias e da SPEC. O planejamento avisa sobre o provedor. As evidências ficam no projeto | A análise de exposição de dados antes de abrir o repositório, a medição de cache de prompts e os ensaios prolongados seguem pendentes |
+| Dados e memória | O resumo de preparação omite o corpo dos guias e da SPEC. O planejamento avisa sobre o provedor. As evidências ficam no projeto | O painel mede o cache de entrada por turno quando informado. Faltam a análise prévia à abertura do repositório e os ensaios prolongados de memória e latência |
 
 Consulte o [guia de engenharia](engineering.md), os [limites de privacidade](../SECURITY.md) e o [fluxo de entrega](../README.md#uma-tarefa-de-ponta-a-ponta).
 
@@ -81,7 +106,9 @@ RSS e PSS medem coisas diferentes. Não some os valores. Uma sessão longa no Wi
 
 Em 31/12/2026, cinco testes adicionais cobriram a reabertura do plano, uma pausa durante a decisão, a substituição e remoção do plano e comandos que exigem conferência. O ensaio com a prévia extraída do ZIP usou uma CLI em pseudoterminal Linux, um projeto sintético e o painel local no Chromium a 360, 768 e 1120 px. O mesmo painel acompanhou o ciclo de plano salvo, revisão, pausa, nova revisão e plano salvo. O atalho para implementar apareceu apenas durante a revisão. Em um segundo projeto sintético, o plano exigia preparo manual. O painel mostrou a orientação de conferência, a CLI recusou **A** e **G** permaneceu disponível para consulta. Nenhum agente real foi iniciado.
 
-Nesta revisão, `npm test` aprovou 50 testes do pacote e 252 do motor em Linux. Para reproduzir o caso de uma pasta sem Git, use um diretório temporário fora de qualquer repositório. O teste da criação e leitura de um atalho pelo Shell do Windows ficou pendente. O build com TypeScript 7, a conferência do manifesto e `npm run preview` passaram. A prévia gerada contém 80 arquivos e a demonstração preserva as 13 cenas.
+Na revisão atual, `npm test` aprovou 55 testes do pacote e 255 do motor em Linux. Para reproduzir o caso de uma pasta sem Git, use um diretório temporário fora de qualquer repositório. O teste da criação e leitura de um atalho pelo Shell do Windows ficou pendente. O build com TypeScript 7, a conferência do manifesto e `npm run preview` passaram. O ZIP de 81 arquivos foi reproduzido byte a byte e os 114 itens do manifesto foram conferidos. As 13 cenas da demonstração abriram no Chromium.
+
+O ensaio do ZIP extraído usou um plano sintético de três cartões, uma única chamada ao planejador simulado e o painel local no Chromium 141. Dez larguras entre 320 e 1440 px nos dois temas passaram sem transbordamento horizontal na preparação. Depois de guardar e reabrir o plano, uma pausa simulada retirou a confirmação. Em ensaio separado com o leitor privado e dados sintéticos, o atalho para pareceres e os diagramas de fluxo e entrega foram verificados em 360, 768 e 1280 px.
 
 - [Sessão interativa em terminal de teste](../testes/terminal_session.py) cobre teclado, troca de projeto, saída e cancelamento sem iniciar trabalho.
 - [Preparação e stacks](../testes/stacks.test.mjs) cobre seleção da entrada, cartões, contexto, skills e a separação entre planejamento e execução.

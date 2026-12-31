@@ -1,8 +1,24 @@
 // Gerado por TypeScript 7. Edite src/lib/doctor/setup.mts.
+import { taskReadiness } from '../task-readiness.mjs';
 export async function guideSetup(actions, input) {
     const { ask, notify, inspect } = actions;
     let summary = inspect(input?.spec ?? '');
-    const update = (step, stage, message, groups) => notify(stage, message, { preparation: { ...summary, step, groups } });
+    let readiness;
+    const update = (step, stage, message, groups) => {
+        const { context, guides, checks, skills } = summary;
+        const visible = step === 'review' || step === 'manual' || step === 'saved';
+        notify(stage, message, {
+            preparation: {
+                context,
+                guides,
+                checks,
+                skills,
+                step,
+                groups,
+                readiness: visible ? readiness : undefined,
+            },
+        });
+    };
     const choose = async (key, prompt) => {
         for (;;) {
             const answer = await ask(prompt);
@@ -63,8 +79,14 @@ export async function guideSetup(actions, input) {
         tarefas.length +
         (tarefas.length === 1 ? ' cartão' : ' cartões') +
         ' no Kanban. Confira as provas e dependências.');
-    for (const card of tarefas)
-        notify(card.id, card.titulo + (card.depende.length ? ' · após ' + card.depende.join(', ') : ' · sem dependências'));
+    readiness = taskReadiness(tarefas, plan.planningMethod, summary.inventory, plan.scopedGuides);
+    notify('MÉTODO', readiness.planning + ' ' + readiness.usage);
+    notify('SKILLS', readiness.skills);
+    for (const [index, card] of tarefas.entries()) {
+        const row = readiness.cards[index];
+        notify(card.id, card.titulo + ' · ' + row.context);
+        notify('PROVA ' + card.id, row.check + ' Foco sugerido · ' + row.focus);
+    }
     if (plan.manualReview) {
         update('manual', 'CONFERÊNCIA', 'Plano salvo. Confira os comandos e o escopo em plano.json e implementation-slices.md. Execução automática indisponível.', ondas);
         return;
