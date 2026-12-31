@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { join, resolve, relative } from 'node:path'
+import { join, resolve, relative, dirname } from 'node:path'
 import { homedir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
@@ -34,6 +34,8 @@ const { default:base } = await import('../motor/lib/iniciar.cjs')
 const { lerCanal,arquivo } = await import('../motor/lib/distribuicao/canal.mjs')
 const { abs,local,mkdir,installFile,exists } = await import('../motor/lib/perfil-io.mjs')
 
+const {atalhosWindows,comandoCanal:cmd} = await import('../motor/lib/atalhos.mjs')
+
 function desktop() {
   if(process.platform!=='win32') return
   const ps = join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe')
@@ -43,17 +45,14 @@ function desktop() {
   if (r.status===0 && r.stdout.trim()) return abs(r.stdout.trim())
 }
 
-export function instalarCanal(home,area) {
+export function instalarCanal(home,area,{nativo=false}={}) {
   const priv = local(abs(home),'.agentic-factory')
   const app = local(priv,'app')
   const entrada = ler(join(raiz,'canal','github.cjs'))
   exigir(hash(entrada)===resumo['canal/github.cjs'] &&
     hash(ler(join(fonte,'lib','iniciar.cjs')))===github.inicio,'Ponte de distribuição incompatível.')
   const nome = 'Agentic Factory.cmd'
-  const cmd = Buffer.from(['@echo off','setlocal DisableDelayedExpansion',
-    'title Agentic Software Factory','node.exe "%USERPROFILE%\\.agentic-factory\\app\\github.cjs"',
-    'set "ret=%errorlevel%"','pause','exit /b %ret%',''].join('\r\n'))
-  instalar(fonte,home)
+  const {iniciar}=instalar(fonte,home)
   const ativo = base.exclusivo(app,()=>{
     installFile(local(app,'github.cjs'),entrada)
     installFile(local(app,nome),cmd)
@@ -69,6 +68,19 @@ export function instalarCanal(home,area) {
     return true
   })
   let atalho = local(app,nome)
+  if(nativo&&process.platform==='win32'){
+    try{
+      const links=atalhosWindows(app,join(dirname(iniciar),'ui','agentic-factory.ico'))
+      if(links.menu)console.log('Menu Iniciar · procure por Agentic Factory')
+      else console.warn('Menu Iniciar preservado. Use o caminho indicado abaixo.')
+      if(links.backup)console.log('Atalho anterior guardado em '+links.backup)
+      atalho=links.desktop||links.menu||atalho
+      if(!links.desktop&&!links.menu)area=desktop()
+    }catch{
+      console.warn('O Windows não confirmou o ícone. O lançador de comando permanece disponível.')
+      area=desktop()
+    }
+  }
   if(area) {
     try {
       const p = local(area,nome)
@@ -85,7 +97,7 @@ export function instalarCanal(home,area) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   try {
     exigir(Number(process.versions.node.split('.')[0])>=24,'Use Node.js 24 ou superior.')
-    instalarCanal(homedir(),desktop())
+    instalarCanal(homedir(),undefined,{nativo:true})
   } catch(e) {
     console.error('Instalação interrompida · '+e.message)
     process.exitCode=1

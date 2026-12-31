@@ -7,7 +7,7 @@ export function gerarHTML(pacote){
  const comum=ler('./telemetria.mjs').replaceAll('export function ','function ')
  const extrato=comum+'\n'+ler('../compat/v5-leitura.mjs').replace(/^import .*telemetria.*\n/,'').replace('export function revisoesV5','function revisoesV5').replace('export async function lerV5','async function lerV5')
  const codigo=ler('../ui/pasta-local.js')
- const down=pacote?'<a class="btn down" download="ai-soft-factory-local-0.4.0.tgz" href="data:application/gzip;base64,'+pacote.toString('base64')+'">Salvar pacote .tgz</a>':''
+ const down=pacote?'<a class="btn down" download="ai-soft-factory-local-0.4.1.tgz" href="data:application/gzip;base64,'+pacote.toString('base64')+'">Salvar pacote .tgz</a>':''
  const pagina=ui.replace('/*PORTATIL*/false','true')
     .replace('<title>Factory · Painel local</title>','<title>Lubbli · Sprint 06 · Observador V5</title>')
     .replace('<button class="btn" id="notify"',()=>down+'<button class="btn" id="mudar" hidden>Trocar pasta</button><button class="btn" id="notify"')

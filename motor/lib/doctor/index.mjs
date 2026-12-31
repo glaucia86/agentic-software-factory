@@ -1,3 +1,4 @@
+import {tela} from './visual.mjs'
 import {decisao} from './politica.mjs'
 import {estrategia} from './estrategia.mjs'
 import fs from 'node:fs'
@@ -63,6 +64,7 @@ function bloquear(e){
     e.code==='EXDEV'?'A área privada e o projeto precisam estar no mesmo volume para mover sem cópia.':
     e.acao||'Confira o projeto e os arquivos locais. A execução continua parada.'
   return {status:'BLOQUEADO',codigo:e.codigo||e.code||'INSPECAO',motivo:texto(e.message,450),proxima:texto(proxima,500),
+    ...(e.codigo==='LIMITE_V5'?{tipo:'v5',sprint:e.sprint,tarefa:e.tarefa,etapa:'LIMITE',rodada:e.rodada,retomavel:false}:{}),
     recibo:e.recibo}
 }
 async function reservado(s,fn){
@@ -206,20 +208,7 @@ async function diagnosticar({cwd=process.cwd(),id,fix=false,restore,esperado,con
   }catch(e){return bloquear(e)}
 }
 export function mostrar(r){
-  const pronto=r.status==='LIMPO'&&r.retomavel&&r.exclusiva?.leituras?.length
-  const situacao=pronto?'REVISÃO PRONTA PARA RETOMAR':['RELEITURA_V5','RETOMAR_V5'].includes(r.codigo)?'AGUARDA SUA ESCOLHA':r.status
-  console.log('\nFactory Doctor  ·  '+situacao)
-  if(r.tipo)console.log([r.tipo,r.sprint,r.tarefa,r.etapa,r.branch,r.head?.slice(0,12)].filter(Boolean).map(x=>texto(x)).join('  ·  '))
-  if(r.revisao)console.log(r.revisao.recebidos+' pareceres preservados'+(r.revisao.corrigir?.length?'  ·  CORRIGIR '+r.revisao.corrigir.join(', '):'')+
-    (r.revisao.pendentes?.length?'  ·  '+(r.revisao.pendentes.length===1?'pendente ':'pendentes ')+r.revisao.pendentes.join(', '):''))
-  for(const g of r.grupos||[])console.log('  '+g.regra+'  ·  '+g.arquivos+' arquivo(s)  ·  '+g.caminho)
-  if(r.exclusiva&&r.retomavel)console.log('RECIBO_REVISAO  ·  Recuperar só '+r.revisao.pendentes.join(', ')+'  ·  uma tentativa para esta candidata')
-  else if(r.leitura&&r.retomavel)console.log('A confirmação de leitura será solicitada ao revisor pelo controlador.')
-  if(r.incidente&&r.decisao?.modo==='AUTOMATICA')console.log('Recuperação automática · '+r.decisao.tentativasRestantes+' tentativa(s) disponível(is) · '+r.decisao.esperaMs/1000+' s de espera')
-  if(r.codigo)console.log(r.codigo+'  ·  '+r.motivo)
-  if(r.backup)console.log(r.preservados+' arquivo(s) preservados em '+r.backup)
-  if(r.recibo)console.log('Recibo  ·  '+r.recibo)
-  console.log(r.proxima)
+  console.log(tela.diagnostico(r))
 }
 
 // Conferência já dentro da reserva do lançador. A leitura anterior não concede

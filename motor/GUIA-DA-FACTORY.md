@@ -1,4 +1,4 @@
-# Agentic Software Factory 0.4.0
+# Agentic Software Factory 0.4.1
 
 Veja no README como separar critérios locais das validações de integração, reproduzir uma reprovação antes de corrigir e consultar uma decisão pendente com H.
 ## Como transformar uma decisão em uma entrega verificável
@@ -106,7 +106,7 @@ Leitura de referência de Shubh Jain, *Como construir uma fábrica de software c
 | 8 e 9 | Pedido com fronteira clara e o mesmo teste antes e depois da correção. | A falha inicial precisa ter a causa esperada. Falta de dependência não vale como RED. |
 | 10 e 11 | Até três rodadas, limite por causa repetida, revisão independente e resumo da candidata. | Sessões são separadas. Um segundo modelo precisa ser configurado em modeloRevisor quando desejado. |
 | 12 | Risco calculado sobre o diff e aprovação por política. | Comece em modo local. Para GitHub, registre responsáveis e checks obrigatórios. |
-| 13 | Smoke após integração e evidência de reversão Git. | Telemetria de produção, liberação gradual e rollback de negócio continuam fora da 0.4.0. |
+| 13 | Smoke após integração e evidência de reversão Git. | Telemetria de produção, liberação gradual e rollback de negócio continuam fora da 0.4.1. |
 | 14 a 16 | Adaptadores, placar, limites de tentativas e separação de responsabilidades. | Meça tempo até aceite, taxa de entrega e intervenções. O placar nativo usa retomadas como aproximação. Custos e regressões de produção dependem de outras fontes. |
 | 17 | Laboratório com loja isolada e comparação antes da adoção. | Valide o processo numa amostra conhecida antes de ampliar permissões. |
 
@@ -136,7 +136,7 @@ Crie uma pasta de coordenação separada, com cada clone em uma subpasta direta 
 2. A primeira leitura salva uma fotografia em `.factory/coord-<identificador>.json` na pasta de coordenação. O painel atualiza branch, HEAD e estado Git aproximadamente a cada 12 segundos enquanto consultado. A ordem vem do manifesto. Mudar o manifesto exige reabrir o painel.
 3. Faça uma mudança de contrato primeiro de forma compatível. Atualize os consumidores, prove a combinação dos SHAs e retire a versão anterior em uma entrega posterior. Cada PR requer CI e autorização do repositório correspondente.
 
-A versão 0.4.0 não faz commits ou merges coordenados em vários repositórios. O passo seguinte é vincular cada dependência a uma versão de contrato, a uma prova de compatibilidade entre os consumidores e a um procedimento de compensação em caso de entrega parcial.
+A versão 0.4.1 não faz commits ou merges coordenados em vários repositórios. O passo seguinte é vincular cada dependência a uma versão de contrato, a uma prova de compatibilidade entre os consumidores e a um procedimento de compensação em caso de entrega parcial.
 
 ### 7. Critérios para autonomia
 

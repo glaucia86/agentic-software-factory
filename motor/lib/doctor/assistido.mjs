@@ -1,11 +1,12 @@
 import {mostrarPassagem} from './terminal.mjs'
+import {tela} from './visual.mjs'
 import {RECIBO} from './revisao.mjs'
 import {historico} from './memoria.mjs'
 import {reservarSupervisao} from './reserva.mjs'
 import {inicializarGit} from './estrutura.mjs'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {ok,contexto,antigo,texto} from '../base.mjs'
+import {ok,contexto,antigo} from '../base.mjs'
 import {environment,exists,local,json,fileId} from '../perfil-io.mjs'
 import {executarPerfil,consultarPausaV5} from '../perfis.mjs'
 import {PIN,localizarV5,verificarProcessosV5} from '../../compat/doctor-v5.mjs'
@@ -86,6 +87,8 @@ export async function afkAssistido(args,selecionado,novo,delegar){
   for(const k of Object.keys(process.env))if(k.startsWith('FABRICA_NTFY_'))delete process.env[k]
   const emitir=painel.atualizar
   let parar=false,ultimo,liberar
+  let mostrado=selecionado
+  const exibir=x=>{if(mostrado!==x){mostrar(x);mostrado=x}}
   const solicitar=()=>{parar=true}
   process.on('SIGINT',solicitar)
   const terminar=(r,code=2)=>{
@@ -100,11 +103,11 @@ export async function afkAssistido(args,selecionado,novo,delegar){
     }else{
       const msg=r?.status==='BLOQUEADO'?[r.motivo,r.proxima].filter(Boolean).join(' '):
         'Confira a última saída no terminal do controlador. Não há regra comprovada para repetir a operação.'
-      emitir('INTERVENCAO',msg,{codigo:r?.codigo||'SEM_REGRA'})
+      emitir('INTERVENCAO',msg,{codigo:r?.codigo||'SEM_REGRA',jaExibido:r?.status==='BLOQUEADO'&&mostrado===r})
       if(interativo&&fonte==='v5'&&r?.codigo==='PRODUTO_V5')mostrarPassagem()
     }
   }
-  const relatar=x=>{ultimo=x;mostrar(x)}
+  const relatar=x=>{ultimo=x;exibir(x)}
   const okFinal=()=>{process.exitCode=0;emitir('CONCLUIDO','Execução devolvida pelo controlador. Consulte os resultados da fila.')}
   try{
     emitir('CONFERIR','Conferindo projeto, reservas e checkpoint.')
@@ -120,7 +123,7 @@ export async function afkAssistido(args,selecionado,novo,delegar){
       emitir('RECONCILIAR','A decisão foi usada. Conferindo o próximo checkpoint sem repetir a construção.')
       const atual=await consultar({id,aposSaida:true})
       if(atual.codigo==='FILA_ENCERRADA')return okFinal()
-      if(atual.status==='BLOQUEADO'){mostrar(atual);return terminar(atual)}
+      if(atual.status==='BLOQUEADO'){exibir(atual);return terminar(atual)}
       if(code!==1||!atual.retomavel||atual.tipo!=='v5'||!causas(atual).length||atual.etapa==='CONSTRUIR')return terminar()
       r=atual
     }
@@ -143,17 +146,17 @@ export async function afkAssistido(args,selecionado,novo,delegar){
         const code=executarNativo(id,['--sem-painel'])
         if(code===0)return okFinal()
         r=await doctor({id})
-        if(parar||code!==1||!causas(r).length||!r.retomavel){mostrar(r);return terminar(r,code)}
+        if(parar||code!==1||!causas(r).length||!r.retomavel){exibir(r);return terminar(r,code)}
       }
     }
     if(confirmacaoPausa&&!delegar){
       emitir('CONFERIR','Escolha recebida para esta revisão. Revalidando passagem, pareceres e reservas.')
       r=await consultar({id,esperado:selecionado.snapshot})
     }
-    if(r.status==='BLOQUEADO'){mostrar(r);return terminar(r)}
+    if(r.status==='BLOQUEADO'){exibir(r);return terminar(r)}
     if(selecionado&&!novo){
       const agora=await consultar({id})
-      if(agora.status==='BLOQUEADO'){mostrar(agora);return terminar(agora)}
+      if(agora.status==='BLOQUEADO'){exibir(agora);return terminar(agora)}
       ok(agora.snapshot===r.snapshot,'O diagnóstico mudou desde a escolha do projeto. Confira a nova situação e reabra o Doctor.')
     }
     if(selecionado&&!novo&&await inicializarGit(r))emitir('ESTRUTURA','.factory criada. O Git ignora a pasta neste clone.')
@@ -161,7 +164,7 @@ export async function afkAssistido(args,selecionado,novo,delegar){
       if(r.tipo==='git'&&r.status==='REPARAVEL'){
         emitir('REPARAR','Preservando caches reconhecidos fora do projeto.')
         const resp=await doctor({fix:true,esperado:r.snapshot})
-        mostrar(resp)
+        exibir(resp)
         if(resp.status!=='REPARADO')return terminar(resp)
         emitir('REPARADO',resp.preservados+' arquivo(s) guardados. Git conferido.')
       }
@@ -206,8 +209,9 @@ export async function afkAssistido(args,selecionado,novo,delegar){
     terminar(ultimo,code)
   }catch(e){
     if(e.codigo==='ATIVIDADE_INCERTA'&&e.message.includes('Já existe'))return terminar({codigo:'OCUPADO'})
-    console.error('Doctor · '+texto(e.message,450))
-    terminar({status:'BLOQUEADO',codigo:e.codigo||'EXECUCAO',motivo:e.message,proxima:e.acao})
+    mostrado={status:'BLOQUEADO',codigo:e.codigo||'EXECUCAO',motivo:e.message,proxima:e.acao}
+    console.error(tela.diagnostico(mostrado))
+    terminar(mostrado)
   }finally{
     process.off('SIGINT',solicitar)
     try{if(liberar)await liberar()}finally{await painel.fechar(!!selecionado&&!parar)}

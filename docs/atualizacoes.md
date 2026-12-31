@@ -11,11 +11,14 @@ O canal atualiza **o motor da Factory** na abertura do atalho. Não abre o proje
 | Arquivo | Função |
 | --- | --- |
 | `Instalar.cmd` | Instalar uma vez a partir de uma pasta extraída completa |
+| **Agentic Factory** | Atalho do menu Iniciar e da Área de Trabalho a partir da 0.4.1 |
 | `Agentic Factory.cmd` | Consultar o GitHub, validar a atualização e abrir o Doctor |
 | `Factory Doctor.cmd` | Iniciador anterior. Usa o canal local ou HTTPS configurado, sem consultar diretamente o GitHub |
 | `Atualizacoes.cmd` | Conferir a origem e a chave pública, desativar, reativar ou voltar uma versão |
 
-Os atalhos permanentes ficam em `%USERPROFILE%\.agentic-factory\app`. O instalador tenta também criar **Agentic Factory.cmd** na Área de Trabalho. Preserve os atalhos das sessões anteriores.
+Os atalhos permanentes ficam em `%USERPROFILE%\.agentic-factory\app`. A partir da 0.4.1, o instalador ou a primeira abertura interativa após uma atualização procura as pastas do usuário no Windows. O atalho `.lnk` aponta para o lançador permanente. O ícone fica no perfil, fora dos projetos.
+
+Se a Área de Trabalho tiver um `.cmd` idêntico ao distribuído, o instalador tenta guardá-lo em `app\atalho-anterior-*` depois de confirmar o novo atalho. Arquivos personalizados ficam onde estão. Se o Windows impedir a criação, abra o `Agentic Factory.cmd` no perfil. O comando preserva a consulta ao GitHub.
 
 ## Conferir sem abrir o Doctor
 

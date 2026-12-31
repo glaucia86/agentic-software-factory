@@ -1,10 +1,10 @@
-﻿FACTORY DOCTOR 0.4.0   |   WINDOWS
+﻿FACTORY DOCTOR 0.4.1   |   WINDOWS
 
 Primeira vez
 1. Extraia a pasta inteira fora do projeto. Use Node.js 24 ou superior
    com SQLite e Git. Não execute o instalador dentro do ZIP.
 2. Abra Instalar.cmd. O instalador termina sem pedir um projeto.
-3. Use o atalho Factory Doctor.cmd na Área de Trabalho.
+3. Procure Agentic Factory no menu Iniciar do Windows.
    Se esse nome já estiver ocupado, use o atalho indicado pelo instalador
    em %USERPROFILE%\.agentic-factory\app.
 

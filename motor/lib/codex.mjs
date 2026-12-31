@@ -33,7 +33,7 @@ export class Codex{
     createInterface({input:child.stdout,crlfDelay:Infinity}).on('line',l=>{
       try{if(l.trim())this.receber(json(l))}catch(e){this.falha(e)}
     })
-    const r=await this.rpc('initialize',{clientInfo:{name:'fabrica_afk',title:'Fábrica AFK',version:'0.4.0'},capabilities:{experimentalApi:false}})
+    const r=await this.rpc('initialize',{clientInfo:{name:'fabrica_afk',title:'Fábrica AFK',version:'0.4.1'},capabilities:{experimentalApi:false}})
     this.send({method:'initialized',params:{}})
     return r.userAgent
   }

@@ -19,7 +19,7 @@ import {exibirSkills} from './lib/inventario-skills.mjs'
 import {demo} from './lib/demo.mjs'
 let [modo,id,...args]=process.argv.slice(2)
 const uso=[
- 'AI Soft Factory   /   0.4.0   /   Codex + Git',
+ 'AI Soft Factory   /   0.4.1   /   Codex + Git',
  'fabrica laboratorio [--bloqueio]          Loja temporária, sem Codex ou rede externa',
  'fabrica ondas 07                          Ver ordem das tarefas independentes',
  'fabrica dashboard 06 [--sem-diff]         Monitor V5 em leitura quando houver estado legado',
@@ -88,7 +88,7 @@ async function testar(c){
 async function principal(){
   ok(Number(process.versions.node.split('.')[0])>=24,'Use Node.js 24 ou superior.')
   if(!modo||['ajuda','--help','-h'].includes(modo)){console.log(uso.replaceAll('fabrica ','fabrica-lab '));return}
-  if(modo==='--version'){console.log('0.4.0');return}
+  if(modo==='--version'){console.log('0.4.1');return}
   if(modo==='workspace'){
     ok(!id||id==='--painel','Use factory workspace [--painel].')
     const {abrirWorkspace}=await import('./lib/workspace.mjs')

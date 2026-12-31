@@ -1,10 +1,11 @@
+import {tela} from './visual.mjs'
 import {lstatSync} from 'node:fs'
 import {environment,same} from '../perfil-io.mjs'
 // Observador dedicado. Funciona durante spawnSync, inclusive antes de haver plano.
 import {spawn,fork} from 'node:child_process'
 import {join,basename} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {aguardarPainel} from './terminal.mjs'
+import {aguardarPainel,linkPainel} from './terminal.mjs'
 import {servir,abrir} from '../dashboard.mjs'
 import {dados} from '../observacao.mjs'
 import {contexto,texto,agora} from '../base.mjs'
@@ -28,15 +29,18 @@ export function observarDoctor({raiz=process.cwd(),id,fonte='git',auto=true,web=
     p.once('message',({url})=>{
       clearTimeout(timeout);pronto=true
       if(url){
-        console.log('\nPainel local · somente leitura · mantenha o link privado\n'+url)
+        const oculta=auto&&process.stdout.isTTY&&process.env.WT_SESSION&&process.env.TERM!=='dumb'&&
+          !Object.hasOwn(process.env,'NO_COLOR')&&process.env.FORCE_COLOR!=='0'&&linkPainel(url)
+        const link=oculta?'\x1b]8;;'+url+'\x1b\\Abrir painel local\x1b]8;;\x1b\\':url
+        console.log('\n'+tela.evento('PAINEL','Somente leitura · mantenha o link privado')+'\n  '+link+'\n')
         if(auto)abrir(url)
       }
       resolve({url,atualizar:(fase,mensagem,extra={})=>{
-        console.log('Doctor · '+fase+' · '+texto(mensagem,500))
+        console.log(tela.evento(fase,mensagem,extra.jaExibido))
         enviar({fase,mensagem:texto(mensagem,500),...extra})
       },async fechar(aguardar=false){
         if(aguardar&&p.connected&&process.stdin.isTTY&&url){
-          await aguardarPainel({fonte,raiz})
+          await aguardarPainel({fonte,raiz,url})
         }
         fechando=true
         enviar({fim:true})
@@ -64,7 +68,7 @@ function resumo(estado,projeto){
   const fim=estado.fase==='CONCLUIDO', id='LOCAL'
   const tarefa={id,titulo:projeto,estado:fim?'VERIFICADA_LOCAL':'EM_EXECUCAO',etapa:estado.fase,
     efeito:estado.mensagem,arquivos:[],revisoes:[],provas:[],depende:[]}
-  return {id:estado.id||'Local',foco:id,atual:id,perfil:true,versao:'0.4.0',alvo:'Projeto local',
+  return {id:estado.id||'Local',foco:id,atual:id,perfil:true,versao:'0.4.1',alvo:'Projeto local',
     status:estado.fase,itens:[tarefa],eventos:[],atualizado:estado.hora}
 }
 export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar=tocar){
@@ -117,7 +121,7 @@ export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar
       termometro=avaliar(d,r)
       if(termometro.evento&&termometro.evento!==notificado){
         notificado=termometro.evento
-        console.log('\nAÇÃO NECESSÁRIA · '+termometro.pedido)
+        if(r.fase!=='INTERVENCAO')console.log('\n'+tela.evento('AÇÃO NECESSÁRIA',termometro.pedido))
         if(som||desktop)alertar(som)
         if(saida)pendente=saida({status:'BLOQUEADA',id,cartaoParado:d?.foco,diagnostico:'Confira o painel local do Doctor.'})
           .catch(()=>console.warn('Aviso externo sem confirmação. Consulte o painel local.'))

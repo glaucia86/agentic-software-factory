@@ -14,7 +14,7 @@
   <a href="docs/atualizacoes.md">Atualizações</a>
 </p>
 
-**0.4.0** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Node.js 24+ &nbsp; / &nbsp; Git &nbsp; / &nbsp; Codex CLI
+**0.4.1 em validação** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Node.js 24+ &nbsp; / &nbsp; Git &nbsp; / &nbsp; Codex CLI
 
 O **Factory Doctor** acompanha uma fila de desenvolvimento na sua máquina. Comece com uma `spec.md` ou conecte uma fila existente. A Factory divide a entrega em tarefas verificáveis, isola as alterações em worktrees do Git e registra qual versão do código passou por cada teste e revisão.
 
@@ -44,7 +44,9 @@ O **Factory Doctor** acompanha uma fila de desenvolvimento na sua máquina. Come
 1. Tenha **Node.js 24 ou superior com SQLite** e **Git** no PATH. Para implementar com agentes, configure o **Codex CLI** autenticado com suporte ao App Server. Para receber atualizações privadas, autentique o **GitHub CLI** com acesso de leitura a este repositório.
 2. Abra a [release da Factory](https://github.com/glaucia86/agentic-software-factory/releases/latest), clique em **Source code (zip)** e use **Extrair tudo** em uma pasta fora dos seus projetos.
 3. Execute **`Instalar.cmd`** na raiz extraída. O instalador termina sem iniciar uma sprint. Se o nome do atalho já estiver ocupado, use o caminho que o terminal indicar.
-4. Abra **`Agentic Factory.cmd`** na Área de Trabalho. Esse é o atalho com consulta às releases privadas. Selecione a pasta principal do repositório em que deseja trabalhar.
+4. Procure **Agentic Factory** no menu Iniciar. O atalho com o F índigo e verde abre o canal de atualizações e depois o Doctor. Se o Windows não permitir criar o ícone, abra `%USERPROFILE%\.agentic-factory\app\Agentic Factory.cmd`. Selecione a pasta principal do repositório.
+
+A prévia 0.4.1 está nesta branch. A release estável pode ser anterior. Para conferir o painel desta revisão, extraia o ZIP da branch e abra `Demonstracao.html`. A distribuição automática exige uma release assinada.
 
 > [!IMPORTANT]
 > Já existe um executor ativo? Mantenha o terminal que o iniciou e use **P**. Uma instalação nova preserva a sessão aberta. A supervisão continua enquanto o processo original estiver rodando.
@@ -112,6 +114,12 @@ Selecione outra tarefa para investigar e clique em **Seguir** para voltar à atu
 
 ## Quando a fila para
 
+Leia a causa e a ação acima das teclas. A tela adapta as colunas à largura do terminal. Em um terminal sem cores ou com `NO_COLOR=1`, os rótulos mantêm o mesmo significado.
+
+![Exemplo da saída do Doctor no projeto fictício Aurora, com o limite de construção atingido e a consulta disponível em H.](docs/terminal.png)
+
+Quando o controlador confirma o limite, **LIMITE_V5** identifica a rodada e preserva as evidências. Use **H** para ler a orientação local. Nessa tela, **A** apenas acompanha a fila. Uma passagem inconsistente continua bloqueada como **V5_DIVERGENTE**. A prévia usa um projeto fictício e as cores variam com o terminal.
+
 O Doctor compara reservas, estado salvo, Git e evidências antes de executar uma recuperação. **AFK** significa *away from keyboard*. O supervisor pode conduzir a fila sem acompanhamento contínuo enquanto as condições autorizadas forem atendidas.
 
 | Situação | O que o Doctor faz | O que cabe a você |
@@ -138,6 +146,8 @@ Algumas opções aparecem somente quando o diagnóstico ou o controlador oferece
 | **E** / **M** | Conferir ferramentas e skills ou alternar o som |
 | **R** / **V** | Guardar caches elegíveis ou restaurar um recibo compatível |
 | **U** | Gerenciar atualizações e restauração da versão instalada |
+| **L** | Mostrar o endereço privado quando o terminal estiver aguardando com o painel aberto |
+| **Enter** / **S** | Sair do menu ou encerrar a consulta após a devolução do terminal |
 | **X** | Conferir uma exceção compatível da V5. A execução exige confirmação escrita |
 
 </details>
@@ -158,7 +168,7 @@ Algumas opções aparecem somente quando o diagnóstico ou o controlador oferece
 No PowerShell, parta da raiz de um projeto de confiança. Ajuste o primeiro caminho para a pasta extraída da Factory e use um identificador de sprint livre. Planejar usa a sua sessão autenticada do Codex.
 
 ```powershell
-$factory = 'C:\Ferramentas\agentic-software-factory-0.4.0\motor\factory.cmd'
+$factory = 'C:\Ferramentas\agentic-software-factory-0.4.1\motor\factory.cmd'
 & $factory doctor --env
 & $factory planejar 07 .\spec.md
 & $factory conferir 07

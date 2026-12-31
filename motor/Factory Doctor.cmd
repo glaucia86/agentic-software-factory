@@ -1,6 +1,6 @@
 @echo off
 setlocal DisableDelayedExpansion
-title Agentic Software Factory - Doctor 0.4.0
+title Agentic Software Factory - Doctor 0.4.1
 where.exe node.exe >nul 2>&1
 if errorlevel 1 (
  echo Instale o Node.js 24 ou superior e abra novamente.
