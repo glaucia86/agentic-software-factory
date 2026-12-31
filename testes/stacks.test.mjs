@@ -564,7 +564,8 @@ test('the dashboard measures cached input on one turn, never borrowing missing r
     writeFileSync(project.log, JSON.stringify(entries.at(-1)) + '\n', { flag: 'a' })
   })
   const ctx = { id: 'synthetic-thread', encerrados: new Set(), pct: null }
-  let last
+  let last,
+    streamText = true
   const snapshot = () => readSnapshot(project).agentes[0]
   instance.send = ({ id, method }) => {
     assert.equal(method, 'turn/start')
@@ -572,6 +573,11 @@ test('the dashboard measures cached input on one turn, never borrowing missing r
     const emit = (method, params) =>
       instance.receber({ method, params: { threadId: ctx.id, turnId, ...params } })
     instance.receber({ id, result: { turn: { id: turnId } } })
+    if (streamText) {
+      emit('item/agentMessage/delta', { turnId: 'old-turn', delta: 'do not store' })
+      emit('item/agentMessage/delta', { delta: 'first chunk not to persist' })
+      emit('item/agentMessage/delta', { delta: 'another chunk' })
+    }
     if (last) emit('thread/tokenUsage/updated', { tokenUsage: { last, modelContextWindow: 2000 } })
     emit('item/completed', { item: { type: 'agentMessage', text: '{"resultado":"OK"}' } })
     emit('turn/completed', { turn: { id: turnId, status: 'completed' } })
@@ -582,6 +588,15 @@ test('the dashboard measures cached input on one turn, never borrowing missing r
     return snapshot()
   }
   let row = await runTurn({ inputTokens: 100, cachedInputTokens: 40, totalTokens: 120 })
+  assert.ok(
+    Number.isInteger(row.primeiroTextoMs) &&
+      row.primeiroTextoMs >= 0 &&
+      row.primeiroTextoMs <= row.duracaoMs,
+  )
+  assert.doesNotMatch(JSON.stringify(entries), /chunk|do not store/)
+  assert.match(turnSummary(row), /Primeiro texto/)
+  assert.match(turnSummary(row), /Gravação de cache sem medição/)
+  streamText = false
   assert.equal(row.cache, 40)
   assert.equal(row.entrada, 100)
   assert.match(turnSummary(row), /40 de 100 tokens de entrada em cache .*40%/)
@@ -589,6 +604,9 @@ test('the dashboard measures cached input on one turn, never borrowing missing r
   assert.doesNotMatch(turnSummary(row), /economia|latência/)
   row = await runTurn()
   assert.equal(entries.at(-1).cache, null)
+  assert.equal(row.primeiroTextoMs, null)
+  assert.match(turnSummary(row), /Leitura de cache sem medição/)
+  assert.doesNotMatch(turnSummary(row), /Primeiro texto/)
   assert.equal(row.cache, null)
   assert.equal(row.entrada, null)
   assert.doesNotMatch(turnSummary(row), /em cache/)

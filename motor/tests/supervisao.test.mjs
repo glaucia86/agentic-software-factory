@@ -144,6 +144,7 @@ test('Painel exibe plano, temas e quatro diagramas com rótulos acessíveis, sem
   assert.ok(dom.app.innerHTML.includes('aria-labelledby="'+titulo+'-title '+titulo+'-desc"'))
  }
  clique({tab:'plan'});assert.match(dom.app.innerHTML,/Origem na SPEC/);assert.match(dom.app.innerHTML,/Pedido T01/)
+ dom.theme.onclick();assert.equal(dom.tema,'light')
  dom.theme.onclick();assert.equal(dom.tema,'dark')
 })
 

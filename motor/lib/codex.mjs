@@ -73,6 +73,11 @@ export class Codex{
     if(!a.turno&&m==='turn/started')a.turno=id
     if(id!==a.turno)return
     const info=(evento,extra={})=>this.emit(a.papel,evento,{thread:p.threadId,turno:id,...extra})
+    // Only record elapsed time to the first nonempty text delta of this turn.
+    if(m==='item/agentMessage/delta'){
+      if(typeof p.delta==='string'&&p.delta.length)a.primeiroTextoMs??=Math.round(performance.now()-a.inicio)
+      return
+    }
     if(m==='turn/diff/updated'&&typeof p.diff==='string'&&a.ctx.escrita){
       const linhas=p.diff.split('\n')
       info('alteracao',{arquivos:linhas.filter(x=>x.startsWith('diff --git ')).length,adicoes:linhas.filter(x=>/^\+(?!\+\+ )/.test(x)).length,remocoes:linhas.filter(x=>/^-(?!-- )/.test(x)).length})
@@ -125,7 +130,7 @@ export class Codex{
   }
   async turno(ctx,{cwd,papel,prompt,schema,minutos=30,skills=[]}){
     ok(!this.pausado()&&!this.ativos.has(ctx.id),'Pausa solicitada ou turno já em execução.')
-    const a={...adiar(),inicio:Date.now(),ctx,papel,msg:'',turno:null,pct:null}
+    const a={...adiar(),inicio:performance.now(),ctx,papel,msg:'',turno:null,pct:null}
     a.done.catch(()=>{})
     this.ativos.set(ctx.id,a)
     const timer=setTimeout(()=>this.cortar(a,'prazo'),minutos*60000)
@@ -150,7 +155,7 @@ export class Codex{
       let saida
       if(!interrompido)try{saida=json(a.msg)}catch{ok(a.corte,'Resposta do Codex sem JSON válido.')}
       if(!saida)saida={resultado:'HANDOFF',resumo:'Corte observado. Reconciliar o diff antes de continuar.'}
-      this.emit(papel,'fim',{thread:ctx.id,turno:t.id,pct:a.pct,cache:a.cache??null,duracaoMs:Date.now()-a.inicio,resultado:texto(saida.resultado,30)})
+      this.emit(papel,'fim',{thread:ctx.id,turno:t.id,pct:a.pct,cache:a.cache??null,duracaoMs:Math.round(performance.now()-a.inicio),primeiroTextoMs:a.primeiroTextoMs??null,resultado:texto(saida.resultado,30)})
       return {saida,trocar}
     }finally{clearTimeout(timer);clearTimeout(a.limite);clearInterval(ouvir);this.ativos.delete(ctx.id)}
   }

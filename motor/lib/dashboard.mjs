@@ -8,7 +8,7 @@ import {dados} from './observacao.mjs'
 
 const modelo=ler(new URL('../ui/painel.html',import.meta.url))
 const digest=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'"
-const csp="default-src 'none'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; img-src data:; style-src "+digest(modelo.match(/<style>([\s\S]*?)<\/style>/)[1])+"; script-src "+digest(modelo.match(/<script>([\s\S]*?)<\/script>/)[1])
+const csp="default-src 'none'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; img-src data:; font-src data:; style-src "+digest(modelo.match(/<style>([\s\S]*?)<\/style>/)[1])+"; script-src "+digest(modelo.match(/<script>([\s\S]*?)<\/script>/)[1])
 export function previa(frames){
   return modelo.replace('/*GRAVACAO*/null',()=>JSON.stringify(frames,displayValue).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'))
 }

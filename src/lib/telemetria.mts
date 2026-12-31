@@ -7,6 +7,7 @@ type SessionEvent = {
   janela?: number
   cache?: number
   entrada?: number
+  primeiroTextoMs?: number
   duracaoMs?: number
 }
 type Participant = { fimEm?: string; quando?: string; estado?: string; pct?: number }
@@ -39,10 +40,13 @@ function turnMetrics(events: SessionEvent[]) {
       break
     }
   }
+  const first = count(end?.primeiroTextoMs)
+  const elapsed = count(end?.duracaoMs)
   return {
+    primeiroTextoMs: first !== null && elapsed !== null && first <= elapsed ? first : null,
     entrada: count(usage?.entrada),
     cache: cachedInput(usage?.entrada, usage?.cache, usage?.tokens),
-    duracaoMs: count(end?.duracaoMs),
+    duracaoMs: elapsed,
   }
 }
 

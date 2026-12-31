@@ -44,6 +44,12 @@ Read the current prompt. The direct **A** shortcut on a new project can include 
 
 ## Dashboard
 
+The first number shows the current decision, a blocked task, requested changes, review progress or completed tasks. Two reviewers can request changes for one defect. A request for changes does not itself require a human decision.
+
+**Ctrl K** finds cards and commands. Use the terminal icon to open a navigation console. Type `/help`, `/task T07`, `/reviews` or `/checks`. Drag the divider or use its arrow keys. On a wide screen, move the console to the right. **Project terminal** copies a PowerShell or Bash command for a separate terminal. The browser cannot execute shell commands, approve plans or merge changes.
+
+The menu beside the sun or moon offers light, dark, system and ambient themes. Ambient uses local time, with the light theme from 07:00 until 19:00. It needs no location or external resources. The standalone demo was checked across 18 scenes, six widths from 320 to 1440 pixels and both colour schemes in Chromium.
+
 ![Aurora sample board](dashboard-en.png)
 
 Open [the offline demonstration](../Demonstracao.html) to inspect 18 scenes. **PT** and **EN** change the language without changing the current scene. The dashboard follows the terminal in read-only mode. The offline folder observer keeps its language choice in memory for the current session.
@@ -58,7 +64,7 @@ Open [the offline demonstration](../Demonstracao.html) to inspect 18 scenes. **P
 
 Follow the candidate commit in the code, checks, reviews and delivery tabs. A requested correction stays visible when another review arrives. When an exceptional round has exhausted its limit, do not repeat the build. Preserve evidence and inspect the handoff. The observer remains available.
 
-The cache ratio uses measured cached input divided by input tokens for the same turn. A missing event stays unknown. Turn duration includes tool work. It cannot establish network latency or savings by itself.
+**Card sessions** shows the cached fraction of input in the current turn. For example, 40 out of 100 input tokens means 40%. A measured zero stays zero. On completed turns the dashboard labels missing read and write counts separately. Codex supplies read counts when available. The adapter cannot infer cache writes by subtraction. **First text** measures elapsed time to the first nonempty text delta when available, without storing the text. Total duration includes tool work. These timings alone cannot establish network latency or savings. No extra requests warm the cache.
 
 ## Scope
 

@@ -1,5 +1,50 @@
 // Translate UI labels after rendering, never the records the dashboard displays or sends.
 const dashboardEnglish: Record<string, string> = {
+  'Primeiro texto': 'First text',
+  'Duração do turno': 'Turn duration',
+  'Gravação de cache sem medição': 'Cache writes not reported',
+  'Leitura de cache sem medição': 'Cache reads not reported',
+  'Sem medição': 'No measurement',
+  'Quatro pareceres concluídos': 'All four reviews are in',
+  'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.':
+    'Codex may send the document, context and project excerpts to your signed-in provider. Use sample data and a trusted project. Nothing is published to GitHub.',
+  'Paralelismo possível': 'Can run in parallel',
+  'Nenhuma implementação iniciada': 'Implementation has not started',
+  'decisão sua': 'decision needed',
+  'tarefa bloqueada': 'blocked task',
+  'correção solicitada': 'change requested',
+  'correções solicitadas': 'changes requested',
+  'pareceres recebidos': 'reviews received',
+  'tarefas concluídas': 'tasks complete',
+  'Luz ambiente': 'Ambient light',
+  Sistema: 'System',
+  Claro: 'Light',
+  Escuro: 'Dark',
+  'Escolher iluminação': 'Choose appearance',
+  'Visão geral': 'Overview',
+  'Buscar tarefa ou comando': 'Search tasks or commands',
+  Buscar: 'Search',
+  'Navegar com /help, /provas ou /tarefa T07': 'Navigate with /help, /checks or /task T07',
+  'Comando indisponível. Use /help para navegar.': 'Unknown command. Use /help to navigate.',
+  'Sem resultados': 'No results',
+  'Comando de navegação': 'Navigation command',
+  'Redimensionar terminal': 'Resize terminal',
+  'Cena anterior': 'Previous scene',
+  'Próxima cena': 'Next scene',
+  'Terminal do projeto': 'Project terminal',
+  'Simulação local': 'Local simulation',
+  'Execute na pasta extraída com o terminal da sua máquina. Aqui você só copia o comando.':
+    'Run this in your terminal from the extracted folder. This view only copies the command.',
+  Copiado: 'Copied',
+  'Copiar comando': 'Copy command',
+  'Mover para a direita': 'Move right',
+  'Mover para baixo': 'Move to bottom',
+  'Restaurar tamanho': 'Restore size',
+  'Ampliar terminal': 'Maximize terminal',
+  'Recolher terminal': 'Collapse terminal',
+  Navegar: 'Navigate',
+  Abrir: 'Open',
+  Fechar: 'Close',
   Depois: 'Next',
   Demonstração: 'Demo',
   Reproduzir: 'Play',
@@ -331,6 +376,24 @@ const dashboardEnglish: Record<string, string> = {
   'Revisão pendente': 'Review pending',
 }
 const sampleEnglish: Record<string, string> = {
+  'Catálogo de produtos': 'Product catalog',
+  'Busca de produtos': 'Product search',
+  'Resumo do pedido': 'Order summary',
+  'Cupons de desconto': 'Discount codes',
+  'Endereço de entrega': 'Shipping address',
+  'Cálculo de frete': 'Shipping rates',
+  'Opções de pagamento': 'Payment options',
+  'Confirmação de pedido': 'Order confirmation',
+  'Histórico de compras': 'Order history',
+  Rastreamento: 'Order tracking',
+  'Estoque disponível': 'Stock availability',
+  'Lista de favoritos': 'Wishlist',
+  'Perfil do cliente': 'Customer profile',
+  'Alertas de estoque': 'Stock alerts',
+  Devoluções: 'Returns',
+  Avaliações: 'Product reviews',
+  Recompensas: 'Rewards',
+  'Relatório de vendas': 'Sales report',
   '01 · Recuperação exclusiva': '01 · Isolated recovery',
   '02 · Preparar handoff': '02 · Prepare handoff',
   '03 · Troca de sessão': '03 · Switch session',
@@ -394,6 +457,17 @@ export function dashboardLabel(raw: string, demo: boolean): string {
     const label = exact(part)
     if (label) return label
     return part
+      .replace(
+        /^([\d.]+) de ([\d.]+) tokens de entrada em cache \(([\d,]+)%\)$/,
+        (_, cached, input, rate) =>
+          cached.replaceAll('.', ',') +
+          ' of ' +
+          input.replaceAll('.', ',') +
+          ' input tokens cached (' +
+          rate.replace(',', '.') +
+          '%)',
+      )
+      .replace(/^(\d+),(\d+) s$/, '$1.$2 s')
       .replace(/^Medição às (\d\d:\d\d:\d\d)$/, 'Measured at $1')
       .replace(/^Último registro (\d\d:\d\d:\d\d)$/, 'Last update $1')
       .replace(/^formato V(\d+)$/, 'V$1 format')

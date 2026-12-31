@@ -16,7 +16,7 @@ try{
  for(const arq of fs.readdirSync(dest,{recursive:true}).filter(n=>n.endsWith('.mjs'))){
    const src='src/'+arq.replaceAll('\\','/').replace(/\.mjs$/,'.mts')
    const s='// Gerado por TypeScript 7. Edite '+src+'.\n'+ler(join(dest,arq))
-   const section={'ui/language.mjs':'LANGUAGE','ui/kanban.mjs':'KANBAN','ui/activity.mjs':'ACTIVITY','ui/preparation.mjs':'PREPARATION'}[arq.replaceAll('\\','/')]
+   const section={'ui/workspace.mjs':'WORKSPACE','ui/language.mjs':'LANGUAGE','ui/kanban.mjs':'KANBAN','ui/activity.mjs':'ACTIVITY','ui/preparation.mjs':'PREPARATION'}[arq.replaceAll('\\','/')]
    if(section){
      const p=join(root,'motor/ui/painel.html'),pagina=ler(p)
      const start='/*'+section+'_INICIO*/',end='/*'+section+'_FIM*/'
@@ -25,4 +25,12 @@ try{
      gravar(p,pagina.slice(0,i)+start+'\n'+s.replace(/^export /gm,'')+pagina.slice(j))
    }else gravar(join(root,'motor',arq),s)
  }
+ const panel=join(root,'motor/ui/painel.html')
+ const license=ler(join(root,'src/ui/fonts/Inter-LICENSE')).trim()
+ const font=fs.readFileSync(join(root,'src/ui/fonts/inter-latin.woff2')).toString('base64')
+ const css=ler(join(root,'src/ui/workspace.css')).replace('/*INTER*/',()=>`/* ${license} */
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:100 900;font-display:swap}`)
+ const html=ler(panel)
+ if(!html.includes('/*SKIN_INICIO*/')||!html.includes('/*SKIN_FIM*/'))throw Error('Missing workspace stylesheet')
+ gravar(panel,html.replace(/\/\*SKIN_INICIO\*\/[\s\S]+?\/\*SKIN_FIM\*\//,()=>'/*SKIN_INICIO*/\n'+css+'/*SKIN_FIM*/'))
 }finally{fs.rmSync(dest,{recursive:true,force:true})}

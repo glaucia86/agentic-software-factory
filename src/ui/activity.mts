@@ -83,6 +83,7 @@ export function reviewOrder(item: ReviewSnapshot) {
 export function turnSummary(record: {
   entrada?: number | null
   cache?: number | null
+  primeiroTextoMs?: number | null
   duracaoMs?: number | null
 }) {
   const { entrada: input, cache: cached, duracaoMs: duration } = record
@@ -109,12 +110,19 @@ export function turnSummary(record: {
         ')',
     )
   }
-  if (duration != null && Number.isSafeInteger(duration) && duration >= 0)
+  if (duration != null && Number.isSafeInteger(duration) && duration >= 0) {
+    if (!parts.length) parts.push('Leitura de cache sem medição')
+    // The Codex usage report distinguishes cache hits, not cache writes.
+    parts.push('Gravação de cache sem medição')
+    const first = record.primeiroTextoMs
+    if (first != null && Number.isSafeInteger(first) && first >= 0 && first <= duration)
+      parts.push('Primeiro texto · ' + first + ' ms')
     parts.push(
       'Duração do turno · ' +
         (duration < 1000
           ? duration + ' ms'
           : (duration / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' s'),
     )
+  }
   return parts.join(' · ')
 }

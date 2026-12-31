@@ -62,6 +62,12 @@ O assistente repete uma pergunta se a tecla for inválida. Quando um controlador
 
 ## Painel
 
+O número no topo indica, por prioridade, uma decisão da pessoa, tarefa bloqueada, pedidos de correção, pareceres recebidos ou progresso da sprint. Dois pareceres podem apontar o mesmo defeito. Um pedido de correção pode ser resolvido pela Factory sem intervenção humana.
+
+**Ctrl K** busca cartões e comandos. O ícone do terminal abre a navegação com `/ajuda`, `/tarefa T07`, `/revisoes` e `/provas`. Arraste a divisória ou use as setas com a divisória em foco. Em telas largas, mova o painel para a direita. **Terminal do projeto** permite copiar o comando de PowerShell ou Bash para um terminal externo. O navegador não executa comandos do sistema, aprova planos ou integra alterações.
+
+O menu ao lado do sol ou da lua oferece os modos claro, escuro, sistema e luz ambiente. A luz ambiente usa o relógio local, com o tema claro das 7h às 19h. Funciona sem acesso à localização ou a recursos externos. A demonstração foi verificada no Chromium em 18 cenas, seis larguras entre 320 e 1440 pixels e dois temas.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="preparo-escuro.png">
   <img src="preparo-claro.png" width="100%" alt="No exemplo do painel, a Factory identifica TypeScript e MCP e aguarda G no terminal para planejar.">
@@ -94,7 +100,7 @@ Uma rodada excepcional em andamento continua visível como tal. Se ela terminou 
 
 ### Como ler o cache
 
-Em **Sessões do cartão**, 40 de 100 tokens de entrada em cache representam 40% da entrada daquela amostra. Zero medido aparece como 0%. A linha de cache fica oculta sem uma amostra válida do turno. A duração é do turno completo e pode incluir ferramentas. Esses dados não medem a latência da interface nem a economia financeira.
+Em **Sessões do cartão**, 40 de 100 tokens de entrada lidos do cache representam 40%. Zero medido aparece como 0%. Ao fim do turno, leituras e gravações sem medição recebem indicações separadas. O adaptador usa a leitura informada pelo Codex e não deduz gravações por subtração. **Primeiro texto** mede o tempo até o primeiro trecho de texto recebido quando há transmissão incremental, sem gravar o trecho. A duração total inclui o uso de ferramentas. Esses tempos, sozinhos, não comprovam economia nem medem latência de rede. Não há chamadas extras para aquecer o cache.
 
 ## Escopo e limites
 

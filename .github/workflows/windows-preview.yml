@@ -44,6 +44,19 @@ jobs:
       - name: Testar atalhos, lançadores e diagnóstico em pastas temporárias
         run: node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
 
+      - name: Verificar o painel, as preferências e o Fábio
+        run: node --test --test-reporter=spec testes/workspace.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
+
+      - name: Validar os lançadores em PowerShell e Git Bash
+        shell: pwsh
+        run: |
+          $expected = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          foreach ($shellName in @('pwsh', 'bash')) {
+            $version = node factory.mjs --shell $shellName --version
+            if ($LASTEXITCODE -ne 0 -or $version -ne $expected) { throw "Falha em $shellName" }
+            Write-Host "$shellName $version"
+          }
+
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.13'

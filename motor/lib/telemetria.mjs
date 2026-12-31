@@ -23,10 +23,13 @@ function turnMetrics(events) {
             break;
         }
     }
+    const first = count(end?.primeiroTextoMs);
+    const elapsed = count(end?.duracaoMs);
     return {
+        primeiroTextoMs: first !== null && elapsed !== null && first <= elapsed ? first : null,
         entrada: count(usage?.entrada),
         cache: cachedInput(usage?.entrada, usage?.cache, usage?.tokens),
-        duracaoMs: count(end?.duracaoMs),
+        duracaoMs: elapsed,
     };
 }
 // Public adapter names and the serialized fields are shared by both readers.
