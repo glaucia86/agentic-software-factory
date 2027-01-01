@@ -205,7 +205,6 @@ test('Doctor accepts an alias for the profile root but still rejects redirected 
   const options = {
     cwd: project,
     encoding: 'utf8',
-    input: '\n',
     timeout: 15000,
     env: {
       ...process.env,
@@ -233,8 +232,12 @@ test('Doctor accepts an alias for the profile root but still rejects redirected 
     ],
     options,
   )
+  // Only the interactive menu reads Enter. Git can exit before Node writes to its stdin.
   const inspect = () =>
-    execFileSync(process.execPath, [join(root, 'motor/fabrica.mjs'), 'assistente', project], options)
+    execFileSync(process.execPath, [join(root, 'motor/fabrica.mjs'), 'assistente', project], {
+      ...options,
+      input: '\n',
+    })
   assert.match(inspect(), /No cache repair needed/)
   mkdirSync(join(dir, '.agentic-factory'), { recursive: true })
   symlinkSync(target, join(dir, '.agentic-factory', 'projects'), link)
