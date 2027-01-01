@@ -117,7 +117,7 @@ Where telemetry is available the native controller checkpoints near 50%, request
 
 ### Catch up after a run
 
-From the project root, run `node /path/to/factory.mjs --changes 01` with your sprint ID. Check pending decisions first, then verified results and changes to the work queue. If nothing changed, the summary points to the last card. The portable launcher saves only hashes under `~/.agentic-factory/visits/`, separately for each clone and sprint.
+From the project root, run `node /path/to/factory.mjs --changes 01` with your sprint ID. Check pending decisions first, then verified results and changes to the work queue. Each result identifies the acceptance criterion for that card when evidence is available. The smoke test confirms the integrated revision. When nothing has changed, the summary points to the last card and keeps any pending acceptance visible. The portable launcher saves only hashes under `~/.agentic-factory/visits/`, separately for each clone and sprint.
 
 ### If the queue stops
 

@@ -78,9 +78,9 @@ test('R9 retorno CLI · C01–C06 · local evidence, pending acceptance and inde
   )
   assert.equal(en.match(/T02/g)?.length, 1)
   assert.doesNotMatch(en, /CORRIGIR|accepted/i)
-  assert.match(visit(project, '01'), /No changes.*T02/i)
+  assert.match(visit(project, '01'), /No changes.*T02.*Acceptance pending/i)
   saveAppearance({ language: 'pt-BR' }, home)
-  assert.match(visit(project, '01'), /Sem mudanças.*T02/i)
+  assert.match(visit(project, '01'), /Sem mudanças.*T02.*Aceite pendente/i)
   assert.deepEqual([source, result].map(read), before)
   assert.deepEqual(fs.readdirSync(area).sort(), ['T01', 'estado.json'])
   const another = join(root, 'second-user')
@@ -143,4 +143,63 @@ test('R9 retorno CLI · C01–C06 · local evidence, pending acceptance and inde
     fs.symlinkSync(join(area, 'backup.json'), source)
     assert.notEqual(run(project, '01').status, 0)
   }
+})
+
+test('a shared smoke suite does not replace the individual acceptance check in the return view', (t) => {
+  const dir = fs.realpathSync.native(fs.mkdtempSync(join(tmpdir(), 'return-large-')))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const root = join(dir, 'project')
+  const home = join(dir, 'home')
+  const area = join(root, '.factory', 'sprint-01', 'execucao')
+  fs.mkdirSync(home)
+  fs.mkdirSync(join(root, '.git'), { recursive: true })
+  const show = (language = 'en') =>
+    execFileSync(process.execPath, [cli, '--changes', '01'], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 10000,
+      env: { ...process.env, HOME: home, USERPROFILE: home, FACTORY_LANG: language },
+    })
+  const result = join(area, 'T01', 'resultado.json')
+  const check = {
+    tipo: 'criterio-1',
+    resultado: 'PASS',
+    codigo: 0,
+    digest: 'c'.repeat(64),
+    observado: 'Test 14 passed',
+    criterio: 'AC-014 · Pause the card\nhttps://example.invalid/private',
+    sha: version,
+    base: next,
+  }
+  const second = { ...check, tipo: 'criterio-2', criterio: 'AC-015 · Preserve its files' }
+  const other = 'Initial dashboard smoke · First launch · Project menu'
+  const save = (...provas) => write(result, { ...proof(version, other), base: next, provas })
+  write(join(area, 'estado.json'), {
+    raiz: root,
+    id: '01',
+    status: 'RODANDO',
+    fila: [{ id: 'T01', estado: 'VERIFICADA_LOCAL', integrada: version, sha: version }],
+  })
+  save(check, second)
+  const first = show()
+  assert.match(first, /T01.*AC-014 · Pause the card.*\+1.*smoke.*aaaaaaaa.*T01\/resultado.json#smoke/i)
+  assert.doesNotMatch(first, /Initial dashboard|example\.invalid|Test 14 passed/)
+  assert.match(show('pt-BR'), /Sem mudanças/)
+  save(check, { ...second, digest: 'e'.repeat(64) })
+  assert.match(show('pt-BR'), /Verificada localmente.*AC-014/)
+  for (const bad of [
+    { sha: next },
+    { base: version },
+    { resultado: 'FAIL' },
+    { digest: '' },
+    { observado: '' },
+  ]) {
+    save(check, { ...second, ...bad })
+    assert.doesNotMatch(show(), /Verified locally|AC-014|Initial dashboard/)
+  }
+  save(check)
+  assert.match(show(), /AC-014/)
+  const valid = JSON.parse(read(result))
+  write(result, { ...valid, smoke: { ...valid.smoke, integrada: next } })
+  assert.doesNotMatch(show(), /Verified locally|AC-014/)
 })

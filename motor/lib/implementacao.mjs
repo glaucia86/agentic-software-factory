@@ -3,7 +3,8 @@ const campo=x=>String(x).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066
   .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/([\\\x60\[\]*_])/g,'\\$1')
 const codigo=x=>'    '+JSON.stringify(x).replaceAll('\u2028',' ')
 export function implementation(p,id,tarefas,ondas){
-  const out=['# Plano de implementação · '+id,'','Base Git **'+campo(p.base)+'** · '+tarefas.length+' fatia(s) selecionada(s).',
+  const total=tarefas.length===1?'1 fatia selecionada.':tarefas.length+' fatias selecionadas.'
+  const out=['# Plano de implementação · '+id,'','Base Git **'+campo(p.base)+'** · '+total,
     '','Este plano descreve a intenção inicial. O painel mostra o estado de execução, as provas e os pareceres.','','## Ordem de execução','']
   for(const [i,ids] of ondas.entries())out.push('- Onda '+(i+1)+' · '+ids.join(' e ')+(ids.length>1?' em paralelo, com integração na ordem indicada.':''))
   if(p.studio)out.push('','## Studio · v'+Number(p.studio.version),'',campo(p.studio.rule),'','- [ ] '+campo(p.studio.proof))

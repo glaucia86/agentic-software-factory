@@ -8,11 +8,13 @@ import { projectStore, authorize } from '../connections.mjs'
 import { nextStudio } from '../studio.mjs'
 import { processingLabel } from './connections.mjs'
 import { appearance } from './visual.mjs'
+import { translate } from './locale.mjs'
 import { opcao } from './terminal.mjs'
 import { revisaoHumana, autorizarEnvio } from './aprovacao-ui.mjs'
 import { gerarPlano, escolherAceite, lerFonte, incluirPRD } from './entrada.mjs'
 
 function select(c, filename) {
+  const en = appearance.language === 'en'
   const fonte = relative(c.r, resolve(filename)).split(sep).join('/')
   const tipo = /^respostas-grill-me\.md$/i.test(fonte.split('/').at(-1))
     ? 'ENTREVISTA'
@@ -22,9 +24,9 @@ function select(c, filename) {
   const spec = lerFonte({ root: c.r }, fonte),
     branch = git(c.r, 'branch', '--show-current'),
     head = ref(c.r, 'HEAD')
-  ok(spec.trim().length > 20, 'Check the document size · Confira o tamanho do documento.')
+  ok(spec.trim().length > 20, en ? 'Check the document size.' : 'Confira o tamanho do documento.')
   conferirBasePlanejamento(branch, appearance.language)
-  ok(sha(head), 'Git · A base commit is required. Crie um commit de base.')
+  ok(sha(head), en ? 'Git · A base commit is required.' : 'Git · Crie um commit de base.')
   const origem = { fonte, tipo, digest: hash(spec), branch, head }
   const input = { origem, spec, id: c.id }
   if (tipo !== 'SPEC') return input
@@ -36,7 +38,12 @@ function select(c, filename) {
     for (const name of readdirSync(path))
       if (/^prd\.md$/i.test(name)) sources.push(dir === '.' ? name : dir + '/' + name)
   }
-  ok(sources.length < 2, 'Multiple PRDs · Escolha um único PRD para o plano.')
+  ok(
+    sources.length < 2,
+    en
+      ? 'Multiple PRDs found. Choose one PRD for the plan.'
+      : 'Há mais de um PRD. Escolha um único PRD para o plano.',
+  )
   if (sources.length) incluirPRD(input, sources[0], lerFonte({ root: c.r }, sources[0]))
   return input
 }
@@ -63,7 +70,9 @@ export async function planejarArquivo(c, args, importado, locks) {
         [...locks].every(([path, value]) => str(path) === value) &&
         JSON.stringify(select(c, args[0])) === JSON.stringify(original) &&
         (!importado || str(resolve(args[1])) === external),
-      'Review changed · A entrada, a reserva ou a base mudou.',
+      en
+        ? 'The input, reservation or base changed. Review it again.'
+        : 'A entrada, a reserva ou a base mudou. Revise novamente.',
     )
   }
   check()
@@ -80,7 +89,8 @@ export async function planejarArquivo(c, args, importado, locks) {
       processingLabel(policy, en) + (studio ? ' · Studio · ' + studio.rule + ' · ' + studio.proof : '')
     if (!(await autorizarEnvio(label))) return false
   }
-  const emitir = (stage, message) => console.log(stage + ' · ' + texto(message))
+  const emitir = (stage, message) =>
+    console.log(translate(appearance.language, stage) + ' · ' + texto(message))
   await gerarPlano(c, input, emitir, {
     ...revisaoHumana(),
     confirmar: check,

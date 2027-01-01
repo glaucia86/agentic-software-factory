@@ -93,7 +93,30 @@ function evidence(area, row, say) {
     !check.observado.trim()
   )
     return
-  const text = redact(check.observado.slice(0, 1024))
+  // A project-wide smoke test can show the same first three tests on every card.
+  // Identify each candidate by its own checks, keeping the integrated smoke as a separate gate.
+  if (result.provas !== undefined && !Array.isArray(result.provas)) return
+  const criteria = (result.provas ?? []).filter((p) => /^criterio-\d+$/.test(p?.tipo))
+  if (
+    criteria.some(
+      (p) =>
+        p.resultado !== 'PASS' ||
+        p.codigo !== 0 ||
+        p.sha !== row.sha ||
+        !revision(result.base) ||
+        p.base !== result.base ||
+        typeof p.criterio !== 'string' ||
+        !p.criterio.trim() ||
+        typeof p.observado !== 'string' ||
+        !p.observado.trim() ||
+        typeof p.digest !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(p.digest),
+    )
+  )
+    return
+  const description = criteria[0]?.criterio ?? check.observado
+  if (description.length > 4096) return
+  const text = redact(description)
     .replace(/https?:\/\/\S+/gi, '[link]')
     .replace(/[\p{C}\p{Z}]+/gu, ' ')
     .trim()
@@ -103,9 +126,19 @@ function evidence(area, row, say) {
     row.estado === 'VERIFICADA_LOCAL'
       ? say('Verified locally', 'Verificada localmente')
       : say('Integration checked', 'Integração verificada')
+  const identity = [row.id, row.estado, row.sha, row.integrada, check.digest, check.observado]
+  const detail = ['smoke', text]
+  if (criteria.length) {
+    identity.push(
+      result.base,
+      criteria.map((p) => [p.tipo, p.criterio, p.digest]),
+    )
+    detail[0] = text + (criteria.length > 1 ? ' +' + (criteria.length - 1) : '')
+    detail[1] = 'smoke PASS'
+  }
   return {
-    signature: digest([row.id, row.estado, row.sha, row.integrada, check.digest, check.observado]),
-    line: [row.id, label, 'smoke', text, row.integrada, ref + '#smoke'].join(' · '),
+    signature: digest(identity),
+    line: [row.id, label, ...detail, row.integrada, ref + '#smoke'].join(' · '),
   }
 }
 
@@ -227,8 +260,11 @@ export async function changes(id, say) {
     if (fresh.length) lines.push(title + ' · ' + fresh.length, ...fresh.map((item) => item.line))
   }
   if (!focus) lines.push(say('No cards in this sprint.', 'Nenhum cartão nesta sprint.'))
-  else if (!lines.length)
-    lines.push(say('No changes · Last card', 'Sem mudanças · Último cartão') + ' · ' + focus)
+  else if (!lines.length) {
+    const reminder =
+      state.status === 'AGUARDA_ACEITE' ? say(' · Acceptance pending', ' · Aceite pendente') : ''
+    lines.push(say('No changes · Last card', 'Sem mudanças · Último cartão') + ' · ' + focus + reminder)
+  }
   if (state.simulacao)
     lines.unshift(say('Simulation · Sample data only', 'Simulação · Dados de exemplo'))
   await present(lines)

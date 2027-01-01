@@ -47,7 +47,8 @@ test('C02 · resume the actual last card when parallel work finishes out of queu
     fs.writeFileSync(filename, source)
     const first = visit()
     if (state.status === 'AGUARDA_ACEITE') assert.match(first, /Resultados comprovados · 3/)
-    assert.equal(visit(), 'Sem mudanças · Último cartão · ' + expected, 'REGRESSAO-T01-R2')
+    const reminder = state.status === 'AGUARDA_ACEITE' ? ' · Aceite pendente' : ''
+    assert.equal(visit(), 'Sem mudanças · Último cartão · ' + expected + reminder, 'REGRESSAO-T01-R2')
     assert.equal(fs.readFileSync(filename, 'utf8'), source)
   }
   verify('T02')

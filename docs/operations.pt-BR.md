@@ -155,7 +155,7 @@ Selecione outra tarefa para investigar e clique em **Seguir** para voltar à atu
 
 ### O que mudou desde a última visita
 
-Na raiz do projeto, rode `node /caminho/da/factory.mjs --changes 01` com o ID da sprint. Confira primeiro as decisões pendentes, depois os resultados comprovados e as mudanças na fila. Se nada mudou, o resumo indica o último cartão. O lançador portátil guarda apenas hashes em `~/.agentic-factory/visits/`, separados por clone e sprint.
+Na raiz do projeto, rode `node /caminho/da/factory.mjs --changes 01` com o ID da sprint. Confira primeiro as decisões pendentes, depois os resultados comprovados e as mudanças na fila. Cada resultado identifica o critério do próprio cartão quando há prova disponível. O teste de integração confirma a versão de destino. Se nada mudou, o resumo indica o último cartão e mantém o lembrete de aceite pendente. O lançador portátil guarda apenas hashes em `~/.agentic-factory/visits/`, separados por clone e sprint.
 
 ### Posso deixar o computador trabalhando?
 

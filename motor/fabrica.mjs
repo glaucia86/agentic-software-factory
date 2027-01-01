@@ -112,10 +112,29 @@ const uso=[
 ].join('\n')
 function conferir(c){
   const {p,tarefas,spec,plano}=planos(c)
-  console.log('SPEC '+spec.slice(0,16)+' · plano '+plano.slice(0,16)+' · base '+p.base+' · '+p.escopo)
-  for(const v of p.prevoo||[])console.log('Pré-voo · '+texto(v.nome)+' · '+JSON.stringify(v.verificar)+(v.preparar?' · saída '+v.quando+' permite '+JSON.stringify(v.preparar):''))
-  for(const t of p.tarefas)console.log((tarefas.includes(t)?'✓ ':'– ')+t.id+' · '+texto(t.titulo)+' · depende de '+(t.depende.join(', ')||'—')+' · '+t.provas.length+' provas · '+t.risco)
-  console.log('Confira escopo, scripts, checks, limites e responsáveis antes de iniciar. O plano controla comandos locais.\n'+c.plano)
+  const en=appearance.language==='en'
+  const scopes={
+    TODOS:en?'All cards':'Todos os cartões',
+    TODOS_EM_SERIE:en?'All cards in sequence':'Todos os cartões em sequência',
+    SEQUENCIAIS:en?'Cards in dependency chains':'Cartões com dependências entre si',
+  }
+  const scope=Array.isArray(p.escopo)?(en?'Selected cards · ':'Cartões selecionados · ')+p.escopo.join(', '):scopes[p.escopo]
+  const risks=en?{baixo:'low risk',medio:'medium risk',alto:'high risk'}:{baixo:'risco baixo',medio:'risco médio',alto:'risco alto'}
+  console.log('SPEC '+spec.slice(0,16)+(en?' · plan ':' · plano ')+plano.slice(0,16)+' · base '+p.base+' · '+scope)
+  for(const v of p.prevoo||[]){
+    const prepare=v.preparar?(en?' · exit code ':' · saída ')+v.quando+(en?' allows ':' permite ')+JSON.stringify(v.preparar):''
+    console.log((en?'Preflight · ':'Pré-voo · ')+texto(v.nome)+' · '+JSON.stringify(v.verificar)+prepare)
+  }
+  for(const t of p.tarefas){
+    const deps=t.depende.length?(en?'depends on ':'depende de ')+t.depende.join(', '):(en?'no dependencies':'sem dependências')
+    const count=t.provas.length
+    const checks=en?(count===1?'1 check':count+' checks'):(count===1?'1 prova':count+' provas')
+    console.log([(tarefas.includes(t)?'✓ ':'– ')+t.id,texto(t.titulo),deps,checks,risks[t.risco]].join(' · '))
+  }
+  console.log(en?
+    'Review the scope, scripts, checks, limits and owners before starting. This plan can run local commands.':
+    'Confira o escopo, os scripts, as verificações, os limites e os responsáveis antes de iniciar. O plano pode executar comandos locais.')
+  console.log(c.plano)
 }
 async function testar(c){
   const codex=new Codex(c.r)
@@ -276,8 +295,9 @@ async function principal(){
     }
     if(modo==='testar-codex')return testar(c)
     if(['planejar','importar'].includes(modo)){
-      ok(!fs.existsSync(c.dir),'Essa sprint já existe. Nada foi substituído.')
-      ok(args.length===(modo==='importar'?2:1),'Confira caminhos da SPEC e do plano em fabrica ajuda.')
+      const en=appearance.language==='en'
+      ok(!fs.existsSync(c.dir),en?'This sprint already exists. No files were replaced.':'Essa sprint já existe. Nada foi substituído.')
+      ok(args.length===(modo==='importar'?2:1),en?'Check the SPEC and plan paths in --help.':'Confira os caminhos da SPEC e do plano em --help.')
       const {planejarArquivo}=await import('./lib/doctor/planejar.mjs')
       if(await planejarArquivo(c,args,modo==='importar',proprias))conferir(c)
       return
