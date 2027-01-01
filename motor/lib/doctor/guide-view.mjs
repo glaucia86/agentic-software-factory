@@ -39,7 +39,15 @@ export function renderChoice(choice, project, events, tab = 1, page = 0, output 
     const tr = (s) => translate(settings.language, s);
     const info = (s) => describe(settings.language, s);
     const { key, summary, readiness, titles, groups } = choice;
-    const [question, accept, back, permission] = actions[key].map(tr);
+    const [titleText, accept, back, warningText] = actions[key].map(tr);
+    const question = key === 'G' && choice.destination ? tr('Gerar o plano com o destino abaixo?') : titleText;
+    const permission = key === 'G' && choice.destination
+        ? choice.destination +
+            ' · ' +
+            (choice.codex
+                ? warningText
+                : tr('Entrada, documentos derivados e resumo do projeto. Sem publicação no GitHub.'))
+        : warningText;
     const review = key === 'A';
     const cols = Math.min(118, Math.max(19, (output.columns || 80) - 1));
     const margin = cols >= 71 ? 3 : 1;

@@ -11,11 +11,11 @@ Use um clone descartável de procedência conhecida com dados fictícios. Manten
 | Abrir a prévia portátil | Pasta selecionada, estado do Git e perfil local | Abre o seletor de projeto. Pode encontrar um perfil existente para o mesmo clone. Dispensa o atualizador e o login no GitHub. |
 | Abrir a instalação permanente | Metadados da versão, IDs do repositório e do proprietário, conta ativa do GitHub CLI | Pode consultar o canal privado de versões. A publicação de mudanças do projeto tem autorização separada. |
 | Anexar documento | Markdown local | C copia o conteúdo para a área privada do clone. Guarde o original. Se ele estiver na raiz ou em docs/, permanece fora da exclusão local. |
-| Gerar plano | Documento, contexto, instruções, skills habilitadas e arquivos que o agente consultar | G permite ao Codex processar o material. O atalho A também pode autorizar o planejamento. Mesmo na leitura, a inferência pode enviar dados ao provedor. |
+| Gerar plano | Documento, contexto, instruções, skills habilitadas e arquivos que o agente consultar | G permite ao provedor escolhido em K processar o material. O atalho A também pode autorizar o planejamento. Mesmo na leitura, a inferência pode enviar dados ao provedor. |
 | Implementar | Código, comandos, testes, resultados, worktrees, decisões e pareceres | A executa trabalho local a partir da base informada. Código e dependências do projeto podem usar as permissões da sua conta no sistema. |
 | Acompanhar | Eventos, títulos, caminhos, diffs, resumos de erros e progresso | O servidor local usa a interface de loopback e exige o identificador da sessão. Mantenha privados links, gravações e capturas. Quem tem acesso à área de trabalho pode ver o painel. |
 | Receber alertas | Destino opcional, tópico, ID da tarefa, estado e uma orientação predefinida | O aviso do navegador tem texto genérico. Confira as permissões do navegador e o acesso à máquina. Só configure um destino privado se precisar dele. |
-| Entregar no GitHub | Repositório, branch, commits e metadados, PR e evidências do CI | O preparo guiado usa uma branch local. A entrega remota nativa exige iniciar com `--github owner/repository`. Um controlador externo já instalado mantém sua política. |
+| Entregar no GitHub | Repositório, branch, commits e metadados, PR e evidências do CI | O preparo guiado usa uma branch local. A entrega remota nativa exige permissão do projeto em K e início com `--github owner/repository`. Um controlador externo já instalado mantém sua política. |
 
 ## Identidade de quem executa
 
@@ -24,6 +24,16 @@ Use um clone descartável de procedência conhecida com dados fictícios. Manten
 - Em novas execuções remotas nativas, o checkpoint registra uma impressão SHA-256 do ID da conta, ID do repositório, destino canônico e visibilidade. Esse metadado é pseudônimo. Antes de push, criação ou edição de PR e merge, o adaptador confere o contexto e o acesso de escrita. A conferência não atesta qual chave SSH ou gerenciador de credenciais o Git usará. O serviço ainda pode mudar entre a conferência e a ação. Execuções antigas sem esse vínculo devem continuar no motor original.
 - Prefira o armazenamento de credenciais do sistema. Confira o [login do GitHub CLI](https://cli.github.com/manual/gh_auth_login), a [precedência das variáveis de ambiente](https://cli.github.com/manual/gh_help_environment) e as [opções do Codex](https://developers.openai.com/codex/auth). Conheça as políticas do provedor antes de usar código privado.
 - O digest da atualização verifica a integridade do arquivo. Nomes privados, IDs, código de controladores e decisões podem identificar pessoas e projetos. O exportador portátil exclui o atualizador e o adaptador privados. Deixe chaves de assinatura, perfis locais e decisões anteriores fora das versões distribuídas.
+
+## Conexões do projeto
+
+Um clone novo começa sem IA remota ou publicação. O modelo local exige um contêiner Docker isolado. Esse modo controla a inferência nativa. Operações autorizadas do GitHub, alertas, atualizações, hooks, testes e controladores externos têm acesso à rede independente. Use máquinas, projetos e imagens locais de confiança.
+
+O CLI guarda os metadados das permissões em `~/.agentic-factory/connections/`, fora do clone. Um único registro por projeto guarda a última tentativa de inferência, revisão da política, horário, finalidade, provedor e tamanho do prompt em bytes. Esse registro não mede todo o contexto lido pelo cliente nem comprova a transmissão. Os arquivos ficam no dispositivo até a remoção. Evite segredos em endereços, nomes e IDs de modelos. Digite a chave dedicada apenas no aviso do sistema. A prévia usa DPAPI do usuário no Windows, Chaves no macOS ou Secret Service via `secret-tool` no Linux. Sem cofre disponível, o cadastro com chave é suspenso. A revogação remove a associação local e tenta limpar a credencial. Quando necessário, revogue a chave ou a sessão também no fornecedor. O material enviado antes da revogação segue os termos do provedor.
+
+A sessão local autenticada pode consultar e selecionar permissões existentes, suspender a IA remota, revogar conexões e reduzir o acesso ao GitHub. Quem tiver a URL nessa máquina poderá fazer essas alterações. Mantenha o link privado. Novas permissões e ampliações de acesso ao GitHub exigem o CLI. A demonstração offline usa dados fictícios. O navegador não pede chaves.
+
+Revise os documentos antes de aprovar o planejamento. Para excluir um trecho, cancele, edite a fonte e reabra a preparação. Os planejadores por API recebem texto, derivados, resumo do projeto e formato da resposta. O Codex pode ler outros arquivos do projeto. Esta prévia não garante exclusões por arquivo no Codex, identificação do provedor por trás de um gateway, retenção externa ou isolamento entre processos do mesmo usuário. Um servidor MCP ativo informado pelo Codex bloqueia o uso. Essa verificação não cobre todos os plugins do cliente. Se esses limites forem incompatíveis com o projeto, mantenha desativado o processamento remoto.
 
 ## O que fica salvo
 

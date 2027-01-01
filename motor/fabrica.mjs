@@ -27,6 +27,7 @@ const englishHelp=[
  'Command names and flags are the same in English and Portuguese.',
  '',
  'factory assistente [project]                Open the project menu',
+ 'factory --connections                       Project connections and privacy (K)',
  'factory demo                                Try an isolated demo without a provider',
  'factory laboratorio [--bloqueio]            Run a temporary store without Codex or an external network',
  'factory ondas 07                            Show independent tasks',
@@ -64,6 +65,7 @@ const englishHelp=[
 ].join('\n')
 const uso=[
  'AI Soft Factory   /   0.4.1   /   Codex + Git',
+ 'fabrica --connections                     Conexões e privacidade do projeto (K)',
  'fabrica laboratorio [--bloqueio]          Loja temporária, sem Codex ou rede externa',
  'fabrica ondas 07                          Ver ordem das tarefas independentes',
  'fabrica dashboard 06 [--sem-diff]         Monitor V5 em leitura quando houver estado legado',
@@ -133,6 +135,12 @@ async function principal(){
   ok(Number(process.versions.node.split('.')[0])>=24,'Use Node.js 24 ou superior.')
   if(!modo||['ajuda','--help','-h'].includes(modo)){console.log(appearance.language==='en'?englishHelp:uso.replaceAll('fabrica ','fabrica-lab '));return}
   if(modo==='--version'){console.log('0.4.1');return}
+  if(modo==='--connections'||modo==='connections'||modo==='conexoes'){
+    const {root}=await import('./lib/base.mjs')
+    const {connectionMenu}=await import('./lib/doctor/connections.mjs')
+    ok(!id,'Use factory --connections na raiz do projeto.')
+    return connectionMenu(root(process.cwd()))
+  }
   if(modo==='workspace'){
     ok(!id||id==='--painel','Use factory workspace [--painel].')
     const {abrirWorkspace}=await import('./lib/workspace.mjs')

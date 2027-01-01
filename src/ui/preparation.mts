@@ -116,6 +116,7 @@ export function renderPreparation(
     })
     .join('')
   const facts = [
+    ...(data.destination ? [['Processamento', data.destination]] : []),
     ['Projeto', data.context],
     ['Guias para a IA', data.guides],
     ['Verificação', data.checks],
@@ -136,7 +137,7 @@ export function renderPreparation(
         '<span><kbd>' +
         choice[0] +
         '</kbd>' +
-        choice[1] +
+        (data.destination && choice[0] === 'G' ? 'Gerar plano' : choice[1]) +
         '</span>' +
         '<span><kbd>Enter</kbd>' +
         choice[2] +

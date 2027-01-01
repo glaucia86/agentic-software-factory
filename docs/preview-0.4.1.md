@@ -27,7 +27,7 @@ At startup [Fábio](identity.md) walks into the factory. The full opening lasts 
 | --- | --- | --- |
 | Project menu | **N** starts guided preparation. **B** selects another project | Cancel selection to keep the current project |
 | Missing document | **C** selects a local SPEC and saves a copy in `.factory/` | **Enter** before selecting returns to the menu |
-| Document found | **G** authorizes Codex planning after the data notice | **Enter** returns without planning |
+| Document found | **G** authorizes planning with the chosen model after the data notice | **Enter** returns without planning |
 | Board and checks | **A** authorizes implementation on local branches and tests | **Enter** preserves the plan |
 | Paused after control returns | Inspect the cause. **H** reads the handoff when available | **Enter** returns to the interactive menu. **S** then **S** confirms exit |
 
@@ -41,6 +41,21 @@ Read the current prompt. The direct **A** shortcut on a new project can include 
 - A manual pause suspends confirmation. The pause file stays on disk. Once the authorized controller clears it, reopen the plan and check the current state.
 - A replacement plan requires a fresh review even with identical source and base. A missing plan cannot turn an old implementation choice into a new planning request.
 - If a plan requires manual inspection, use **G** to view its cards. Check the scope, preparation and commands in the saved plan before proceeding. The automatic implementation option stays unavailable while review is required.
+
+## Connections and privacy
+
+Use **K** on a trusted clone. Verify each destination first. **S** saves the grant for this checkout and selects the provider. Planning still needs **G** or **A**. The CLI can show the effective selection in a script, but changes require an interactive terminal.
+
+| Key | What you set up | Limits |
+| --- | --- | --- |
+| **1** or **9** | Suspend remote inference or choose an already installed llama.cpp Docker image by immutable `sha256:…` ID and a readable GGUF file | Planning only. Requires a local Docker engine, `/bin/sh` and `/app/llama-cli` in the image. No image pull, network or checkout mount. No cloud fallback. |
+| **2** | Use `codex login` in the official CLI, then **V** to check account metadata. Enter the model ID | Choose planning or planning and AFK. Account changes require revalidation. An active MCP server reported by the client blocks this connection. |
+| **3** or **4** | Enter a model ID and dedicated key for Anthropic Messages or OpenCode Inference | Planning through the API. Interactive Claude Code and OpenCode sessions stay with their clients. These adapters do not run skills or tools. |
+| **5** or **6** | Approve a private or free Chat Completions API at `https://host/v1/chat/completions` | Planning only. No key or an OS-protected key. Verify the service behind the endpoint, its costs and retention. Redirects are rejected. |
+| **7** | Use `gh auth login --web --hostname github.com`. **V** reads the GitHub account and origin repository. Choose up to PR or merge by rules | Separate from AI. A new remote run also needs `--github owner/repository`. CI, risk and human approval rules still apply. **R** disconnects. |
+| **8** | Use or revoke an approved connection | Revoking the selected provider returns AI to local mode. Replacing a grant for the same provider replaces its model and destination. |
+
+The dashboard shield, **Ctrl+K** search and `/connections` open the review. Refresh to see CLI changes. A stale confirmation cannot overwrite newer settings. The next operation must use the current policy. Check the [privacy limits](../SECURITY.md) before testing with your own material.
 
 ## Dashboard
 
@@ -58,7 +73,7 @@ The menu beside the sun or moon offers light, dark, system and ambient themes. A
 
 ![Aurora sample board](dashboard-en.png)
 
-Open [the offline demonstration](../Demonstracao.html) to inspect 18 scenes. **PT** and **EN** change the language without changing the current scene. The dashboard follows the terminal in read-only mode. The offline folder observer keeps its language choice in memory for the current session.
+Open [the offline demonstration](../Demonstracao.html) to inspect 18 scenes. **PT** and **EN** change the language without changing the current scene. Task navigation leaves execution intact. The shield opens project permissions on a live native dashboard. The offline folder observer keeps its language choice in memory for the current session.
 
 ### Before implementation
 

@@ -45,7 +45,7 @@ A abertura com o Fábio entrando na fábrica dura cerca de 2,9 segundos em um te
 | --- | --- | --- |
 | Menu interativo | **N** prepara um projeto novo. **B** permite escolher outro projeto | Cancelar a seleção mantém o projeto atual |
 | Preparação sem entrada | **C** permite escolher uma SPEC local. A cópia fica em `.factory/` | **Enter** antes da seleção volta ao menu |
-| Documento identificado | **G** autoriza o planejamento com Codex. Confira o aviso sobre o envio de dados | **Enter** volta sem iniciar o planejamento |
+| Documento identificado | **G** autoriza o planejamento com o modelo selecionado. Confira o aviso sobre o envio de dados | **Enter** volta sem iniciar o planejamento |
 | Kanban e provas | **A** autoriza a implementação em branches locais e os testes | **Enter** conserva o plano |
 | Pausa após devolução do terminal | Consulte a causa e as opções daquela tela. **H** lê a passagem quando disponível | **Enter** volta ao menu interativo. Para sair pelo menu, pressione **S** e confirme com outro **S** |
 
@@ -59,6 +59,21 @@ A abertura com o Fábio entrando na fábrica dura cerca de 2,9 segundos em um te
 Essas regras se aplicam à preparação nativa antes da primeira execução. Uma sprint já iniciada segue as regras de retomada do seu controlador.
 
 O assistente repete uma pergunta se a tecla for inválida. Quando um controlador externo está usando o teclado, valem as teclas dele. **A** diretamente no menu de um projeto novo pode autorizar plano e implementação juntos. Escolha **N** para separar essas decisões.
+
+## Conexões e privacidade
+
+Em um clone de confiança, pressione **K**. Confira o destino. **S** grava a permissão neste clone e seleciona o provedor. O planejamento ainda exige **G** ou **A**. Em um script, o CLI apenas informa a seleção. Mudanças exigem um terminal interativo.
+
+| Tecla | Configuração | Alcance |
+| --- | --- | --- |
+| **1** ou **9** | Suspenda a IA remota ou escolha a imagem Docker do llama.cpp já instalada pelo ID imutável `sha256:…` e um arquivo GGUF legível | Só planejamento. Requer Docker local e imagem com `/bin/sh` e `/app/llama-cli`. O contêiner funciona sem baixar imagem, acessar a rede ou montar o projeto. Uma falha mantém a nuvem desativada. |
+| **2** | Use `codex login` no CLI oficial e **V** para conferir a conta. Informe o ID do modelo | Escolha planejamento ou planejamento e AFK. Uma mudança de conta exige nova validação. Um servidor MCP ativo informado pelo cliente impede essa conexão. |
+| **3** ou **4** | Informe o modelo e a chave dedicada para Anthropic Messages ou OpenCode Inference | Planejamento pela API. As sessões interativas do Claude Code e OpenCode ficam nos próprios clientes. Esses adaptadores operam sem skills e ferramentas. |
+| **5** ou **6** | Aprove uma API privada ou gratuita de Chat Completions em `https://host/v1/chat/completions` | Planejamento sem chave ou com chave protegida pelo sistema. Confira o serviço por trás do endereço, os custos e a retenção. Redirecionamentos são recusados. |
+| **7** | Use `gh auth login --web --hostname github.com`. **V** consulta conta e repositório de origem. Escolha até o PR ou merge por regras | Permissão independente da IA. A partida remota também exige `--github dona/repositório`. Valem as regras de CI, risco e revisão humana. **R** desconecta. |
+| **8** | Use ou revogue uma conexão autorizada | Revogar o provedor selecionado devolve a IA ao modo local. Reconfigurar o mesmo provedor substitui seu modelo e destino. |
+
+O escudo do painel, a busca **Ctrl+K** e `/connections` abrem a revisão. Atualize para ver alterações do CLI. Uma confirmação antiga não sobrescreve uma escolha mais recente. A próxima operação exige a política atual. Consulte os [limites de privacidade](../SECURITY.pt-BR.md) antes de usar material próprio.
 
 ## Painel
 

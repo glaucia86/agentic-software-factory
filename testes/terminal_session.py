@@ -104,6 +104,12 @@ def guided(root, env):
     before = git("status", "--porcelain")
     tty = Terminal(root, env)
     try:
+        assert "Conexões e privacidade" in tty.until("Escolha > ")
+        tty.send("K")
+        privacy = tty.until("Enter volta > ")
+        assert "Sem modelo" in privacy and "Codex" in privacy and "GitHub" in privacy
+        assert "PRIVATE_FIXTURE" not in privacy
+        tty.send("\r")
         tty.until("Escolha > ")
         tty.send("N")
         screen = tty.until("Enter volta > ")
@@ -112,7 +118,7 @@ def guided(root, env):
         assert "PRIVATE_FIXTURE" not in screen and "127.0.0.1" not in screen
         assert "Python" in screen and "RAG" in screen
         assert "Painel em segundo plano" in screen
-        assert "Gerar o plano com o Codex?" in screen
+        assert "Sem modelo" in screen and "Configure em K" in screen
         assert "CI a confirmar" in screen and "Sem publicação no GitHub" in screen
         assert "Hora      ID" not in screen
         for key, detail in [("E", "isolamento"), ("E", "CI a confirmar"),

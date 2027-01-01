@@ -45,7 +45,7 @@ jobs:
         run: node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
 
       - name: Verificar o painel, as preferências e o Fábio
-        run: node --test --test-reporter=spec testes/workspace.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
+        run: node --test --test-reporter=spec testes/workspace.test.mjs testes/connections.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
 
       - name: Validar os lançadores em PowerShell e Git Bash
         shell: pwsh

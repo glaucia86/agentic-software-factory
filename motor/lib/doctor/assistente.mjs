@@ -1,3 +1,5 @@
+import {connectionMenu,processingLabel} from './connections.mjs'
+import {projectStore} from '../connections.mjs'
 import {getLauncher} from './installation.mjs'
 import {childEnvironment} from '../privacy.mjs'
 import {guideSetup} from './setup.mjs'
@@ -146,11 +148,24 @@ async function menuProjeto(instalado,sala,inicial,appearance){
     try{if(!painel&&exists(arquivoV5(process.cwd())))painel=LEGADO}catch{}
     let temPasso=false
     try{temPasso=painel===LEGADO&&exists(arquivoV5(process.cwd()))}catch{}
+    let processing
+    if(!temPasso&&r.tipo!=='v5'){
+      try{
+        const policy=projectStore(process.cwd()).read()
+        processing=processingLabel(policy,appearance.language==='en')
+        if(novo)novo.privacyRevision=policy.revision
+        console.log(tela.corpo('  K · '+processing))
+      }catch{console.warn('K · Privacy unavailable · Privacidade indisponível')}
+    }
     console.log(tela.menu(r,{novo,anexo,afk,automatica,recuperar,painel,temPasso,instalado,recibo,som,persistente:!!sala,link:!!sala?.url}))
     const escolha=await opcao()
     if(!escolha||escolha==='S'){
       if(!sala)return
       if(escolha==='S'&&await confirmExit(prompt=>opcao(tr(prompt))))return 'exit'
+      continue
+    }
+    if(escolha==='K'&&!temPasso&&r.tipo!=='v5'){
+      try{await connectionMenu(process.cwd())}catch{console.warn('K · Privacy unavailable · Privacidade indisponível')}
       continue
     }
     if(escolha==='B'&&sala)return 'choose'
@@ -180,19 +195,24 @@ async function menuProjeto(instalado,sala,inicial,appearance){
         }
         let inventory=[]
         try{inventory=inventarioSkills(process.cwd())}catch{/* A partial inventory cannot grant a capability. */}
+        const approved=projectStore(process.cwd()).read()
+        const selection=approved.providers.find(x=>x.id===approved.selected)
+        const label=processingLabel(approved,appearance.language==='en')
         await guideSetup({
+          destination:label,canRun:selection?.scope==='both',codex:selection?.id==='codex',
           ask:prompt=>opcao(tela.decisao(prompt)),notify,...guide,
           inspect:spec=>preparationReport(inspectProject(process.cwd(),recomendar(process.cwd()),spec),inventory),
           attach:async()=>{
             const path=await escolherSpec()
             if(path&&!abort.signal.aborted)return anexar(path,r)
           },
-          plan:input=>produzir(input,notify,{soPlano:true,cancelado:()=>abort.signal.aborted}),
+          plan:input=>produzir({...input,privacyRevision:approved.revision},notify,{soPlano:true,cancelado:()=>abort.signal.aborted}),
           implement:async input=>{
+            ok(projectStore(process.cwd()).read().revision===approved.revision,'Connections changed · Confira K.')
             const current=entrada()
             ok(!abort.signal.aborted&&current?.existente&&current.planVersion===input.planVersion&&
               JSON.stringify(current.origem)===JSON.stringify(input.origem),'O plano ou documento mudou. Retorne ao menu e confira o projeto.')
-            await afkAssistido(som?[]:['--sem-som'],r,input,undefined,sala.abrir)
+            await afkAssistido(som?[]:['--sem-som'],r,{...input,privacyRevision:approved.revision},undefined,sala.abrir)
           }
         },novo)
       }catch(e){console.warn(tela.corpo(texto(e.message)))}

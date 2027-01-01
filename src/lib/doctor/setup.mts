@@ -22,12 +22,15 @@ type Phase =
   | 'idle'
   | 'error'
 export type Preparation = Omit<Summary, 'inventory' | 'detected'> & {
+  destination?: string
   step: Phase
   groups?: string[][]
   readiness?: ReturnType<typeof taskReadiness>
 }
 // Only display metadata reaches the terminal. Never pass the source document or commands.
 export type SetupChoice = {
+  destination?: string
+  codex?: boolean
   key: 'C' | 'G' | 'A'
   help: string
   summary: Summary
@@ -41,6 +44,9 @@ export type SetupChoice = {
 }
 type Notify = (stage: string, message: string, details?: { preparation: Preparation }) => void
 type SetupActions = {
+  destination?: string
+  canRun?: boolean
+  codex?: boolean
   ask: (prompt: string, choice: SetupChoice) => Promise<string>
   notify: Notify
   report?: Notify
@@ -67,6 +73,7 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
     const send = step === 'source' || step === 'plan' || step === 'review' ? report : notify
     send(stage, message, {
       preparation: {
+        ...(actions.destination ? { destination: actions.destination } : {}),
         context,
         guides,
         checks,
@@ -90,7 +97,9 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
     for (;;) {
       const answer = await ask(prompt, {
         key,
-        help: help[key],
+        destination: actions.destination,
+        codex: actions.codex,
+        help: key === 'G' && actions.destination ? actions.destination : help[key],
         summary,
         readiness,
         source: input?.origem.fonte,
@@ -142,9 +151,18 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
     'PRIVACIDADE',
     input.existente
       ? 'A consulta ao plano salvo é local. Só a implementação autorizada envia contexto ao Codex e executa testes.'
-      : 'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.',
+      : actions.destination ||
+          'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.',
   )
-  if (!input.existente && !(await choose('G', '  G autoriza o planejamento com Codex · Enter volta > ')))
+  if (
+    !input.existente &&
+    !(await choose(
+      'G',
+      actions.destination
+        ? '  G autoriza o planejamento com o destino exibido · Enter volta > '
+        : '  G autoriza o planejamento com Codex · Enter volta > ',
+    ))
+  )
     return stop()
   update(
     'generating',
@@ -187,6 +205,10 @@ export async function guideSetup(actions: SetupActions, input?: Entry) {
       'Plano salvo. Confira os comandos e o escopo em plano.json e implementation-slices.md. Execução automática indisponível.',
       ondas,
     )
+    return
+  }
+  if (actions.canRun === false) {
+    update('saved', 'MENU', 'Plano salvo. Use K para autorizar o Codex para AFK.', ondas)
     return
   }
   const parallel = ondas?.filter((group) => group.length > 1) ?? []

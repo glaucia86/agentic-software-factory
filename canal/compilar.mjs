@@ -17,7 +17,7 @@ try{
  for(const arq of fs.readdirSync(dest,{recursive:true}).filter(n=>n.endsWith('.mjs'))){
    const src='src/'+arq.replaceAll('\\','/').replace(/\.mjs$/,'.mts')
    const s='// Gerado por TypeScript 7. Edite '+src+'.\n'+ler(join(dest,arq))
-   const section={'ui/run-view.mjs':'RUN_VIEW','ui/workspace.mjs':'WORKSPACE','ui/language.mjs':'LANGUAGE','ui/kanban.mjs':'KANBAN','ui/activity.mjs':'ACTIVITY','ui/preparation.mjs':'PREPARATION'}[arq.replaceAll('\\','/')]
+   const section={'ui/connections.mjs':'CONNECTIONS','ui/run-view.mjs':'RUN_VIEW','ui/workspace.mjs':'WORKSPACE','ui/language.mjs':'LANGUAGE','ui/kanban.mjs':'KANBAN','ui/activity.mjs':'ACTIVITY','ui/preparation.mjs':'PREPARATION'}[arq.replaceAll('\\','/')]
    if(section){
      const p=join(root,'motor/ui/painel.html'),pagina=ler(p)
      const start='/*'+section+'_INICIO*/',end='/*'+section+'_FIM*/'

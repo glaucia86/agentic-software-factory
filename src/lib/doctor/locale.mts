@@ -1,6 +1,18 @@
 import type { Language } from './appearance.mjs'
 // Only render UI labels and Factory-generated summaries. Source documents, titles, paths and protocol values stay intact.
 const english: Record<string, string> = {
+  'Conexões e privacidade': 'Connections & privacy',
+  'Gerar o plano com o destino abaixo?': 'Generate the plan with the destination below?',
+  'Entrada, documentos derivados e resumo do projeto. Sem publicação no GitHub.':
+    'Input, derived documents and project summary. No GitHub publishing.',
+  'G autoriza o planejamento com o destino exibido · Enter volta >':
+    'G authorizes planning with the displayed destination · Enter goes back >',
+  'Plano salvo. Use K para autorizar o Codex para AFK.': 'Plan saved. Use K to allow Codex for AFK.',
+  'Gerando fatias da SPEC em modo de leitura.': 'Slicing the SPEC in read-only mode.',
+  'G e A podem enviar documentos e contexto ao provedor escolhido em K. A também autoriza o Codex para escrita e testes locais. Sem publicação remota.':
+    'G and A can send documents and context to the provider selected in K. A also allows Codex to write and test locally. No remote publishing.',
+  'O provedor selecionado planeja as fatias em .factory/sprint-01/.':
+    'The selected provider plans slices in .factory/sprint-01/.',
   'Troca de sessão': 'Session handoff',
   Entrega: 'Delivery',
   'Preparando passagem': 'Preparing handoff',

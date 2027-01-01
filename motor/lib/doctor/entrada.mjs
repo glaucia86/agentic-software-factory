@@ -68,6 +68,7 @@ async function fatiar(c,spec,branch,registro,report){
 }
 export async function produzir(inicio,emitir,{planejador=fatiar,documento,iniciar=executar,cwd=process.cwd(),cancelado=()=>false,soPlano=false}={}){
   const c=contexto(cwd,inicio.id)
+  c.privacyRevision=inicio.privacyRevision
   return exclusivo(c,async marcas=>{
     let expected=inicio.planVersion
     const confirmar=()=>{
@@ -82,11 +83,11 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
       criarRaiz(c)
       confirmar()
       const {spec,extras,registro}=await documentos(c,novo,emitir,documento,confirmar)
-      emitir('PLANEJAR','Codex está fatiando a SPEC em modo de leitura.')
+      emitir('PLANEJAR','Gerando fatias da SPEC em modo de leitura.')
       assertSafeDocument(spec)
       const fontes=recomendar(c.r),preparacao=inspectProject(c.r,fontes,spec)
       const plano={...await planejador(c,spec,origem.branch,registro,preparacao),antecipar:true}
-      ok(plano?.tarefas?.length,'O Codex não encontrou um fluxo verificável. Confira os critérios de aceite e como rodar os testes na SPEC.')
+      ok(plano?.tarefas?.length,'O planejador não encontrou um fluxo verificável. Confira os critérios de aceite e como rodar os testes na SPEC.')
       validar(plano)
       confirmar()
       extras['contexto.json']=JSON.stringify({fontes,preparacao,etapas:registro},null,2)+'\n'

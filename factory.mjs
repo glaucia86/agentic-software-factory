@@ -75,7 +75,7 @@ async function main() {
   const tty = process.stdin.isTTY && process.stdout.isTTY
   let shell = forced ? args.splice(0, 2)[1] : tty ? options.shell : 'current'
   if (!['pwsh', 'bash', 'current', 'ask'].includes(shell) || args.length > 1) {
-    console.error('node factory.mjs [--shell pwsh|bash|current] [project | --demo | --version | --help]')
+    console.error('node factory.mjs [--shell pwsh|bash|current] [project | --demo | --connections | --version | --help]')
     return 2
   }
   if (!args[0]) args.length = 0
@@ -92,7 +92,7 @@ async function main() {
   const mode =
     args[0] === '--demo'
       ? ['demo']
-      : ['--version', '--help'].includes(args[0])
+      : ['--version', '--help', '--connections'].includes(args[0])
         ? args
         : ['assistente', ...args]
   const child = selected

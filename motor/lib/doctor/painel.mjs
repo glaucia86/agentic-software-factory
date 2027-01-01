@@ -153,7 +153,7 @@ export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar
     if(paused)doctor.preparation={...r.preparation,step:'paused',groups:undefined,readiness:undefined}
     return {...d,doctor}
   }
-  const app=web?await servir({},pagina):null
+  const app=web?await servir({},pagina,fonte==='git'||fonte==='nativa'?raiz:undefined):null
   const timer=setInterval(ciclo,1900)
   await ciclo()
   return {url:app?.url,pagina,async mudar(m){

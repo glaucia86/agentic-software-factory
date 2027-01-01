@@ -40,7 +40,7 @@ No painel, azul marca a etapa em curso, verde-petróleo indica conclusão e âmb
 
 A prévia permanece privada. Para experimentar em outro projeto, prefira um clone descartável, com dados sintéticos, sem configurações de produção. O ZIP padrão do repositório contém o canal pessoal de atualização e adaptações específicas de um projeto. Mantenha esse material restrito.
 
-O preparo guiado usa a instalação do Codex de quem está executando a ferramenta. O provedor pode receber documentação e trechos do projeto. O painel de leitura usa um endereço local privado. Não compartilhe esse endereço, os registros, as capturas de código nem o conteúdo de `.factory/`. O GitHub é opcional no fluxo de projetos novos. Os controladores externos conservam as próprias autorizações.
+O preparo guiado usa o provedor autorizado no projeto. Um provedor remoto pode receber documentação e trechos do projeto. O painel usa um endereço local privado que também dá acesso às permissões existentes. Não compartilhe esse endereço, os registros, as capturas de código nem o conteúdo de `.factory/`. O GitHub é opcional no fluxo de projetos novos. Os controladores externos conservam as próprias autorizações.
 
 - [Quais dados saem da máquina e quais proteções existem](SECURITY.pt-BR.md)
 - [Arquitetura, critérios de prova e habilidades recomendadas](docs/engineering.pt-BR.md)
@@ -67,6 +67,14 @@ Passe o caminho do clone entre aspas no lugar de `--demo` para abrir o projeto. 
 | **R**, **S** ou **Enter** | Restaurar padrões no rascunho, salvar ou cancelar |
 
 A Factory guarda as preferências em `~/.agentic-factory/cli-visual.json`. O terminal do sistema controla a família e o tamanho da fonte. A simulação HTML tem ajustes próprios e oferece um arquivo de cores e fonte para mesclar no `settings.json` do VS Code. O navegador não executa comandos nem muda o shell padrão do computador. A seleção de idiomas no painel é independente.
+
+## Conexões e privacidade
+
+Abra o projeto e pressione **K**. Na raiz do clone, também é possível usar `node /caminho/da/factory.mjs --connections`. Cada clone começa em **Somente nesta máquina**, sem modelo e com a publicação no GitHub desativada. Escolha um modelo e para que ele poderá ser usado. **S** confirma e **Enter** cancela. Consultar um plano salvo dispensa uma nova inferência.
+
+O **escudo** no painel local e `/connections` no console de navegação abrem os mesmos ajustes. Confira o destino e o escopo, escolha entre as conexões permitidas, volte ao modo local ou revogue o acesso. Para cadastrar um destino ou ampliar uma permissão, use o CLI. A demonstração offline usa dados fictícios na memória da página.
+
+[Configuração por provedor e limites](docs/previa-0.4.1.md#conexões-e-privacidade) · [O que sai da máquina](SECURITY.pt-BR.md)
 
 ## Primeiros passos
 
@@ -104,13 +112,13 @@ Use um projeto Git de confiança, com pelo menos um commit e a identidade do Git
 | `PRD.md` | Detalha a especificação e planeja as tarefas |
 | `spec.md` | Divide a entrega em fatias verticais e registra dependências e provas |
 
-Para revisar cada fase, pressione **N**. A Factory abre o painel, identifica sinais da stack, procura guias como `AGENTS.md`, verifica a presença de testes e CI e indica se há menções a MCP ou RAG. **C** permite anexar uma SPEC. **G** autoriza o planejamento no Codex. Confira o Kanban e os arquivos `operacao/contexto.md` e `operacao/harness.md` dentro de `.factory/sprint-01/`. **Enter** preserva o plano e retorna ao menu. **A** autoriza a implementação e os testes.
+Para revisar cada fase, pressione **N**. A Factory abre o painel, identifica sinais da stack, procura guias como `AGENTS.md`, verifica a presença de testes e CI e indica se há menções a MCP ou RAG. **C** permite anexar uma SPEC. **G** autoriza o planejamento com o modelo selecionado em **K**. Confira o Kanban e os arquivos `operacao/contexto.md` e `operacao/harness.md` dentro de `.factory/sprint-01/`. **Enter** preserva o plano e retorna ao menu. **A** autoriza a implementação e os testes.
 
 Na preparação guiada, confira **[Antes de implementar](docs/previa-0.4.1.md#antes-de-implementar)**. Cada cartão mostra dependências, guias no escopo, quantidade de provas planejadas e sugestões de teste. Por exemplo, para um cartão que salva dados, a Factory sugere reabrir o aplicativo pela entrada pública e verificar o estado salvo e as permissões. O painel distingue skills encontradas em disco das solicitadas ao Codex. Nenhuma skill é instalada durante a consulta.
 
 Ao pressionar **A** diretamente com uma entrada nova, você autoriza o planejamento e os comandos locais reconhecidos. O Doctor cria `.factory/` quando necessário. A primeira sprint nativa usa `factory-local/01`. Acesso ao GitHub para **atualizar a ferramenta** e autorização para **publicar o produto** são decisões separadas.
 
-**G** permite revisar antes de executar. O planejamento usa o Codex em leitura e consome cota. A Factory solicita `to-tickets`, de Matt Pocock, se encontrar uma única cópia habilitada no catálogo do projeto. Sem uma escolha inequívoca, usa a orientação interna e exibe essa informação. Em ambos os casos, o motor valida o resultado e cria os arquivos locais. Nenhuma issue é publicada nessa etapa.
+**G** permite revisar antes de executar. O planejamento remoto pode consumir cota. Com o Codex, a Factory solicita `to-tickets`, de Matt Pocock, se encontrar uma única cópia habilitada no catálogo do projeto. Sem uma escolha inequívoca, usa a orientação interna e exibe essa informação. Em ambos os casos, o motor valida o resultado e cria os arquivos locais. Nenhuma issue é publicada nessa etapa.
 
 Abra `.factory/sprint-01/LEIA-ME.md`. Cada cartão em `tickets/T01.md`, `tickets/T02.md` e seguintes explica o resultado observável, as dependências, o teste de regressão e a prova de aceite. `implementation-slices.md` reúne o plano, `dependencias.json` registra as ondas e `contexto.json` identifica o método solicitado. **A** reutiliza o plano conferido. Na preparação guiada, uma pausa invalida a confirmação pendente. Depois que a pausa terminar, use **D** e **N** para [rever o plano salvo](docs/previa-0.4.1.md#retomar-uma-decisão-de-planejamento). Se a base ou o documento mudar, a execução para e conserva os arquivos. Para escolher outro ID, consulte o [fluxo pela CLI](#planejar-antes-de-executar).
 

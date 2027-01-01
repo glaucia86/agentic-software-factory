@@ -20,7 +20,7 @@ export async function opcao(rotulo=tela.tecla('  Escolha > '),navegar=false){
     const b=await new Promise(resolve=>input.once('data',resolve))
     const tecla=String(b).replace(/[\r\n]+$/,'').toUpperCase()
     if(navegar&&/^(?:[1-9]|\t|\x1b\[[ABCD])$/.test(tecla))return tecla
-    const valor=tecla==='\x03'?'':/^[APDEVRSMHFIXULCGNBO]?$/.test(tecla)?tecla:'?'
+    const valor=tecla==='\x03'?'':/^[APDEVRSMHFIXULCGNBOK]?$/.test(tecla)?tecla:'?'
     if(navegar&&typeof rotulo==='string')console.log(valor)
     if(!navegar)console.log(valor)
     return valor

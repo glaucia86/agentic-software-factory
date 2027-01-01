@@ -5,11 +5,11 @@ import { unzipSync, zipSync, strToU8 } from 'fflate'
 
 const names = (list: string) => list.trim().split(/\s+/)
 const core =
-  names(`antecipar avisos base codex dashboard demo fluxo github github-binding handoff implementacao
+  names(`antecipar avisos base codex connections provider-access dashboard demo fluxo github github-binding handoff implementacao
   inventario-skills jornada laboratorio observacao painel paralelo pedidos perfil-io perfis prevoo privacy
   produto project-context task-readiness provas regressao revisao-nativa revisores telemetria troca workspace`)
 const cli =
-  names(`abertura afk-art afk-view alvo anexo appearance assistente assistido cli companion decisao entrada erros estrategia estrutura guide-view incidente index
+  names(`abertura afk-art afk-view alvo anexo appearance assistente assistido cli companion connections decisao entrada erros estrategia estrutura guide-view incidente index
   memoria painel politica recuperacao regras reserva revisao sala session setup splash terminal terminal-view themes locale vigia visual`)
 const allowed = [
   'fabrica.mjs',
@@ -42,9 +42,11 @@ for an isolated check. This is a private preview, not a signed release. Do not r
 Run node factory.mjs to choose a shell. On Windows you can open Agentic Software Factory.cmd.
 To use an existing shell run bash ./factory.sh in Bash or .\\factory.ps1 in PowerShell.
 Append --demo for an offline demo. No login is required. Use a new, trusted test clone with sample data.
+K opens project connections. Start with local processing. To allow a provider, configure it in K.
+Use the shield or /connections to review or revoke permissions. Only K adds new destinations.
 O opens settings. 5 toggles two-line mode, 6 changes colors, 7 emphasis, 8 shell and 9 language.
 S saves and Enter cancels. Fonts and font sizes are controlled by the terminal application.
-N opens guided setup. C copies a specification. G authorizes planning with your Codex account.
+N opens guided setup. C copies a specification. G authorizes planning with the selected provider.
 A authorizes local writes and tests. Codex can send project data to your provider. Project code runs
 with your account permissions. Keep the dashboard link and project data private. Do not use live sprints.
 
@@ -56,9 +58,11 @@ Extraia em uma pasta nova, fora dos projetos e da instalação anterior. Requer 
 Comece por Verificar Windows.cmd. Ele usa um projeto temporário, sem instalar, chamar o Codex ou abrir o seu projeto.
 Abra Agentic Software Factory.cmd e selecione um clone de teste confiável com commit inicial.
 Você também pode arrastar a pasta desse clone para o arquivo .cmd. Isso abre o menu do projeto.
-N abre o preparo guiado. C anexa a especificação. G autoriza o planejamento com o seu Codex.
+N abre o preparo guiado. C anexa a especificação. G autoriza planejar com o provedor selecionado.
 Durante o preparo, use 1 a 4 para consultar resumo, provas, skills e eventos. ? mostra ajuda.
 E consulta a aba sugerida pelo Fábio sem autorizar uma ação. Use 1 para voltar ao resumo.
+K abre as conexões. Comece com processamento local. Para permitir um provedor, configure em K.
+Use o escudo ou /connections para conferir ou revogar permissões. Só K inclui destinos novos.
 O abre os ajustes. 5 alterna a faixa de duas linhas, 6 o tema, 7 o destaque, 8 o shell e 9 o idioma.
 S salva os ajustes. Enter cancela. A fonte e seu tamanho são gerenciados pelo terminal.
 Abra com node factory.mjs, bash ./factory.sh ou .\\factory.ps1 no PowerShell. --demo usa dados fictícios.

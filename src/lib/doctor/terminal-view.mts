@@ -269,12 +269,12 @@ export function createTerminalView(
         note(
           novo.existente
             ? 'A confere o plano salvo antes de implementar.'
-            : 'O Codex planeja as fatias em .factory/sprint-01/.',
+            : 'O provedor selecionado planeja as fatias em .factory/sprint-01/.',
         )
         note(
           novo.existente
             ? 'G lê os cartões locais. A autoriza envio ao Codex, escrita local e testes. Sem publicação remota.'
-            : 'G e A podem enviar documentos e trechos ao provedor do Codex. A autoriza escrita e testes locais. Sem publicação remota.',
+            : 'G e A podem enviar documentos e contexto ao provedor escolhido em K. A também autoriza o Codex para escrita e testes locais. Sem publicação remota.',
         )
       }
     } else if (afk) {
@@ -314,6 +314,7 @@ export function createTerminalView(
       items.push(['P', persistente ? 'Painel em leitura' : 'Painel em leitura (Ctrl+C)'])
     if (link) items.push(['L', 'Link privado do painel'])
     items.push(['M', 'Som ' + (som ? 'ligado' : 'desligado') + ' · alternar'])
+    if (!temPasso && r.tipo !== 'v5') items.push(['K', 'Conexões e privacidade'])
     if (persistente) items.push(['O', 'Opções visuais'])
     if (instalado) items.push(['U', 'Atualizar ou restaurar'])
     items.push(['Enter', persistente ? 'Voltar ao menu' : 'Sair'])

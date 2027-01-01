@@ -1,3 +1,5 @@
+import {projectStore} from './connections.mjs'
+import {planWithProvider} from './provider-access.mjs'
 import {responseLanguage} from './doctor/locale.mjs'
 import {appearance} from './doctor/visual.mjs'
 import {assertSafeDocument} from './privacy.mjs'
@@ -32,7 +34,16 @@ export function recomendar(raiz){
 const documento={type:'object',properties:{markdown:{type:'string'},pendencias:{type:'array',items:{type:'string'}}},
   required:['markdown','pendencias'],additionalProperties:false}
 export async function consulta(c,fase,prompt,schema,registro){
-  const codex=new Codex(c.r)
+  const store=projectStore(c.r)
+  const policy=store.read()
+  c.privacyRevision??=policy.revision
+  ok(policy.revision===c.privacyRevision,'Connections changed · Confira as conexões antes de retomar.')
+  if(policy.selected!=='codex'&&policy.providers.some(p=>p.id===policy.selected)){
+    const saida=await planWithProvider(store,c.privacyRevision,prompt,schema)
+    registro.push({fase,provedor:policy.selected,solicitadas:[],orientacaoInterna:true})
+    return saida
+  }
+  const codex=new Codex(c.r,undefined,undefined,{purpose:'plan',revision:c.privacyRevision})
   try{
     await codex.conectar()
     const catalogo=await codex.listarSkills(c.r).catch(()=>[])

@@ -1,3 +1,5 @@
+import {projectStore,changeAccess,viewPolicy} from './connections.mjs'
+import {removeAccessKey} from './provider-access.mjs'
 import {displayValue,childEnvironment} from './privacy.mjs'
 import http from 'node:http'
 import {spawn,fork} from 'node:child_process'
@@ -12,7 +14,9 @@ const csp="default-src 'none'; connect-src 'self'; frame-ancestors 'none'; form-
 export function previa(frames){
   return modelo.replace('/*GRAVACAO*/null',()=>JSON.stringify(frames,displayValue).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'))
 }
-export async function servir(c,leitura=dados){
+export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefined){
+  let store
+  try{store=typeof privacy==='string'?projectStore(privacy):privacy}catch{ /* no project, no control */ }
   const segredo=randomBytes(28).toString('hex')
   let host,encerrando=false,leituraFinal
   const server=http.createServer(async (req,res)=>{
@@ -25,7 +29,38 @@ export async function servir(c,leitura=dados){
     res.setHeader('Referrer-Policy','no-referrer')
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Cross-Origin-Resource-Policy','same-origin')
-    if(req.headers.host!==host||req.method!=='GET'||(req.headers.origin&&req.headers.origin!=='http://'+host))return json(403,{})
+    const origin='http://'+host
+    if(req.headers.host!==host||(req.headers.origin&&req.headers.origin!==origin))return json(403,{})
+    if(req.url==='/connections'){
+      if(req.headers['x-fabrica']!==segredo||encerrando)return json(403,{})
+      if(!store)return json(404,{})
+      try{
+        if(req.method==='GET')return json(200,{...viewPolicy(store.read()),last:store.last()})
+        if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return json(403,{})
+        const size=Number(req.headers['content-length'])
+        if(!Number.isInteger(size)||size<2||size>512)return json(413,{})
+        const chunks=[]
+        for await(const chunk of req)chunks.push(chunk)
+        let body
+        try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return json(400,{})}
+        const {revision,action,id}=body||{}
+        const target=action==='select'||action==='revoke'
+        if(typeof revision!=='string'||(target?typeof id!=='string':!['local','limit','disconnect'].includes(action))||
+          Object.keys(body).sort().join()!==(target?'action,id,revision':'action,revision'))return json(400,{})
+        if(encerrando)return json(403,{})
+        const policy=store.read()
+        if(revision!==policy.revision)return json(409,{})
+        let proposal
+        try{proposal=changeAccess(policy,action,id)}catch{return json(400,{})}
+        const result={...viewPolicy(store.update(revision,()=>proposal)),last:store.last()}
+        if(action==='revoke'){
+          try{removeAccessKey(store,policy.providers.find(v=>v.id===id))}
+          catch{return json(200,{...result,cleanupPending:true})}
+        }
+        return json(200,result)
+      }catch{return json(409,{})}
+    }
+    if(req.method!=='GET')return json(403,{})
     if(req.url==='/'){
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
       return res.end(modelo)
@@ -57,7 +92,7 @@ export function abrir(url){
 }
 export async function painelWeb(c,auto=true,leitura=dados){
   const app=await servir(c,leitura)
-  console.log('Painel local · somente leitura · mantenha o link privado\n'+app.url)
+  console.log('Painel local · acesso às conexões · mantenha o link privado\n'+app.url)
   if(auto)abrir(app.url)
   return app
 }
@@ -71,7 +106,7 @@ export function observar(c,auto=true){
     p.once('exit',falhou)
     p.once('message',url=>{
       clearTimeout(timeout)
-      console.log('Painel local · somente leitura · mantenha o link privado\n'+url)
+      console.log('Painel local · acesso às conexões · mantenha o link privado\n'+url)
       if(auto)abrir(url)
       resolve(()=>{if(p.connected)p.send('terminar',()=>{})})
     })

@@ -60,12 +60,20 @@ At startup Fábio walks to the logo, turns his wrench twice, and enters through 
 
 The two-line strip adapts the sprite to terminal characters. With more space, turn off two-line mode to use the full 16 × 16 design. During a run Fábio reacts to checkpoints, handoffs, reviews, CI waits, pauses, and test results. A check mark requires both recorded delivery and a passing test at the target. The animation never changes a task, grants permission, or writes frames into the event log.
 
+## Choose where AI can process the project
+
+Open the project and press **K**. From the project root you can also run `node /path/to/factory.mjs --connections`. A new clone starts with **On device only**, no model and no GitHub publishing. Select a model and a purpose before planning. **S** confirms and **Enter** cancels. Reopening a saved plan does not require inference.
+
+The **shield** in the local dashboard and `/connections` in the navigation console open the same settings. Review the destination and scope, choose an approved model, switch to local processing or revoke access. Use the CLI to register a new provider or expand permissions. The offline demonstration only changes fictional data in memory.
+
+[Provider setup and limitations](docs/preview-0.4.1.md#connections-and-privacy) · [What leaves the computer](SECURITY.md)
+
 ## Start a sprint
 
 Put the most advanced available document at the root of a trusted clone or under `docs/`. The guided flow accepts the interview record (`respostas-grill-me.md`), requirements (`PRD.md`), or a specification (`spec.md`). The initial native plan goes into `.factory/sprint-01/`.
 
 1. Press **N** to inspect the stack, guides, test folders, CI and available skills. **C** can copy a Markdown file into `.factory/spec.md`. The source stays intact.
-2. Check the data-sharing notice. **G** allows preparation using your Codex account. Planning consumes quota and may send context and source snippets to your provider. If a plan already exists, review the saved cards without a new planning turn.
+2. Check the data-sharing notice. **G** allows planning with the selected model. Remote planning can consume quota and send project context to your provider. If a plan already exists, review the saved cards without a new planning turn.
 3. Use **1–4** to inspect the summary or cards, checks, skills and events. **E** follows a tip. Confirm planned tests, dependencies, scopes, risk and commands. A discovered skill may still need enabling in Codex.
 4. Press **A** only when you intend to authorize implementation, writes to local branches and project tests. **Enter** leaves the saved plan in place. A manual pause or changed plan invalidates the decision.
 5. Review the result and confirm behavior on the authorized destination. A GitHub workflow requires explicit authorization, a matching repository and required checks. Risk and approval rules still apply.
@@ -112,7 +120,7 @@ Where telemetry is available the native controller checkpoints near 50%, request
 
 ### If the queue stops
 
-Keep the original terminal open. Use **P** for a read-only view, **D** to inspect, **I** for recovery history and **H** for the controller's handoff when offered. Check the exact candidate and outstanding reviews. If another executor owns the work, a manual pause is active, proof is missing or a retry limit is exhausted, preserve the checkpoint and inspect the cause before resuming. Restarting a window does not reset a limit. An accepted candidate still requires separate release authorization.
+Keep the original terminal open. Use **P** to follow the queue, **D** to inspect, **I** for recovery history and **H** for the controller's handoff when offered. Check the exact candidate and outstanding reviews. If another executor owns the work, a manual pause is active, proof is missing or a retry limit is exhausted, preserve the checkpoint and inspect the cause before resuming. Restarting a window does not reset a limit. An accepted candidate still requires separate release authorization.
 
 ## Files and integrations
 

@@ -10,6 +10,7 @@ export async function guideSetup(actions, input) {
         const send = step === 'source' || step === 'plan' || step === 'review' ? report : notify;
         send(stage, message, {
             preparation: {
+                ...(actions.destination ? { destination: actions.destination } : {}),
                 context,
                 guides,
                 checks,
@@ -29,7 +30,9 @@ export async function guideSetup(actions, input) {
         for (;;) {
             const answer = await ask(prompt, {
                 key,
-                help: help[key],
+                destination: actions.destination,
+                codex: actions.codex,
+                help: key === 'G' && actions.destination ? actions.destination : help[key],
                 summary,
                 readiness,
                 source: input?.origem.fonte,
@@ -78,8 +81,12 @@ export async function guideSetup(actions, input) {
     report('SKILLS', summary.skills);
     report('PRIVACIDADE', input.existente
         ? 'A consulta ao plano salvo é local. Só a implementação autorizada envia contexto ao Codex e executa testes.'
-        : 'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.');
-    if (!input.existente && !(await choose('G', '  G autoriza o planejamento com Codex · Enter volta > ')))
+        : actions.destination ||
+            'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.');
+    if (!input.existente &&
+        !(await choose('G', actions.destination
+            ? '  G autoriza o planejamento com o destino exibido · Enter volta > '
+            : '  G autoriza o planejamento com Codex · Enter volta > ')))
         return stop();
     update('generating', 'PLANEJAR', input.existente ? 'Conferindo o plano salvo.' : 'Preparando os cartões em leitura.');
     let plan;
@@ -108,6 +115,10 @@ export async function guideSetup(actions, input) {
     }
     if (plan.manualReview) {
         update('manual', 'CONFERÊNCIA', 'Plano salvo. Confira os comandos e o escopo em plano.json e implementation-slices.md. Execução automática indisponível.', ondas);
+        return;
+    }
+    if (actions.canRun === false) {
+        update('saved', 'MENU', 'Plano salvo. Use K para autorizar o Codex para AFK.', ondas);
         return;
     }
     const parallel = ondas?.filter((group) => group.length > 1) ?? [];

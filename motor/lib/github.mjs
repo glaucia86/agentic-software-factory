@@ -1,3 +1,4 @@
+import {projectStore,authorizeDelivery} from './connections.mjs'
 import {bindGitHub} from './github-binding.mjs'
 import {ok,processo,run,git,sha,ref,pausa,hash,texto} from './base.mjs'
 export function nomeRemoto(url){
@@ -32,7 +33,24 @@ export function conferirAntesDoEnvio(pr,s,repo,base){
   ok(pr.state==='MERGED'||(pr.state==='OPEN'&&pr.baseRefOid===s.base&&!pr.isDraft&&!pr.mergeQueueEntry),'PR fechado, em fila, em rascunho ou com base alterada.')
 }
 const consulta='query($owner:String!,$nome:String!,$num:Int!){repository(owner:$owner,name:$nome){pullRequest(number:$num){number state isDraft author{login} baseRefName baseRefOid headRefName headRefOid headRepository{nameWithOwner} baseRepository{nameWithOwner} mergeCommit{oid} mergeQueueEntry{id} reviewDecision mergeable mergeStateStatus reviewThreads(first:100){nodes{isResolved isOutdated comments(last:1){nodes{path line body}}} pageInfo{hasNextPage}} latestReviews(first:100){nodes{author{__typename login} state commit{oid}} pageInfo{hasNextPage}} commits(last:1){nodes{commit{oid statusCheckRollup{state contexts(first:100){nodes{__typename ... on CheckRun{name status conclusion} ... on StatusContext{context state}} pageInfo{hasNextPage}}}}}}}}}'
-export function github(c,repo,p,autoMedio=false,expectedBinding){
+export function inspectGitHub(root){
+  const repo=nomeRemoto(git(root,'remote','get-url','origin'))
+  ok(repo&&repo===nomeRemoto(git(root,'remote','get-url','--push','origin')),'Check GitHub origin · Confira o origin do GitHub.')
+  const api=(...args)=>JSON.parse(run(root,['gh','api','--hostname','github.com',...args]))
+  const user=api('user','--jq','{id: .id, login: .login}')
+  const info=api('repos/'+repo,'--jq','{id: .id, full_name: .full_name, permissions: {push: .permissions.push}, private: .private, visibility: .visibility}')
+  return {repo,binding:bindGitHub(user,info,repo),account:texto(user.login,64),visibility:info.visibility}
+}
+export function github(c,repo,p,autoMedio=false,expectedBinding,revision){
+  const store=projectStore(c.r)
+  const access=(action='pr')=>{
+    const policy=store.read()
+    ok(policy.revision===revision,'GitHub permissions changed · Permissões alteradas. Confira K.')
+    return authorizeDelivery(policy,repo,action)
+  }
+  const grant=access()
+  ok(!expectedBinding||grant.binding===expectedBinding,'A conta do GitHub ou o repositório mudou.')
+  expectedBinding=grant.binding
   ok(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)&&p.checks.length>0,'Para GitHub, indique organização/repositório e os checks obrigatórios no plano.')
   const [owner,nome]=repo.split('/')
   const r=c.r,base=c.destino
@@ -43,7 +61,7 @@ export function github(c,repo,p,autoMedio=false,expectedBinding){
     }
   }
   origem()
-  const api=(...args)=>JSON.parse(run(r,['gh','api','--hostname','github.com',...args]))
+  const api=(...args)=>{access();return JSON.parse(run(r,['gh','api','--hostname','github.com',...args]))}
   const dest='repos/'+repo
   const user=()=>api('user','--jq','{id: .id}')
   const repository=()=>api(dest,'--jq','{id: .id, full_name: .full_name, permissions: {push: .permissions.push}, default_branch: .default_branch, private: .private, visibility: .visibility}')
@@ -57,20 +75,20 @@ export function github(c,repo,p,autoMedio=false,expectedBinding){
     bindGitHub(user(),current,repo,binding)
   }
   function remoto(b){
-    origem()
+    access();origem()
     const lista=git(r,'ls-remote','--heads','origin','refs/heads/'+b)
     return lista?lista.split(/\s/)[0]:''
   }
   function obter(b){
     const h=remoto(b)
     ok(sha(h),'Branch ausente no remoto. '+b)
-    git(r,'fetch','--no-tags','origin','refs/heads/'+b)
+    access();git(r,'fetch','--no-tags','origin','refs/heads/'+b)
     ok(ref(r,h)===h&&remoto(b)===h,'Branch mudou durante a consulta.');return h
   }
   function enviar(h,b){
     verifyWrite()
     ok(sha(h)&&(b===base||b.startsWith('feat/s'+c.id+'-t'))&&b!==p.base,'Destino de push recusado.')
-    const x=processo(r,['git','push','--no-follow-tags','origin',h+':refs/heads/'+b],120000)
+    access();const x=processo(r,['git','push','--no-follow-tags','origin',h+':refs/heads/'+b],120000)
     ok(remoto(b)===h,'Push sem confirmação. '+texto(x.err))
   }
   function preparar(inicial,esperada){
@@ -120,7 +138,7 @@ export function github(c,repo,p,autoMedio=false,expectedBinding){
       ok(!s.aberturaIncerta,'Abertura anterior sem confirmação. Confira o GitHub antes de repetir.')
       verifyWrite()
       s.aberturaIncerta=true;gravar('ABRIR_PR')
-      processo(r,['gh','pr','create','--repo','github.com/'+repo,'--base',base,'--head',s.branch,'--title',s.id+' · '+texto(s.titulo,160),'--body-file','-'],90000,cartao)
+      access();processo(r,['gh','pr','create','--repo','github.com/'+repo,'--base',base,'--head',s.branch,'--title',s.id+' · '+texto(s.titulo,160),'--body-file','-'],90000,cartao)
       s.pr=localizar(s)
       ok(s.pr,'PR sem confirmação. Não repetirei o pedido de abertura.')
     }
@@ -130,7 +148,7 @@ export function github(c,repo,p,autoMedio=false,expectedBinding){
       ok(conf.headRefOid===s.sha&&conf.baseRefName===base&&conf.headRefName===s.branch&&conf.state==='OPEN'&&conf.headRepository?.nameWithOwner?.toLowerCase()===repo.toLowerCase(),'PR divergente antes de atualizar a descrição.')
       gravar('ATUALIZAR_CARTAO')
       verifyWrite()
-      run(r,['gh','pr','edit',String(n),'--repo','github.com/'+repo,'--body-file','-'],90000,cartao)
+      access();run(r,['gh','pr','edit',String(n),'--repo','github.com/'+repo,'--body-file','-'],90000,cartao)
     }
     s.cartaoPublicado=s.sha
     s.aberturaIncerta=false
@@ -146,7 +164,9 @@ export function github(c,repo,p,autoMedio=false,expectedBinding){
         const final=lerPR(s.pr)
         ok(avaliar(final,s,p,repo,base,autoMedio)==='liberada','A situação do PR mudou antes do merge.')
         verifyWrite()
+        if(access().level!=='merge')throw Object.assign(Error('PR #'+s.pr+' · PR only. Merge requires a person · Até o PR. Aguardando integração humana.'),{humanReview:true})
         s.mergePedido=true;gravar('PEDIR_MERGE')
+        access('merge')
         processo(r,['gh','pr','merge',String(s.pr),'--repo','github.com/'+repo,'--match-head-commit',s.sha,'--'+(p.metodo||'squash')],120000)
         continue
       }

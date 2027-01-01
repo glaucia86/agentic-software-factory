@@ -1,3 +1,4 @@
+import {projectStore,authorize,authorizeDelivery} from './connections.mjs'
 import {displayValue,checkTextFields,assertSafeDocument} from './privacy.mjs'
 import {regressao} from './regressao.mjs'
 import {tela,appearance} from './doctor/visual.mjs'
@@ -89,6 +90,15 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
   ok(!retomar||f.status!=='RODANDO','Fim anterior incerto. Inspecione a execução interrompida e a trava antes de reconciliar.')
   if(retomar)for(const s of [f.atual,f.previa])if(s?.inventario){
     ok(fs.existsSync(s.w)&&s.inventario===inventario(s.w),'Conteúdo alterado durante a pausa. Reconcilie sem substituir os arquivos.')
+  }
+  const policy=fabrica?null:projectStore(c.r).read()
+  if(policy){
+    ok(!c.privacyRevision||c.privacyRevision===policy.revision,'Connections changed · Confira K.')
+    const grant=authorize(policy,'afk')
+    if(f.repo)authorizeDelivery(policy,f.repo,'pr')
+    const target=hash(JSON.stringify(grant))
+    ok(!f.providerBinding||f.providerBinding===target,'AFK identity or model changed · Conta ou modelo divergente. Confira o plano.')
+    f.providerBinding=target
   }
   if(retomar&&fs.existsSync(c.pausa)){
     ok(!assistido,'Pausa manual preservada.')
@@ -427,12 +437,12 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     delete f.recuperacao
     f.status='RODANDO';f.diagnostico='';f.cartaoParado=null;gravar()
     fabio.show(f)
-    srv=fabrica?fabrica(log,parado):new Codex(c.r,log,parado)
+    srv=fabrica?fabrica(log,parado):new Codex(c.r,log,parado,{revision:policy.revision})
     const ua=await srv.conectar();log('Codex','conexao',{info:texto(ua,95)})
     if(f.repo){
       if(!f.preparada)inspecionarSkills(await srv.listarSkills(c.r),true)
       ok(!retomar||typeof f.githubBinding==='string','Esta sprint remota é anterior à confirmação de conta. Use a versão de origem para concluir a operação.')
-      remoto=github(c,f.repo,p,f.autoMedio===true,f.githubBinding)
+      remoto=github(c,f.repo,p,f.autoMedio===true,f.githubBinding,policy?.revision)
       f.githubBinding=remoto.binding
       gravar()
       if(!f.preparada){
@@ -482,7 +492,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
       if(prev&&prev.etapa!=='PROVAR'){
         if(!aux){
           const registrar=(papel,evento,d)=>log(papel,evento,{...d,t:f.previa?.id||'-'})
-          aux=fabrica?fabrica(registrar,parado):new Codex(c.r,registrar,parado)
+          aux=fabrica?fabrica(registrar,parado):new Codex(c.r,registrar,parado,{revision:policy.revision})
           await aux.conectar()
         }
         const lote=[s,prev].filter(x=>['ISOLAR','RED','CONSTRUIR'].includes(x.etapa))

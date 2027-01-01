@@ -378,6 +378,11 @@ test('manual plan shows cards but offers no implementation in the wizard, menu o
 if(process.platform==='linux'||windowsTerminal){
   test('a pause at the decision prompt invalidates A and the same terminal reopens the saved plan',async t=>{
     const {root}=await savedProject(t)
+    // The isolated terminal uses the parent as its home. Exercise review with a synthetic AFK grant.
+    const {projectStore,configureProvider}=await import('../motor/lib/connections.mjs')
+    projectStore(root,join(root,'..')).update('0',p=>configureProvider(p,{
+      id:'codex',model:'fixture',identity:'a'.repeat(64),scope:'both'
+    }))
     await runTerminal(root)
     assert.equal(git(root,'branch','--list','factory-local/*'),'')
     assert.equal(git(root,'status','--porcelain'),'')

@@ -3450,6 +3450,350 @@ body:has(#dock:not([hidden]) #factoryPane:not([hidden])) .mode .fabio {
     grid-template-columns: 1fr;
   }
 }
+
+/* Project connections. Keep the destination and consent on the same surface. */
+#privacyButton[hidden] {
+  display: none;
+}
+#privacyButton:hover {
+  color: var(--success);
+  background: var(--hint);
+}
+#connections {
+  box-sizing: border-box;
+  width: min(920px, 96vw);
+  max-width: none;
+  max-height: 94dvh;
+  margin: auto;
+  background: var(--chrome);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0;
+  border-radius: 18px;
+  box-shadow: 0 16px 96px #0006;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: 14px/1.45 var(--ui);
+  text-align: left;
+  isolation: isolate;
+}
+#connections::backdrop {
+  background: #070a11a3;
+  backdrop-filter: blur(7px);
+}
+#connections :is(h2, h3, p) {
+  margin: 0;
+}
+#connections h2 {
+  font: 660 28px/1.2 var(--ui);
+  letter-spacing: -0.04em;
+}
+#connections h3 {
+  font: 620 14px/1.4 var(--ui);
+}
+#connections :is(small, p, .cp-foot, .cp-setup) {
+  font: 12px/1.48 var(--ui);
+  color: var(--dim);
+}
+#connections svg:not(.panorama) {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+#connections button {
+  font: 560 12px var(--ui);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--hint);
+  color: var(--ink);
+  cursor: pointer;
+}
+#connections button:hover {
+  border-color: var(--dim);
+}
+#connections button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#connections .cp-head {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  align-items: center;
+  padding: 24px;
+  gap: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  overflow-wrap: anywhere;
+}
+.cp-head .panorama {
+  stroke: none;
+  stroke-width: 0;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 54%;
+  height: 100%;
+  z-index: -1;
+  mask-image: linear-gradient(to right, transparent, black 40%);
+}
+#connections .cp-head small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-weight: 530;
+}
+.cp-head small svg {
+  color: var(--success);
+}
+#connections [data-cp='close'] {
+  align-self: flex-start;
+  border-radius: 50%;
+  padding: 8px;
+  background: var(--white);
+}
+.cp-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 16px;
+  padding: 0 24px;
+}
+#connections section,
+.cp-empty {
+  min-width: 0;
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.cp-line,
+.cp-foot,
+.cp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cp-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+.cp-chip {
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: 540 12px var(--ui);
+  background: var(--hint);
+  color: var(--dim);
+}
+.cp-chip.cp-policy {
+  color: var(--accent);
+  background: var(--tint);
+}
+.cp-chip.cp-active,
+#connections .cp-status.cp-ok {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--white));
+}
+#connections .cp-provider {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 16px;
+  width: 100%;
+  text-align: left;
+  background: var(--chrome);
+  padding: 8px;
+  gap: 10px;
+  font-size: 14px;
+}
+#connections .cp-provider[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 76%, var(--line));
+  background: color-mix(in srgb, var(--tint) 60%, var(--white));
+}
+#connections .cp-provider small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#connections i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--dim);
+  background: var(--hint);
+  border-radius: 8px;
+}
+#connections [data-cp='local'] i {
+  color: var(--success);
+}
+#connections [data-cp='codex'] i {
+  color: light-dark(#355bbc, #99b4ff);
+}
+#connections [data-cp='claude'] i {
+  color: light-dark(#a94109, #f39864);
+}
+#connections [data-cp='private'] i {
+  color: light-dark(#8942b5, #c9a3f5);
+}
+#connections [data-cp='free'] i,
+.cp-flow i {
+  color: var(--accent);
+}
+#connections .cp-provider svg:last-child {
+  color: inherit;
+}
+.cp-delivery {
+  margin: 16px 0 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.cp-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin: 8px;
+}
+.cp-flow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+  font: 540 12px var(--ui);
+}
+.cp-flow span {
+  display: grid;
+  gap: 6px;
+  max-width: 42%;
+}
+.cp-flow span:last-child {
+  justify-items: end;
+  text-align: right;
+}
+#connections .cp-flow span:first-child i {
+  color: var(--accent);
+  background: var(--tint);
+}
+.cp-flow em {
+  flex: 1;
+  min-width: 40px;
+  position: relative;
+  margin-top: 16px;
+  border-top: 1px dashed var(--dim);
+}
+.cp-flow em:after {
+  content: '';
+  border: 4px solid transparent;
+  border-left-color: var(--dim);
+  position: absolute;
+  right: -6px;
+  top: -4.5px;
+}
+.cp-status {
+  background: var(--hint);
+  color: var(--ink);
+  font: 570 12px var(--ui);
+  padding: 12px;
+  border-radius: 8px;
+}
+#connections .cp-info small {
+  display: block;
+  margin-bottom: 3px;
+}
+.cp-info {
+  font: 510 12px/1.5 var(--ui);
+}
+.cp-actions {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+#connections .cp-primary {
+  background: #ffdb40;
+  color: #261d06;
+  border-color: transparent;
+  padding: 10px 16px;
+}
+.cp-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cp-confirm b {
+  width: 100%;
+}
+.cp-confirm button {
+  flex: auto;
+}
+#connections .cp-setup code {
+  display: block;
+  margin: 4px 0;
+  color: var(--ink);
+  font: 540 12px var(--mono);
+}
+.cp-foot {
+  padding: 16px 24px;
+}
+.cp-empty {
+  margin: 0 24px 24px;
+}
+@media (max-width: 720px) {
+  #connections {
+    width: 100%;
+    max-height: 100dvh;
+    border-radius: 12px;
+  }
+  #connections .cp-head {
+    padding: 16px;
+    position: sticky;
+    top: 0;
+    background: var(--chrome);
+    z-index: 1;
+  }
+  #connections h2 {
+    font-size: 18px;
+  }
+  .cp-grid {
+    grid-template-columns: 1fr;
+    padding: 0 8px;
+    gap: 8px;
+  }
+  #connections section {
+    padding: 12px;
+  }
+  #connections .cp-provider {
+    gap: 6px;
+  }
+  .cp-head .panorama {
+    opacity: 0.22;
+  }
+  .cp-details {
+    scroll-margin-top: 96px;
+  }
+  .cp-foot {
+    padding: 16px;
+  }
+}
+@media (max-width: 375px) {
+  #connections .cp-provider {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  #connections .cp-provider > svg {
+    display: none;
+  }
+}
 /*SKIN_FIM*/
 </style>
 </head>
@@ -3852,6 +4196,275 @@ function animateCompanion(atlas) {
     };
 }
 /*RUN_VIEW_FIM*/
+/*CONNECTIONS_INICIO*/
+// Gerado por TypeScript 7. Edite src/ui/connections.mts.
+function mountConnections(session, demo, portable, escape, icon, sky) {
+    const opener = document.getElementById('privacyButton');
+    if (!opener)
+        return;
+    if (portable) {
+        opener.hidden = true;
+        return;
+    }
+    const modal = document.createElement('dialog');
+    modal.id = 'connections';
+    modal.setAttribute('aria-labelledby', 'privacyTitle');
+    modal.setAttribute('translate', 'no');
+    document.body.append(modal);
+    const t = (en, pt) => (document.documentElement.lang === 'en' ? en : pt);
+    const catalog = () => [
+        [
+            'local',
+            t('Local model', 'Modelo local'),
+            t('Isolated Docker · GGUF', 'Docker isolado · GGUF'),
+            'terminal',
+        ],
+        ['codex', 'Codex', t('Official login · App Server', 'Conta oficial · App Server'), 'code'],
+        ['claude', 'Claude', 'Anthropic API', 'clarity'],
+        ['opencode', 'OpenCode', 'Inference API', 'overview'],
+        ['private', t('Private API', 'API privada'), 'HTTPS · Chat Completions', 'layers'],
+        [
+            'free',
+            t('Free API', 'API gratuita'),
+            t('Check retention and limits', 'Confira retenção e limites'),
+            'activity',
+        ],
+        ['github', 'GitHub', t('Delivery permissions', 'Permissões de entrega'), 'branch'],
+    ];
+    let state = demo
+        ? {
+            revision: 'demo',
+            mode: 'list',
+            selected: 'codex',
+            github: { repo: 'demo/aurora', level: 'pr' },
+            providers: [
+                { id: 'local', model: 'aurora.gguf', host: 'Docker · GGUF', afk: false, vault: false },
+                { id: 'codex', host: 'OpenAI', model: 'demo-codex', afk: true, vault: false },
+                { id: 'private', host: 'models.example.org', model: 'team-demo', afk: false, vault: true },
+            ],
+        }
+        : undefined;
+    let detail = '', pending, busy = false, warning = '', message = '';
+    const label = () => t('Connections & privacy', 'Conexões e privacidade');
+    function render() {
+        const project = escape(document.querySelector('.project-mark b')?.textContent || t('This project', 'Este projeto'));
+        const close = t('Close', 'Fechar'), refresh = t('Refresh permissions', 'Atualizar permissões');
+        const head = `<div class="cp-head">${sky().replaceAll('id="', 'id="cp-').replaceAll('url(#', 'url(#cp-')}
+    <div><small>${icon('shield')} ${project} · ${demo ? t('Offline demo', 'Simulação local') : t('Project settings', 'Ajustes do projeto')}</small><h2 id="privacyTitle">${label()}</h2></div>
+    <button data-cp="close" aria-label="${close}" title="${close}">${icon('cross')}</button></div>`;
+        const reload = `<button data-cp="refresh">${icon('history')}${refresh}</button>`;
+        if (warning || !state) {
+            modal.innerHTML =
+                head +
+                    `<div class="cp-empty" role="status">${warning || t('Loading…', 'Carregando…')}${busy ? '' : reload}</div>`;
+            return;
+        }
+        const p = state, rows = catalog(), selected = rows.find((x) => x[0] === detail) ?? rows[0], [id, title, subtitle, glyph] = selected;
+        const git = id === 'github', local = id === 'local', active = p.selected === id;
+        const v = p.providers.find((x) => x.id === id);
+        const connected = git ? !!p.github : !!v;
+        const chip = (text, kind = '') => `<span class="cp-chip ${kind}">${text}</span>`;
+        const row = ([key, name, sub, pic]) => {
+            const grant = p.providers.find((x) => x.id === key), delivery = key === 'github';
+            const activeChoice = delivery ? !!p.github : key === p.selected && (!!grant || key === 'local');
+            const tag = delivery
+                ? p.github?.level === 'merge'
+                    ? 'Merge'
+                    : p.github
+                        ? 'PR'
+                        : t('Off', 'Inativo')
+                : activeChoice
+                    ? key === 'local'
+                        ? t('Local', 'Local')
+                        : t('Selected', 'Em uso')
+                    : grant
+                        ? t('Allowed', 'Permitido')
+                        : t('Set up', 'Configurar');
+            return `<button class="cp-provider" data-cp="${key}" aria-pressed="${id === key}">
+      <i>${icon(pic)}</i><span>${name}<small>${escape(delivery ? (p.github?.repo ?? sub) : (grant?.model ?? sub))}</small></span>${chip(tag, activeChoice ? 'cp-active' : '')}${icon('next')}</button>`;
+        };
+        const actions = {
+            select: t('Use for this project', 'Usar neste projeto'),
+            local: t('Use on device only', 'Usar só nesta máquina'),
+            revoke: t('Revoke access', 'Revogar acesso'),
+            limit: t('Limit to pull requests', 'Limitar a PRs'),
+            disconnect: t('Disable publishing', 'Desativar publicação'),
+        };
+        const act = (action, primary = false) => `<button data-cp="${action === 'local' ? 'local-action' : action}" class="${primary ? 'cp-primary' : ''}">${actions[action]}</button>`;
+        const info = (key, value) => `<div class="cp-info"><small>${key}</small>${escape(value)}</div>`;
+        const status = git
+            ? p.github?.level === 'merge'
+                ? t('Merge by rules', 'Merge por regras')
+                : p.github
+                    ? t('Up to PR', 'Até o PR')
+                    : t('Publishing disabled', 'Publicação desativada')
+            : local && !v
+                ? t('Local model not set up', 'Modelo local não configurado')
+                : active
+                    ? t('Selected for this project', 'Selecionado para o projeto')
+                    : connected
+                        ? t('Allowed · Inactive', 'Permitido · Inativo')
+                        : t('No permission', 'Sem permissão');
+        const detailText = git
+            ? t('Publishing needs a separate run request. Changing the AI destination leaves GitHub access unchanged.', 'A publicação exige um pedido na execução. Trocar o destino da IA mantém a permissão do GitHub.')
+            : local
+                ? t('Remote AI is suspended in local mode. The model runs without a network or project mount. GitHub and notifications are separate.', 'O modo local suspende a IA remota. O modelo roda sem rede e sem montar a pasta do projeto. GitHub e avisos são independentes.')
+                : id === 'codex'
+                    ? t('Sign in using codex login. Codex manages the session. AFK requires additional approval in the CLI.', 'Use codex login. O Codex gerencia a sessão. A execução AFK exige permissão adicional no CLI.')
+                    : t('Use a dedicated API credential. Check billing, retention and usage limits with the provider.', 'Use uma credencial de API dedicada. Confira custos, retenção e limites com o provedor.');
+        const sent = git
+            ? t('Branch, commits and pull request', 'Branch, commits e pull request')
+            : id === 'codex'
+                ? t('Project files, instructions, skills and task context', 'Arquivos do projeto, instruções, skills e contexto da tarefa')
+                : t('Source document, derived documents, branch and project summary', 'Documento de origem, derivados, branch e resumo do projeto');
+        const instructions = t('Open K in the Factory CLI or run', 'Abra K no CLI da Factory ou execute');
+        const notice = pending?.action === 'select'
+            ? t('Future requests can send the listed data to this destination.', 'As próximas solicitações poderão enviar os dados indicados a esse destino.')
+            : pending?.action === 'local'
+                ? t('Suspend remote AI for this project? Saved permissions are kept.', 'Suspender a IA remota neste projeto? As permissões serão mantidas.')
+                : t('This changes future operations. Already sent data cannot be recalled.', 'A mudança vale para as próximas operações. Dados já enviados não podem ser recuperados.');
+        const controls = pending
+            ? `<div class="cp-confirm" role="alert"><b>${actions[pending.action]} · ${title}</b><p>${notice}</p>
+       <button data-cp="cancel">${t('Cancel', 'Cancelar')}</button><button data-cp="confirm" class="cp-primary">${t('Confirm', 'Confirmar')}</button></div>`
+            : `${!connected ? `<div class="cp-setup">${instructions}<code>factory --connections</code>${t('in the project root. Never paste keys in the dashboard.', 'na raiz do projeto. Nunca cole chaves no painel.')}</div>` : ''}
+       ${git
+                ? (p.github?.level === 'merge' ? act('limit', true) : '') +
+                    (p.github ? act('disconnect') : '')
+                : (!active && (local || v) ? act(local ? 'local' : 'select', true) : '') +
+                    (v ? act('revoke') : '')}`;
+        modal.innerHTML =
+            head +
+                `<div class="cp-grid"><section>
+      <div class="cp-line"><h3>${t('AI processing', 'Processamento por IA')}</h3>${chip(p.mode === 'local' ? t('On device only', 'Só nesta máquina') : t('Project allowlist', 'Lista do projeto'), 'cp-policy')}</div>
+      <div class="cp-list">${rows.slice(0, -1).map(row).join('')}</div>
+      <div class="cp-line cp-delivery"><h3>${t('Delivery', 'Entrega')}</h3><small>${t('Independent policy', 'Política independente')}</small></div>
+      ${row(rows[6])}</section>
+      <section class="cp-details" aria-label="${title}">
+      <h3>${t('Before sharing', 'Antes do envio')}</h3>
+      <div class="cp-flow"><span><i>${icon('layers')}</i>${project}</span><em></em><span><i>${icon(glyph)}</i>${title}</span></div>
+      <div class="cp-status ${(git ? connected : active && v) ? 'cp-ok' : ''}">${status}</div>
+      <p>${detailText}</p>
+      ${info(t('Destination', 'Destino'), git ? (p.github?.repo ?? 'github.com') : v ? v.host + ' · ' + v.model : subtitle)}
+      ${v ? info(t('Access', 'Acesso'), (v.afk ? t('Planning and AFK', 'Planejamento e AFK') : t('Planning only', 'Só planejamento')) + (v.vault ? t(' · OS vault', ' · Cofre do sistema') : '')) : ''}
+      ${info(local ? t('Local input', 'Entrada local') : t('Data in scope', 'Dados no escopo'), sent)}
+      ${p.last?.provider === id ? info(t('Last prompt attempt', 'Última tentativa de envio do prompt'), p.last.bytes + ' B · ' + p.last.purpose + ' · ' + new Date(p.last.at).toLocaleString(t('en', 'pt-BR'))) : ''}
+      <div class="cp-actions">${controls}</div>
+      </section></div>
+      <div class="cp-foot"><span role="status">${message || (demo ? t('Fictional data. Changes stay in this page.', 'Dados fictícios. Alterações ficam nesta página.') : t('No automatic fallback. Changes apply to this checkout.', 'Sem troca automática de provedor. Alterações valem para esta cópia.'))}</span>${demo ? '' : reload}</div>`;
+    }
+    function simulate({ action, id }) {
+        if (!state)
+            return;
+        if (action === 'disconnect')
+            state.github = null;
+        if (action === 'limit' && state.github)
+            state.github.level = 'pr';
+        if (action === 'revoke')
+            state.providers = state.providers.filter((x) => x.id !== id);
+        if (action === 'select' && id) {
+            state.selected = id;
+            state.mode = 'list';
+        }
+        if (action === 'local' || (action === 'revoke' && state.selected === id)) {
+            state.mode = 'local';
+            state.selected = 'local';
+        }
+    }
+    async function sync(change) {
+        if (busy)
+            return;
+        busy = true;
+        warning = '';
+        message = '';
+        pending = undefined;
+        modal.setAttribute('aria-busy', 'true');
+        if (!state)
+            render();
+        try {
+            if (demo) {
+                if (change)
+                    simulate(change);
+            }
+            else {
+                const response = await fetch('/connections', {
+                    headers: { 'X-Fabrica': session, ...(change ? { 'Content-Type': 'application/json' } : {}) },
+                    method: change ? 'POST' : 'GET',
+                    credentials: 'omit',
+                    cache: 'no-store',
+                    redirect: 'error',
+                    body: change ? JSON.stringify({ ...change, revision: state?.revision }) : undefined,
+                    signal: AbortSignal.timeout(16000),
+                });
+                if (response.status === 409) {
+                    warning = t('Settings changed or unavailable. Refresh and review before continuing.', 'Ajustes alterados ou indisponíveis. Atualize e confira antes de continuar.');
+                    return;
+                }
+                if (!response.ok)
+                    throw Error();
+                state = (await response.json());
+            }
+            if (!change)
+                detail = state?.selected || 'local';
+            else
+                message = state?.cleanupPending
+                    ? t('Access revoked. Check the remaining OS vault entry.', 'Acesso revogado. Confira a entrada restante no cofre do sistema.')
+                    : demo
+                        ? t('Demo updated. No account contacted.', 'Simulação atualizada. Nenhuma conta acessada.')
+                        : t('Project permissions updated.', 'Permissões do projeto atualizadas.');
+        }
+        catch {
+            warning = t('Access unavailable. Check K in a local project and refresh.', 'Acesso indisponível. Confira K no projeto local e atualize.');
+        }
+        finally {
+            busy = false;
+            modal.removeAttribute('aria-busy');
+            render();
+        }
+    }
+    modal.onclick = (e) => {
+        const button = e.target.closest('button');
+        const cmd = button?.dataset.cp;
+        if (!cmd)
+            return;
+        if (cmd === 'close') {
+            modal.close();
+            return;
+        }
+        if (busy)
+            return;
+        if (cmd === 'refresh') {
+            void sync();
+            return;
+        }
+        if (cmd === 'confirm' && pending) {
+            void sync(pending);
+            return;
+        }
+        pending = undefined;
+        message = '';
+        if (catalog().some((x) => x[0] === cmd))
+            detail = cmd;
+        if (cmd === 'select' || cmd === 'revoke')
+            pending = { action: cmd, id: detail };
+        if (cmd === 'local-action')
+            pending = { action: 'local' };
+        if (cmd === 'limit' || cmd === 'disconnect')
+            pending = { action: cmd };
+        render();
+        const next = modal.querySelector(pending ? '[data-cp=cancel]' : '[data-cp="' + detail + '"]');
+        next?.focus({ preventScroll: true });
+        if (matchMedia('(max-width: 720px)').matches)
+            modal.querySelector(pending ? '.cp-actions' : '.cp-details')?.scrollIntoView({ block: 'nearest' });
+    };
+    opener.onclick = () => {
+        if (!modal.open) {
+            modal.showModal();
+            modal.scrollTop = 0;
+        }
+        void sync();
+    };
+}
+/*CONNECTIONS_FIM*/
 /*WORKSPACE_INICIO*/
 // Gerado por TypeScript 7. Edite src/ui/workspace.mts.
 // Display-only workspace. A command can only select an existing view or card.
@@ -3960,7 +4573,7 @@ function taskName(id, original, isDemo) {
     return isDemo && original === 'Cartão ' + id && Object.hasOwn(sample, id) ? sample[id] : original;
 }
 function workspaceTools() {
-    return `<button class="jump" id="jump" aria-label="Buscar tarefa ou comando" title="Buscar tarefa ou comando">${symbolOf('search')}<span>Buscar</span><kbd>Ctrl K</kbd></button><button class="toggle-console" id="openConsole" aria-label="Terminal" title="Terminal" aria-controls="dock">${symbolOf('terminal')}</button>`;
+    return `<button class="jump" id="jump" aria-label="Buscar tarefa ou comando" title="Buscar tarefa ou comando">${symbolOf('search')}<span>Buscar</span><kbd>Ctrl K</kbd></button><button class="toggle-console" id="privacyButton" aria-label="Conexões e privacidade" title="Conexões e privacidade" aria-haspopup="dialog">${symbolOf('shield')}</button><button class="toggle-console" id="openConsole" aria-label="Terminal" title="Terminal" aria-controls="dock">${symbolOf('terminal')}</button>`;
 }
 function runNavigation(open, pipeline, total) {
     return `<nav class="run-tabs" aria-label="Visualização da sprint">
@@ -3993,6 +4606,9 @@ function chooseView(text) {
         '/pipeline': 'pipeline',
         '/context': 'context',
         '/contexto': 'context',
+        '/connections': 'connections',
+        '/conexoes': 'connections',
+        '/privacidade': 'connections',
         '/help': 'help',
         '/ajuda': 'help',
         '/run': 'overview',
@@ -4193,7 +4809,7 @@ function mountWorkspace({ navigate, escape, tr, demo }) {
         const command = chooseView(input.value);
         feedback =
             command === 'help'
-                ? '/run · /kanban · /pipeline · /task T07 · /context · /reviews · /checks · /code'
+                ? '/run · /kanban · /pipeline · /task T07 · /context · /reviews · /checks · /code · /connections'
                 : command && execute(command)
                     ? ''
                     : 'Comando indisponível. Use /help para navegar.';
@@ -4934,6 +5550,7 @@ function renderPreparation(data, escapeText, monitor) {
     })
         .join('');
     const facts = [
+        ...(data.destination ? [['Processamento', data.destination]] : []),
         ['Projeto', data.context],
         ['Guias para a IA', data.guides],
         ['Verificação', data.checks],
@@ -4950,7 +5567,7 @@ function renderPreparation(data, escapeText, monitor) {
             '<span><kbd>' +
             choice[0] +
             '</kbd>' +
-            choice[1] +
+            (data.destination && choice[0] === 'G' ? 'Gerar plano' : choice[1]) +
             '</span>' +
             '<span><kbd>Enter</kbd>' +
             choice[2] +
@@ -5550,6 +6167,10 @@ if(gravacao){
 // Gerado por TypeScript 7. Edite src/ui/language.mts.
 // Translate UI labels after rendering, never the records the dashboard displays or sends.
 const dashboardEnglish = {
+    'Conexões e privacidade': 'Connections & privacy',
+    'Gerar plano': 'Generate plan',
+    Processamento: 'Processing',
+    'Plano salvo. Use K para autorizar o Codex para AFK.': 'Plan saved. Use K to allow Codex for AFK.',
     Automático: 'Automatic',
     Aprovação: 'Approval',
     'Merge solicitado': 'Merge requested',
@@ -6119,6 +6740,7 @@ function installDashboardLanguage(demo, storage) {
 }
 /*LANGUAGE_FIM*/
 function navigateWorkspace(id){
+ if(id==='connections'&&!portatil){$('privacyButton')?.click();return true}
  if(id==='search'){$('jump')?.click();return true}
  if(!estado||estado.workspace)return false
  if(['overview','kanban','pipeline'].includes(id)){
@@ -6149,6 +6771,7 @@ function navigateWorkspace(id){
 }
 const localLabel=s=>document.documentElement?.lang==='en'?dashboardLabel(s,Boolean(gravacao)):s
 const workspace=mountWorkspace({navigate:navigateWorkspace,escape:esc,tr:localLabel,demo:Boolean(gravacao)})
+if(workspace)mountConnections(chave,Boolean(gravacao),portatil,esc,symbolOf,factorySkyline)
 const pet=workspace?animateCompanion(fabioAtlas):null
 function syncWorkspace(d,t,r,verified=false){
  if(!workspace)return
@@ -6163,6 +6786,7 @@ function syncWorkspace(d,t,r,verified=false){
    for(const [id,title] of [['overview','Visão geral'],['kanban','Kanban'],['pipeline','Pipeline'],['context','Janela de contexto'],['review','Revisões'],['prove','Provas'],['code','Código']])
       commands.push({id,title:localLabel(title),hint:'/'+({overview:'run',prove:'checks',review:'reviews'}[id]||id)})
  }
+ if(!portatil)commands.push({id:'connections',title:localLabel('Conexões e privacidade'),hint:'/connections'})
  commands.push({id:'terminal',title:'Factory CLI',hint:'Ctrl + `'},{id:'shell',title:localLabel('Terminal do projeto'),hint:'PowerShell / Bash'})
  if(!d.workspace&&!d.perfil)for(const x of d.itens)commands.push({id:x.id,title:x.id+'  '+(gravacao?localLabel(x.titulo):x.titulo),hint:localLabel(status(x,d))})
  const line=(time,actor,info,tone='')=>'<div class="trace '+tone+'"><time>'+esc(time)+'</time><b>'+esc(actor)+'</b><span>'+esc(info)+'</span></div>'
