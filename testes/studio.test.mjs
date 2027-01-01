@@ -267,3 +267,11 @@ test('Studio · a private link cannot enter history or a role consultation throu
   assert.equal(studio.view().history.length, 0)
   assert.equal(requests.length, 0)
 })
+
+test('Studio · an English instruction about the token budget and a named header can be saved locally', async (t) => {
+  const { studio, send, requests } = setup(t)
+  const rule = 'Track the token budget. Inspect the X-API-Key header.'
+  const state = await send(studio.view(), 'save', { draft: { ...draft, rule } })
+  assert.equal(state.history[0].rule, rule)
+  assert.equal(requests.length, 0)
+})

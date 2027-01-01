@@ -181,3 +181,30 @@ test('document intake, nested data and displayed text consistently protect priva
   assert.doesNotThrow(() => assertSafeDocument(ordinary))
   assert.equal(redact(ordinary), ordinary)
 })
+
+test('ordinary references to headers and token usage survive display without exposing assigned values', () => {
+  for (const sentence of [
+    'Inspect the X-API-Key header.',
+    'Track the token budget.',
+    'Compare the token count with the last session.',
+    'Confira o cabeçalho X-API-Key.',
+    'Compare a quantidade de tokens.',
+  ]) {
+    assert.equal(redact(sentence), sentence)
+    assert.equal(displayValue('note', sentence), sentence)
+  }
+  for (const message of [
+    'Inspect the X-API-Key header. X-API-Key: ' + sample,
+    'Track the token budget. token ' + sample,
+    'Inspect the X-API-Key ' + sample,
+    'Track the token budget' + sample,
+    'the token=' + sample,
+    'the token ' + sample,
+    'token budget',
+    'token count',
+    'api_key header',
+  ]) {
+    assert.match(redact(message), /\[omitido\]/)
+    assert.ok(!redact(message).includes(sample))
+  }
+})

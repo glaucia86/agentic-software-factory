@@ -26,15 +26,16 @@ const patterns = [
     /\bbearer\s+[\w.~+/-]{5,}={0,2}/i,
     /\b(?:github_pat_|sk-|gh[pousr]_)[a-z0-9_-]{5,}/i,
 ];
-const displayPatterns = [
-    ...patterns,
-    /\b(?:token|password|secret|senha|api[_ -]?key)\s+[^\s,]{5,}/i,
-].map((pattern) => new RegExp(pattern.source, pattern.flags + 'g'));
+const displayPatterns = patterns.map((pattern) => new RegExp(pattern.source, pattern.flags + 'g'));
+// The loose display heuristic also runs on Studio rules. Keep these exact noun
+// phrases readable only after explicit assignments and headers were filtered.
+const displayHint = /\b(the (?:token (?:budget|count)|X-API-Key header))(?=[.!?]?(?:\s|$))|\b(?:token|password|secret|senha|api[_ -]?key)\s+[^\s,]{5,}/gi;
 export function redact(value) {
     let text = stripVTControlCharacters(value).replace(webLink, (link) => signedQuery.test(link) ? '[omitido]' : link);
     for (const pattern of displayPatterns)
         text = text.replace(pattern, '[omitido]');
     return text
+        .replace(displayHint, (_match, phrase) => phrase ?? '[omitido]')
         .replace(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/gi, '[email]')
         .replace(/([a-z]:[\\/]users[\\/]|\/(?:home|users)\/)[^\\/\s]+/gi, '$1[usuario]');
 }
