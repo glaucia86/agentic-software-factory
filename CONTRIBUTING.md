@@ -17,6 +17,12 @@ npm run build:check
 
 For the optional desktop host, follow [the native guide](docs/studio-desktop.md). The offline dashboard and local fixture tests do not require a model account.
 
+## Choose a contribution
+
+Read the [code of conduct](CODE_OF_CONDUCT.md). For a bug report, include the OS, version, smallest synthetic example and expected result. For documentation or translation, test the steps and keep both languages aligned. For accessibility, include the affected keyboard sequence and viewport. For code, identify the behavior and regression check. For new dependencies or artwork, provide the source, version and distribution terms.
+
+Record user-visible changes in the [English](CHANGELOG.md) and [Portuguese](CHANGELOG.pt-BR.md) changelogs. Follow the [release checklist](docs/releases.md) when preparing a release.
+
 ## Make a focused change
 
 - Describe the user-visible behavior and a way to reproduce it. For a defect, add a regression test that fails before the fix.

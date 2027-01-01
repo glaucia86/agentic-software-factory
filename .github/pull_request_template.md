@@ -8,6 +8,7 @@ Describe the problem, expected behavior and scope of this change.
 - [ ] Listed commands, results, platforms and any skipped checks
 - [ ] Checked English, Portuguese and keyboard access for visible changes
 - [ ] Checked generated files and reviewed what the package includes
+- [ ] Updated both changelogs for user-visible changes or explained why this does not apply
 
 ## Data and rollout
 
