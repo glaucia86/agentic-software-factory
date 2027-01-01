@@ -41,6 +41,23 @@ Quem tiver o link autenticado do painel local poderá usar ferramentas já autor
 
 A política local guarda destinos, metadados do catálogo, identificadores das definições e permissões. A prévia de envio fica em memória por até 60 segundos. A Factory não cria um histórico com argumentos ou resultados brutos. O histórico do terminal, dados compartilhados no planejamento, documentos derivados e registros do servidor podem reter conteúdo. A detecção e a ocultação de credenciais são parciais. Só compartilhe texto revisado. O servidor declara se a operação é de leitura. Até uma leitura declarada pode ter efeitos colaterais. Cada uso exige confirmação humana. Confira o resultado antes de repetir. Descoberta OAuth, comandos locais arbitrários, solicitações iniciadas pelo servidor e chamadas autônomas de agentes ficam fora da prévia.
 
+## Ateliê e janela desktop
+
+| Etapa | O que conferir antes de prosseguir |
+| --- | --- |
+| Salvar uma regra | A regra, o resultado esperado, os destinos escolhidos, as versões e as notas ficam no perfil local em `~/.agentic-factory/connections/`. Confira a lista de repositórios. Um espaço de trabalho pode ter vários clones. Salvar por si só não consulta um modelo. |
+| Consultar um papel | Antes de cada confirmação, confira o destino e o texto proposto. Uma sessão de leitura do Codex pode ler outros arquivos daquele projeto. O cliente e o provedor podem manter registros próprios. |
+| Reservar uma versão | A reserva vale para um clone. O próximo plano guiado autorizado poderá incluir a regra e a prova. Retirar a reserva não recupera um texto já enviado. |
+| Abrir uma janela desktop | O aplicativo recebe um endereço local temporário por um canal entre processos. Proteja a janela e eventuais capturas de tela. Fechá-la encerra o painel local. Confira separadamente se há uma execução ativa no CLI. |
+
+O painel ao vivo restringe a incorporação em outras páginas e usa uma política de permissões que bloqueia câmera, microfone, localização, captura de tela, USB e pagamentos no navegador. O suporte varia por WebView. A verificação de entrada identifica formatos conhecidos de links assinados, cabeçalhos de autorização, cookies e credenciais de serviços. Ao exibir um link assinado reconhecido, o filtro oculta o endereço inteiro. Essas proteções valem para os dados que passam pelos filtros. Cópias anteriores, o histórico do terminal, arquivos de configuração e registros de terceiros podem manter o texto original.
+
+### Em caso de suspeita de exposição
+
+1. Pause o trabalho afetado e interrompa o compartilhamento do arquivo. Feche o painel local. Se uma credencial puder ter saído do ambiente previsto, revogue ou troque a credencial no emissor e confira as sessões afetadas.
+2. Registre o horário, a versão da prévia, a ação, os tipos de dados, os destinos e quem teve acesso. Preserve o mínimo de evidências em local restrito. Evite copiar dados originais para chamados, capturas de tela ou conversas.
+3. Avise em privado a responsável pelo projeto e, se aplicável, a equipe de incidentes da organização. Confira retenção do provedor, artefatos compartilhados, backups e registros de acesso antes de retomar. Use dados fictícios para confirmar a correção.
+
 ## O que fica salvo
 
 A pasta `.factory/` guarda documentos, provas, registros, decisões pendentes e cópias de trabalho. A exclusão local evita inclusão rotineira pelo Git. Inclusão forçada, backups, sincronização e outros processos do mesmo usuário ainda podem acessar o conteúdo. O preparo guiado recusa arquivos rastreados nessa pasta. No Git, usa a exclusão local quando necessário. Antes da inicialização do Git, cria um arquivo de exclusão na própria pasta.
