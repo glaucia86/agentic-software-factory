@@ -1,0 +1,16 @@
+# Agentic Software Factory
+
+Start with the requested outcome, authorized repository, branch and a failing example. Check `git status --short --branch`. Preserve existing work and project permissions.
+
+## Load only the context you need
+
+Read the nearest applicable instructions, the relevant symbol and its test. Follow **one** route in your language when needed. Keep raw logs, credentials and other cards out of prompts. Return the changed paths, evidence and remaining uncertainty.
+
+- Changing behavior or selecting skills? [Context and verification](docs/agent-context.md) · [Português](docs/agent-context.pt-BR.md)
+- Submitting, reviewing or releasing? [PRs and previews](docs/agent-releases.md) · [Português](docs/agent-releases.pt-BR.md)
+
+## Before handing off
+
+Keep English and pt-BR behavior aligned. Reproduce the failure with synthetic data, fix the source, run the focused regression and check the delivered behavior. Record any missing proof.
+
+Before **every PR and release tag**, run `npm run check:context` on the exact revision. Check dependencies, the current base, CI and the release channel. Keep preview tags on verified merges, with bilingual notes. Never promote a preview to the stable updater.
