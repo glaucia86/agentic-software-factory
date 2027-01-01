@@ -18,6 +18,7 @@ The candidate brings together changes since 0.4.0, including [preview v0.4.1-pre
 
 ### Changed
 
+- README badges link to CI on `main`, pull request checks, context checks on tags and the latest stable release.
 - Before receiving signed updates from the public repository, [replace the old GitHub launcher](docs/updates.md). It recognizes only the former private configuration. The portable ZIP leaves it in place.
 - Contributors start every PR, including drafts, with an open issue and declare one SemVer impact. For every code PR to `main`, reviewers must verify that the change updates both READMEs, both changelogs and the [site documentation](site/README.md) in English and Brazilian Portuguese. See [how to contribute](CONTRIBUTING.md).
 

@@ -18,6 +18,7 @@ A candidata reúne as mudanças desde a 0.4.0, incluindo a [prévia v0.4.1-previ
 
 ### Alterações
 
+- Os selos do README dão acesso ao CI da `main`, às verificações de PRs e de contexto nas tags e à última versão estável publicada.
 - Antes de receber atualizações assinadas pelo repositório público, [substitua o iniciador antigo do GitHub](docs/atualizacoes.md). Ele só reconhece a configuração privada anterior. O ZIP portátil não o substitui.
 - Toda PR, inclusive em rascunho, começa com uma issue aberta e informa um impacto SemVer. Em toda PR de código para a `main`, quem revisa deve conferir se a mudança atualiza os dois READMEs, os dois históricos e a [documentação do site](site/README.md#português) em inglês e português do Brasil. Veja [como contribuir](CONTRIBUTING.pt-BR.md).
 
