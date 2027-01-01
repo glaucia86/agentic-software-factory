@@ -213,6 +213,9 @@ console.log('VERIFIED')
             tty.until("MENU > ")
             tty.send("S")
             tty.until("VERIFIED")
+            # The last write can precede process exit. Let ConPTY release the directory before close().
+            status = tty.proc.wait() if WINDOWS else tty.proc.wait(timeout=6)
+            assert status == 0, f"Review fixture exited with status {status}"
         finally:
             tty.close()
 
