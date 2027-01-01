@@ -317,7 +317,12 @@ test('Local dashboard requires a live session, same origin and revision. It cann
 })
 
 import { spawnSync } from 'node:child_process'
-import { vault, removeAccessKey, protectWindowsEntry } from '../motor/lib/provider-access.mjs'
+import {
+  vault,
+  removeAccessKey,
+  protectWindowsEntry,
+  windowsVaultHost,
+} from '../motor/lib/provider-access.mjs'
 test('A provider grant does not authorize MCP servers enabled in the Codex profile', () => {
   const account = { type: 'chatgpt', email: 'sample@example.org' }
   for (const name of ['mcp_servers', 'mcpServers']) {
@@ -368,12 +373,10 @@ if (process.platform === 'win32')
     s.prepare()
     const entry = join(s.dir, v.ref + '.dpapi')
     const synthetic = 'synthetic-windows-vault-example'
-    const powershell = join(
-      process.env.SystemRoot,
-      'System32',
-      'WindowsPowerShell',
-      'v1.0',
-      'powershell.exe',
+    const { program: powershell, env } = windowsVaultHost(entry)
+    assert.equal(
+      env.PSModulePath,
+      join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'Modules'),
     )
     const script =
       "$ErrorActionPreference='Stop';try{" +
@@ -383,7 +386,7 @@ if (process.platform === 'win32')
     const encrypted = spawnSync(
       powershell,
       ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script],
-      { env: { ...process.env, FACTORY_DPAPI_PATH: entry }, encoding: 'utf8', timeout: 15000 },
+      { env, encoding: 'utf8', timeout: 15000 },
     )
     assert.equal(encrypted.status, 0, encrypted.stderr.slice(0, 512))
     assert.equal(encrypted.stdout, '')

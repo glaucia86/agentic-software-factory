@@ -7,6 +7,19 @@ import { authorize, checkProvider, localStamp, requireAccess } from './connectio
 import { assertSafeDocument, checkTextFields, childEnvironment } from './privacy.mjs';
 const denied = 'No secure credential store available · Cofre indisponível. Nenhum arquivo de chave em texto puro.';
 const stopped = 'Provider unavailable. No fallback · Provedor indisponível. Nenhuma troca automática.';
+// A pwsh caller can export its own PSModulePath. Windows PowerShell must load its matching,
+// built-in Security and Utility modules, even when the parent terminal has a different version.
+export function windowsVaultHost(file) {
+    const folder = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0');
+    return {
+        program: join(folder, 'powershell.exe'),
+        env: {
+            ...childEnvironment('display'),
+            PSModulePath: join(folder, 'Modules'),
+            FACTORY_DPAPI_PATH: file,
+        },
+    };
+}
 // The Windows prompt and DPAPI operation run in the same process. No secret is passed on argv or stdin.
 // The Windows runner uses this exact write path with a synthetic SecureString in place of the prompt.
 export const protectWindowsEntry = 'if($v.Length -lt 1 -or $v.Length -gt 4096){exit 2};' +
@@ -24,14 +37,12 @@ export function vault(store, provider, op) {
     const ref = provider.ref;
     const win = process.platform === 'win32', mac = process.platform === 'darwin';
     const file = join(store.dir, ref + '.dpapi');
-    const env = childEnvironment('browser');
-    if (win)
-        env.FACTORY_DPAPI_PATH = file;
-    const program = win
-        ? join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
-        : mac
-            ? '/usr/bin/security'
-            : '/usr/bin/secret-tool';
+    const { program, env } = win
+        ? windowsVaultHost(file)
+        : {
+            program: mac ? '/usr/bin/security' : '/usr/bin/secret-tool',
+            env: childEnvironment('browser'),
+        };
     if (win && op === 'remove') {
         if (fs.existsSync(file))
             fs.unlinkSync(file);
