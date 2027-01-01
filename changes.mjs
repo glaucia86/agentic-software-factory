@@ -5,6 +5,8 @@ import { homedir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { abs, same, inside, hash, local, newFile } from './motor/lib/perfil-io.mjs'
 import { redact } from './motor/lib/privacy.mjs'
+import { contexto } from './motor/lib/base.mjs'
+import { provaDestino, mensagemDestino } from './motor/lib/destino.mjs'
 
 function requireValid(condition) {
   if (!condition) throw Error('Invalid sprint or visit')
@@ -142,17 +144,24 @@ function evidence(area, row, say) {
   }
 }
 
-function snapshot(area, state, say) {
+function snapshot(area, state, say, target) {
   const decision = [],
     results = [],
     work = []
   const ids = new Set()
   if (state.status === 'AGUARDA_ACEITE' && state.fila.length) {
     requireValid(revision(state.ponta))
-    decision.push({
-      signature: digest(['AGUARDA_ACEITE', state.ponta]),
+    const section = target?.situacao === 'ACEITA' ? results : decision
+    section.push({
+      signature: target
+        ? digest([state.ponta, target.situacao, target.recibo, target.ambiente, target.pacoteSha256])
+        : digest(['AGUARDA_ACEITE', state.ponta]),
       line:
-        say('Review candidate for acceptance', 'Revise a candidata para aceite') + ' · ' + state.ponta,
+        (target
+          ? target.message
+          : say('Review candidate for acceptance', 'Revise a candidata para aceite')) +
+        ' · ' +
+        state.ponta,
     })
   }
   // Parallel cards can finish in a different order than the original queue.
@@ -250,7 +259,18 @@ export async function changes(id, say) {
       state.fila.length <= 10000 &&
       typeof state.status === 'string',
   )
-  const { focus, sections } = snapshot(area, state, say)
+  let target
+  if (state.status === 'AGUARDA_ACEITE') {
+    const plan = local(root, join('.factory', 'sprint-' + id, 'plano.json'))
+    if (stat(plan)) {
+      const p = read(plan)
+      if (p.validacoesFinais?.length) {
+        target = provaDestino(contexto(root, id), p, state)
+        target.message = say(mensagemDestino(target, 'en'), mensagemDestino(target, 'pt-BR'))
+      }
+    }
+  }
+  const { focus, sections } = snapshot(area, state, say, target)
   const history = visit(root, digest([root, git.dev, git.ino, git.birthtimeMs, id]))
   const lines = []
   const current = []
@@ -261,8 +281,11 @@ export async function changes(id, say) {
   }
   if (!focus) lines.push(say('No cards in this sprint.', 'Nenhum cartão nesta sprint.'))
   else if (!lines.length) {
-    const reminder =
-      state.status === 'AGUARDA_ACEITE' ? say(' · Acceptance pending', ' · Aceite pendente') : ''
+    const reminder = target
+      ? ' · ' + target.message
+      : state.status === 'AGUARDA_ACEITE'
+        ? say(' · Acceptance pending', ' · Aceite pendente')
+        : ''
     lines.push(say('No changes · Last card', 'Sem mudanças · Último cartão') + ' · ' + focus + reminder)
   }
   if (state.simulacao)

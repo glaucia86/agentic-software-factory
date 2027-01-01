@@ -2,6 +2,8 @@ import {painelAntigo} from '../compat/v5.mjs'
 import fs from 'node:fs'
 import {basename,join} from 'node:path'
 import {antigo,ler,obj,pausa,texto,ok} from './base.mjs'
+import {provaDestino,resumoDestino} from './destino.mjs'
+import {appearance} from './doctor/visual.mjs'
 const cor=(tom,s)=>process.stdout.isTTY&&!process.env.NO_COLOR?'\x1b['+tom+'m'+s+'\x1b[0m':s
 const curto=(s,n)=>texto(s,n).padEnd(n)
 function eventos(c){
@@ -13,8 +15,11 @@ function eventos(c){
   return b.toString().split('\n').map(l=>{try{return JSON.parse(l)}catch{return null}}).filter(Boolean)
  }finally{fs.closeSync(fd)}
 }
-export function relatorio(c){
- const f=obj(c.estado),parte=f.fila.filter(x=>x.integrada)
+function provaFinal(c,f){
+ return f.status==='AGUARDA_ACEITE'?provaDestino(c,obj(c.plano),f):undefined
+}
+export function relatorio(c,f=obj(c.estado),target=provaFinal(c,f)){
+ const parte=f.fila.filter(x=>x.integrada)
  const iniciadas=f.fila.filter(x=>x.inicio).length
  const a=f.atual
  return [f.nome+'   /   '+basename(c.r)+'   /   '+c.id+'   ·   '+f.status,
@@ -22,11 +27,12 @@ export function relatorio(c){
     parte.length+'/'+f.fila.length+' entregas   ·   '+iniciadas+' iniciadas   ·   '+f.intervencoes+' retomadas manuais   ·   '+f.sessoes+' conversas',
     a?a.id+'   '+a.titulo+'   ·   '+a.etapa+'   ·   rodada '+a.rodada+'/3'+(a.pr?'   ·   PR #'+a.pr:''):'',
     f.previa?'Em paralelo   '+f.previa.id+'   '+f.previa.titulo+'   ·   '+f.previa.etapa+'   ·   rodada '+f.previa.rodada+'/3':'',
+    ...resumoDestino(target,appearance.language),
     ...f.fila.map(x=>[x.id,x.estado,x.risco,x.pr?'PR #'+x.pr:'',x.integrada?.slice(0,12)].filter(Boolean).join(' · ')),
     f.diagnostico||''].filter(Boolean)
 }
 export function tela(c){
- const f=obj(c.estado),res=relatorio(c),a=f.atual
+ const f=obj(c.estado),target=provaFinal(c,f),res=relatorio(c,f,target),a=f.atual
  const ativos=new Map()
  if(a)for(const e of eventos(c).filter(e=>e.t===a.id&&e.thread)){
     const prev=ativos.get(e.papel)||{}
@@ -44,7 +50,7 @@ export function tela(c){
     }
  }else linhas.push(...res.slice(3,17))
  if(f.diagnostico)linhas.push('',cor(93,texto(f.diagnostico,155)))
- if(f.status==='AGUARDA_ACEITE')linhas.push('',cor(92,'Candidata preparada. Aguardando decisão humana.'))
+ if(f.status==='AGUARDA_ACEITE'&&!target)linhas.push('',cor(92,'Candidata preparada. Aguardando decisão humana.'))
  linhas.push('',cor(90,'Uso estimado   ·   50% checkpoint   /   60% handoff   /   65% corte'),
    cor(90,'Últimos eventos registrados   ·   Só leitura   ·   Ctrl+C fecha apenas o painel'))
  return linhas.join('\n')

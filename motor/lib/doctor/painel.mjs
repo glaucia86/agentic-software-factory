@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url'
 import {aguardarPainel,linkPainel} from './terminal.mjs'
 import {servir,abrir} from '../dashboard.mjs'
 import {dados} from '../observacao.mjs'
+import {provaDestino} from '../destino.mjs'
 import {contexto,texto,agora} from '../base.mjs'
 import {exists,local,json} from '../perfil-io.mjs'
 import {dadosMonitorV5,contextoMonitorV5} from '../../compat/v5-monitor.mjs'
@@ -115,6 +116,11 @@ export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar
       const p=local(raiz,'.factory/sprint-'+id+'/execucao/estado.json')
       if(!exists(p))return {status:'PRONTA'}
       const f=json(p)
+      if(f.status==='AGUARDA_ACEITE'){
+        const destino=provaDestino(nativo,json(nativo.plano),f)
+        const foco=f.fila.find(row=>row.integrada===f.ponta)?.id
+        return {status:f.status,atualizado:f.atualizado,foco,itens:[{id:foco,destino}]}
+      }
       return {status:f.status,atualizado:f.atualizado,foco:f.atual?.id,itens:f.atual?[f.atual]:[]}
     }
   }

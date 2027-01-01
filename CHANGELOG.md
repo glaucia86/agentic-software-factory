@@ -4,9 +4,17 @@
 
 ## Unreleased
 
+### Added
+
+- [Check the delivered build](docs/operations.md#verify-the-deployed-candidate) against the expected commit, package, environment and planned behavior. HTTP 200 from an older build keeps delivery open. A person accepts the current receipt. A new observation requires a fresh decision.
+
 ### Changed
 
 - Contributors now start every PR, including drafts, with an open issue, declare one SemVer impact and check both changelogs and affected guides. See [how to contribute](CONTRIBUTING.md).
+
+### Fixed
+
+- Target checks now match the original approved criterion even when the display masks part of it, such as “password reset”. Doctor keeps evidence and acceptance requests in **Delivery** and still shows actual pauses.
 
 ## 0.4.1 private preview
 

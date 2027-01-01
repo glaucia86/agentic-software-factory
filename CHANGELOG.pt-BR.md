@@ -4,9 +4,17 @@
 
 ## Ainda não publicado
 
+### Novidades
+
+- [Confira a versão entregue](docs/operations.pt-BR.md#conferir-a-candidata-no-destino) com o commit, o pacote, o ambiente e os comportamentos previstos. HTTP 200 com versão antiga mantém a entrega aberta. Uma pessoa aceita o recibo atual. Cada nova observação exige outra decisão.
+
 ### Alterações
 
 - Toda PR, inclusive em rascunho, começa com uma issue aberta. Quem contribui informa um impacto SemVer e confere os dois históricos e os guias afetados. Veja [como contribuir](CONTRIBUTING.pt-BR.md).
+
+### Correções
+
+- A verificação no destino compara o critério original aprovado mesmo quando a tela oculta um trecho como “password reset”. O Doctor mantém os pedidos de prova e aceite em **Entrega** e continua sinalizando pausas reais.
 
 ## Prévia privada 0.4.1
 

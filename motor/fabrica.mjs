@@ -14,6 +14,7 @@ import {criarPassagem,conectarHooks,eventoHook} from './lib/handoff.mjs'
 import {painelWeb,observar} from './lib/dashboard.mjs'
 import {canal} from './lib/avisos.mjs'
 import {diffsTerminal} from './lib/observacao.mjs'
+import {registrarDestino,resumoDestino} from './lib/destino.mjs'
 import {contextoMonitorV5,dadosMonitorV5} from './compat/v5-monitor.mjs'
 import {exibirSkills} from './lib/inventario-skills.mjs'
 import {demo} from './lib/demo.mjs'
@@ -59,6 +60,9 @@ const englishHelp=[
  'factory pausar 07                           Request a safe stop',
  'factory retomar 07                          Resume the previously authorized mode',
  'factory status 07                           Inspect the queue and release candidate',
+ 'factory destino 07 preparar ENV SHA256      Set the expected target and package digest',
+ 'factory destino 07 registrar evidence.json  Check an observation offline',
+ 'factory destino 07 aceitar|recusar RECEIPT  Record a human decision for that receipt',
  'factory placar 07                           Show metrics',
  '',
  'Use a trusted project. The plan can run local commands. GitHub requires explicit authorization.',
@@ -106,6 +110,9 @@ const uso=[
  'fabrica pausar 07                          Solicitar parada segura',
  'fabrica retomar 07                         Retomar no modo escolhido originalmente',
  'fabrica status 07                          Consultar fila e candidata',
+ 'fabrica destino 07 preparar AMBIENTE SHA256 Definir o destino e o digest do pacote',
+ 'fabrica destino 07 registrar prova.json    Conferir uma observação offline',
+ 'fabrica destino 07 aceitar|recusar RECIBO  Registrar a decisão humana para o recibo',
  'fabrica placar 07                          Consultar indicadores',
  'Sem ID, o comando afk usa o perfil vinculado. Com ID, usa a fila nativa.',
  'Para habilitar GitHub no primeiro início, especifique --github dona/projeto.'
@@ -265,6 +272,13 @@ async function principal(){
     console.log(criarPassagem(c,obj(c.estado)))
   })
   if(modo==='conferir'){conferir(c);return}
+  if(modo==='destino'){
+    ok(!antigo(contexto(c.r,'06')),'Clone com fila V5. Use o laboratório isolado para testar a nova versão.')
+    const proof=args.length?await exclusivo(c,()=>registrarDestino(c,args)):registrarDestino(c,args)
+    console.log(resumoDestino(proof,appearance.language).join('\n'))
+    if(['DIVERGENTE','RECUSADA'].includes(proof.situacao))process.exitCode=2
+    return
+  }
   if(modo==='status'||modo==='placar'){
     console.log(relatorio(c).join('\n'))
     if(modo==='placar'){

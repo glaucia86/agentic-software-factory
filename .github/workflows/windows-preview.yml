@@ -120,6 +120,8 @@ jobs:
 
       - name: Rehearse progress checks and bounded recovery in disposable worktrees
         run: node --test --test-reporter=spec testes/proof-split.test.mjs
+      - name: Check target receipts and the bilingual delivery card with synthetic data
+        run: node --test --test-reporter=spec testes/target-evidence.test.mjs testes/target-dashboard.test.mjs
 
   regression:
     name: ${{ matrix.name }}

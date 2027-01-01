@@ -258,8 +258,8 @@ export function chapters(pt) {
         [
           t('Confirm delivery', 'Comprove a entrega'),
           t(
-            'VERIFICADA_LOCAL means the integrated version passed a local check. AGUARDA_ACEITE means a person must review it. For a remote release, confirm the automated checks and permission to merge. Test both filters on the version actually running at the approved destination.',
-            'VERIFICADA_LOCAL indica que a versão integrada passou no teste local. AGUARDA_ACEITE pede a revisão de uma pessoa. Para entregar remotamente, confirme os testes automáticos e a permissão para integrar o código. Teste os dois filtros na versão em uso no destino autorizado.',
+            'VERIFICADA_LOCAL means the integrated version passed a local check. AGUARDA_ACEITE means a person must review it. For a remote release, confirm the automated checks and permission to merge. Test both filters on the version actually running at the approved destination. If the plan requires target checks, use the preparar and registrar subcommands of factory destino to set the expected environment and package and import the test results. HTTP 200 from an older build keeps the card open. VERIFICADA still needs human acceptance of that receipt. A new observation reopens the decision.',
+            'VERIFICADA_LOCAL indica que a versão integrada passou no teste local. AGUARDA_ACEITE pede a revisão de uma pessoa. Para entregar remotamente, confirme os testes automáticos e a permissão para integrar o código. Teste os dois filtros na versão em uso no destino autorizado. Se o plano exigir provas no destino, use os subcomandos preparar e registrar de factory destino para definir o ambiente e o pacote esperados e importar o resultado do teste. HTTP 200 com versão antiga mantém o cartão aberto. VERIFICADA ainda exige aceite humano do recibo. Uma nova observação reabre a decisão.',
           ),
         ],
       ],

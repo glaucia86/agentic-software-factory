@@ -135,6 +135,36 @@ flowchart TD
 
 **A entrega padrão é local.** O modo GitHub exige autorização da fila, origem correspondente e checks definidos. As regras de risco e aprovação continuam valendo. O motor nativo deixa o aceite final e a integração em `main` para a pessoa responsável.
 
+## Conferir a candidata no destino
+
+Em uma sprint nativa com `validacoesFinais` planejadas, o último cartão integrado fica em **Entrega** até as verificações passarem no destino e uma pessoa aceitar o recibo correspondente. O executor para em `AGUARDA_ACEITE`. Use um clone local de confiança e um ambiente com autorização própria. Os comandos abaixo só registram provas. Eles não fazem chamadas de rede, implantação, publicação ou reversão.
+
+O Doctor mantém o pedido visível em **Entrega** enquanto você reúne provas ou revisa um recibo. Copie cada critério do plano aprovado. Se o CLI ou o painel ocultar um trecho como “password reset”, a verificação continua usando o texto original.
+
+No ZIP portátil, execute os comandos na raiz do projeto. Substitua `factory` por `node "/caminho/da/Factory/motor/fabrica.mjs"` e use o ID da sua sprint no lugar de `07`.
+
+1. Rode `factory destino 07 preparar homologacao SHA256_DO_PACOTE` com o nome do ambiente autorizado e o SHA-256 em minúsculas do registro da compilação. O commit esperado vem da ponta integrada da sprint. Obtenha os valores esperados de forma independente da resposta do serviço.
+2. Com a ferramenta de teste autorizada, confira a revisão servida, o pacote e o comportamento naquele ambiente. Salve a observação fora do Git. Repita os critérios exatos na ordem do plano, com `PASS` ou `FAIL` e uma observação breve para cada um. No critério em JSON, preserve quebras de linha e tabulações com `\n`, `\r\n` ou `\t`, como estão no plano. Escreva `observado` em uma única linha. Troque os valores do exemplo e registre o horário UTC com milissegundos após o preparo. Use `null` quando faltar o SHA ou o digest. Exclua links privados, dados pessoais e credenciais.
+
+```json
+{
+  "ambiente": "homologacao",
+  "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "pacoteSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "http": 200,
+  "observadoEm": "2027-01-01T10:00:00.000Z",
+  "validacoes": [
+    {"criterio": "Pendentes mostra A", "resultado": "PASS", "observado": "Só A ficou visível"},
+    {"criterio": "Todas restaura os dois estados", "resultado": "PASS", "observado": "A aberta e B concluída"}
+  ]
+}
+```
+
+3. Rode `factory destino 07 registrar observacao.json`. Compare os SHAs completos, os digests e os resultados em `factory destino 07` ou reabra `factory dashboard 07` e selecione **Provas**. Uma resposta fora da faixa 2xx, uma versão ou ambiente diferente ou um critério ausente ou reprovado mantém o cartão aberto e devolve código 2. Uma entrada malformada devolve 1 e preserva o registro anterior.
+4. Após a revisão, registre a decisão humana com `factory destino 07 aceitar RECIBO` ou `factory destino 07 recusar RECIBO`. Use o recibo completo exibido para a observação atual. Só é possível aceitar uma prova verificada. A recusa devolve 2. Um novo preparo ou uma observação mais recente reabre o cartão. Uma reversão exige nova prova.
+
+O registro local em `.factory/sprint-07/execucao/destino.json` preserva observações e decisões anteriores. O recibo vincula os dados à sprint. A identidade de quem executou ou revisou o teste exige confirmação independente. O estado AFK original, as rodadas e os testes locais ficam intactos. Sprints sem verificações adiadas mantêm o fluxo existente.
+
 ## Como ler o painel
 
 | Onde olhar | Pergunta que a tela responde |
