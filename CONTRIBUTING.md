@@ -17,6 +17,12 @@ npm run build:check
 
 For the optional desktop host, follow [the native guide](docs/studio-desktop.md). The offline dashboard and local fixture tests do not require a model account.
 
+## Choose a contribution
+
+Read the [code of conduct](CODE_OF_CONDUCT.md). For a bug report, include the OS, version, smallest synthetic example and expected result. For documentation or translation, test the steps and keep both languages aligned. For accessibility, include the affected keyboard sequence and viewport. For code, identify the behavior and regression check. For new dependencies or artwork, provide the source, version and distribution terms.
+
+Record user-visible changes in the [English](CHANGELOG.md) and [Portuguese](CHANGELOG.pt-BR.md) changelogs. Follow the [release checklist](docs/releases.md) when preparing a release.
+
 ## Make a focused change
 
 - Describe the user-visible behavior and a way to reproduce it. For a defect, add a regression test that fails before the fix.
@@ -28,6 +34,7 @@ For the optional desktop host, follow [the native guide](docs/studio-desktop.md)
 
 ```bash
 npm test
+npm run check:context
 npm run preview
 node canal/preparar.mjs --conferir
 git diff --check
@@ -35,7 +42,7 @@ git diff --check
 
 Use `npm run preview:cli` for terminal changes. For documentation, check relative links, heading anchors and commands from a fresh extraction. For a change to native behavior include the OS, runtime, build method and observed result. Record skipped tests explicitly.
 
-Open a focused PR against `feat/doctor-windows-041` and share your local evidence. GitHub Actions tests the proposed merge on Windows and Linux, checks the bilingual handbook and builds and tests Tauri on Windows, macOS and Linux. Look for **Factory PR gate** on the latest revision. If it fails, open the failing job under **Checks** for details.
+Follow the [PR and preview guide](docs/agent-releases.md) on the exact commit. Open a focused PR against `feat/doctor-windows-041` and share your local evidence. GitHub Actions tests the proposed merge on Windows and Linux, checks the bilingual handbook and builds and tests Tauri on Windows, macOS and Linux. Look for **Factory PR gate** on the latest revision. If it fails, open the failing job under **Checks** for details.
 
 Only pushes to the preview branch retain private desktop builds. To enforce the check before merging, a maintainer can require **Factory PR gate** in the rules for `feat/doctor-windows-041`. This workflow does not merge, deploy or publish releases.
 
