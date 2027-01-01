@@ -2,7 +2,7 @@ import { lstatSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { agora, hash, ler, obj, ok, privado, ref, salvar, texto, validar } from './base.mjs'
 import { exists, local } from './perfil-io.mjs'
-import { checkTextFields } from './privacy.mjs'
+import { checkTextFields, redact } from './privacy.mjs'
 import { conferirAprovacoes } from './approval.mjs'
 
 // The executor keeps its own ledger. An operator records the target and the
@@ -72,17 +72,18 @@ function candidate(c, p, f) {
   }
 }
 
-// A plan may include line breaks and tabs. Keep them in the receipt and
-// compare the original strings. Escape only when presenting one line.
+// Keep the approved string for matching and the receipt. Only mask and
+// escape the one-line copy shown in the CLI and dashboard.
 export const criterioVisivel = (s) =>
-  s.replace(/[\\\r\n\t]/g, (ch) => JSON.stringify(ch).slice(1, -1))
+  redact(s).replace(/[\\\r\n\t]/g, (ch) => JSON.stringify(ch).slice(1, -1))
 
 function validCriterion(s) {
+  // As at plan intake, checkTextFields screens the original input for credentials.
   return (
     typeof s === 'string' &&
     s.trim() &&
     s.length <= 1500 &&
-    texto(s, 1500) === s.replace(/[\r\n\t]/g, ' ')
+    !/[\p{Cc}\p{Bidi_Control}]/u.test(s.replace(/[\r\n\t]/g, ''))
   )
 }
 

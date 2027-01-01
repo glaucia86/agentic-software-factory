@@ -23,7 +23,7 @@ type BoardData = {
   atual: string
   foco: string
   status: string
-  doctor?: { pedido?: boolean | string }
+  doctor?: { pedido?: boolean | string; pedidoDestino?: boolean }
   perfil?: boolean
   demo?: boolean
 }
@@ -102,13 +102,18 @@ export function finishedCard(item: BoardItem) {
     (!item.destino || item.destino.situacao === 'ACEITA')
   )
 }
+// Target checks need attention without pausing the executor. Preserve explicit interventions.
+export function doctorRequestsPause(item: BoardItem, data: BoardData) {
+  const doctor = data.doctor
+  return !!doctor?.pedido && !(doctor.pedidoDestino && item.destino && data.status === 'AGUARDA_ACEITE')
+}
 export function boardLane(item: BoardItem, data: BoardData, completed?: Set<string>): number {
   if (finishedCard(item)) return 4
   if (
     item.etapa === 'LIMITE' ||
     ['BLOQUEADA', 'PAUSADA', 'BLOQUEADO', 'PAUSADO'].includes(item.estado) ||
     (data.foco === item.id &&
-      (data.doctor?.pedido ||
+      (doctorRequestsPause(item, data) ||
         ['BLOQUEADA', 'PAUSA', 'PAUSADA', 'AGUARDA_RESPOSTA', 'INTERVENCAO', 'BLOQUEADO'].includes(
           data.status,
         )))

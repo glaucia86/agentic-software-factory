@@ -12,6 +12,10 @@
 
 - Toda PR, inclusive em rascunho, começa com uma issue aberta. Quem contribui informa um impacto SemVer e confere os dois históricos e os guias afetados. Veja [como contribuir](CONTRIBUTING.pt-BR.md).
 
+### Correções
+
+- A verificação no destino compara o critério original aprovado mesmo quando a tela oculta um trecho como “password reset”. O Doctor mantém os pedidos de prova e aceite em **Entrega** e continua sinalizando pausas reais.
+
 ## Prévia privada 0.4.1
 
 Esta lista acompanha a [branch de prévia](https://github.com/glaucia86/agentic-software-factory/commits/feat/doctor-windows-041). Para conferir uma versão `v0.4.1-preview.N` específica, consulte o commit e as notas em [Releases](https://github.com/glaucia86/agentic-software-factory/releases). O [canal de atualizações](docs/atualizacoes.md) permanece na versão estável.

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { previa } from '../motor/lib/dashboard.mjs'
+import { vigia } from '../motor/lib/doctor/vigia.mjs'
 import { boardLane, renderBoard } from '../src/ui/kanban.mts'
 import { dashboardLabel } from '../src/ui/language.mts'
 
@@ -135,6 +136,34 @@ test('Target checks stay open until accepted, even when the integration is local
   delete data.itens[0].etapa
   assert.equal(boardLane(data.itens[0], data), 4)
   assert.ok(renderBoard(data, true, String).includes('Validado localmente'))
+})
+
+test('Native Doctor requests keep target evidence in Delivery throughout monitoring', () => {
+  for (const state of ['PENDENTE', 'DIVERGENTE', 'VERIFICADA']) {
+    const data = snapshot(state, true)
+    const monitor = vigia()
+    for (const fase of ['OBSERVAR', 'EXECUTAR', 'CONCLUIDO']) {
+      const doctor = monitor(data, { fase })
+      assert.ok(doctor.pedido && doctor.evento)
+      const observed = { ...data, doctor: { fase, ...doctor } }
+      assert.equal(boardLane(data.itens[0], observed), 5, state + ' / ' + fase)
+      assert.match(renderBoard(observed, true, String), /class="ticket column-5"/)
+      const page = dashboard(observed)()
+      assert.ok(page.includes(doctor.pedido))
+      assert.doesNotMatch(page, /Execução pausada\.|· Em pausa"/)
+    }
+  }
+})
+
+test('An explicit intervention or pause still overrides the target lane', () => {
+  const data = snapshot('PENDENTE')
+  const item = data.itens[0]
+  const monitor = vigia()
+  const request = monitor(data, { fase: 'OBSERVAR' })
+  const intervention = monitor(data, { fase: 'INTERVENCAO', mensagem: request.pedido })
+  assert.equal(boardLane(item, { ...data, doctor: intervention }), 3)
+  assert.equal(boardLane(item, { ...data, doctor: request, status: 'PAUSADA' }), 3)
+  assert.equal(boardLane({ ...item, estado: 'BLOQUEADA' }, { ...data, doctor: request }), 3)
 })
 
 test('A verified check still needs an explicit decision, displayed with its own time', () => {

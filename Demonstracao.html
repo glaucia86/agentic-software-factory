@@ -4481,7 +4481,7 @@ function rotaDoCartao(d,t){
  const recebidos=t.revisoes.filter(x=>x.recebida??true).length
  const pendentes=pap.filter(p=>!t.revisoes.some(x=>x.papel===p&&(x.recebida??true))).map(agenteNome)
  const retro=fase==='RETORNO'||['falha','corrigir','discussao'].includes(e.remoto)
- const pausa=!!(t.id===d.foco&&(parado(d)||d.status==='PAUSA_SOLICITADA'||d.doctor?.pedido))
+ const pausa=!!(t.id===d.foco&&(parado(d)||d.status==='PAUSA_SOLICITADA'||doctorRequestsPause(t,d)))
  const vivo=rodando(d,t)&&!pausa&&fase!=='ACEITE'&&!retro&&!e.humana&&e.remoto!=='humana'&&!e.incerta
  const pedido=!!e.pedido&&!e.integrada
  const proxima=seguinte?(d.legado?seguinte.id:'a próxima tarefa disponível'):'o aceite'
@@ -7438,13 +7438,18 @@ function finishedCard(item) {
     return (['INTEGRADA', 'VERIFICADA_LOCAL'].includes(item.estado) &&
         (!item.destino || item.destino.situacao === 'ACEITA'));
 }
+// Target checks need attention without pausing the executor. Preserve explicit interventions.
+function doctorRequestsPause(item, data) {
+    const doctor = data.doctor;
+    return !!doctor?.pedido && !(doctor.pedidoDestino && item.destino && data.status === 'AGUARDA_ACEITE');
+}
 function boardLane(item, data, completed) {
     if (finishedCard(item))
         return 4;
     if (item.etapa === 'LIMITE' ||
         ['BLOQUEADA', 'PAUSADA', 'BLOQUEADO', 'PAUSADO'].includes(item.estado) ||
         (data.foco === item.id &&
-            (data.doctor?.pedido ||
+            (doctorRequestsPause(item, data) ||
                 ['BLOQUEADA', 'PAUSA', 'PAUSADA', 'AGUARDA_RESPOSTA', 'INTERVENCAO', 'BLOQUEADO'].includes(data.status))))
         return 3;
     if (item.destino || deliveryStages.includes(item.etapa ?? ''))

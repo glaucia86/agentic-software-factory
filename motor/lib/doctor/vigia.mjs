@@ -19,11 +19,13 @@ export function vigia(){
     else ausente=undefined
     const ocupado=['CHECK','PREPARAR','RETESTE','PLANEJAR','PRD','SPEC','EXECUTAR'].includes(r.fase)
     const inativo=ocupado&&tempo-mudou>=(r.limiteInatividade||2700)*1000
-    let pedido=''
+    let pedido='',pedidoDestino=false
     if(r.fase==='INTERVENCAO')pedido=r.mensagem
     else if(lendo&&espera)pedido='O controlador está esperando sua resposta. Veja a pergunta no terminal original.'
-    else if((lendo||r.fase==='CONCLUIDO')&&d?.status==='AGUARDA_ACEITE')
+    else if((lendo||r.fase==='CONCLUIDO')&&d?.status==='AGUARDA_ACEITE'){
       pedido=t?.destino?(t.destino.situacao==='ACEITA'?'':mensagemDestino(t.destino)):'Revise a candidata e registre o aceite humano antes de publicar.'
+      pedidoDestino=!!(t?.destino&&pedido)
+    }
     else if(r.fase==='OBSERVAR'&&d?.legado&&d.status==='PAUSADA'&&t?.etapa==='LIMITE')
       pedido=t.excepcional?'Rodada excepcional encerrada. Não repita a construção. Preserve as evidências.':'Limite de rodadas atingido. Consulte a passagem no terminal original.'
     else if(r.fase==='OBSERVAR'&&(pausa||['PAUSADA','BLOQUEADA'].includes(d?.status)))pedido='O executor observado pausou. Confira a passagem e o terminal original.'
@@ -31,6 +33,6 @@ export function vigia(){
     else if(inativo)pedido='Sem progresso registrado no prazo previsto. Confira o terminal e o processo ativo. Não inicie outro executor.'
     const chave=pedido?[d?.foco,t?.rodada,t?.sha,pedido].join('|'):''
     if(chave!==anterior){anterior=chave;versao++}
-    return {pedido,evento:pedido?'acao-'+versao:'',sinal:atraso,semProgresso:Math.floor((tempo-mudou)/1000),instavel:!!perdido||inativo}
+    return {pedido,pedidoDestino,evento:pedido?'acao-'+versao:'',sinal:atraso,semProgresso:Math.floor((tempo-mudou)/1000),instavel:!!perdido||inativo}
   }
 }

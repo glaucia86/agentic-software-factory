@@ -139,6 +139,8 @@ flowchart TD
 
 Em uma sprint nativa com `validacoesFinais` planejadas, o último cartão integrado fica em **Entrega** até as verificações passarem no destino e uma pessoa aceitar o recibo correspondente. O executor para em `AGUARDA_ACEITE`. Use um clone local de confiança e um ambiente com autorização própria. Os comandos abaixo só registram provas. Eles não fazem chamadas de rede, implantação, publicação ou reversão.
 
+O Doctor mantém o pedido visível em **Entrega** enquanto você reúne provas ou revisa um recibo. Copie cada critério do plano aprovado. Se o CLI ou o painel ocultar um trecho como “password reset”, a verificação continua usando o texto original.
+
 No ZIP portátil, execute os comandos na raiz do projeto. Substitua `factory` por `node "/caminho/da/Factory/motor/fabrica.mjs"` e use o ID da sua sprint no lugar de `07`.
 
 1. Rode `factory destino 07 preparar homologacao SHA256_DO_PACOTE` com o nome do ambiente autorizado e o SHA-256 em minúsculas do registro da compilação. O commit esperado vem da ponta integrada da sprint. Obtenha os valores esperados de forma independente da resposta do serviço.

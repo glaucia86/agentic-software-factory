@@ -387,6 +387,41 @@ test('Malformed or private observations never enter the dashboard, receipt or te
   }
 })
 
+test('A masked display label cannot replace or invalidate the exact approved criterion', (t) => {
+  const criterion = 'The password reset form opens'
+  const { c, command, registrar, payload, lerAlvo } = projeto(t, [criterion])
+  command('preparar', ambiente, pacote)
+  const record = (criterio) =>
+    registrar(payload({ validacoes: [{ criterio, resultado: 'PASS', observado: 'Form visible' }] }))
+  const [display] = dados(c).validacoesFinais
+  assert.notEqual(display, criterion)
+  assert.equal(record(display).status, 2)
+  assert.equal(lerAlvo().situacao, 'DIVERGENTE')
+  const exact = record(criterion)
+  assert.equal(exact.status, 0, exact.stderr)
+  assert.match(exact.stdout, /Target verified/)
+  const verified = lerAlvo()
+  assert.equal(verified.situacao, 'VERIFICADA')
+  assert.equal(verified.observacao.validacoes[0].criterio, display)
+  const path = join(c.e, 'destino.json')
+  assert.equal(obj(path).historico.at(-1).observacao.validacoes[0].criterio, criterion)
+  const before = ler(path)
+  for (const input of [
+    'password: private-fixture',
+    'https://example.invalid/?sig=private-fixture',
+    criterion + '\x1b[0m',
+    criterion + '\u0085',
+    criterion + '\u202e',
+    criterion + '\u2066',
+  ]) {
+    const rejected = record(input)
+    assert.equal(rejected.status, 1)
+    assert.doesNotMatch(rejected.stdout + rejected.stderr, /private-fixture/)
+    assert.equal(ler(path), before)
+  }
+  assert.match(command('aceitar', verified.recibo), /Aceite registrado/)
+})
+
 test('An exact multiline plan criterion stays verifiable without changing the receipt or printing controls', (t) => {
   const criterio = 'Pendentes mostra A\r\n\tTodas restaura B'
   const { c, command, registrar, payload, lerAlvo } = projeto(t, [criterio])

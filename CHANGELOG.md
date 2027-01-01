@@ -12,6 +12,10 @@
 
 - Contributors now start every PR, including drafts, with an open issue, declare one SemVer impact and check both changelogs and affected guides. See [how to contribute](CONTRIBUTING.md).
 
+### Fixed
+
+- Target checks now match the original approved criterion even when the display masks part of it, such as “password reset”. Doctor keeps evidence and acceptance requests in **Delivery** and still shows actual pauses.
+
 ## 0.4.1 private preview
 
 This list tracks the [preview branch](https://github.com/glaucia86/agentic-software-factory/commits/feat/doctor-windows-041). For a specific `v0.4.1-preview.N` build, check the commit and notes under [Releases](https://github.com/glaucia86/agentic-software-factory/releases). The [update channel](docs/updates.md) stays on the stable release.
