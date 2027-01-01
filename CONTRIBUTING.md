@@ -34,6 +34,7 @@ Record user-visible changes in the [English](CHANGELOG.md) and [Portuguese](CHAN
 
 ```bash
 npm test
+npm run check:context
 npm run preview
 node canal/preparar.mjs --conferir
 git diff --check
@@ -41,7 +42,7 @@ git diff --check
 
 Use `npm run preview:cli` for terminal changes. For documentation, check relative links, heading anchors and commands from a fresh extraction. For a change to native behavior include the OS, runtime, build method and observed result. Record skipped tests explicitly.
 
-Open a focused PR against `feat/doctor-windows-041` and share your local evidence. GitHub Actions tests the proposed merge on Windows and Linux, checks the bilingual handbook and builds and tests Tauri on Windows, macOS and Linux. Look for **Factory PR gate** on the latest revision. If it fails, open the failing job under **Checks** for details.
+Follow the [PR and preview guide](docs/agent-releases.md) on the exact commit. Open a focused PR against `feat/doctor-windows-041` and share your local evidence. GitHub Actions tests the proposed merge on Windows and Linux, checks the bilingual handbook and builds and tests Tauri on Windows, macOS and Linux. Look for **Factory PR gate** on the latest revision. If it fails, open the failing job under **Checks** for details.
 
 Only pushes to the preview branch retain private desktop builds. To enforce the check before merging, a maintainer can require **Factory PR gate** in the rules for `feat/doctor-windows-041`. This workflow does not merge, deploy or publish releases.
 

@@ -80,15 +80,19 @@ Use um projeto Git de confiança, com pelo menos um commit e a identidade do Git
 
 | Entrada disponível | O que a Factory prepara |
 | --- | --- |
-| `respostas-grill-me.md` | Consolida as decisões em requisitos, detalha a especificação e planeja as tarefas |
-| `PRD.md` | Detalha a especificação e planeja as tarefas |
-| `spec.md` | Divide a entrega em fatias verticais e registra dependências e provas |
+| `respostas-grill-me.md` | Gera um PRD para revisão com base nas decisões de produto |
+| `PRD.md` | Apresenta os requisitos existentes para aprovação antes de gerar a especificação |
+| `spec.md` | Aproveita a especificação e o PRD existente. Se faltar o PRD, prepara uma proposta para revisão |
 
-Para revisar cada fase, pressione **N**. A Factory abre o painel, identifica sinais da stack, procura guias como `AGENTS.md`, verifica a presença de testes e CI e indica se há menções a MCP ou RAG. **C** permite anexar uma SPEC. **G** autoriza o planejamento com o modelo selecionado em **K**. Confira o Kanban e os arquivos `operacao/contexto.md` e `operacao/harness.md` dentro de `.factory/sprint-01/`. **Enter** preserva o plano e retorna ao menu. **A** autoriza a implementação e os testes.
+Para revisar cada fase, pressione **N**. A Factory abre o painel, identifica sinais da stack, procura guias como `AGENTS.md`, verifica a presença de testes e CI e indica se há menções a MCP ou RAG. **C** permite anexar uma SPEC. **G** autoriza o planejamento com o modelo selecionado em **K**.
+
+[Revise os dois documentos no terminal](fluxo-aprovacao.md). Digite **PRD** para aprovar os cenários de produto. Responda às questões técnicas uma por vez e confira a especificação consolidada. Digitar **SPEC** aprova essa versão e libera a geração das fatias. Durante a revisão, **Enter** pausa para edição.
+
+Confira o Kanban e os arquivos `operacao/contexto.md` e `operacao/harness.md` dentro de `.factory/sprint-01/`. **Enter** preserva o plano e retorna ao menu. **A** autoriza a implementação e os testes.
 
 Na preparação guiada, confira **[Antes de implementar](previa-0.4.1.md#antes-de-implementar)**. Cada cartão mostra dependências, guias no escopo, quantidade de provas planejadas e sugestões de teste. Por exemplo, para um cartão que salva dados, a Factory sugere reabrir o aplicativo pela entrada pública e verificar o estado salvo e as permissões. O painel distingue skills encontradas em disco das solicitadas ao Codex. Nenhuma skill é instalada durante a consulta.
 
-Ao pressionar **A** diretamente com uma entrada nova, você autoriza o planejamento e os comandos locais reconhecidos. O Doctor cria `.factory/` quando necessário. A primeira sprint nativa usa `factory-local/01`. Acesso ao GitHub para **atualizar a ferramenta** e autorização para **publicar o produto** são decisões separadas.
+O Doctor cria `.factory/` quando necessário. A primeira sprint nativa usa `factory-local/01`. Acesso ao GitHub para **atualizar a ferramenta** e autorização para **publicar o produto** são decisões separadas.
 
 **G** permite revisar antes de executar. O planejamento remoto pode consumir cota. Com o Codex, a Factory solicita `to-tickets`, de Matt Pocock, se encontrar uma única cópia habilitada no catálogo do projeto. Sem uma escolha inequívoca, usa a orientação interna e exibe essa informação. Em ambos os casos, o motor valida o resultado e cria os arquivos locais. Nenhuma issue é publicada nessa etapa.
 
@@ -104,8 +108,10 @@ Esse par de provas define a entrega antes da primeira alteração. O agente repr
 
 ```mermaid
 flowchart TD
-    A["Especificação e critérios de aceite"] --> B["Fatias, dependências e recursos"]
-    B --> C["Worktree da tarefa"]
+    P["Revisar cenários de produto"] -->|"PRD aprovado"| Q["Resolver dúvidas técnicas"]
+    Q --> A["Revisar a especificação consolidada"]
+    A -->|"SPEC aprovada"| B["Fatias, dependências e recursos"]
+    B -->|"Implementação autorizada"| C["Worktree da tarefa"]
     C --> D["Teste falha pelo motivo esperado"]
     D --> E["Correção e suíte local"]
     E --> F["Provas sobre o commit candidato"]
@@ -143,7 +149,13 @@ flowchart TD
 
 No motor nativo com telemetria, **50%** marca um checkpoint, **60%** pede a passagem e **65%** solicita a interrupção do turno. A medição pode chegar com atraso. A nova sessão lê a passagem e confirma o recebimento antes da remoção da cópia transitória. O histórico permanente continua na sprint.
 
+Depois de duas trocas de sessão sem nova prova, a Factory pode dividir uma implementação local em duas etapas consecutivas. O teste de regressão já deve ter falhado pelo motivo esperado e permanecer congelado. O plano aprovado precisa ligar cada prova a um dos dois arquivos independentes, por exemplo `AC-001 [filtro.mjs] Exibir apenas tarefas abertas`. Cada parte exige um teste local distinto. Risco alto, recursos compartilhados, trabalho paralelo ou edições de produção em andamento impedem a divisão. O mesmo cartão conserva o limite de tentativas e passa por todas as provas e revisões.
+
 Selecione outra tarefa para investigar e clique em **Seguir** para voltar à atual. Ative os alertas no navegador se quiser receber avisos locais e use **M** no terminal para alternar o som. Mantenha o link do painel privado.
+
+### O que mudou desde a última visita
+
+Na raiz do projeto, rode `node /caminho/da/factory.mjs --changes 01` com o ID da sprint. Confira primeiro as decisões pendentes, depois os resultados comprovados e as mudanças na fila. Cada resultado identifica o critério do próprio cartão quando há prova disponível. O teste de integração confirma a versão de destino. Se nada mudou, o resumo indica o último cartão e mantém o lembrete de aceite pendente. O lançador portátil guarda apenas hashes em `~/.agentic-factory/visits/`, separados por clone e sprint.
 
 ### Posso deixar o computador trabalhando?
 
@@ -209,7 +221,8 @@ Algumas opções aparecem somente quando o diagnóstico ou o controlador oferece
 
 | Local | Conteúdo |
 | --- | --- |
-| `.factory/sprint-01/` | `implementation-slices.md`, `dependencias.json`, `plano.json` e cartões da sprint nativa |
+| `.factory/review-01/` | Rascunhos locais da revisão em andamento |
+| `.factory/sprint-01/` | PRD, especificação, entrevista técnica, aprovações, `implementation-slices.md`, `dependencias.json`, `plano.json` e cartões da sprint nativa |
 | `.factory/wt/` | Worktrees das tarefas |
 | `.factory/sprint-01/execucao/` | Estado, eventos, evidências e `HANDOFF-SESSION.md` |
 | `.factory/handoff.md` | Passagem transitória de uma pausa geral do motor nativo |
@@ -218,7 +231,7 @@ Algumas opções aparecem somente quando o diagnóstico ou o controlador oferece
 
 ## Planejar antes de executar
 
-No PowerShell, parta da raiz de um projeto de confiança. Ajuste o primeiro caminho para a pasta extraída da Factory e use um identificador de sprint livre. Planejar usa a sua sessão autenticada do Codex.
+No PowerShell, parta da raiz de um projeto de confiança. Ajuste o primeiro caminho para a pasta extraída da Factory e use um identificador de sprint livre. O comando `planejar` usa o provedor autorizado para o projeto e pede as duas aprovações em um terminal interativo.
 
 ```powershell
 $factory = 'C:\Ferramentas\agentic-software-factory-0.4.1\motor\factory.cmd'

@@ -15,7 +15,7 @@ const guidance: Record<Preparation['step'], Action> = {
     title: 'Confira o projeto antes de planejar',
     choice: ['G', 'Planejar com Codex', 'Voltar ao menu'],
     detail:
-      'O provedor pode receber o documento e trechos do projeto. Você decide sobre a implementação depois de revisar os cartões.',
+      'O provedor pode receber documentos, respostas e contexto. Aprove o PRD, responda à entrevista técnica e aprove a SPEC no terminal antes de gerar as fatias.',
   },
   generating: {
     index: 3,

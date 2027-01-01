@@ -11,6 +11,12 @@ import {doctor} from '../motor/lib/doctor/index.mjs'
 import {entrada,produzir} from '../motor/lib/doctor/entrada.mjs'
 import {visual} from '../motor/lib/doctor/visual.mjs'
 
+// Simulated review of the existing local lab specification. No model calls.
+const review={
+  aprovar:()=>true,entrevistar:assert.fail,
+  documento:(_,fase,{spec})=>{assert.equal(fase,'PRD');return {markdown:spec,pendencias:[]}},
+  pergunta:()=>({pergunta:'',recomendacao:'',motivo:''}),
+}
 function projeto(t){
   const dir=fs.mkdtempSync(join(tmpdir(),'sprint nova '))
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
@@ -33,7 +39,7 @@ test('C copia a SPEC para a área local e G planeja sem iniciar. A reutiliza o m
   assert.equal(podeAnexar(r,root),false)
   assert.equal(inicio.spec,fs.readFileSync(arq,'utf8'))
   const dir=join(root,'.factory/sprint-01'),eventos=[]
-  const plano=await produzir(inicio,(k,m)=>eventos.push([k,m]),{cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
+  const plano=await produzir(inicio,(k,m)=>eventos.push([k,m]),{...review,cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
   assert.equal(plano.tarefas.length,3)
   assert.equal(eventos.at(-1)[0],'PLANO')
   for(const path of ['tickets/T01.md','tickets/T02.md','tickets/T03.md','implementation.md','implementation-slices.md','plano.json','dependencias.json','contexto.json'])assert.ok(fs.existsSync(join(dir,path)),path)
@@ -119,12 +125,12 @@ test('O planejamento solicita to-tickets só com uma instalação habilitada e r
     p=lab.p
     let nota=''
     fs.copyFileSync(lab.arq,join(lab.root,'spec.md'))
-    const planned=await produzir(entrada(lab.root),(k,m)=>{if(k==='PLANO')nota=m},{cwd:lab.root,soPlano:true,iniciar:assert.fail})
+    const planned=await produzir(entrada(lab.root),(k,m)=>{if(k==='PLANO')nota=m},{...review,cwd:lab.root,soPlano:true,iniciar:assert.fail})
     const dados=JSON.parse(fs.readFileSync(join(lab.root,'.factory/sprint-01/contexto.json')))
     const interna=catalogo.length!==1
     assert.equal(dados.etapas.at(-1).orientacaoInterna,interna)
     assert.equal(planned.planningMethod,interna?'internal':'requested')
-    const recovered=await produzir(entrada(lab.root),()=>{},{cwd:lab.root,soPlano:true,planejador:assert.fail,iniciar:assert.fail})
+    const recovered=await produzir(entrada(lab.root),()=>{},{...review,cwd:lab.root,soPlano:true,planejador:assert.fail,iniciar:assert.fail})
     assert.equal(recovered.planningMethod,planned.planningMethod)
     assert.match(nota,interna?/Planejamento interno/:/to-tickets solicitado/)
   }
@@ -186,7 +192,7 @@ test('O plano inclui um mapa do contexto e um roteiro de provas por stack sem ed
   git(root,'add','AGENTS.md','docs','pyproject.toml')
   git(root,'commit','-qm','Mapa local')
   fs.writeFileSync(join(root,'spec.md'),fs.readFileSync(arq,'utf8')+'\nIntegração RAG e protocolo MCP.')
-  await produzir(entrada(root),()=>{},{cwd:root,soPlano:true,planejador:()=>p})
+  await produzir(entrada(root),()=>{},{...review,cwd:root,soPlano:true,planejador:()=>p})
   const ler=n=>fs.readFileSync(join(root,'.factory/sprint-01',n),'utf8')
   const meta=JSON.parse(ler('contexto.json'))
   assert.ok(meta.preparacao?.stacks.includes('Python'))
@@ -275,8 +281,8 @@ async function savedProject(t,manual=false){
   const {root,arq,p}=projeto(t)
   if(manual)p.preparar=[['npm','ci']]
   const input=await anexar(arq,await doctor({cwd:root}),root)
-  const plan=async start=>produzir(start,()=>{},{cwd:root,soPlano:true,planejador:assert.fail,iniciar:assert.fail})
-  await produzir(input,()=>{},{cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
+  const plan=async start=>produzir(start,()=>{},{...review,cwd:root,soPlano:true,planejador:assert.fail,iniciar:assert.fail})
+  await produzir(input,()=>{},{...review,cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
   return {root,input,p,plan,dir:join(root,'.factory/sprint-01')}
 }
 
@@ -323,7 +329,7 @@ test('saved review refuses a different valid plan for the same source and base',
       if(screens.length===1)return ''
       fs.renameSync(dir,join(root,'.factory/earlier'))
       p.tarefas[0].titulo='Another option'
-      await produzir(entrada(root),()=>{},{cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
+      await produzir(entrada(root),()=>{},{...review,cwd:root,soPlano:true,planejador:()=>p,iniciar:assert.fail})
       return 'A'
     },
     implement:async reviewed=>produzir(reviewed,()=>{},{cwd:root,planejador:assert.fail,iniciar(){starts++}})
@@ -400,7 +406,7 @@ test('new and reopened plans each require their own decision and share the same 
     ask:async()=>options.shift()??assert.fail('Unexpected question'),
     notify:()=>{},attach:assert.fail,
     inspect:()=>({context:'Example',guides:'Local',checks:'Tests',skills:'Local'}),
-    plan:input=>produzir(input,()=>{},{cwd:root,soPlano:true,planejador:()=>{plans++;return p},iniciar:assert.fail}),
+    plan:input=>produzir(input,()=>{},{...review,cwd:root,soPlano:true,planejador:()=>{plans++;return p},iniciar:assert.fail}),
     implement:input=>produzir(input,()=>{},{cwd:root,planejador:assert.fail,iniciar(){starts++}})
   }
   await guideSetup(actions,fresh)
@@ -437,7 +443,7 @@ test('the public wizard counts only guides on card paths and refreshes them with
     },
     attach:assert.fail,implement:assert.fail,
     ask:async prompt=>prompt.includes('G autoriza')?'G':'',
-    plan:input=>produzir(input,()=>{},{cwd:root,soPlano:true,planejador:()=>{plans++;return p},iniciar:assert.fail})
+    plan:input=>produzir(input,()=>{},{...review,cwd:root,soPlano:true,planejador:()=>{plans++;return p},iniciar:assert.fail})
   }
   for (let n=0;n<2;n++)await guideSetup(actions,entrada(root))
   assert.equal(plans,1)

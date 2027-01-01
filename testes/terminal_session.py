@@ -32,18 +32,18 @@ def isolated_env(folder):
 
 
 class Terminal:
-    def __init__(self, project, env):
+    def __init__(self, project, env, cli=CLI):
         self.pending = b""
         if WINDOWS:
             self.proc = PtyProcess.spawn(
-                [sys.argv[1], str(CLI), "assistente", str(project)], cwd=str(project), env=env,
+                [sys.argv[1], str(cli), "assistente", str(project)], cwd=str(project), env=env,
                 dimensions=(48, 112), backend=str(Backend.ConPTY))
             self.stream = self.proc
             return
         self.stream, child = pty.openpty()
         fcntl.ioctl(child, termios.TIOCSWINSZ, struct.pack("HHHH", 34, 94, 0, 0))
         try:
-            self.proc = subprocess.Popen([sys.argv[1], CLI, "assistente", project],
+            self.proc = subprocess.Popen([sys.argv[1], cli, "assistente", project],
                                          cwd=project, env=env, stdin=child, stdout=child, stderr=child)
         finally:
             os.close(child)
@@ -171,6 +171,55 @@ def paused_review(root, env):
         assert saved == {item: item.read_bytes() for item in plan.rglob("*") if item.is_file()}
     finally:
         tty.close()
+
+
+def document_review():
+    # Alternate raw menu keys and line responses on a genuine terminal. No provider or project files.
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        fixture = root / "review.mjs"
+        fixture.write_text(r"""
+import assert from 'node:assert/strict'
+import { revisaoHumana, autorizarEnvio } from './doctor/aprovacao-ui.mjs'
+import { opcao } from './doctor/terminal.mjs'
+import { hash } from './base.mjs'
+const ui = revisaoHumana()
+const markdown = '# Review fixture \nGiven SKU-123'
+const draft = fase => ({fase,markdown,digest:hash(markdown),caminho:'.factory/review/' + fase + '.md'})
+assert.equal(await opcao('MENU > '), 'N')
+assert.equal(await autorizarEnvio('Local fixture'), true)
+assert.equal(await ui.aprovar(draft('PRD')), true)
+const response = await ui.entrevistar({pergunta:'Which API?',recomendacao:'v2',motivo:'Compatibility',numero:1})
+assert.equal(response, '"Use API v2"')
+assert.equal(await ui.aprovar(draft('SPEC')), false)
+assert.equal(await ui.aprovar(draft('SPEC')), true)
+assert.equal(await opcao('MENU > '), 'S')
+console.log('VERIFIED')
+""".replace("from './", "from '" + (CLI.parent / 'lib').as_uri() + '/'), encoding="utf-8")
+        tty = Terminal(root, isolated_env(temp), fixture)
+        try:
+            tty.until("MENU > ")
+            tty.send("N")
+            assert "Local fixture" in tty.until("Cancelar > ")
+            tty.send("G\r")
+            assert "Given SKU-123" in tty.until("Digite PRD")
+            tty.send("PRD\r")
+            assert "Compatibility" in tty.until("Pausar > ")
+            tty.send('"Use API v2"\r')
+            assert "SHA-256" in tty.until("Digite SPEC")
+            tty.send("\r")
+            tty.until("Digite SPEC")
+            tty.send("SPEC\r")
+            tty.until("MENU > ")
+            tty.send("S")
+            tty.until("VERIFIED")
+        finally:
+            tty.close()
+
+
+if sys.argv[2:] == ["--document-review"]:
+    document_review()
+    sys.exit(0)
 
 
 if len(sys.argv) == 3:

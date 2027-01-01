@@ -18,9 +18,9 @@ const actions = {
     ],
     G: [
         'Gerar o plano com o Codex?',
-        'Gerar plano',
+        'Planejar',
         'volta',
-        'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor do seu login. Use dados fictícios em um projeto de confiança. Sem publicação no GitHub.',
+        'O Codex pode enviar documentos, respostas e contexto do projeto ao provedor do seu login. Sem publicação no GitHub.',
     ],
     A: [
         'Iniciar a implementação?',
@@ -40,9 +40,9 @@ export function renderChoice(choice, project, events, tab = 1, page = 0, output 
     const info = (s) => describe(settings.language, s);
     const { key, summary, readiness, titles, groups } = choice;
     const [titleText, accept, back, warningText] = actions[key].map(tr);
-    const question = key === 'G' && choice.destination ? tr('Gerar o plano com o destino abaixo?') : titleText;
+    const question = key === 'G' && choice.destination ? tr('Planejar com o provedor abaixo?') : titleText;
     const permission = key === 'G' && choice.destination && !choice.codex
-        ? tr('Entrada, documentos derivados e resumo do projeto. Sem publicação no GitHub.')
+        ? tr('O provedor pode receber documentos, respostas e contexto. Sem publicação no GitHub.')
         : warningText;
     const review = key === 'A';
     const cols = Math.min(118, Math.max(19, (output.columns || 80) - 1));
@@ -222,15 +222,7 @@ export function renderChoice(choice, project, events, tab = 1, page = 0, output 
         ];
         const path = key === 'C'
             ? ['Selecionar um Markdown', 'Copiar para .factory', 'Revisar o contexto']
-            : [
-                choice.kind === 'ENTREVISTA'
-                    ? 'Entrevista → PRD → SPEC'
-                    : choice.kind === 'PRD'
-                        ? 'PRD → SPEC'
-                        : 'Ler a SPEC',
-                'Definir cartões e provas',
-                'Pedir sua revisão',
-            ];
+            : ['Aprovar o PRD', 'Entrevista técnica', 'Revisar e aprovar a SPEC'];
         for (const [i, s] of path.entries())
             path[i] = tr(s);
         if (split) {
@@ -253,7 +245,11 @@ export function renderChoice(choice, project, events, tab = 1, page = 0, output 
     if (roomy)
         bottom.push('');
     bottom.push(rule('─'.repeat(w)));
-    const note = key === 'G' ? tr('Somente planejamento') : review ? tr('Escrita local e testes') : tr('Cópia local');
+    const note = key === 'G'
+        ? tr('Somente planejamento · PRD e SPEC exigem aprovação')
+        : review
+            ? tr('Escrita local e testes')
+            : tr('Cópia local');
     const risks = choice.highRisk || [];
     const warning = risks.length
         ? '   ·   ' +

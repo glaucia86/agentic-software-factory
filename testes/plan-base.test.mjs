@@ -185,11 +185,13 @@ test('Work, active locks and manual pauses retain priority over branch guidance'
 })
 
 for (const [source, stage] of [
+  ['spec.md', 'PRD'],
+  ['spec.md', 'GRILL'],
   ['spec.md', 'PLANEJAR'],
   ['prd.md', 'SPEC'],
   ['respostas-grill-me.md', 'PRD'],
 ]) {
-  test(`A manual pause at ${stage} prevents sending the single source ${source}`, async (t) => {
+  test(`A manual pause at ${stage} blocks that request when starting from ${source}`, async (t) => {
     const { cwd, git } = project(t)
     git('switch', '-qc', 'ensaio')
     writeFileSync(join(cwd, source), prd)
@@ -197,13 +199,22 @@ for (const [source, stage] of [
     const onStage = (current) => {
       if (current === stage) writeFileSync(pause, 'manual')
     }
-    const unexpected = () => assert.fail('A paused stage must not contact the planner')
+    const unexpected = () => assert.fail('A paused stage must not contact the provider')
     await assert.rejects(
       produzir(entrada(cwd), onStage, {
         cwd,
         soPlano: true,
         planejador: unexpected,
-        documento: unexpected,
+        documento: () => {
+          if (existsSync(pause)) unexpected()
+          return { markdown: prd, pendencias: [] }
+        },
+        pergunta: () => {
+          if (existsSync(pause)) unexpected()
+          return { pergunta: '', recomendacao: '', motivo: '' }
+        },
+        aprovar: () => true,
+        entrevistar: unexpected,
         iniciar: unexpected,
       }),
       { codigo: 'PAUSA_MANUAL' },
@@ -222,7 +233,10 @@ test('A paused saved plan takes priority over an incompatible branch before the 
     cwd,
     soPlano: true,
     planejador: () => ({ ...plan, base: 'ensaio' }),
-    documento: assert.fail,
+    documento: () => ({ markdown: prd, pendencias: [] }),
+    pergunta: () => ({ pergunta: '', recomendacao: '', motivo: '' }),
+    aprovar: () => true,
+    entrevistar: assert.fail,
     iniciar: assert.fail,
   })
   const execution = join(cwd, '.factory', 'sprint-01', 'execucao')

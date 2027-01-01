@@ -259,22 +259,26 @@ export function createTerminalView(
       )
       item('A', 'Preparar .factory e abrir o painel em leitura')
     } else if (novo) {
-      item('G', novo.existente ? 'Consultar os cartões salvos' : 'Gerar apenas o plano e os cartões')
-      if (novo.manualReview) {
+      item(
+        'G',
+        novo.existente ? 'Consultar os cartões salvos' : 'Gerar apenas o plano ou retomar a revisão',
+      )
+      if (!novo.existente) {
+        note(
+          'G pode enviar documentos, respostas e contexto ao provedor escolhido em K. Sem publicação remota.',
+        )
+        note(
+          'Você aprova o PRD, responde à entrevista técnica e aprova a SPEC antes das fatias. A implementação exige outra decisão.',
+        )
+      } else if (novo.manualReview) {
         note(
           'Plano salvo. Confira os comandos e o escopo em plano.json e implementation-slices.md. Execução automática indisponível.',
         )
       } else {
         item('A', 'Abrir painel e implementar em branches locais')
+        note('A confere o plano salvo antes de implementar.')
         note(
-          novo.existente
-            ? 'A confere o plano salvo antes de implementar.'
-            : 'O provedor selecionado planeja as fatias em .factory/sprint-01/.',
-        )
-        note(
-          novo.existente
-            ? 'G lê os cartões locais. A autoriza envio ao Codex, escrita local e testes. Sem publicação remota.'
-            : 'G e A podem enviar documentos e contexto ao provedor escolhido em K. A também autoriza o Codex para escrita e testes locais. Sem publicação remota.',
+          'G lê os cartões locais. A autoriza envio ao Codex, escrita local e testes. Sem publicação remota.',
         )
       }
     } else if (afk) {

@@ -3,10 +3,9 @@ import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline/promises'
-import { loadAppearance } from './motor/lib/doctor/appearance.mjs'
+import { appearance as options } from './motor/lib/doctor/visual.mjs'
 
 const root = import.meta.dirname
-const options = loadAppearance()
 const english = options.language === 'en'
 const windows = process.platform === 'win32'
 const say = (en, pt) => (english ? en : pt)
@@ -69,8 +68,39 @@ async function choose(available) {
     rl.close()
   }
 }
+const changesHelp = [
+  'node factory.mjs --changes 01',
+  say(
+    '  Run from the clone root to see what changed since your last visit to sprint 01.',
+    '  Na raiz do clone, veja o que mudou na sprint 01 desde a última visita.',
+  ),
+  say(
+    '  Replace 01 with the sprint ID. Visit hashes stay in ~/.agentic-factory/visits.',
+    '  Troque 01 pelo ID da sprint. Os hashes ficam em ~/.agentic-factory/visits.',
+  ),
+].join('\n')
+
 async function main() {
   const args = process.argv.slice(2)
+  if (args[0] === '--changes') {
+    if (args.length !== 2) {
+      console.error(changesHelp)
+      return 2
+    }
+    try {
+      const { changes } = await import('./changes.mjs')
+      await changes(args[1], say)
+      return 0
+    } catch {
+      console.error(
+        say(
+          'Cannot read this sprint or save the visit. Check the clone, sprint ID and private files.',
+          'Não foi possível ler a sprint ou salvar a visita. Confira o clone, o ID e os arquivos privados.',
+        ),
+      )
+      return 1
+    }
+  }
   if (args[0] === '--desktop') {
     if (args.length > 2) return 2
     if (!existsSync(join(root, 'desktop', 'launch.mjs'))) {
@@ -89,9 +119,14 @@ async function main() {
   const forced = args[0] === '--shell'
   const tty = process.stdin.isTTY && process.stdout.isTTY
   let shell = forced ? args.splice(0, 2)[1] : tty ? options.shell : 'current'
-  if (!['pwsh', 'bash', 'current', 'ask'].includes(shell) || args.length > 1) {
+  if (
+    !['pwsh', 'bash', 'current', 'ask'].includes(shell) ||
+    args.length > 1 ||
+    args[0] === '--changes'
+  ) {
     console.error(
-      'node factory.mjs [--shell pwsh|bash|current] [project | --demo | --connections | --studio | --team | --version | --help]',
+      'node factory.mjs [--shell pwsh|bash|current] [project | --demo | --connections | --studio | --team | --version | --help]\n' +
+        changesHelp,
     )
     return 2
   }
@@ -116,6 +151,7 @@ async function main() {
     ? spawnSync(selected.exe, [...selected.args, ...args], { stdio: 'inherit' })
     : spawnSync(process.execPath, [join(root, 'motor', 'fabrica.mjs'), ...mode], { stdio: 'inherit' })
   if (child.error) console.error(child.error.message)
+  if (child.status === 0 && args[0] === '--help') console.log('\n' + changesHelp)
   if (child.status !== 0 && selected && shell === 'pwsh')
     console.error(
       say(

@@ -114,9 +114,11 @@ This is a private preview. Sign in with an account that already has repository a
 | Offline dashboard | [Demo file](Demonstracao.html) → **Download raw file** | A browser |
 | CLI | [Branch archive](https://github.com/glaucia86/agentic-software-factory/archive/refs/heads/feat/doctor-windows-041.zip) → extract to a new folder | Node.js 24+ with SQLite and Git |
 | Desktop + CLI | [Actions](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041+event%3Apush) → latest successful run → **Artifacts** | Same tools plus the system WebView |
-| Installed Windows channel | [Private releases](https://github.com/glaucia86/agentic-software-factory/releases/latest) | Follow the [installation and update guide](docs/updates.md) for that release |
+| Installed Windows channel | [Latest stable release](https://github.com/glaucia86/agentic-software-factory/releases/latest) | Follow the [installation and update guide](docs/updates.md) for that release |
 
-**Private delivery.** CI tests the preview and builds unsigned archives for the targets below. Artifacts expire after seven days. If a build has expired, use the CLI or [build the window locally](docs/studio-desktop.md). The release channel can have an earlier version. No automatic release or public deployment is configured.
+**Private builds.** Successful pushes to the preview branch provide unsigned desktop archives for seven days. If a build has expired, use the CLI or [build the window locally](docs/studio-desktop.md).
+
+**Private pre-releases.** Look for `v0.4.1-preview.N` in [Releases](https://github.com/glaucia86/agentic-software-factory/releases). Each [verified preview](docs/agent-releases.md) points to a specific merge commit. Check its notes and SHA before testing. The branch archive can include later changes. Use a separate folder to keep the installed Windows version intact.
 
 Extract the downloaded ZIP outside your project. For a desktop artifact, also extract its `.tar.gz`, then open the `Factory` folder. Check `node --version` and `git --version`. The commands below run in the extracted folder. The runtime uses the included JavaScript files. Only contributors need `npm ci`.
 
@@ -151,16 +153,20 @@ node factory.mjs --desktop --demo
 
 ## First sprint
 
-Use a trusted, disposable clone with a clean working tree, at least one commit and synthetic data. Put one input in the root or `docs/`. Factory looks for `spec.md` first, then `PRD.md`, then `respostas-grill-me.md`. From the Factory folder, replace the example path and run the command in an interactive terminal.
+Use a trusted, disposable Git clone with synthetic data and at least one commit. Start on a branch such as `trial-local`. Factory reserves `feat/`, `factory-local/` and `sprint/`. Keep one copy of each available input in the root, `docs/` or `.factory/`. Factory checks `spec.md` first, then `PRD.md`, then `respostas-grill-me.md`. Save unrelated edits before you start.
+
+From the Factory folder, replace the example path and run the command in an interactive terminal.
 
 ```sh
 node factory.mjs "/path/to/clone"
 ```
 
 1. **K · Connections.** Choose the provider, model and access level for this clone. Confirm with **S**. New clones start without a model.
-2. **N · Guided setup.** Check the source document, stack, guides and skills. **G** authorizes planning with the displayed provider. Remote planning can send project material and consume quota.
-3. **Review the plan.** Inspect the cards, allowed files, test commands and dependencies in `.factory/sprint-01/`. Press **Enter** to defer implementation and **N** to reopen the saved plan.
-4. **A · Implement.** At the plan review prompt, this authorizes Codex to write local branches and run tests as your OS user. Follow the checks and reviews on the dashboard. Confirm the final behavior on the authorized target before accepting the candidate.
+2. **N · Guided setup.** Check the branch, source, stack, guides and skills. If Factory flags conflicting approval rules, check that both excerpts concern the same decision. Choose **S** for the SPEC or **P** for the PRD. **Enter** cancels. The choice affects only the working copies.
+3. **G** authorizes planning. The selected provider may receive project material and use quota. In the terminal, check the path and SHA-256 of each draft. Review the product scenarios and type **PRD** to approve that version.
+4. **Review the specification.** For open technical questions, review each recommendation and its rationale before answering. Read the consolidated specification and type **SPEC**. Factory needs [both approvals](docs/approval-flow.md) before it creates slices. **Enter** pauses a review or interview.
+5. **Review the plan.** Inspect the cards, acceptance criteria, allowed files, test commands and dependencies in `.factory/sprint-01/`. Press **Enter** to defer implementation and **N** to reopen the saved plan.
+6. **A · Implement.** When available at plan review, this separate action authorizes Codex to write local branches and run tests as your OS user. Follow the checks and reviews on the dashboard. Confirm the final behavior on the authorized target before accepting the candidate.
 
 ## Integrations
 

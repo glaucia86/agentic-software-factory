@@ -114,9 +114,11 @@ A prévia é privada. Entre com uma conta que já tenha acesso ao repositório.
 | Painel offline | [Demonstração](Demonstracao.html) → **Download raw file** | Navegador |
 | CLI | [ZIP da branch](https://github.com/glaucia86/agentic-software-factory/archive/refs/heads/feat/doctor-windows-041.zip) → extraia em uma pasta nova | Node.js 24+ com SQLite e Git |
 | Desktop + CLI | [Actions](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041+event%3Apush) → última execução aprovada → **Artifacts** | As mesmas ferramentas e o WebView do sistema |
-| Canal instalado do Windows | [Releases privadas](https://github.com/glaucia86/agentic-software-factory/releases/latest) | Siga o [guia de instalação e atualizações](docs/atualizacoes.md) da versão |
+| Canal instalado do Windows | [Última release estável](https://github.com/glaucia86/agentic-software-factory/releases/latest) | Siga o [guia de instalação e atualizações](docs/atualizacoes.md) da versão |
 
-**Entrega privada.** O CI testa a prévia e gera pacotes sem assinatura para os destinos abaixo. Os artefatos expiram em sete dias. Depois disso, use o CLI ou [compile a janela localmente](docs/studio-desktop.md#atelie). O canal de releases pode ter uma versão anterior. O fluxo não publica releases nem faz deploy público.
+**Pacotes privados.** Os pushes que passam no CI da branch de prévia oferecem pacotes desktop sem assinatura por sete dias. Depois disso, use o CLI ou [compile a janela localmente](docs/studio-desktop.md#atelie).
+
+**Pré-releases privadas.** Procure `v0.4.1-preview.N` em [Releases](https://github.com/glaucia86/agentic-software-factory/releases). Cada [prévia verificada](docs/agent-releases.pt-BR.md) aponta para um commit de merge específico. Confira as notas e o SHA antes de testar. O ZIP da branch pode incluir mudanças posteriores. Use uma pasta separada para preservar a versão instalada no Windows.
 
 Extraia o ZIP fora do seu projeto. Para o desktop, extraia também o `.tar.gz` e abra a pasta `Factory`. Confira `node --version` e `git --version`. Execute os comandos abaixo na pasta extraída. O JavaScript já vem compilado. Só o desenvolvimento requer `npm ci`.
 
@@ -151,16 +153,20 @@ node factory.mjs --desktop --demo
 
 ## Primeira sprint
 
-Use um clone de teste confiável, sem alterações pendentes, com pelo menos um commit e dados fictícios. Salve um documento na raiz ou em `docs/`. A Factory procura primeiro `spec.md`, depois `PRD.md` e por fim `respostas-grill-me.md`. Na pasta da Factory, substitua o caminho de exemplo e rode o comando em um terminal interativo.
+Use um clone Git de teste confiável, com dados fictícios e pelo menos um commit. Comece em uma branch como `ensaio-local`. A Factory reserva os prefixos `feat/`, `factory-local/` e `sprint/`. Mantenha uma cópia de cada entrada disponível na raiz, em `docs/` ou em `.factory/`. A Factory procura primeiro `spec.md`, depois `PRD.md` e por fim `respostas-grill-me.md`. Preserve as demais alterações antes de começar.
+
+Na pasta da Factory, substitua o caminho de exemplo e rode o comando em um terminal interativo.
 
 ```sh
 node factory.mjs "/caminho/do/clone"
 ```
 
 1. **K · Conexões.** Escolha provedor, modelo e nível de acesso para este clone. Confirme com **S**. Clones novos começam sem modelo autorizado.
-2. **N · Preparação guiada.** Confira documento de origem, tecnologias, guias e skills. **G** autoriza o planejamento com o provedor exibido. O planejamento remoto pode enviar dados do projeto e consumir cota.
-3. **Revise o plano.** Confira cartões, arquivos permitidos, comandos de teste e dependências em `.factory/sprint-01/`. Pressione **Enter** para adiar a implementação e **N** para reabrir o plano salvo.
-4. **A · Implementar.** Na revisão do plano, essa tecla autoriza o Codex a escrever em branches locais e rodar testes com as permissões da sua conta. Acompanhe as provas e os pareceres no painel. Confirme o comportamento no destino autorizado antes de aceitar a versão candidata.
+2. **N · Preparação guiada.** Confira branch, fonte, tecnologias, guias e skills. Se a Factory sinalizar um conflito entre regras de aceite, confira se os dois trechos tratam da mesma decisão. Escolha **S** para usar a regra da SPEC ou **P** para usar a do PRD. **Enter** cancela. A escolha vale apenas para as cópias de trabalho.
+3. **G** autoriza o planejamento. O provedor escolhido pode receber dados do projeto e consumir cota. No terminal, confira o caminho e o SHA-256 de cada rascunho. Revise os cenários de produto e digite **PRD** para aprovar aquela versão.
+4. **Revise a especificação.** Se houver dúvidas técnicas, confira cada recomendação e o motivo antes de responder. Leia a especificação consolidada e digite **SPEC**. A Factory exige [as duas aprovações](docs/fluxo-aprovacao.md) antes de gerar fatias. **Enter** pausa a revisão ou a entrevista.
+5. **Revise o plano.** Confira cartões, critérios de aceite, arquivos permitidos, comandos de teste e dependências em `.factory/sprint-01/`. Pressione **Enter** para adiar a implementação e **N** para reabrir o plano salvo.
+6. **A · Implementar.** Quando disponível na revisão do plano, essa ação separada autoriza o Codex a escrever em branches locais e rodar testes com as permissões da sua conta. Acompanhe as provas e os pareceres no painel. Confirme o comportamento no destino autorizado antes de aceitar a versão candidata.
 
 ## Integrações
 

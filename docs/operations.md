@@ -68,9 +68,10 @@ Put the most advanced available document at the root of a trusted clone or under
 
 1. Press **N** to inspect the stack, guides, test folders, CI and available skills. **C** can copy a Markdown file into `.factory/spec.md`. The source stays intact.
 2. Check the data-sharing notice. **G** allows planning with the selected model. Remote planning can consume quota and send project context to your provider. If a plan already exists, review the saved cards without a new planning turn.
-3. Use **1–4** to inspect the summary or cards, checks, skills and events. **E** follows a tip. Confirm planned tests, dependencies, scopes, risk and commands. A discovered skill may still need enabling in Codex.
-4. Press **A** only when you intend to authorize implementation, writes to local branches and project tests. **Enter** leaves the saved plan in place. A manual pause or changed plan invalidates the decision.
-5. Review the result and confirm behavior on the authorized destination. A GitHub workflow requires explicit authorization, a matching repository and required checks. Risk and approval rules still apply.
+3. [Review the product and technical decisions](approval-flow.md) in the native terminal. Type **PRD** to approve the product scenarios. Resolve technical questions one at a time, then type **SPEC** to approve the consolidated specification for slicing. **Enter** pauses the review.
+4. Use **1–4** to inspect the summary or cards, checks, skills and events. **E** follows a tip. Confirm planned tests, dependencies, scopes, risk and commands. A discovered skill may still need enabling in Codex.
+5. Press **A** only when you intend to authorize implementation, writes to local branches and project tests. **Enter** leaves the saved plan in place. A manual pause or changed plan invalidates the decision.
+6. Review the result and confirm behavior on the authorized destination. A GitHub workflow requires explicit authorization, a matching repository and required checks. Risk and approval rules still apply.
 
 Use trusted projects only. Tests and scripts run with your account's permissions. Keep private dashboard links, local profiles, logs, documents, and candidate evidence confidential. Avoid real customer records, production credentials, or active sprints in a preview.
 
@@ -80,8 +81,10 @@ In the [sample cart](../motor/exemplo/spec.md), two mugs at R$5 each must total 
 
 ```mermaid
 flowchart TD
-    A[Specification and acceptance criteria] --> B[Plan slices and dependencies]
-    B --> C[Create a worktree and reproduce the failure]
+    P[Review product scenarios] -->|PRD approved| Q[Resolve technical questions]
+    Q --> A[Review the consolidated specification]
+    A -->|SPEC approved| B[Plan slices and dependencies]
+    B -->|Implementation authorized| C[Create a worktree and reproduce the failure]
     C --> D[Implement and verify on the candidate]
     D --> E{Independent reviews}
     E -->|Changes requested within limit| C
@@ -112,7 +115,13 @@ Independent reviewers cover verification, code quality, security and clarity. A 
 
 Where telemetry is available the native controller checkpoints near 50%, requests a handoff near 60%, and asks for a session change near 65%. A missing reading remains unknown. The receiving agent must confirm it read the temporary handoff.
 
+### Catch up after a run
+
+From the project root, run `node /path/to/factory.mjs --changes 01` with your sprint ID. Check pending decisions first, then verified results and changes to the work queue. Each result identifies the acceptance criterion for that card when evidence is available. The smoke test confirms the integrated revision. When nothing has changed, the summary points to the last card and keeps any pending acceptance visible. The portable launcher saves only hashes under `~/.agentic-factory/visits/`, separately for each clone and sprint.
+
 ### If the queue stops
+
+After two handoffs without a new check, Factory can split an eligible local implementation into two consecutive steps. The failing regression must already be recorded and frozen. The approved plan must map each check to one of two independent files, for example `AC-001 [filter.mjs] Show only open tasks`. Each step needs a distinct local check. High risk, shared resources, parallel work or outstanding production edits prevent a split. The same card keeps its retry limit and goes through all checks and reviews.
 
 Keep the original terminal open. Use **P** to follow the queue, **D** to inspect, **I** for recovery history and **H** for the controller's handoff when offered. Check the exact candidate and outstanding reviews. If another executor owns the work, a manual pause is active, proof is missing or a retry limit is exhausted, preserve the checkpoint and inspect the cause before resuming. Restarting a window does not reset a limit. An accepted candidate still requires separate release authorization.
 
@@ -120,7 +129,8 @@ Keep the original terminal open. Use **P** to follow the queue, **D** to inspect
 
 | Location | Contents |
 | --- | --- |
-| `.factory/sprint-01/` | `implementation-slices.md`, `dependencias.json`, `plano.json` and task cards |
+| `.factory/review-01/` | Local drafts while a review is in progress |
+| `.factory/sprint-01/` | Reviewed PRD and SPEC, technical interview, approvals, `implementation-slices.md`, `dependencias.json`, `plano.json` and task cards |
 | `.factory/wt/` | Git worktrees |
 | `.factory/sprint-01/execucao/` | State, events, evidence and session handoffs |
 | `.factory/handoff.md` | Temporary pause handoff |

@@ -2,16 +2,24 @@
 
 [Português do Brasil](releases.pt-BR.md) · [Changelog](../CHANGELOG.md) · [Updates and rollback](updates.md)
 
-A preview build lets reviewers test a candidate. Publishing a signed release can update existing installations on their next launch. The [publisher](../canal/publicar.mjs) creates the tag as part of the release. Creating the tag in advance blocks the publisher.
+## Private pre-release
 
-## Before publication
+Follow the [preview guide](agent-releases.md) after the maintainer personally merges an authorized PR into `feat/doctor-windows-041`. Require a successful **Factory PR gate** for the reviewed PR and successful **push** checks for the exact merge SHA. Verify the context check on that push and rerun `npm run check:context` in a clean checkout of the same commit. Stop if evidence is missing or differs.
+
+Check existing tags, releases and drafts. Use one `v0.4.1-preview.N` pre-release per eligible merge. Verify the tag points to that SHA. Include notes in English and Brazilian Portuguese. Keep **Latest** on the stable release. Never run the stable publisher or attach `factory-release.json` to a preview.
+
+## Signed stable release
+
+Publishing a signed release can update existing installations on their next launch. The [publisher](../canal/publicar.mjs) creates the stable tag. Creating that tag in advance blocks the publisher.
+
+### Before stable publication
 
 - [ ] Agree on the version, intended audience, rollback owner and scope. Document the upgrade path, behavior changes and limitations in both changelogs. Review permissions, third-party notices and distribution rights.
 - [ ] Confirm that the approved revision passed the relevant checks. Compare the manifest, CLI version and package versions. Record the tested commit, operating systems, evidence and any skipped checks.
 - [ ] Use the [maintainer procedure](updates.md#publisher-checklist). The publisher requires a clean local `main` at the exact private remote revision, an unused `vX.Y.Z` tag, a newer version and the configured signing identity. Keep signing material off PR runners.
 - [ ] Obtain explicit publication approval. The review workflow has no publishing step.
 
-## Release record
+### Stable release record
 
 For an approved stable build, the maintainer runs the existing publisher on the designated machine. It checks the target and signs and verifies the update before calling GitHub Releases. Do not use this channel for demos or temporary builds.
 

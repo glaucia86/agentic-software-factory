@@ -240,9 +240,9 @@ function skillSummary(inventory) {
     const present = [];
     const ambiguous = [];
     for (const name of [
-        'write-a-prd',
+        'grill-me',
         'to-prd',
-        'to-spec',
+        'create-specification',
         'to-tickets',
         'tdd',
         'handoff',

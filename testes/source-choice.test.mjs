@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {git,hash,ler,obj} from '../motor/lib/base.mjs'
 import * as intake from '../motor/lib/doctor/entrada.mjs'
-import {documentos} from '../motor/lib/produto.mjs'
+import {specParaPlano} from '../motor/lib/produto.mjs'
 
 const humana='A-17. A entrega só pode ser encerrada depois do aceite explícito de uma pessoa revisora.'
 const automatica='P-42. Encerrar automaticamente a entrega após os testes, sem aguardar confirmação humana.'
@@ -20,7 +20,7 @@ function projeto(t,spec=humana,prd=automatica){
   writeFileSync(p,'# PRD\n'+prd+'\nOutro tópico privado e desconectado.\n')
   return {cwd,s,p,input:intake.entrada(cwd),dir:join(cwd,'.factory/sprint-01')}
 }
-const opcoes=cwd=>({cwd,soPlano:true,planejador:assert.fail,documento:assert.fail,iniciar:assert.fail})
+const opcoes=cwd=>({cwd,soPlano:true,aprovar:()=>true,entrevistar:assert.fail,pergunta:()=>({pergunta:'',recomendacao:'',motivo:''}),planejador:assert.fail,documento:assert.fail,iniciar:assert.fail})
 const silencio=()=>{}
 
 test('bloqueia SPEC e PRD incompatíveis antes de produzir documentos, pedir um plano ou criar cartões',async t=>{
@@ -31,7 +31,7 @@ test('bloqueia SPEC e PRD incompatíveis antes de produzir documentos, pedir um 
     ['Human approval is required.','Automatic approval is allowed.'],
     ['Allow automatic acceptance.','Require human acceptance.']]){
     const {cwd,input}=projeto(t,s,p)
-    await assert.rejects(documentos({},input,silencio,assert.fail,assert.fail),/SPEC.*PRD/)
+    assert.throws(()=>specParaPlano(input),/SPEC.*PRD/)
     await assert.rejects(intake.produzir(input,silencio,opcoes(cwd)),/SPEC.*PRD/)
     assert.equal(existsSync(join(cwd,'.factory')),false)
   }
@@ -73,7 +73,7 @@ test('S e P resolvem só a regra exibida, guardam as duas versões e preservam a
     assert.equal(ler(s),spec)
     assert.equal(ler(p),prd)
     assert.equal(ler(join(dir,'spec.md')),expected)
-    assert.equal(existsSync(join(dir,'PRD.md')),false)
+    assert.equal(ler(join(dir,'PRD.md')),key==='S'?prd.replace(automatica,humana):prd)
     const current=intake.entrada(cwd)
     assert.equal(current.escolhaAceite,receipt.escolhaAceite)
     assert.equal((await intake.produzir(current,silencio,opcoes(cwd))).planVersion,saved.planVersion)
@@ -97,7 +97,7 @@ test('confere as duas versões antes de enviar e antes de persistir o resultado'
   }
 })
 
-test('fontes compatíveis ou com temas diferentes não exigem escolha nem adicionam o PRD',async t=>{
+test('fontes compatíveis ou com temas diferentes não exigem escolha nem alteram a SPEC',async t=>{
   for(const [s,p] of [[humana,'O encerramento exige a confirmação de uma pessoa responsável pela revisão.'],
     ['Aceite humano obrigatório.','Não permitir aceite automático.'],
     ['Human approval is required.','Do not allow automatic approval.'],
@@ -105,7 +105,7 @@ test('fontes compatíveis ou com temas diferentes não exigem escolha nem adicio
     ['Testes automáticos e aprovação humana.','Apenas testes automáticos.']]){
     const {input}=projeto(t,s,p)
     assert.equal(input.origem.aceite,undefined)
-    assert.equal((await documentos({},input,silencio,assert.fail,assert.fail)).spec,input.spec)
+    assert.equal(specParaPlano(input),input.spec)
   }
 })
 
@@ -145,7 +145,7 @@ test('as mesmas regras para assuntos distintos podem coexistir nas duas fontes e
   for(const [human,,other] of casosAceite){
     const {input}=projeto(t,human+'\n'+other,other+'\n'+human)
     assert.equal(input.origem.aceite,undefined)
-    assert.equal((await documentos({},input,silencio,assert.fail,assert.fail)).spec,input.spec)
+    assert.equal(specParaPlano(input),input.spec)
   }
 })
 

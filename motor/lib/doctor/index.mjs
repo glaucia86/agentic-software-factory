@@ -36,6 +36,19 @@ export function verificarHistorico(dir,restaurar){
       exigir(false,'INCOMPLETO','A operação '+id+' foi interrompida.','Revise o recibo e use doctor --restore '+id+' antes de prosseguir.')
   }
 }
+function documentosIniciais(root,linhasGit){
+  if(!linhasGit.length||linhasGit.length>3)return
+  const pasta=local(root,'.factory')
+  if(exists(pasta)&&fs.readdirSync(pasta).some(n=>/^(?:sprint-|wt$|handoff(?:\.md|\.controle\.json)$)/i.test(n)))return
+  const nomes=linhasGit.map(x=>x.slice(3))
+  if(new Set(nomes.map(n=>basename(n).toLowerCase())).size!==nomes.length)return
+  // O guia valida o conteúdo depois. O diagnóstico só consulta nomes e metadados.
+  for(const nome of nomes){
+    const stat=fs.lstatSync(local(root,nome))
+    if(!stat.isFile()||stat.size<21||stat.size>300000)return
+  }
+  return nomes
+}
 function snapshot(cwd,id,locks,restaurar,examinarBase=false){
   const b=contextoDoctor(cwd,id,locks), {a,c}=b
   const dir=privado(c)
@@ -48,6 +61,8 @@ function snapshot(cwd,id,locks,restaurar,examinarBase=false){
     exigir(!exists(local(c.root,'.factory/sprint-01/execucao/PAUSAR')),'PAUSA_MANUAL',
       'Pausa manual presente.','Confirme a situação no controlador original. A pausa foi preservada.')
     conferirBasePlanejamento(a.branch,appearance.language)
+    const documentos=documentosIniciais(c.root,linhasGit)
+    if(documentos)return {...b,documentos}
   }
   const itens=planoPara(a.wt,linhasGit,index)
   const plano=hash(JSON.stringify([b.selo,itens]))
@@ -196,6 +211,14 @@ async function diagnosticar({cwd=process.cwd(),id,fix=false,restore,esperado,con
   try{
     const s=snapshot(cwd,id,undefined,restore,!fix&&!restore)
     if(esperado)mudou(esperado===s.plano)
+    if(s.documentos){
+      const en=appearance.language==='en'
+      return {status:'AGUARDANDO',codigo:'DOCUMENTO_LOCAL',tipo:'git',retomavel:false,
+        branch:texto(s.a.branch),head:s.a.head,
+        motivo:(en?'Untracked planning documents':'Documentos de planejamento fora do Git')+' · '+s.documentos.join(' · '),
+        proxima:en?'Open the project menu and press N to review the documents. Implementation needs separate approval.':
+          'Abra o menu do projeto e pressione N para revisar os documentos. A implementação exige autorização separada.'}
+    }
     if(restore)return await reservado(s,locks=>{
       const atual=snapshot(cwd,id,locks,restore)
       mudou(atual.plano===s.plano)

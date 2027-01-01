@@ -5,12 +5,12 @@ import { unzipSync, zipSync, strToU8 } from 'fflate'
 
 const names = (list: string) => list.trim().split(/\s+/)
 const core =
-  names(`antecipar avisos base codex connections mcp mcp-policy mcp-transport provider-access dashboard demo fluxo github github-binding handoff implementacao
+  names(`antecipar approval avisos base codex connections mcp mcp-policy mcp-transport provider-access dashboard demo fluxo github github-binding handoff implementacao
   inventario-skills jornada laboratorio observacao painel paralelo pedidos perfil-io perfis prevoo privacy
-  studio studio-kit studio-worker produto project-context task-readiness provas regressao revisao-nativa revisores telemetria troca workspace`)
+  studio studio-kit studio-worker subdivisao produto project-context task-readiness provas regressao revisao-nativa revisores telemetria troca workspace`)
 const cli =
-  names(`abertura afk-art afk-view alvo anexo appearance assistente assistido cli companion connections mcp decisao entrada erros estrategia estrutura guide-view incidente index
-  memoria painel politica recuperacao regras reserva revisao sala session setup studio splash terminal terminal-view themes locale vigia visual`)
+  names(`abertura afk-art afk-view alvo anexo appearance aprovacao-ui assistente assistido cli companion connections mcp decisao entrada erros estrategia estrutura guide-view incidente index
+  memoria painel planejar politica recuperacao regras reserva revisao sala session setup studio splash terminal terminal-view themes locale vigia visual`)
 const allowed = [
   'fabrica.mjs',
   'ui/painel.html',
@@ -41,6 +41,7 @@ Extract into a new folder. Requires Git and Node.js 24 or newer. Run Verificar W
 for an isolated check. This is a private preview, not a signed release. Do not redistribute.
 Run node factory.mjs to choose a shell. On Windows you can open Agentic Software Factory.cmd.
 To use an existing shell run bash ./factory.sh in Bash or .\\factory.ps1 in PowerShell.
+From a clone root, node /path/to/factory.mjs --changes 01 summarizes local sprint changes.
 Append --demo for an offline demo. No login is required. Use a new, trusted test clone with sample data.
 K opens project connections. Start with local processing. To allow a provider, configure it in K.
 Use the shield or /connections to review or revoke permissions. Only K adds new destinations.
@@ -48,7 +49,10 @@ Use K then M or /mcp to manage optional tools. Type / in Factory CLI for shortcu
 O opens settings. 5 toggles two-line mode, 6 changes colors, 7 emphasis, 8 shell and 9 language.
 S saves and Enter cancels. Fonts and font sizes are controlled by the terminal application.
 N opens guided setup. C copies a specification. G authorizes planning with the selected provider.
-A authorizes local writes and tests. Codex can send project data to your provider. Project code runs
+The provider may receive your documents, answers and project context. Review the draft and its SHA-256.
+Type PRD to approve product requirements. Answer one technical question at a time when needed.
+Type SPEC to approve the technical version before slicing. Enter pauses review. G resumes it.
+After reviewing the cards, A authorizes local writes and tests. Codex can send project data to your provider. Project code runs
 with your account permissions. Keep the dashboard link and project data private. Do not use live sprints.
 
 Português (Brasil)
@@ -60,6 +64,9 @@ Comece por Verificar Windows.cmd. Ele usa um projeto temporário, sem instalar, 
 Abra Agentic Software Factory.cmd e selecione um clone de teste confiável com commit inicial.
 Você também pode arrastar a pasta desse clone para o arquivo .cmd. Isso abre o menu do projeto.
 N abre o preparo guiado. C anexa a especificação. G autoriza planejar com o provedor selecionado.
+O provedor pode receber documentos, respostas e contexto do projeto. Confira o rascunho e o SHA-256.
+Digite PRD para aprovar os requisitos. Responda uma pergunta técnica por vez quando necessário.
+Digite SPEC para aprovar a versão técnica antes das fatias. Enter pausa a revisão. G volta a ela.
 Durante o preparo, use 1 a 4 para consultar resumo, provas, skills e eventos. ? mostra ajuda.
 E consulta a aba sugerida pelo Fábio sem autorizar uma ação. Use 1 para voltar ao resumo.
 K abre as conexões. Comece com processamento local. Para permitir um provedor, configure em K.
@@ -67,6 +74,7 @@ Use o escudo ou /connections para conferir ou revogar permissões. Só K inclui 
 Use K e depois M ou /mcp para ferramentas opcionais. Digite / no Factory CLI para atalhos.
 O abre os ajustes. 5 alterna a faixa de duas linhas, 6 o tema, 7 o destaque, 8 o shell e 9 o idioma.
 S salva os ajustes. Enter cancela. A fonte e seu tamanho são gerenciados pelo terminal.
+Na raiz do clone, node /caminho/factory.mjs --changes 01 resume as mudanças da sprint local.
 Abra com node factory.mjs, bash ./factory.sh ou .\\factory.ps1 no PowerShell. --demo usa dados fictícios.
 Use as setas para mudar de aba e de página. FACTORY_VIEW=log mantém a saída em texto corrido.
 A permite escrita local e execução de testes. Enter retorna ao menu interativo. S e S encerram.
@@ -129,7 +137,8 @@ export function buildPreview(root: string): Uint8Array {
   const version = JSON.parse(load('motor/package.json').toString('utf8')).version
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Versão inválida.')
   bundle['motor/package.json'] = strToU8(JSON.stringify({ private: true, type: 'module', version }))
-  for (const name of ['factory.mjs', 'factory.sh', 'factory.ps1']) bundle[name] = load(name)
+  for (const name of ['factory.mjs', 'changes.mjs', 'factory.sh', 'factory.ps1'])
+    bundle[name] = load(name)
   bundle['LEIA-ME.txt'] = strToU8(readme)
   bundle['Agentic Software Factory.cmd'] = strToU8(command)
   bundle['Verificar Windows.cmd'] = strToU8(check)

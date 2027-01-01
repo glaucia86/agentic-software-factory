@@ -13,6 +13,16 @@ import {obj,git,ref,hash,ler} from '../lib/base.mjs'
 import {dados} from '../lib/observacao.mjs'
 import {previa} from '../lib/dashboard.mjs'
 import {runInNewContext} from 'node:vm'
+const review={
+ aprovar:()=>true,entrevistar:assert.fail,
+ documento:(_,fase,{spec})=>{assert.equal(fase,'PRD');return {markdown:spec,pendencias:[]}},
+ pergunta:()=>({pergunta:'',recomendacao:'',motivo:''}),
+}
+async function planejarEIniciar(input,notify,options){
+ const {cwd}=options
+ if(!input.existente)await produzir(input,notify,{...review,...options,soPlano:true,iniciar:assert.fail})
+ return produzir(entrada(cwd),notify,{...options,planejador:assert.fail})
+}
 function projeto(t){
  const tmp=mkdtempSync(join(tmpdir(),'especificação 033 '))
  t.after(()=>rmSync(tmp,{recursive:true,force:true}))
@@ -29,7 +39,7 @@ test('SPEC → três fatias, duas ondas, RED, GREEN, integração em branch loca
  const {tmp,p,inicio,spec}=projeto(t),antes=ref(tmp,'HEAD'),eventos=[]
  const dir=join(tmp,'.factory/sprint-01')
  const metricas={ativos:0,max:0}
- await produzir(inicio,k=>eventos.push(k),{cwd:tmp,
+ await planejarEIniciar(inicio,k=>eventos.push(k),{cwd:tmp,
    planejador(c,d,b){assert.equal(d,spec);assert.equal(b,'main');return p},
    iniciar(c,op){
      assert.equal(op.repo,null)
@@ -49,7 +59,7 @@ test('SPEC → três fatias, duas ondas, RED, GREEN, integração em branch loca
  const s=obj(join(dir,'execucao/estado.json'))
  assert.equal(s.status,'AGUARDA_ACEITE');assert.equal(s.fila.length,3)
  assert.equal(ref(tmp,'HEAD'),antes);assert.notEqual(ref(tmp,'refs/heads/factory-local/01'),antes)
- assert.deepEqual(eventos,['PLANEJAR','PLANO','EXECUTAR'])
+ assert.deepEqual(eventos,['PRD','GRILL','PLANEJAR','PLANO','PLANO','EXECUTAR'])
  assert.equal(ler(join(tmp,'spec.md')),spec)
  assert.equal(git(tmp,'status','--porcelain'),'?? spec.md')
  assert.equal(s.repo,null)
@@ -57,14 +67,14 @@ test('SPEC → três fatias, duas ondas, RED, GREEN, integração em branch loca
 })
 test('SPEC alterada durante o planejamento não produz um plano nem inicia código',async t=>{
  const {tmp,p,inicio}=projeto(t)
- await assert.rejects(produzir(inicio,()=>{},{cwd:tmp,planejador:()=>{writeFileSync(join(tmp,'spec.md'),'Outra especificação com origem diferente.');return p},iniciar:assert.fail}),/mudou/)
+ await assert.rejects(produzir(inicio,()=>{},{...review,cwd:tmp,soPlano:true,planejador:()=>{writeFileSync(join(tmp,'spec.md'),'Outra especificação com origem diferente.');return p},iniciar:assert.fail}),/mudou/)
  assert.ok(!existsSync(join(tmp,'.factory/sprint-01')))
 })
 test('Plano gerado com comando fora da política para antes da execução e não é refeito ou substituído',async t=>{
  const {tmp,p,inicio}=projeto(t)
  p.preparar=[['npm','ci']]
  const ops={cwd:tmp,planejador:()=>p,iniciar:assert.fail}
- await assert.rejects(produzir(inicio,()=>{},ops),/comandos/)
+ await assert.rejects(planejarEIniciar(inicio,()=>{},ops),/comandos/)
  const pmd=join(tmp,'.factory/sprint-01/implementation.md'),base=hash(readFileSync(pmd))
  await assert.rejects(produzir(entrada(tmp),()=>{},{...ops,planejador:assert.fail}),/comandos/)
  assert.equal(hash(readFileSync(pmd)),base)
@@ -157,7 +167,7 @@ test('entrevista → PRD → SPEC → fatias → DAG congelado antes do primeiro
  const etapas=[]
  const dir=join(tmp,'.factory','sprint-01')
  const docs=['# Requisitos do carrinho\n\nFrete pelo total do pedido.','# Critérios públicos da loja\n\nA compra mostra o valor final.']
- await produzir(entrada(tmp),()=>{},{cwd:tmp,
+ await planejarEIniciar(entrada(tmp),()=>{},{cwd:tmp,
    documento:async(c,fase,fonte)=>{
      assert.equal(fonte,etapas.length?docs[0]:spec)
      etapas.push(fase)
@@ -179,7 +189,7 @@ test('entrevista → PRD → SPEC → fatias → DAG congelado antes do primeiro
 test('um PRD pronto pula a entrevista e uma decisão pendente impede implementação',async t=>{
  const {tmp,spec}=projeto(t)
  rmSync(join(tmp,'spec.md'));writeFileSync(join(tmp,'PRD.md'),spec)
- await assert.rejects(produzir(entrada(tmp),()=>{},{cwd:tmp,planejador:assert.fail,iniciar:assert.fail,
+ await assert.rejects(produzir(entrada(tmp),()=>{},{...review,soPlano:true,cwd:tmp,planejador:assert.fail,iniciar:assert.fail,
    documento:async(c,fase)=>{assert.equal(fase,'SPEC');return {markdown:'',pendencias:['Qual limite de frete?']}}}),/limite de frete/)
  assert.ok(!existsSync(join(tmp,'.factory/sprint-01/plano.json')))
  assert.equal(ler(join(tmp,'PRD.md')),spec)
@@ -297,7 +307,7 @@ test('Antecipação · revisor descobre fronteira nova, teste falha no SHA antig
    }
    return mod
  }
- await produzir(inicio,()=>{},{cwd:tmp,planejador:()=>p,iniciar:(c,op)=>executar(c,{...op,simulacao:true,fabrica})})
+ await planejarEIniciar(inicio,()=>{},{cwd:tmp,planejador:()=>p,iniciar:(c,op)=>executar(c,{...op,simulacao:true,fabrica})})
  const pasta=join(tmp,'.factory/sprint-01/execucao')
  const r=obj(join(pasta,'T01/resultado.json'))
  assert.equal(red,1);assert.equal(aprovacoes,8)
@@ -326,7 +336,7 @@ test('Antecipação · falha de critério não gera candidato e não chega aos r
    mod.turno=(ctx,op)=>{if(!ctx.escrita)revisores++;return turno(ctx,op)}
    return mod
  }
- await assert.rejects(produzir(inicio,()=>{},{cwd:tmp,planejador:()=>p,iniciar:(c,op)=>executar(c,{...op,simulacao:true,fabrica})}))
+ await assert.rejects(planejarEIniciar(inicio,()=>{},{cwd:tmp,planejador:()=>p,iniciar:(c,op)=>executar(c,{...op,simulacao:true,fabrica})}))
  const r=obj(join(tmp,'.factory/sprint-01/execucao/estado.json')).atual
  assert.equal(revisores,0)
  assert.equal(ref(r.w,'HEAD'),origem);assert.ok(!r.sha)
@@ -346,4 +356,61 @@ test('A read-only observer alerts once per question and clears it when work resu
  const next=observe(view,mode,4000)
  assert.ok(next.evento&&next.evento!==first.evento)
  assert.equal(observe({...view,status:'RESERVADA'},mode,5000).pedido,'')
+})
+
+test('AFK · whitespace reported by Git returns to the writer before any commit or review',async t=>{
+ const {tmp,p,inicio}=projeto(t)
+ p.tarefas=p.tarefas.slice(0,1);p.tarefasParalelas=1
+ const origem=ref(tmp,'HEAD')
+ const builds=[],reviews=[]
+ const fabrica=log=>{
+   const mod=operarios()(log),turno=mod.turno
+   mod.turno=async(ctx,op)=>{
+     const r=JSON.parse(op.prompt.split('\n').at(-1))
+     const out=await turno(ctx,op)
+     if(op.papel==='implementador'&&r.etapa==='CONSTRUIR'){
+       builds.push(ref(op.cwd,'HEAD'))
+       const path=join(op.cwd,'desconto.mjs')
+       if(r.rodada===1)writeFileSync(path,ler(path).replace('return 0\n','return 0  \n'))
+       else{
+         assert.match(r.pendencia,/desconto\.mjs:2/)
+         assert.doesNotMatch(r.pendencia,/return 0/)
+       }
+     }else if(op.papel!=='implementador')reviews.push(r.sha)
+     return out
+   }
+   return mod
+ }
+ await planejarEIniciar(inicio,()=>{},{cwd:tmp,planejador:()=>p,iniciar:(c,op)=>executar(c,{...op,simulacao:true,fabrica})})
+ const r=obj(join(tmp,'.factory/sprint-01/execucao/T01/resultado.json'))
+ assert.deepEqual(builds,[origem,origem])
+ assert.equal(r.rodada,2)
+ assert.deepEqual(reviews,Array(4).fill(r.sha))
+ assert.equal(git(tmp,'rev-parse',r.sha+'^'),origem)
+ assert.equal(git(tmp,'diff','--check',origem,r.sha),'')
+})
+
+test('AFK · repeated whitespace blocks before commit and preserves the original test',async t=>{
+ const {tmp,p,inicio}=projeto(t)
+ p.tarefas=p.tarefas.slice(0,1);p.tarefasParalelas=1
+ const origem=ref(tmp,'HEAD')
+ const fabrica=log=>{
+   const mod=operarios()(log),turno=mod.turno
+   mod.turno=async(ctx,op)=>{
+     const r=JSON.parse(op.prompt.split('\n').at(-1))
+     const out=await turno(ctx,op)
+     if(op.papel==='implementador'&&r.etapa==='CONSTRUIR'){
+       const path=join(op.cwd,'desconto.mjs')
+       writeFileSync(path,'\n'.repeat(r.rodada)+ler(path).replace('return 0\n','return 0  \n'))
+     }
+     return out
+   }
+   return mod
+ }
+ await assert.rejects(planejarEIniciar(inicio,()=>{},{cwd:tmp,planejador:()=>p,iniciar:(c,op)=>executar(c,{...op,simulacao:true,fabrica})}),/Mesma causa/)
+ const state=obj(join(tmp,'.factory/sprint-01/execucao/estado.json'))
+ assert.equal(state.status,'BLOQUEADA')
+ assert.equal(state.atual.falhas.length,2)
+ assert.equal(ref(state.atual.w,'HEAD'),origem)
+ assert.equal(hash(readFileSync(join(state.atual.w,p.tarefas[0].teste))),state.atual.digestTeste)
 })
