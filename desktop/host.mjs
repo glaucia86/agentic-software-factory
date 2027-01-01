@@ -54,8 +54,24 @@ export async function showWindow(address, smoke = false, start = spawn) {
     stdio: ['pipe', smoke ? 'pipe' : 'ignore', smoke ? 'inherit' : 'ignore'],
     shell: false,
   })
-  const stop = () => p.kill()
-  const timer = smoke ? setTimeout(stop, 45000) : null
+  let force
+  let timedOut = false
+  const stop = () => {
+    if (force) return
+    // A successful kill request does not guarantee that the host has exited.
+    force = setTimeout(() => {
+      if (p.exitCode == null && p.signalCode == null) p.kill('SIGKILL')
+      p.stdin.destroy()
+      p.stdout?.destroy()
+    }, 2000)
+    p.kill('SIGTERM')
+  }
+  const timer = smoke
+    ? setTimeout(() => {
+        timedOut = true
+        stop()
+      }, 45000)
+    : null
   process.once('SIGINT', stop)
   process.once('SIGTERM', stop)
   let output = ''
@@ -68,11 +84,14 @@ export async function showWindow(address, smoke = false, start = spawn) {
     const closed = once(p, 'close')
     p.stdin.write(address + '\n')
     const [code] = await closed
+    if (timedOut) throw Error('Desktop check timed out · Tempo de validação da janela esgotado.')
     if (code !== 0)
       throw Error('Window unavailable. Check the system WebView · Confira o WebView do sistema. ' + code)
     if (smoke) return measurements(output)
   } finally {
     if (timer) clearTimeout(timer)
+    if (force) clearTimeout(force)
+    p.stdin.off('error', stop)
     process.off('SIGINT', stop)
     process.off('SIGTERM', stop)
     p.stdin.destroy()

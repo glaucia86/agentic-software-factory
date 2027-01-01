@@ -38,7 +38,7 @@ The source contract is `open(folder) → Promise<{ url, fechar }>`. The viewer c
 
 - Check for the optional host before creating a live session. Stop on ambiguous sprint selection or an unsupported controller. Keep the CLI usable independently.
 - Validate the canonical local endpoint in Node and again in Rust. Keep its temporary value off the command line. The window has no global Tauri bridge or native command capabilities.
-- Close the source on normal exit, a synchronous startup exception or asynchronous failure. Clear signal listeners, input and the smoke deadline on exit. Closing the viewer does not stop an independent AFK worker.
+- Close the source on normal exit, a synchronous startup exception or asynchronous failure. Clear signal listeners, input and the smoke deadline on exit. A native smoke check times out after 45 seconds. Discard late measurements. Allow two seconds after the stop request before forcing an unresponsive host to exit. The interactive window has no time limit. Closing the viewer does not stop an independent AFK worker.
 - The workspace graph is a snapshot. Studio revalidates the selected projects before changes. Reopen the map after a topology change. A joint record is evidence for review and conveys no merge authority.
 
 ## Validation and performance
@@ -70,7 +70,7 @@ The initial controlled comparison used Debian 13, Xvfb at 1440 × 960, WebKitGTK
 
 O mesmo motor Node atende o terminal, o navegador e a janela nativa. O CLI carrega o adaptador desktop apenas com `--desktop`. A sessão escolhe uma fonte local e espera o fechamento da janela. O adaptador do projeto decide entre demonstração, mapa de repositórios, sprint e projeto inicial. O adaptador do processo encontra o executável, filtra as variáveis, valida o endereço e controla sinais e métricas. A janela Tauri recebe o endereço temporário por entrada padrão. As permissões de repositório, modelo e ferramentas continuam no motor.
 
-A sessão fecha o servidor local mesmo quando a janela falha ao iniciar. Uma execução AFK independente continua. Se houver mais de uma sprint, selecione pelo CLI. Para atualizar o mapa após uma mudança de dependências, reabra a janela. O Ateliê confere os repositórios antes de registrar alterações.
+A sessão fecha o servidor local mesmo quando a janela falha ao iniciar. O teste de abertura tem um limite de 45 segundos e descarta medições atrasadas. Se o processo não atender ao pedido de encerramento em dois segundos, o iniciador força sua saída. A janela interativa não tem limite de tempo. Uma execução AFK independente continua. Se houver mais de uma sprint, selecione pelo CLI. Para atualizar o mapa após uma mudança de dependências, reabra a janela. O Ateliê confere os repositórios antes de registrar alterações.
 
 ### Como comparar o desempenho
 

@@ -153,3 +153,39 @@ test('a real demo session serves local HTML and releases its port when the viewe
   assert.ok(metrics.serverMs >= 0)
   await assert.rejects(fetch(origin))
 })
+
+test('a timed-out check rejects late metrics and terminates an unresponsive native host', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const responsive of [false, true]) {
+    const signals = []
+    let released = 0
+    const child = new EventEmitter()
+    child.stdin = new PassThrough()
+    child.stdout = new PassThrough()
+    child.kill = (signal = 'SIGTERM') => {
+      signals.push(signal)
+      if (responsive || signal === 'SIGKILL') child.emit('close', responsive ? 0 : null)
+      return true
+    }
+    const result = runSession('--demo', {
+      smoke: true,
+      open: async () => ({
+        url,
+        fechar: () => {
+          released++
+        },
+      }),
+      show: (address, smoke) => showWindow(address, smoke, () => child),
+    })
+    await Promise.resolve()
+    child.stdout.write('Factory webview 23 44 16\n')
+    t.mock.timers.tick(45000)
+    assert.deepEqual(signals, ['SIGTERM'])
+    const failed = assert.rejects(result, /timed out/)
+    if (responsive) await failed
+    t.mock.timers.tick(2000)
+    assert.deepEqual(signals, responsive ? ['SIGTERM'] : ['SIGTERM', 'SIGKILL'])
+    await failed
+    assert.equal(released, 1)
+  }
+})
