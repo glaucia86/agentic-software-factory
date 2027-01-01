@@ -165,6 +165,8 @@ bash ./factory.sh --demo
 
 **Windows updates.** Before receiving signed updates from the public repository, [replace the old GitHub launcher](docs/updates.md). It recognizes only the former private configuration. The portable ZIP leaves it in place.
 
+**Verify a stable release.** Open the two CI links in its notes. The first covers the reviewed PR and the second covers the exact commit on `main`. If GitHub drops the PR link after merge, the [publisher](docs/releases.md#stable-release-record) checks the branch history and stops if more than one PR could match.
+
 **Return to the previous version.** Exit the test. Reopen your last verified build in its original folder and check `node factory.mjs --shell current --version`. Preserve the process and files of any running sprint. Keep using the build that started it.
 
 ## First sprint

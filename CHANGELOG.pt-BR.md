@@ -23,6 +23,7 @@ A candidata reúne as mudanças desde a 0.4.0, incluindo a [prévia v0.4.1-previ
 
 ### Correções
 
+- O publicador da versão estável consegue verificar a PR integrada quando o GitHub Actions devolve uma lista vazia de PRs. Ele confere a branch de origem, os commits e o período da execução e para em caso de ambiguidade. As duas execuções de CI continuam obrigatórias.
 - A verificação no destino compara o critério original aprovado mesmo quando a tela oculta um trecho como “password reset”. O Doctor mantém os pedidos de prova e aceite em **Entrega** e continua sinalizando pausas reais.
 
 ## Histórico da prévia 0.4.1

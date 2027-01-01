@@ -23,6 +23,8 @@ Publishing a signed release can update existing installations on their next laun
 
 Review both languages in `docs/release-notes/vX.Y.Z.md` before merge. The publisher checks the merged PR, the final reviewed revision and the corresponding push. It adds both CI links to the notes. Verify the context check on the tag after publication.
 
+GitHub Actions sometimes returns `pull_requests: []` after merge. Only in that case does the publisher cross-check the source branch across all base branches. The same repository, workflow, final head and merge must match one PR to `main` open throughout the run. A conflicting link, overlapping PR, incomplete history (100 or more results) or missing check stops publication. Inspect the PR and both runs before retrying. Never pre-create the tag.
+
 For an approved stable build, the maintainer runs the existing publisher on the designated machine. It checks the target and signs and verifies the update before calling GitHub Releases. Do not use this channel for demos or temporary builds.
 
 - [ ] Confirm the [tag](https://github.com/glaucia86/agentic-software-factory/tags) identifies the approved commit and the [release](https://github.com/glaucia86/agentic-software-factory/releases) has the intended audience and status. Check that `factory-release.json` was uploaded successfully. The initial 0.4.0 distribution predates this update procedure.
