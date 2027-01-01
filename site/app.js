@@ -38,8 +38,9 @@ document.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown'].includes(e.key) && shown.length) {
     e.preventDefault()
     const i = shown.indexOf(document.activeElement)
-    if (i === 0 && e.key === 'ArrowUp') input.focus()
-    else shown[(i + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length].focus()
+    if (i < 0) (e.key === 'ArrowDown' ? shown[0] : shown.at(-1)).focus()
+    else if (i === 0 && e.key === 'ArrowUp') input.focus()
+    else shown[(i + (e.key === 'ArrowDown' ? 1 : -1)) % shown.length].focus()
   }
 })
 $('menu').onclick = () => {

@@ -75,11 +75,11 @@ for (const pt of [false, true]) {
       )
       .join('')
     const search = all
-      .flatMap(([id, , name, page, , parts]) => [
-        `<a href="${file(id)}">${page}</a>`,
+      .flatMap(([id, , name, page, lead, parts]) => [
+        `<a href="${file(id)}" data-body="${escape(name + ' ' + lead)}">${page}</a>`,
         ...parts.map(
-          ([head, body], n) =>
-            `<a href="${file(id)}#part-${n + 1}" data-body="${escape(body)}"><small>${name}</small>${head}</a>`,
+          ([head, body, extra = ''], n) =>
+            `<a href="${file(id)}#part-${n + 1}" data-body="${escape(extra.startsWith('code:') ? body + ' ' + extra.slice(5) : body)}"><small>${name}</small>${head}</a>`,
         ),
       ])
       .join('')

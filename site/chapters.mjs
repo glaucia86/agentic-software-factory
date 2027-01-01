@@ -56,8 +56,8 @@ export function chapters(pt) {
         [
           t('Check prerequisites', 'Confira os requisitos'),
           t(
-            'The offline Demonstracao.html only needs a browser. The CLI and desktop require Git and Node.js 24 or newer with SQLite. Only project execution with Codex requires a compatible Codex CLI login.',
-            'O arquivo offline Demonstracao.html só precisa do navegador. O CLI e o desktop requerem Git e Node.js 24 ou superior com SQLite. A execução com Codex exige o login no Codex CLI compatível.',
+            'The offline Demonstracao.html only needs a browser. The CLI and desktop require Git and Node.js 24 or newer with SQLite. Run these checks from the extracted Factory folder. Expect version 0.4.1. Both demos work without signing in. To use Codex, sign in through its compatible CLI first.',
+            'O arquivo offline Demonstracao.html só precisa do navegador. O CLI e o desktop requerem Git e Node.js 24 ou superior com SQLite. Faça as verificações na pasta Factory extraída. Confira se a versão da Factory é 0.4.1. As duas demonstrações funcionam sem login. Para usar o Codex, entre primeiro pelo CLI compatível do Codex.',
           ),
           'code:node --version\ngit --version\nnode factory.mjs --version',
         ],
@@ -83,12 +83,20 @@ export function chapters(pt) {
           ),
         ],
         [
-          t('Run one command', 'Escolha um comando'),
+          t('Try the CLI demo', 'Teste o CLI'),
           t(
-            'The first line runs the CLI demo. The second opens the desktop demo. Replace --demo in the second command with a quoted path to the root of a trusted clone to inspect a project.',
-            'A primeira linha inicia a demonstração do CLI. A segunda abre a demonstração desktop. Para inspecionar um projeto, troque --demo na segunda linha pelo caminho entre aspas até a raiz de um clone de confiança.',
+            'Choose a shell if prompted or press Enter to keep the current terminal. This demo creates a temporary Git repository and runs real tests. Implementation and reviews are simulated. The last line shows where to inspect the result.',
+            'Se o CLI pedir, escolha um shell ou pressione Enter para usar o terminal atual. A demonstração cria um repositório Git temporário e executa testes reais. A implementação e as revisões são simuladas. A última linha indica onde conferir o resultado.',
           ),
-          'code:node factory.mjs --demo\nnode factory.mjs --desktop --demo',
+          'code:node factory.mjs --demo',
+        ],
+        [
+          t('Open the desktop demo', 'Explore a versão desktop'),
+          t(
+            'In the Tauri window, open Kanban and select a card to follow its progress. This walkthrough resets on reload. To inspect a trusted project, replace --demo with the quoted path to its Git root. If the clone has multiple sprints, select one in the CLI.',
+            'Na janela Tauri, abra o Kanban e escolha um cartão para acompanhar o progresso. A demonstração recomeça ao recarregar. Para inspecionar um projeto de confiança, troque --demo pelo caminho entre aspas até a raiz do clone. Se houver várias sprints, escolha uma no CLI.',
+          ),
+          'code:node factory.mjs --desktop --demo',
         ],
       ],
     ],
@@ -127,8 +135,8 @@ export function chapters(pt) {
         [
           t('Authorize local work', 'Autorize o trabalho local'),
           t(
-            'Review every proposed command. Press Enter to keep the plan without starting. A allows implementation and project tests with your account permissions. A changed plan or manual pause requires another decision.',
-            'Revise cada comando proposto. Pressione Enter para preservar o plano sem iniciar. A permite implementar e rodar testes com as permissões da sua conta. Mudanças no plano ou uma pausa manual exigem outra decisão.',
+            'Review every proposed command. If local execution is offered, press Enter to keep the plan or A to allow implementation and project tests with your account permissions. If the plan requires manual review or Codex lacks AFK permission, the plan stays saved. Use K to review permissions.',
+            'Revise cada comando proposto. Se o CLI oferecer a execução local, pressione Enter para manter o plano ou A para autorizar implementação e testes com as permissões da sua conta. Se o plano exigir revisão manual ou faltar autorização para o Codex executar em modo AFK, o plano fica salvo. Confira as permissões em K.',
           ),
         ],
       ],
@@ -139,8 +147,8 @@ export function chapters(pt) {
       t('Instruction studio', 'Ateliê de instruções'),
       t('One rule, selected projects', 'Uma regra nos projetos certos'),
       t(
-        'Open /studio or run the CLI from the clone or workspace root. Saving a rule creates a version in the local library.',
-        'Abra /atelie ou execute o CLI na raiz do clone ou workspace. Salvar uma regra cria uma versão na biblioteca local.',
+        'In the dashboard’s Factory CLI tab, type /studio. In a system terminal, run node "/path/to/factory.mjs" --studio from the clone or workspace root. Use the actual path to the extracted launcher. Saving a rule creates a version in the local library.',
+        'Na aba Factory CLI do painel, digite /atelie. No terminal do sistema, a partir da raiz do clone ou do workspace, use node "/caminho/para/factory.mjs" --studio. Substitua o caminho pelo do arquivo extraído. Salvar uma regra cria uma versão na biblioteca local.',
       ),
       [
         [
@@ -205,9 +213,10 @@ export function chapters(pt) {
         [
           t('Review the order', 'Confira a ordem'),
           t(
-            'The map puts the API first. Independent projects can share a planning wave when exclusive resources do not overlap. Resolve a cycle by splitting the contract migration into compatible stages. Reopen the desktop map when topology changes.',
-            'O mapa coloca a API primeiro. Projetos independentes podem entrar na mesma onda de planejamento quando os recursos exclusivos não se sobrepõem. Resolva um ciclo dividindo a migração do contrato em etapas compatíveis. Reabra o mapa desktop quando a topologia mudar.',
+            'From the extracted Factory folder, open the directory containing the manifest. The map puts the API first. Two independent projects can share a planning wave when both list their resources and none overlap. Resolve cycles by splitting contract changes into compatible stages. Reopen the desktop map when topology changes.',
+            'Na pasta Factory extraída, abra o diretório que contém o manifesto. O mapa coloca a API primeiro. Dois projetos independentes podem entrar na mesma onda de planejamento quando ambos declaram seus recursos e não há sobreposição. Resolva ciclos dividindo a mudança de contrato em etapas compatíveis. Reabra o mapa desktop quando a topologia mudar.',
           ),
+          'code:node factory.mjs --desktop "/path/to/workspace"',
         ],
         [
           t('Check the combination', 'Confira a combinação'),
