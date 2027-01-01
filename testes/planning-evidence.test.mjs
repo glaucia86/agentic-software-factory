@@ -4,9 +4,11 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { extractPreview } from '../tools/preview.mts'
 import { contexto, git, ler, obj, salvarNovo } from '../motor/lib/base.mjs'
 import { prova } from '../motor/lib/provas.mjs'
+import { checkTree, environment } from '../motor/lib/perfil-io.mjs'
 
 function temp(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'factory-evidence-'))
@@ -176,4 +178,40 @@ test('P09 · flag a missing local interview without reading or copying private m
   })
   assert.doesNotMatch(ler(join(c.dir, 'LEIA-ME.md')), /respostas-grill-me\.md/)
   assert.equal(ler(join(c.dir, 'respostas-grill-me.md')), 'Selected interview')
+})
+
+test('Git path queries preserve repository identity, branch and per-worktree locks', (t) => {
+  const { cwd } = preflight(t)
+  const ctx = environment(cwd)
+  const mainTree = checkTree(ctx, cwd, 'rehearsal')
+  const { cwd: foreign } = preflight(t)
+  assert.throws(() => checkTree(ctx, foreign, 'rehearsal'), /Worktree divergente/)
+  const names = ['Cópia local', ...(process.platform === 'win32' ? [] : ['Line\nbreak'])]
+  for (const [i, name] of names.entries()) {
+    const copy = join(cwd, '..', name)
+    const branch = 'verify-' + i
+    git(cwd, 'worktree', 'add', '-q', '-b', branch, copy)
+    assert.equal(checkTree(ctx, copy, branch).head, mainTree.head)
+    assert.throws(() => checkTree(ctx, copy, 'rehearsal'), /Branch diferente/)
+    writeFileSync(join(git(copy, 'rev-parse', '--absolute-git-dir'), 'index.lock'), '')
+    assert.throws(() => checkTree(ctx, copy, branch), /index.lock/)
+    assert.equal(checkTree(ctx, cwd, 'rehearsal').head, mainTree.head)
+  }
+})
+
+test('A first-time user can start from an interview in the extracted kit without signing in', async (t) => {
+  const { cwd } = preflight(t)
+  const kit = join(temp(t), 'Factory portátil')
+  extractPreview(join(import.meta.dirname, '..'), kit)
+  const { entrada } = await import(pathToFileURL(join(kit, 'motor/lib/doctor/entrada.mjs')).href)
+  const interview = '# First use\nKeep the selected filter after reloading the project.'
+  writeFileSync(join(cwd, 'respostas-grill-me.md'), interview)
+  const start = entrada(cwd)
+  assert.equal(start.origem.tipo, 'ENTREVISTA')
+  assert.equal(start.spec, interview)
+  assert.equal(existsSync(join(cwd, '.factory')), false)
+  const folder = join(cwd, '.factory/sprint-06/execucao')
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(join(folder, 's06-auto.jsonl'), '{}\n')
+  assert.equal(entrada(cwd), undefined)
 })

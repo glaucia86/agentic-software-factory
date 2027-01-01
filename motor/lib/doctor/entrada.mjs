@@ -3,7 +3,7 @@ import {forPlan,useNext} from '../studio.mjs'
 import {inspectProject,describeContext,inspectTaskGuides} from '../project-context.mjs'
 import {assertSafeDocument} from '../privacy.mjs'
 import {readdirSync,lstatSync} from 'node:fs'
-import {conferirBasePlanejamento,contexto,exclusivo,antigo,ok,hash,git,ref,validar,salvarNovo,sha} from '../base.mjs'
+import {conferirBasePlanejamento,contexto,exclusivo,antigo,ok,hash,git,ref,validar,salvarNovo,sha,segDir} from '../base.mjs'
 import {str,local,exists,json} from '../perfil-io.mjs'
 import {planningMethodOf} from '../task-readiness.mjs'
 import {planejar,plano} from '../pedidos.mjs'
@@ -58,7 +58,11 @@ export async function escolherAceite(input,perguntar,en=false){
 // Só ofereça partida da SPEC em clone que não pertence a outra fila ou perfil.
 export function entrada(cwd=process.cwd(),proprias){
   const {a,c}=contextoDoctor(cwd,undefined,proprias)
-  if(a.tipo!=='git'||exists(c.profile)||antigo(contexto(cwd,'06')))return
+  if(a.tipo!=='git'||exists(c.profile))return
+  // The source and portable adapters use the root and both legacy paths. Doctor has
+  // just resolved the Git root and verified the worktree and reservations.
+  const legacyDir=segDir(c.root,'.factory','sprint-06')
+  if(antigo({r:c.root,dir:legacyDir,e:segDir(legacyDir,'execucao')}))return
   const fab=local(c.root,'.factory')
   const sprints=exists(fab)?readdirSync(fab).filter(x=>x.startsWith('sprint-')):[]
   if(sprints.length&&!(sprints.length===1&&sprints[0]==='sprint-01'&&exists(local(c.root,'.factory/sprint-01/origem.json'))))return

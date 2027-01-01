@@ -54,6 +54,16 @@ function gitBytes(cwd,...args) {
 }
 const git=(cwd,...args)=>gitBytes(cwd,...args).toString('utf8').trimEnd()
 const gitCommon = dir => abs(git(dir,'rev-parse','--path-format=absolute','--git-common-dir'))
+// Query the paths together, never across turns. Newlines in Unix path names
+// require the original separate reads because rev-parse has no NUL delimiter.
+function gitPaths(cwd,includeDir=false) {
+  const args=['rev-parse','--path-format=absolute','--show-toplevel','--git-common-dir']
+  if(includeDir)args.push('--absolute-git-dir')
+  const paths=git(cwd,...args).split(/\r?\n/)
+  if(paths.length===(includeDir?3:2))return paths.map(abs)
+  const root=abs(git(cwd,'rev-parse','--show-toplevel'))
+  return [root,gitCommon(root),includeDir?abs(git(cwd,'rev-parse','--absolute-git-dir')):undefined]
+}
 // The first run can precede creation of the profile. Resolve existing parents
 // without creating directories in a read-only diagnostic or ignoring broken links.
 function profileHome() {
@@ -64,8 +74,7 @@ function profileHome() {
 }
 function environment(cwd=process.cwd()) {
   requireThat(Number(process.versions.node.split('.')[0])>=24,'Use Node.js 24 ou superior.')
-  const root=abs(git(cwd,'rev-parse','--show-toplevel'))
-  const common=gitCommon(root)
+  const [root,common]=gitPaths(cwd)
   const id=hash(win?common.toLowerCase():common).slice(0,24)
   // Use the same canonical home as Doctor, including Windows short profile paths.
   const home=profileHome()
@@ -75,11 +84,11 @@ function environment(cwd=process.cwd()) {
 }
 function checkTree(ctx,path,expectedBranch) {
   const wt=abs(path)
-  requireThat(same(abs(git(wt,'rev-parse','--show-toplevel')),wt)&&same(gitCommon(wt),ctx.common),
+  const [root,common,gd]=gitPaths(wt,true)
+  requireThat(same(root,wt)&&same(common,ctx.common),
     'Worktree divergente ou vinculado a outro clone.')
   const branch=git(wt,'branch','--show-current')
   requireThat(!expectedBranch || branch===expectedBranch,'Branch diferente da tarefa. Confira o worktree.')
-  const gd=abs(git(wt,'rev-parse','--absolute-git-dir'))
   for (const name of ['index.lock','MERGE_HEAD','CHERRY_PICK_HEAD','REVERT_HEAD','rebase-merge','rebase-apply']) {
     requireThat(!exists(join(gd,name)), 'Operação Git pendente em '+name)
   }
