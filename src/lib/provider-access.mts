@@ -11,6 +11,14 @@ const denied =
   'No secure credential store available · Cofre indisponível. Nenhum arquivo de chave em texto puro.'
 const stopped = 'Provider unavailable. No fallback · Provedor indisponível. Nenhuma troca automática.'
 
+// The Windows prompt and DPAPI operation run in the same process. No secret is passed on argv or stdin.
+// The Windows runner uses this exact write path with a synthetic SecureString in place of the prompt.
+export const protectWindowsEntry =
+  'if($v.Length -lt 1 -or $v.Length -gt 4096){exit 2};' +
+  '$bytes=[Text.Encoding]::ASCII.GetBytes((ConvertFrom-SecureString -SecureString $v));' +
+  "$f=[System.IO.File]::Open($env:FACTORY_DPAPI_PATH,'CreateNew','Write','None');" +
+  'try{$f.Write($bytes,0,$bytes.Length)}finally{$f.Dispose()}'
+
 // A vendor login never enters this module. Only dedicated, per-grant API credentials use this vault.
 // The OS utility owns the interactive prompt. Never accept a key on argv, HTTP or in the policy.
 export function vault(store: Store, provider: Remote, op: 'create' | 'read' | 'remove') {
@@ -23,7 +31,7 @@ export function vault(store: Store, provider: Remote, op: 'create' | 'read' | 'r
     mac = process.platform === 'darwin'
   const file = join(store.dir, ref + '.dpapi')
   const env = childEnvironment('browser')
-  if (win && op === 'create') env.FACTORY_DPAPI_PATH = file
+  if (win) env.FACTORY_DPAPI_PATH = file
   const program = win
     ? join(
         process.env.SystemRoot || 'C:\\Windows',
@@ -46,11 +54,8 @@ export function vault(store: Store, provider: Remote, op: 'create' | 'read' | 'r
         '-Command',
         "$ErrorActionPreference='Stop';" +
           (op === 'create'
-            ? "$v=Read-Host 'API key' -AsSecureString; if($v.Length -lt 1 -or $v.Length -gt 4096){exit 2};" +
-              '$bytes=[Text.Encoding]::ASCII.GetBytes((ConvertFrom-SecureString $v));' +
-              "$f=[IO.File]::Open($env:FACTORY_DPAPI_PATH,'CreateNew','Write','None');" +
-              'try{$f.Write($bytes,0,$bytes.Length)}finally{$f.Dispose()}'
-            : "$s=ConvertTo-SecureString ([Console]::In.ReadToEnd()); [Console]::Write([Net.NetworkCredential]::new('', $s).Password)"),
+            ? "$v=Read-Host 'API key' -AsSecureString;" + protectWindowsEntry
+            : "$s=ConvertTo-SecureString -String ([System.IO.File]::ReadAllText($env:FACTORY_DPAPI_PATH)); [Console]::Write([System.Net.NetworkCredential]::new('', $s).Password)"),
       ]
     : mac
       ? [
@@ -69,17 +74,14 @@ export function vault(store: Store, provider: Remote, op: 'create' | 'read' | 'r
           'grant',
           ref,
         ]
-  let input: string | undefined
   if (win && op === 'read') {
     const stat = fs.lstatSync(file, { throwIfNoEntry: false })
     requireAccess(stat?.isFile() && stat.nlink === 1 && stat.size <= 65536, denied)
-    input = fs.readFileSync(file, 'utf8')
   }
   const out = spawnSync(program, args, {
     cwd: store.dir,
     encoding: 'utf8',
     env,
-    input,
     timeout: op === 'create' ? 120000 : 12000,
     maxBuffer: 65536,
     stdio: op === 'create' ? 'inherit' : 'pipe',

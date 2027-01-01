@@ -317,7 +317,7 @@ test('Local dashboard requires a live session, same origin and revision. It cann
 })
 
 import { spawnSync } from 'node:child_process'
-import { vault, removeAccessKey } from '../motor/lib/provider-access.mjs'
+import { vault, removeAccessKey, protectWindowsEntry } from '../motor/lib/provider-access.mjs'
 test('A provider grant does not authorize MCP servers enabled in the Codex profile', () => {
   const account = { type: 'chatgpt', email: 'sample@example.org' }
   for (const name of ['mcp_servers', 'mcpServers']) {
@@ -365,7 +365,9 @@ if (process.platform === 'win32')
   test('Windows DPAPI round trip with ephemeral synthetic data and key removal', (t) => {
     const { s } = sandbox(t)
     const v = { ...api, auth: 'vault', ref: randomUUID() }
-    const synthetic = randomUUID()
+    s.prepare()
+    const entry = join(s.dir, v.ref + '.dpapi')
+    const synthetic = 'synthetic-windows-vault-example'
     const powershell = join(
       process.env.SystemRoot,
       'System32',
@@ -373,22 +375,21 @@ if (process.platform === 'win32')
       'v1.0',
       'powershell.exe',
     )
+    const script =
+      "$ErrorActionPreference='Stop';try{" +
+      "$v=ConvertTo-SecureString -String 'synthetic-windows-vault-example' -AsPlainText -Force;" +
+      protectWindowsEntry +
+      "}catch{[Console]::Error.WriteLine($_.Exception.GetType().Name+' '+$_.FullyQualifiedErrorId);exit 18}"
     const encrypted = spawnSync(
       powershell,
-      [
-        '-NoLogo',
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
-        "$ErrorActionPreference='Stop'; $v=ConvertTo-SecureString ([Console]::In.ReadToEnd()) -AsPlainText -Force; [Console]::Write((ConvertFrom-SecureString $v))",
-      ],
-      { input: synthetic, encoding: 'utf8', timeout: 15000 },
+      ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script],
+      { env: { ...process.env, FACTORY_DPAPI_PATH: entry }, encoding: 'utf8', timeout: 15000 },
     )
-    assert.equal(encrypted.status, 0)
-    assert.ok(!encrypted.stdout.includes(synthetic) && encrypted.stdout.length > 64)
-    s.prepare()
-    const entry = join(s.dir, v.ref + '.dpapi')
-    writeFileSync(entry, encrypted.stdout)
+    assert.equal(encrypted.status, 0, encrypted.stderr.slice(0, 512))
+    assert.equal(encrypted.stdout, '')
+    const ciphertext = readFileSync(entry, 'ascii')
+    assert.ok(!ciphertext.includes(synthetic) && ciphertext.length > 64)
+    assert.match(ciphertext, /^01000000d08c9ddf/i)
     const p = s.update('0', (x) => configureProvider(x, v))
     assert.equal(vault(s, v, 'read') === synthetic, true)
     assert.equal(readFileSync(s.file, 'utf8').includes(synthetic), false)
