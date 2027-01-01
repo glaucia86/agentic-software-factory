@@ -28,7 +28,16 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault()
     openSearch()
   }
-  if (e.key === 'Escape') $('menu').setAttribute('aria-expanded', 'false')
+  if (e.key === 'Escape' && !dialog.open) {
+    const expanded = navigation.querySelector('details[open]')
+    if (expanded) {
+      expanded.open = false
+      expanded.querySelector('summary').focus()
+    } else if (menu.getAttribute('aria-expanded') === 'true') {
+      menu.setAttribute('aria-expanded', 'false')
+      menu.focus()
+    }
+  }
   if (!dialog.open) return
   const shown = results.filter((a) => !a.hidden)
   if (e.key === 'Enter' && e.target === input) {
@@ -92,3 +101,42 @@ const highlight = () => {
 }
 addEventListener('scroll', highlight, { passive: true })
 highlight()
+
+const menu = $('menu')
+const navigation = $(menu.getAttribute('aria-controls'))
+function hideMenus(target, activated = false) {
+  for (const entry of navigation.querySelectorAll('details[open]')) {
+    if (!entry.contains(target) || (activated && target.closest('a'))) entry.open = false
+  }
+}
+document.addEventListener('focusin', ({ target }) => {
+  hideMenus(target)
+  if (!navigation.contains(target) && target !== menu) menu.setAttribute('aria-expanded', 'false')
+})
+document.addEventListener('click', (event) => {
+  hideMenus(event.target, true)
+  if (!menu.contains(event.target) && (!navigation.contains(event.target) || event.target.closest('a')))
+    menu.setAttribute('aria-expanded', 'false')
+})
+const stage = $('demo')
+const expand = $('expand')
+if (stage && document.fullscreenEnabled) {
+  const pt = document.documentElement.lang === 'pt-BR'
+  const original = expand.innerHTML
+  const label = expand.getAttribute('aria-label')
+  expand.onclick = async (event) => {
+    event.preventDefault()
+    if (document.fullscreenElement) return document.exitFullscreen()
+    try {
+      await stage.requestFullscreen()
+    } catch {
+      location.href = expand.href
+    }
+  }
+  document.addEventListener('fullscreenchange', () => {
+    const expanded = document.fullscreenElement === stage
+    const exit = pt ? 'Sair da tela cheia' : 'Exit full screen'
+    expand.innerHTML = expanded ? exit : original
+    expand.setAttribute('aria-label', expanded ? exit : label)
+  })
+}
