@@ -1,0 +1,40 @@
+# Como contribuir com a Agentic Software Factory
+
+[English](CONTRIBUTING.md) · **Português do Brasil** · [Visão geral](README.pt-BR.md)
+
+Este guia é para quem tem autorização para colaborar. Mantenha branches, código e materiais de revisão no repositório privado. Combine os termos de participação com a mantenedora antes de contribuir. Ter acesso ao projeto não concede direito de distribuição.
+
+## Prepare o ambiente
+
+Instale Git e Node.js 24 ou superior com SQLite. Comece na branch de prévia. Use dados fictícios em todos os exemplos.
+
+```bash
+git switch feat/doctor-windows-041
+git switch -c docs/guia-exemplo
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build:check
+```
+
+Para o desktop opcional, veja o [guia nativo](docs/studio-desktop.md#atelie). A demonstração offline e os testes locais com dados simulados dispensam conta em provedores.
+
+## Prepare uma mudança pequena
+
+- Descreva o comportamento observado e como reproduzi-lo. Para corrigir um defeito, inclua um teste de regressão que falhe antes da correção.
+- Edite TypeScript e estilos em `src/`. Regenere o motor com `npm run preparar`. Preserve módulos escritos à mão. Mantenha a demonstração offline compatível com o painel.
+- Confira inglês e português, teclado, telas estreitas, os dois temas e movimento reduzido. Mantenha explícitas as permissões de modelos e comandos.
+- Use repositórios de teste, respostas simuladas e perfis descartáveis. Evite URLs privadas, chaves, prompts e logs reais nas PRs.
+
+## Confira e peça revisão
+
+```bash
+npm test
+npm run preview
+node canal/preparar.mjs --conferir
+git diff --check
+```
+
+Para alterações no terminal, rode `npm run preview:cli`. Para documentação, confira links relativos, âncoras e comandos a partir de uma extração nova. Para o desktop, informe sistema, runtime, método de compilação e resultado observado. Identifique testes que ficaram de fora.
+
+Abra uma PR focada com base em `feat/doctor-windows-041`. O fluxo nativo roda após um push nessa branch. Compartilhe as provas locais e identifique quando o CI se refere a um commit anterior. A revisão não autoriza merge, release, Pages ou distribuição.
+
+Em caso de possível exposição, interrompa o compartilhamento de artefatos e siga o [processo privado](SECURITY.pt-BR.md).

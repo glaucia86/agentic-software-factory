@@ -19,7 +19,7 @@ This bilingual build with a shell chooser and new animations still needs native 
 
 ![Settings with terminal preview and Fábio](cli-settings.png)
 
-New profiles start in English. Previous profiles without a language setting retain Brazilian Portuguese. Press **O → 9 → S** to switch and save. **O → 8** selects a preferred shell for the next launch. **Enter** cancels settings. The [CLI guide](../README.md#appearance-and-language) describes themes, text emphasis and fonts.
+New profiles start in English. Previous profiles without a language setting retain Brazilian Portuguese. Press **O → 9 → S** to switch and save. **O → 8** selects a preferred shell for the next launch. **Enter** cancels settings. The [CLI guide](operations.md#appearance-and-language) describes themes, text emphasis and fonts.
 
 At startup [Fábio](identity.md) walks into the factory. The full opening lasts about 2.9 seconds on a sufficiently large true-color display. The compact version takes about 1.35 seconds. Press **Space** to skip. In the native terminal he walks in a two-line strip by default. Use **O → 5 → S** for a detailed sprite when space allows.
 
@@ -111,7 +111,7 @@ Follow the candidate commit in the code, checks, reviews and delivery tabs. A re
 | Alerts | Local sound and browser notifications when allowed | Native background delivery and paired mobile decisions |
 | Runtime | TypeScript 7 in new modules, multiple sample stacks, Codex executor | Legacy JavaScript, more providers and sustained workload tests |
 
-See [engineering guidance](engineering.md), [data handling](../SECURITY.md) and [the delivery walkthrough](../README.md#follow-a-change-from-test-to-delivery).
+See [engineering guidance](engineering.md), [data handling](../SECURITY.md) and [the delivery walkthrough](operations.md#follow-a-change-from-test-to-delivery).
 
 ## Measurements
 
