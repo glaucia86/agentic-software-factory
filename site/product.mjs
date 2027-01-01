@@ -25,7 +25,6 @@ export function product(t, file) {
     ['macOS', 'Factory-macOS-ARM64', 'Apple silicon', 'node factory.mjs --desktop --demo'],
     ['Linux', 'Factory-Linux-X64', 'GTK 3 + WebKitGTK 4.1', 'node factory.mjs --desktop --demo'],
   ]
-  const docs = t('Documentation', 'Documentação')
   const demo = t('Interactive demo', 'Demonstração interativa')
   const install = t('Installation guide', 'Guia de instalação')
   return `<main id="content">
@@ -33,11 +32,11 @@ export function product(t, file) {
     <div class="art" aria-hidden="true"><img src="factory-dusk.webp" alt="" width="1983" height="793" fetchpriority="high"><div class="patrol"><i class="mechanic"></i></div><i class="embers"></i></div>
     <div class="wrap pitch">
       <div class="release"><i></i>${t('Private preview', 'Prévia privada')} <span>/</span> v0.4.1</div>
-      <h1>${t('From spec to', 'Da ideia ao')}<br><em>${t('verified code.', 'código verificado.')}</em></h1>
-      <p>${t('Plan a sprint, follow your coding agents and see the tests behind every change before you merge.', 'Planeje a sprint, acompanhe seus agentes e confira os testes de cada mudança antes do merge.')}</p>
+      <h1>Agentic <br><em>Software Factory</em></h1>
+      <p>${t('Bring your coding agents. Factory breaks your spec into tasks, manages context across sessions and tests each change against your requirements.', 'Você traz seus agentes. A Factory divide a especificação em tarefas, gerencia o contexto entre sessões e testa se cada entrega cumpre o que você pediu.')}</p>
       <div class="actions">
-        <a class="primary" href="#workflow">${t('Enter the factory', 'Entrar na fábrica')} ${next}</a>
-        <a class="secondary" href="#demo">${icon('play')} ${t('Try the demo', 'Explorar demo')}</a>
+        <a class="primary" href="${file('playground')}">${icon('play')} ${t('Try the Playground', 'Testar no Playground')}</a>
+        <a class="secondary" href="#workflow">${t('How it works', 'Como funciona')} ${next}</a>
       </div>
       <div class="platforms" role="group" aria-label="${t('Install for your system', 'Instale no seu sistema')}">
         ${systems.map(([os], i) => `<a href="#install" data-os="${i}"><img alt="" width="16" height="16" src="${os.toLowerCase()}.svg">${os}</a>`).join('')}
@@ -47,6 +46,12 @@ export function product(t, file) {
   </div>
   ${connections(t, file)}
   ${tour(t, file, next)}
+  <div class="wrap invite">
+    <div><div class="kicker">${t('Inside the harness', 'Por dentro da Factory')}</div>
+    <h2>${t('What happens when a session fills up?', 'E quando a janela de contexto enche?')}</h2>
+    <p>${t('See what the next agent needs to resume a task and how to check that the original requirement still holds.', 'Veja o que o próximo agente precisa para retomar a tarefa e como conferir se o requisito original foi atendido.')}</p></div>
+    <a href="${file('harness')}">${t('Read the handbook', 'Abrir o manual')} ${next}</a>
+  </div>
   <div class="wrap showcase" id="demo">
     <div class="demo-bar">
       <h2><i></i>${demo}</h2>
@@ -78,10 +83,5 @@ export function product(t, file) {
       </div>
     </div>
   </div>
-</main>
-<footer class="wrap"><a class="brand" href="#content"><img src="logo.png" alt="" width="28" height="28">Agentic Software Factory</a>
-  <a href="${file('docs')}">${docs}</a>
-  <a href="${file('privacy')}">${t('Privacy', 'Privacidade')}</a>
-  <a href="${file('commands')}">${t('CLI reference', 'Comandos')}</a>
-  <a href="${file('help')}">${t('Troubleshooting', 'Solução de problemas')}</a></footer>`
+</main>`
 }

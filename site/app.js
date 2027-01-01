@@ -28,7 +28,16 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault()
     openSearch()
   }
-  if (e.key === 'Escape') $('menu').setAttribute('aria-expanded', 'false')
+  if (e.key === 'Escape' && !dialog.open) {
+    const expanded = navigation.querySelector('details[open]')
+    if (expanded) {
+      expanded.open = false
+      expanded.querySelector('summary').focus()
+    } else if (menu.getAttribute('aria-expanded') === 'true') {
+      menu.setAttribute('aria-expanded', 'false')
+      menu.focus()
+    }
+  }
   if (!dialog.open) return
   const shown = results.filter((a) => !a.hidden)
   if (e.key === 'Enter' && e.target === input) {
@@ -95,7 +104,17 @@ highlight()
 
 const menu = $('menu')
 const navigation = $(menu.getAttribute('aria-controls'))
+function hideMenus(target, activated = false) {
+  for (const entry of navigation.querySelectorAll('details[open]')) {
+    if (!entry.contains(target) || (activated && target.closest('a'))) entry.open = false
+  }
+}
+document.addEventListener('focusin', ({ target }) => {
+  hideMenus(target)
+  if (!navigation.contains(target) && target !== menu) menu.setAttribute('aria-expanded', 'false')
+})
 document.addEventListener('click', (event) => {
+  hideMenus(event.target, true)
   if (!menu.contains(event.target) && (!navigation.contains(event.target) || event.target.closest('a')))
     menu.setAttribute('aria-expanded', 'false')
 })

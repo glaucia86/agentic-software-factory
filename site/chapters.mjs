@@ -1,4 +1,6 @@
 // Reviewed product copy only. Do not pull text from sessions, repositories or prompts.
+import { operatingGuide } from './operating-guide.mjs'
+
 export function chapters(pt) {
   const t = (en, br) => (pt ? br : en)
   return [
@@ -8,30 +10,30 @@ export function chapters(pt) {
       t('Overview', 'Visão geral'),
       t('A first look at Factory', 'Conheça a Factory'),
       t(
-        'Agentic Software Factory turns a requirement into small changes you can verify. The CLI manages execution. The dashboard connects each card to the code and evidence behind it.',
-        'A Agentic Software Factory transforma um requisito em pequenas mudanças verificáveis. O CLI controla a execução. O painel liga cada cartão ao código e às provas que sustentam a entrega.',
+        'Start with one thing you want your app to do. Factory helps you plan the change, run tests and see which version passed. You decide when work can start and what to accept.',
+        'Comece por algo que você quer fazer no seu app. A Factory ajuda a planejar a mudança, testar e conferir qual versão passou. Você decide quando começar e o que aprovar.',
       ),
       [
         [
-          t('Try the workflow', 'Explore o fluxo'),
+          t('Try the task filter', 'Experimente o filtro de tarefas'),
           t(
-            'Imagine a cart that charges for one mug when someone orders two. Follow one change from the first failing test to the final check.',
-            'Imagine um carrinho que cobra uma caneca quando alguém compra duas. Acompanhe a mudança desde o teste que falha até a conferência final.',
+            'Imagine a to-do app where you add tasks and mark them done. You want a quick way to see what’s left. In the Playground, switch between “Pending” and “All” with two tasks, one already complete.',
+            'Imagine um app em que você adiciona tarefas e marca as que já concluiu. Quer ver só o que falta? No Playground, alterne entre “Pendentes” e “Todas” com duas tarefas, uma já concluída.',
           ),
           'walk',
         ],
         [
           t('A place for each decision', 'Onde tomar cada decisão'),
           t(
-            'Use the project menu to approve processing, plan the sprint and authorize local work. Use the dashboard to compare changes, evidence and review feedback. Open the instruction studio to decide which guidance goes into the next plan.',
-            'Use o menu do projeto para autorizar o processamento, planejar a sprint e permitir o trabalho local. No painel, compare mudanças, provas e pareceres. No Ateliê, decida quais orientações entrarão no próximo plano.',
+            'In the terminal, choose a model, review the plan and allow local work when ready. In the dashboard, open a card to see what changed, which tests ran and what reviewers found. Use the instruction studio to save rules for the next plan.',
+            'No terminal, escolha o modelo, revise o plano e autorize o trabalho local quando quiser começar. No painel, abra um cartão para ver o que mudou, os testes e os pareceres. No Ateliê, salve regras para o próximo plano.',
           ),
         ],
         [
           t('What the preview covers', 'O que a prévia oferece'),
           t(
-            'Try the offline walkthrough before selecting a repository. The native queue supports local implementation with Codex. Optional publication depends on permissions and checks. Multi-repository support currently covers planning, shared rules and manual evidence.',
-            'Explore a demonstração offline antes de escolher um repositório. A fila nativa oferece implementação local com Codex. A publicação opcional depende de permissões e verificações. O suporte a vários repositórios cobre planejamento, regras comuns e provas manuais.',
+            'The Playground uses simulated results. For a real project, you can authorize Codex to change and test code locally. Sending changes to GitHub requires separate permission. For multiple repositories, the preview supports planning, shared rules and manual test records.',
+            'O Playground simula os resultados. Em um projeto real, você pode autorizar o Codex a alterar e testar o código localmente. Enviar mudanças ao GitHub exige outra permissão. Em vários repositórios, a prévia oferece planejamento, regras comuns e registro manual de testes.',
           ),
         ],
       ],
@@ -104,17 +106,17 @@ export function chapters(pt) {
       'plan',
       'order',
       t('Plan a sprint', 'Planejar a sprint'),
-      t('From decisions to testable slices', 'Das decisões às fatias testáveis'),
+      t('What should the app do?', 'O que o app deve fazer?'),
       t(
-        'Write the visible outcome first. Give the team a small change with a test that can prove it.',
-        'Comece pelo resultado visível. Dê à equipe uma mudança pequena com um teste capaz de comprová-la.',
+        '“Add a filter” leaves a question open. What happens to completed tasks? Write down the answer so the agent and the reviewer can run the same check. “Pending” hides completed tasks. “All” brings them back.',
+        '“Crie um filtro” deixa uma dúvida. O que acontece com as tarefas concluídas? Escreva a resposta para que o agente e quem revisa possam fazer o mesmo teste. “Pendentes” oculta as concluídas. “Todas” volta a exibi-las.',
       ),
       [
         [
-          t('Choose a starting point', 'Escolha uma entrada'),
+          t('Write a specification', 'Escreva a especificação'),
           t(
-            'Use a disposable, trusted clone with a named branch, a first commit and sample data. Place your document at the root or under docs/. Factory prefers spec.md, then PRD.md, then respostas-grill-me.md. Compare overlapping requirements yourself. If the PRD requires approval and the spec allows automatic delivery, resolve that difference before planning.',
-            'Use um clone de teste confiável com uma branch, um commit inicial e dados fictícios. Coloque o documento na raiz ou em docs/. A Factory prioriza spec.md, depois PRD.md e por último respostas-grill-me.md. Compare os requisitos em comum. Se o PRD exigir aceite e a spec permitir entrega automática, resolva a divergência antes de planejar.',
+            'Use a trusted test clone on a named branch with an initial commit. Put spec.md at the root or in docs/. Factory looks first for spec.md, then PRD.md, then respostas-grill-me.md. If two documents disagree about the filter, resolve the difference before planning.',
+            'Use um clone de teste confiável em uma branch com nome e commit inicial. Salve spec.md na raiz ou em docs/. A Factory procura primeiro spec.md, depois PRD.md e por fim respostas-grill-me.md. Se dois documentos divergirem sobre o filtro, resolva a dúvida antes de planejar.',
           ),
         ],
         [
@@ -128,8 +130,8 @@ export function chapters(pt) {
         [
           t('Review the plan', 'Revise o plano'),
           t(
-            'G allows the planning request. Review implementation-slices.md, dependencias.json and plano.json under .factory/sprint-01/. Each slice should cover one behavior across all required layers, specify files it may change and state the failure and success conditions.',
-            'G autoriza o pedido de planejamento. Confira implementation-slices.md, dependencias.json e plano.json em .factory/sprint-01/. Cada fatia deve cobrir um comportamento pelas camadas necessárias, indicar os arquivos que pode alterar e definir como observar a falha e o sucesso.',
+            'G authorizes planning. Under .factory/sprint-01/, open implementation-slices.md, dependencias.json and plano.json. Find the filter card. Does it list the files the agent can change and a test that catches a completed task still visible under “Pending”?',
+            'G autoriza o planejamento. Em .factory/sprint-01/, abra implementation-slices.md, dependencias.json e plano.json. Localize o cartão do filtro. Ele indica os arquivos que o agente pode alterar e um teste que falha se uma tarefa concluída aparecer em “Pendentes”?',
           ),
         ],
         [
@@ -141,6 +143,7 @@ export function chapters(pt) {
         ],
       ],
     ],
+    operatingGuide(t),
     [
       'studio',
       'layers',
@@ -154,15 +157,15 @@ export function chapters(pt) {
         [
           t('Describe the outcome', 'Descreva o resultado'),
           t(
-            'A customer retries purchase A after losing a reply. The service must return the original order. Try A twice and then B. Expect two orders and two distinct identifiers. Write both the rule and the check.',
-            'Uma pessoa repete a compra A após perder a resposta. O serviço precisa recuperar o pedido original. Execute A duas vezes e depois B. Espere dois pedidos com identificadores distintos. Registre a regra e a verificação.',
+            'In the to-do app, switching filters should preserve each task and its status. Save that rule with a test. Complete one of two tasks, open “Pending”, then return to “All”. Both tasks should appear, with one still checked.',
+            'No app de tarefas, trocar de filtro deve preservar cada tarefa e o estado dela. Salve essa regra com um teste. Conclua uma das duas tarefas, abra “Pendentes” e volte a “Todas”. As duas devem aparecer, uma ainda marcada como concluída.',
           ),
         ],
         [
           t('Choose a team', 'Escolha a equipe'),
           t(
-            'Select projects and review their dependencies. Open /team to explore software engineering, QA, architecture, product, UX, DevOps and AI engineering. Ask QA for a counterexample or architecture for a safe integration order.',
-            'Selecione os projetos e confira as dependências. Abra /equipe para conhecer engenharia de software, QA, arquitetura, produto, UX, DevOps e engenharia de IA. Peça um contraexemplo ao QA ou uma ordem de integração à arquitetura.',
+            'Select the projects and check their dependencies. Use /team to explore roles. Ask the quality assurance (QA) role for a case your test might miss. What should “Pending” show when every task is done?',
+            'Selecione os projetos e confira as dependências. Abra /equipe para conhecer os papéis. Peça à equipe de qualidade (QA) um caso que seu teste talvez ignore. O que “Pendentes” deve mostrar quando todas as tarefas estiverem concluídas?',
           ),
         ],
         [
@@ -187,23 +190,23 @@ export function chapters(pt) {
       t('Multiple repositories', 'Vários repositórios'),
       t('Map dependencies across clones', 'Mapeie dependências entre clones'),
       t(
-        'Open a parent directory with separate child repositories. Keep credentials, remotes and commands out of the manifest.',
-        'Abra uma pasta de coordenação com clones separados. Deixe credenciais, remotos e comandos fora do manifesto.',
+        'Suppose your to-do app has two projects. The api project supplies each task’s status. The web project uses it to filter the list. Keep credentials, remote addresses and commands out of the workspace file.',
+        'Imagine o app de tarefas dividido em dois projetos. O projeto api informa se cada tarefa foi concluída. O projeto web usa esse dado para filtrar a lista. Deixe credenciais, endereços remotos e comandos fora do arquivo de configuração.',
       ),
       [
         [
           t('Create a workspace', 'Crie um workspace'),
           t(
-            'Place factory.workspace.json outside Git, next to the api and store clones. Use two to thirty distinct clones on named branches. Each folder is a direct child. Keep the manifest keys exactly as shown.',
-            'Salve factory.workspace.json fora do Git, ao lado dos clones api e store. Use de dois a trinta clones distintos com branches identificadas. Cada pasta é filha direta. Mantenha as chaves do manifesto como no exemplo.',
+            'Place factory.workspace.json outside Git, next to the api and web clones. Use two to thirty distinct clones on named branches. Each folder is a direct child. Keep the keys exactly as shown.',
+            'Salve factory.workspace.json fora do Git, ao lado dos clones api e web. Use de dois a trinta clones distintos com branches identificadas. Cada pasta é filha direta. Mantenha as chaves como no exemplo.',
           ),
           'code:' +
             JSON.stringify(
               {
                 versao: 1,
                 repositorios: [
-                  { id: 'api', pasta: 'api', depende: [], recursos: ['orders'] },
-                  { id: 'store', pasta: 'store', depende: ['api'], recursos: ['browser'] },
+                  { id: 'api', pasta: 'api', depende: [], recursos: ['tasks'] },
+                  { id: 'web', pasta: 'web', depende: ['api'], recursos: ['browser'] },
                 ],
               },
               null,
@@ -221,8 +224,8 @@ export function chapters(pt) {
         [
           t('Check the combination', 'Confira a combinação'),
           t(
-            'In the studio, record an observation for each repository, then test the combination of the two revisions. A new local observation invalidates the joint result. Manual records cannot authorize a merge. Automated delivery across repositories is outside this preview.',
-            'No Ateliê, registre uma observação por repositório e teste a combinação das duas revisões. Um novo registro local invalida o resultado conjunto. Registros manuais não autorizam merge. A entrega automática entre repositórios está fora desta prévia.',
+            'In the studio, record a test for each project. Run the app with that exact API version. Can you still find the completed task under “All”? Record the result. A new local test record invalidates the joint result. The team handles merges and deployment.',
+            'No Ateliê, registre um teste de cada projeto. Execute o app com essa versão da API. A tarefa concluída continua em “Todas”? Registre o resultado. Um novo registro local invalida o teste conjunto. A equipe cuida da integração e da publicação.',
           ),
         ],
       ],
@@ -233,30 +236,30 @@ export function chapters(pt) {
       t('Execution and proof', 'Execução e provas'),
       t('Read the evidence for a change', 'Confira as provas da mudança'),
       t(
-        'Use Kanban to find work and Pipeline to understand its current stage. Cards follow recorded events.',
-        'Localize o trabalho no Kanban e use o Pipeline para entender a etapa atual. Os cartões acompanham os eventos registrados.',
+        'Find the filter card in Kanban. Open Pipeline to see how far it got. Then check the test itself. A test that only adds tasks tells you nothing about the filter.',
+        'Procure o cartão do filtro no Kanban. Abra o Pipeline para ver até onde ele avançou. Depois, confira o teste. Se ele só adiciona tarefas, você ainda precisa verificar o filtro.',
       ),
       [
         [
           t('Start with a failing test', 'Comece com um teste que falha'),
           t(
-            'For two mugs at R$5 each, observe R$5 before the fix. After the fix expect R$10. Repeat with one mug and with an empty cart. Check that the tests exercise the actual CLI or application surface.',
-            'Para duas canecas de R$ 5, observe R$ 5 antes da correção e exija R$ 10 depois. Repita com uma caneca e com o carrinho vazio. Confira se os testes exercitam o CLI ou a interface real.',
+            'Add two tasks in the app and complete one. The test should fail if “Pending” still shows both. After the change, check that only the unfinished task appears. Switch back to “All” to make sure the completed task is still there.',
+            'Adicione duas tarefas no app e conclua uma. O teste deve falhar se “Pendentes” ainda mostrar as duas. Após a mudança, confira se aparece só a que falta. Volte a “Todas” para garantir que a concluída continua lá.',
           ),
         ],
         [
-          t('Follow the revision', 'Acompanhe a versão'),
+          t('Match the test to the version', 'Confira a versão testada'),
           t(
-            'Check the candidate commit, test output and independent feedback on correctness, security, clarity and verification. A request for corrections blocks progress. A changed candidate needs fresh evidence.',
-            'Confira o commit candidato, os resultados dos testes e os pareceres independentes de código, segurança, clareza e verificação. Um pedido de correção bloqueia o avanço. Uma nova candidata exige provas atualizadas.',
+            'A commit ID identifies a version of the code. Match the ID on the card to the test results and the independent reviews of code, security, clarity and verification. A request for changes stops the work. A new version needs fresh tests.',
+            'O identificador do commit indica a versão do código. Confira se o cartão, os testes e as revisões independentes de código, segurança, clareza e verificação apontam para a mesma versão. Um pedido de correção impede o avanço. Se o código mudar, repita os testes.',
           ),
           'image',
         ],
         [
           t('Confirm delivery', 'Comprove a entrega'),
           t(
-            'VERIFICADA_LOCAL means the integrated local check passed. AGUARDA_ACEITE means a person must review the candidate. Match the revision to its evidence. For remote delivery, also check CI, merge authorization and behavior at the approved destination before closing the work.',
-            'VERIFICADA_LOCAL indica que o teste da versão integrada passou localmente. AGUARDA_ACEITE pede a revisão da candidata por uma pessoa. Confira se a versão corresponde à prova. Para uma entrega remota, confira também o CI, a autorização de merge e o comportamento no destino aprovado antes de encerrar.',
+            'VERIFICADA_LOCAL means the integrated version passed a local check. AGUARDA_ACEITE means a person must review it. For a remote release, confirm the automated checks and permission to merge. Test both filters on the version actually running at the approved destination.',
+            'VERIFICADA_LOCAL indica que a versão integrada passou no teste local. AGUARDA_ACEITE pede a revisão de uma pessoa. Para entregar remotamente, confirme os testes automáticos e a permissão para integrar o código. Teste os dois filtros na versão em uso no destino autorizado.',
           ),
         ],
       ],
@@ -298,24 +301,24 @@ export function chapters(pt) {
       'recovery',
       'history',
       t('Context and recovery', 'Contexto e retomada'),
-      t('Resume at a verified checkpoint', 'Retome do último ponto confirmado'),
+      t('How work continues in a new session', 'Como o trabalho continua em outra sessão'),
       t(
-        'Look at the latest recorded event before starting another session. Preserve the original terminal when it is still running.',
-        'Confira o último evento registrado antes de iniciar outra sessão. Preserve o terminal original enquanto estiver em execução.',
+        'Context is the information an agent can use at once. Imagine a session ends after the test for “Pending” passes. A useful handoff records that result, the version under test and the next step. In this case, switch back to “All” and check both tasks.',
+        'Contexto é o conjunto de informações que o agente consegue usar de cada vez. Imagine que a sessão termine após o teste de “Pendentes”. Uma boa passagem de sessão (handoff) registra o resultado, a versão em teste e o próximo passo. Aqui, falta voltar a “Todas” e conferir as duas tarefas.',
       ),
       [
         [
-          t('Context and cache', 'Contexto e cache'),
+          t('When Codex changes sessions', 'Quando o Codex troca de sessão'),
           t(
-            'With measured usage, the controller prepares a handoff near 60% and changes session near 65%. The temporary handoff is removed after confirmed reading. Missing measurements stay unknown. Cached input counts only tokens reported as reused by the provider.',
-            'Quando o uso é medido, o controlador prepara a passagem perto de 60% e troca de sessão perto de 65%. O handoff temporário é apagado após leitura confirmada. Ausência de medição permanece desconhecida. O cache considera tokens que o provedor informa como reaproveitados.',
+            'When Codex reports context use, Factory records a checkpoint at 50%, asks the agent to wrap up at 60% and requests an interruption at 65%. Without a measurement it releases the implementation session after the turn. A temporary handoff file stays until the new session confirms reading it.',
+            'Quando o Codex informa o uso do contexto, a Factory registra um ponto de controle em 50%, pede ao agente que encerre o turno em 60% e solicita a interrupção em 65%. Sem medição, libera a sessão de implementação ao fim do turno. O arquivo temporário da passagem fica salvo até a nova sessão confirmar a leitura.',
           ),
         ],
         [
           t('When a card stops', 'Se um cartão parar'),
           t(
-            'In the original terminal, use D to inspect the project and P to follow the queue when available. Check I for recovery history and H for a handoff if offered. Preserve worktrees and evidence. Investigate an exhausted attempt limit before taking further action.',
-            'No terminal original, use D para conferir o projeto e P para acompanhar a fila quando disponível. Consulte o histórico de recuperação com I e a passagem com H quando oferecida. Preserve as cópias de trabalho e as provas. Se o limite de tentativas acabou, investigue a causa antes de prosseguir.',
+            'Keep the original terminal open. Use D for diagnostics, P to follow the queue, I for recovery history and H to read a handoff when offered. Two consecutive handoffs by the same role without file progress can stop a card. Keep the files and inspect the last test before resuming.',
+            'Mantenha o terminal original aberto. Use D para o diagnóstico, P para acompanhar a fila, I para o histórico e H para ler a passagem quando disponível. Duas passagens seguidas do mesmo papel sem avanço nos arquivos podem parar um cartão. Preserve os arquivos e confira o último teste antes de retomar.',
           ),
         ],
         [
@@ -379,8 +382,8 @@ export function chapters(pt) {
         [
           t('Open dashboard tools', 'Abra as ferramentas do painel'),
           t(
-            'Use /context to inspect the session, /studio for rules, /team for roles, /connections for permissions and /mcp for approved tools. Type /help for the available list. The Project terminal tab lets you copy a command to run on your computer.',
-            'Use /contexto para conferir a sessão, /atelie para regras, /equipe para papéis, /conexoes para permissões e /mcp para ferramentas autorizadas. Digite /ajuda para ver a lista disponível. A aba Terminal do projeto permite copiar um comando para executar no computador.',
+            'Use /context to inspect the session. Cache figures cover only input the provider reports reusing. Try /studio for rules, /team for roles, /connections for permissions, /mcp for approved tools and /help for the list. In Project terminal, copy a command to run on your computer.',
+            'Use /contexto para conferir a sessão. O cache só conta o que o provedor informa ter reaproveitado. Abra /atelie para regras, /equipe para papéis, /conexoes para permissões, /mcp para ferramentas autorizadas e /ajuda para a lista. Em Terminal do projeto, copie um comando para rodar no computador.',
           ),
         ],
         [
@@ -452,6 +455,128 @@ export function chapters(pt) {
           t(
             'Share the Factory version, operating system, last completed step and a small example with fictional data through an approved private channel. Omit local session links, full paths, credentials and customer data. For suspected exposure, stop sharing the affected material and follow SECURITY.md.',
             'Informe a versão da Factory, o sistema, a última etapa concluída e um exemplo pequeno com dados fictícios por um canal privado autorizado. Omita links de sessão, caminhos completos, credenciais e dados de clientes. Em caso de suspeita de exposição, interrompa o compartilhamento do material e siga SECURITY.pt-BR.md.',
+          ),
+        ],
+      ],
+    ],
+    [
+      'solo',
+      'verify',
+      t('Solo project', 'Projeto individual'),
+      t('Build a filter for your to-do app', 'Crie um filtro para sua lista de tarefas'),
+      t(
+        'Build a to-do app where you can add and complete tasks. Once that works, try one small change. Can you hide completed tasks and bring them back with a click?',
+        'Crie um app de lista de tarefas em que você possa adicionar e concluir tarefas. Quando isso funcionar, experimente uma pequena mudança. Como ocultar as concluídas e voltar a vê-las com um clique?',
+      ),
+      [
+        [
+          t('Define the outcome', 'Defina o resultado'),
+          t(
+            'In a test clone, put this example in spec.md. “I add two tasks and complete one. When I select Pending, I see only the unfinished task. When I select All, I see both and the completed task is still checked.”',
+            'Em um clone de teste, escreva em spec.md o que você quer observar. “Adiciono duas tarefas e concluo uma. Ao selecionar Pendentes, vejo apenas a que falta. Ao voltar a Todas, vejo as duas e a tarefa concluída continua marcada.”',
+          ),
+        ],
+        [
+          t('Set limits for this project', 'Defina os limites do projeto'),
+          t(
+            'Use K to check the model and permissions. Start locally and review the proposed files and tests. The filter only changes what you see. If the plan deletes tasks or changes how they are stored, pause and revisit the specification.',
+            'Use K para conferir o modelo e as permissões. Comece localmente e revise os arquivos e testes propostos. O filtro só muda o que você vê. Se o plano apagar tarefas ou alterar como elas são salvas, pare e reveja a especificação.',
+          ),
+        ],
+        [
+          t('What if every task is done?', 'E se você concluir todas as tarefas?'),
+          t(
+            'Run the two-task test, then complete the second task. “Pending” should now be empty. Switch to “All” to confirm both tasks are still checked. Record what you saw and the commit ID. Test again if the code changes.',
+            'Faça o teste das duas tarefas. Depois, conclua a segunda. Agora a lista em “Pendentes” deve ficar vazia. Volte a “Todas” e confirme que as duas continuam marcadas. Anote o resultado e o identificador do commit. Se o código mudar, teste de novo.',
+          ),
+        ],
+        [
+          t('Check the released version', 'Confira a versão publicada'),
+          t(
+            'This preview does not deploy your app. Use your own release process and record how to restore the previous version. Check the version that reached the destination and try the filter with authorized test data. If you only tested locally, record that limit and keep any required approval pending.',
+            'A prévia não publica o app por você. Use seu processo de publicação e registre como voltar à versão anterior. Confira qual versão chegou ao destino e teste o filtro com dados autorizados. Se você só testou localmente, registre esse limite e mantenha pendente o aceite necessário.',
+          ),
+        ],
+      ],
+    ],
+    [
+      'teams',
+      'gather',
+      t('Team pilot', 'Piloto em equipe'),
+      t('One filter across two projects', 'Um filtro em dois projetos'),
+      t(
+        'Use two test clones. The api project supplies the tasks and their status. The web project displays the list. Pick someone to check that the filter works when both projects run together.',
+        'Use dois clones de teste. O projeto api fornece as tarefas e o estado de cada uma. O projeto web exibe a lista. Defina quem vai conferir o filtro quando os dois projetos rodarem juntos.',
+      ),
+      [
+        [
+          t('Agree on a regression test', 'Defina o teste de regressão'),
+          t(
+            'Open /studio in the workspace dashboard. Select both projects and QA. Save a rule that requires a failing test before the change. With two tasks and one completed, the API must report both statuses and the app must show only the unfinished task under “Pending”.',
+            'Abra /atelie no painel do workspace. Selecione os dois projetos e QA. Salve uma regra que exija um teste que falhe antes da mudança. Com duas tarefas e uma concluída, a API deve indicar o estado de ambas e o app deve mostrar só a que falta em “Pendentes”.',
+          ),
+        ],
+        [
+          t('Check each clone', 'Confira cada clone'),
+          t(
+            'In K, check the model and permissions for each project. Reserve the rule for each clean clone’s next guided plan. Check that web depends on api. Review both plans and their tests separately. Saving the rule leaves AGENTS.md unchanged.',
+            'Em K, confira o modelo e as permissões de cada projeto. Reserve a regra para o próximo plano guiado em cada clone limpo. Verifique se web depende de api. Revise cada plano e seus testes em separado. Salvar a regra preserva o AGENTS.md.',
+          ),
+        ],
+        [
+          t('Test the exact pair', 'Teste as duas versões juntas'),
+          t(
+            'Run the command below in each clone. Record each commit ID and local test result. If the studio flags a version change, update the rule. Run the app with that API. Does “Pending” show one task and “All” both? Record what you see. Repeat the joint check after any new local result.',
+            'Execute o comando abaixo em cada clone. Registre cada commit e o resultado do teste local. Se o Ateliê indicar mudança de versão, atualize a regra. Rode o app com essa API. “Pendentes” mostra uma tarefa e “Todas” mostra as duas? Registre o que viu. Repita o teste conjunto após cada novo resultado local.',
+          ),
+          'code:git rev-parse --verify HEAD',
+        ],
+        [
+          t('How to handle a partial integration', 'Como lidar com uma integração parcial'),
+          t(
+            'If only the API changes, check that the current app still works with it. Record the versions in use. The team decides when to integrate the changes and repeats the test at the approved destination. A manual record in Factory cannot authorize a merge.',
+            'Se apenas a API mudar, confira se o app atual continua funcionando com ela. Registre as versões em uso. A equipe decide quando integrar as mudanças e repete o teste no destino autorizado. Um registro manual na Factory não autoriza a integração.',
+          ),
+        ],
+      ],
+    ],
+    [
+      'access',
+      'verify',
+      t('Access and costs', 'Acesso e custos'),
+      t('Access, costs and private support', 'Acesso, custos e suporte privado'),
+      t(
+        'Version 0.4.1 is a private preview. You can explore the downloaded demo without a model account. Check access and provider terms before planning with project data. The preview shows usage when available. Confirm charges on the provider’s bill.',
+        'A versão 0.4.1 é uma prévia privada. Você pode explorar a demonstração baixada sem conta de IA. Confira os acessos e os termos do provedor antes de planejar com dados do projeto. A prévia mostra o consumo quando há medição. Confirme o valor cobrado na fatura do provedor.',
+      ),
+      [
+        [
+          t('Check your access', 'Confira seu acesso'),
+          t(
+            'Sign in to GitHub with an account that has access to the private repository. If the preview is missing, check with the maintainer through your collaboration channel. Keep the files within the authorized group. Access does not include redistribution rights.',
+            'Entre no GitHub com uma conta que tenha acesso ao repositório privado. Se a prévia não aparecer, procure a pessoa responsável pelo canal usado para combinar a colaboração. Mantenha os arquivos no grupo autorizado. O acesso não concede direito de redistribuição.',
+          ),
+        ],
+        [
+          t('Check potential costs', 'Confira os possíveis custos'),
+          t(
+            'Before pressing G to plan or confirming a role consultation, check the selected model, quota, billing and retention with the provider. The Free API option lets you supply an endpoint. Its operator sets the terms. Use the offline demo to explore without sending a model request.',
+            'Antes de usar G para planejar ou confirmar uma consulta por papel, confira modelo, cota, cobrança e retenção com o provedor. A opção API gratuita permite informar um endereço. Quem opera o serviço define as condições. Explore a demonstração offline sem enviar consultas a um modelo.',
+          ),
+        ],
+        [
+          t('What changed in 0.4.1', 'Novidades da 0.4.1'),
+          t(
+            'Try Kanban and Pipeline, the optional Tauri window and joint checks in the instruction studio. The release channel still serves the last published version. Keep the preview in a separate folder and run this command there to verify the version.',
+            'Explore o Kanban, o Pipeline, a janela opcional do Tauri e as provas conjuntas no Ateliê. O canal de atualizações continua na última versão publicada. Mantenha a prévia em uma pasta separada e execute este comando nela para conferir a versão.',
+          ),
+          'code:node factory.mjs --shell current --version',
+        ],
+        [
+          t('Get help privately', 'Peça ajuda em privado'),
+          t(
+            'Send the maintainer your version, operating system and a short reproduction with fictional data. Omit session links and credentials. For possible data exposure, follow SECURITY.md. For a conduct concern involving the maintainer, contact another uninvolved owner or an independent reporting channel.',
+            'Envie à pessoa responsável a versão, o sistema operacional e passos curtos para reproduzir o problema com dados fictícios. Omita links de sessão e credenciais. Para possível exposição de dados, siga SECURITY.pt-BR.md. Se um incidente de conduta envolver essa pessoa, procure outro responsável sem envolvimento ou um canal independente.',
           ),
         ],
       ],

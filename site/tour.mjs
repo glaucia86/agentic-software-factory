@@ -6,7 +6,7 @@ export function connections(t, file) {
     [
       'codex',
       'Codex',
-      t('Planning + AFK', 'Planejamento + AFK'),
+      t('Planning + AFK', 'Planos + AFK'),
       t(
         'Use the official Codex CLI and authorize this project to plan or to implement and test changes while you are away.',
         'Use o Codex CLI oficial e autorize o projeto a planejar ou também a implementar e testar mudanças enquanto você está fora.',
@@ -15,7 +15,7 @@ export function connections(t, file) {
     [
       'opencode',
       'OpenCode',
-      t('Planning API', 'API de planejamento'),
+      t('Planning API', 'API de planos'),
       t(
         'OpenCode Inference uses a dedicated API key for planning. Your interactive CLI session stays in OpenCode.',
         'O OpenCode Inference usa uma chave de API própria para planejar. Sua sessão interativa continua no OpenCode.',
@@ -58,6 +58,15 @@ export function connections(t, file) {
       ),
     ],
     [
+      'grok-build',
+      'Grok Build',
+      proposed,
+      t(
+        'A Grok Build connector is under consideration. This preview cannot start a coding session or read your usage.',
+        'A integração com o Grok Build está em estudo. Esta prévia ainda não inicia uma sessão de código nem consulta seu consumo.',
+      ),
+    ],
+    [
       'other',
       t('Other models', 'Outros modelos'),
       t('Local or API', 'Local ou API'),
@@ -90,37 +99,37 @@ export function tour(t, file, next) {
     [
       'plan',
       t('Plan', 'Planejar'),
-      t('Two mugs, one wrong total', 'Duas canecas, um total errado'),
+      t('A to-do list for everyday tasks', 'Uma lista de tarefas para o dia a dia'),
       t(
-        'The cart charges R$5 for two R$5 mugs. Write down the expected total of R$10 and agree on the test before touching the code.',
-        'O carrinho cobra R$ 5 por duas canecas de R$ 5. Registre o total esperado de R$ 10 e combine o teste antes de mexer no código.',
+        'You can add tasks and mark them done. As the list grows, how do you find what’s left? Let’s add a “Pending” filter that hides completed tasks without deleting them.',
+        'No app, você adiciona tarefas e marca as que concluiu. Quando a lista cresce, como ver só o que falta? Vamos criar o filtro “Pendentes” sem apagar as concluídas.',
       ),
     ],
     [
       'evidence',
       t('Build', 'Construir'),
-      t('Reproduce the bug first', 'Reproduza o erro primeiro'),
+      t('What should the filter show?', 'O que o filtro deve mostrar?'),
       t(
-        'The agent writes a failing test in an isolated worktree. Then it changes the formula to multiply the unit price by the quantity.',
-        'O agente escreve um teste que falha em uma cópia isolada do projeto. Depois, altera a fórmula para multiplicar o preço pela quantidade.',
+        'Add two tasks and complete one. “Pending” should show only the unfinished task. “All” should bring both back. The agent writes this test before building the filter.',
+        'Adicione duas tarefas e conclua uma. “Pendentes” deve mostrar só a que falta. Em “Todas”, as duas devem aparecer de novo. O agente escreve esse teste antes de criar o filtro.',
       ),
     ],
     [
-      'studio',
-      t('Review', 'Revisar'),
-      t('Three checks, one revision', 'Três testes na mesma versão'),
+      'recovery',
+      t('Resume', 'Retomar'),
+      t('What if the session fills up?', 'E se a sessão chegar ao limite?'),
       t(
-        'Run the cases for zero, one and two mugs. Independent reviewers inspect the same change. A failed check keeps the task here.',
-        'Teste o carrinho vazio, com uma caneca e com duas. Revisores independentes analisam a mesma mudança. Uma falha mantém a tarefa nesta etapa.',
+        'An agent can only use so much information at once. If it leaves a handoff note saying “Test All next”, the new session must confirm it read the note before continuing.',
+        'Cada sessão do agente tem um limite de contexto. Se o agente deixar um resumo com a nota “Falta testar Todas”, a próxima sessão precisa confirmar a leitura antes de continuar.',
       ),
     ],
     [
       'evidence',
       t('Verify', 'Comprovar'),
-      t('Two mugs now cost R$10', 'Duas canecas agora custam R$ 10'),
+      t('Which version passed?', 'Qual versão passou no teste?'),
       t(
-        'At the approved destination, put two mugs in the cart again. Confirm R$10 and attach the result to the delivered version. A required sign-off still applies.',
-        'No destino autorizado, adicione duas canecas de novo. Confira os R$ 10 e vincule a prova à versão entregue. Se houver aceite humano, ele continua obrigatório.',
+        'Check the exact version you plan to deliver. Does “Pending” show one task and “All” both? If the code changed after the test, run it again before you approve.',
+        'Confira a versão que você pretende entregar. “Pendentes” mostra uma tarefa e “Todas” mostra as duas? Se o código mudou depois do teste, repita a verificação antes de aprovar.',
       ),
     ],
   ]
