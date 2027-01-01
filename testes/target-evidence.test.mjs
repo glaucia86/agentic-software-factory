@@ -256,6 +256,36 @@ test('A changed approval record prevents accepting an otherwise valid receipt', 
   assert.equal(obj(join(c.e, 'destino.json')).historico.at(-1).decisao, undefined)
 })
 
+test('The return summary follows the target receipt without requesting an already recorded acceptance', (t) => {
+  const { c, command, registrar, payload, lerAlvo } = projeto(t)
+  const home = mkdtempSync(join(tmpdir(), 'factory-visit-'))
+  t.after(() => rmSync(home, { recursive: true, force: true }))
+  const visit = (lang) => {
+    const result = spawnSync(
+      process.execPath,
+      [join(import.meta.dirname, '..', 'factory.mjs'), '--changes', c.id],
+      {
+        cwd: c.r,
+        encoding: 'utf8',
+        timeout: 15000,
+        env: { ...process.env, HOME: home, USERPROFILE: home, FACTORY_LANG: lang },
+      },
+    )
+    assert.equal(result.status, 0, result.stderr)
+    return result.stdout
+  }
+  command('preparar', ambiente, pacote)
+  assert.equal(registrar(payload({ http: 500 })).status, 2)
+  assert.match(visit('en'), /Target evidence mismatch/)
+  assert.equal(registrar(payload()).status, 0)
+  assert.match(visit('pt-BR'), /Destino verificado/)
+  command('aceitar', lerAlvo().recibo)
+  const accepted = visit('en')
+  assert.match(accepted, /Verified results[\s\S]*Acceptance recorded/)
+  assert.doesNotMatch(accepted, /Pending decisions|Review candidate for acceptance/)
+  assert.doesNotMatch(visit('pt-BR'), /Aceite pendente/)
+})
+
 test('HTTP, artifact, environment and all planned behaviors are checked on the same receipt', (t) => {
   const { command, run, payload, registrar, lerAlvo } = projeto(t)
   command('preparar', ambiente, pacote)
