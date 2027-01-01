@@ -21,9 +21,10 @@ export function productNavigation(t, file, home) {
       [file('recovery'), t('Context and recovery', 'Contexto e retomada'), 'layers'],
     ],
   ]
-  const teams = [
-    t('Teams', 'Equipes'),
+  const workflows = [
+    t('Workflows', 'Fluxos'),
     [
+      [file('solo'), t('Solo project', 'Projeto individual'), 'verify'],
       [file('teams'), t('Team pilot', 'Piloto em equipe'), 'gather'],
       [file('studio'), t('Instruction studio', 'Ateliê de instruções'), 'layers'],
       [file('workspace'), t('Multiple repositories', 'Vários repositórios'), 'overview'],
@@ -42,14 +43,14 @@ export function productNavigation(t, file, home) {
   const menu = ([label, links]) =>
     `<details name="factory-nav"><summary>${label}</summary><div>${links.map(([url, text, svg]) => `<a href="${url}">${icon(svg)}${text}</a>`).join('')}</div></details>`
   const play = `<a href="${file('playground')}"${home ? '' : ' aria-current="page"'}>Playground</a>`
-  const header = `<div id="sections" role="navigation" aria-label="${t('Main', 'Principal')}">${menu(product)}${play}${menu(develop)}<a href="${file('teams')}">${t('For teams', 'Para equipes')}</a>${menu(resources)}</div>`
+  const header = `<div id="sections" role="navigation" aria-label="${t('Main', 'Principal')}">${menu(product)}${play}${menu(develop)}${menu(workflows)}${menu(resources)}</div>`
   const footer = `<footer class="wrap directory">
   <div class="identity"><a class="brand" href="${home ? '#content' : file('index')}"><img src="logo.png" alt="" width="28" height="28">Agentic Software Factory</a>
     <span>${t('Private preview', 'Prévia privada')} · 0.4.1</span>
     <p>${t('Try the cart example without connecting an account.', 'Experimente o carrinho sem conectar uma conta.')}</p>
     ${home ? play : `<a href="${anchor('demo')}">${t('Explore the dashboard', 'Explorar o painel')}</a>`}
   </div>
-  ${[product, develop, teams, resources].map(([label, links]) => `<div><strong>${label}</strong>${links.map(([url, text]) => `<a href="${url}">${text}</a>`).join('')}</div>`).join('')}
+  ${[product, develop, workflows, resources].map(([label, links]) => `<div><strong>${label}</strong>${links.map(([url, text]) => `<a href="${url}">${text}</a>`).join('')}</div>`).join('')}
 </footer>`
   return { header, footer }
 }

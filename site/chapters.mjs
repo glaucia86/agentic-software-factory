@@ -457,6 +457,46 @@ export function chapters(pt) {
       ],
     ],
     [
+      'solo',
+      'verify',
+      t('Solo project', 'Projeto individual'),
+      t('Ship a change on your own', 'Entregue uma mudança por conta própria'),
+      t(
+        'You own a small online store. A retry after a slow response can create two orders. Work from a precise requirement through a release check without setting up an organization.',
+        'Você mantém uma loja online. Se a resposta demorar, uma nova tentativa pode duplicar o pedido. Comece por um requisito preciso e acompanhe a mudança até a publicação, sem configurar uma organização.',
+      ),
+      [
+        [
+          t('Define the outcome', 'Defina o resultado'),
+          t(
+            'Write a single acceptance criterion in spec.md. Submitting the same checkout twice must return the original order number. Starting a different purchase must still create a new order. Use synthetic orders in a test clone.',
+            'Registre um critério de aceite em spec.md. Repetir a confirmação da mesma compra deve devolver o número do primeiro pedido. Fazer outra compra deve criar um pedido novo. Use pedidos fictícios em um clone de teste.',
+          ),
+        ],
+        [
+          t('Set limits for this project', 'Defina os limites do projeto'),
+          t(
+            'Check the provider and permissions in K. Start with local work. Review the plan, the files it may change and the tests. Keep publishing credentials outside the agent’s environment. If the fix also needs a database migration, pause to review the new scope.',
+            'Confira o provedor e as permissões em K. Comece com trabalho local. Revise o plano, os arquivos permitidos e os testes. Mantenha as credenciais de publicação fora do ambiente do agente. Se a correção exigir uma migração do banco, pare e reveja o escopo.',
+          ),
+        ],
+        [
+          t('Try to disprove the fix', 'Tente reproduzir a falha'),
+          t(
+            'First reproduce the duplicate. After the fix, run checkouts A, A, B and expect exactly two orders. Look for both order IDs and the candidate commit in your test evidence. Repeat checks after a code change. If a second person must approve, leave the delivery pending until that review arrives.',
+            'Primeiro reproduza a duplicação. Depois da correção, confirme as compras A, A e B. Devem existir exatamente dois pedidos. Confira os dois números e o commit candidato nas provas. Repita os testes se o código mudar. Se o projeto exigir aprovação de outra pessoa, aguarde esse parecer.',
+          ),
+        ],
+        [
+          t('Verify the release', 'Confira a versão em produção'),
+          t(
+            'Use your own delivery pipeline. Record the approved version and a recovery plan. Confirm which artifact reached production. Check for duplicate orders through a safe, authorized signal that creates no real purchases. If you can only confirm staging, record that limit. This preview does not deploy your store.',
+            'Use o seu processo de publicação. Registre a versão aprovada e como recuperar a anterior. Confirme qual artefato chegou à produção. Confira a ocorrência de duplicações por um indicador autorizado, sem gerar compras reais. Se só conseguiu verificar a homologação, registre esse limite. A prévia não publica a sua loja.',
+          ),
+        ],
+      ],
+    ],
+    [
       'teams',
       'gather',
       t('Team pilot', 'Piloto em equipe'),

@@ -46,6 +46,11 @@ for (const [name, html] of pages) {
     }
     continue
   }
+  if (name.startsWith('index.') || name.startsWith('playground.')) {
+    const nav = html.split('id="sections"')[1].split('</header>')[0]
+    for (const guide of ['solo', 'teams', 'access'])
+      assert.ok(nav.includes(`href="${guide}${pt ? '.pt-BR' : ''}.html"`), guide)
+  }
   if (name.startsWith('index.')) {
     for (const brand of ['github-copilot', 'grok-build']) {
       const entry = html.split(`src="${brand}.svg"`)[1]?.split('</button>')[0]
