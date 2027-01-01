@@ -21,8 +21,7 @@ jobs:
   preview:
     name: Windows Server 2025 · Node 24
     runs-on: windows-2025
-    # Native Git worktrees and the one-minute dashboard sample share this job.
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - &checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -55,8 +54,6 @@ jobs:
         run: >-
           node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
           testes/plan-base.test.mjs testes/source-choice.test.mjs
-          testes/authoring.test.mjs testes/document-approval.test.mjs testes/approval-journey.test.mjs
-          testes/planning-evidence.test.mjs testes/proof-split.test.mjs testes/import-language.test.mjs
           testes/changes.test.mjs testes/changes-language.test.mjs testes/r2_changes.test.mjs
 
       - name: Verificar o painel, as preferências e o Fábio
@@ -88,6 +85,32 @@ jobs:
 
       - name: Medir o painel por um minuto com um projeto de teste
         run: npm run --silent measure -- 1
+
+  # Isolate Git-heavy rehearsals from the terminal checks and timed dashboard sample.
+  approvals:
+    name: Windows · Product and technical approvals
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - name: Exercise authoring, document approval and offline import
+        run: >-
+          node --test --test-reporter=spec testes/authoring.test.mjs
+          testes/document-approval.test.mjs testes/approval-journey.test.mjs
+          testes/planning-evidence.test.mjs testes/import-language.test.mjs
+
+  recovery:
+    name: Windows · Handoffs and recovery
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - name: Rehearse progress checks and bounded recovery in disposable worktrees
+        run: node --test --test-reporter=spec testes/proof-split.test.mjs
 
   regression:
     name: Regressão em Linux · Node 24
@@ -147,7 +170,7 @@ jobs:
 
   pr-gate:
     name: Factory PR gate
-    needs: [preview, regression, desktop]
+    needs: [preview, approvals, recovery, regression, desktop]
     # Never let a failed or skipped dependency silently skip the required check.
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
@@ -158,8 +181,10 @@ jobs:
         shell: bash
         env:
           WINDOWS: ${{ needs.preview.result }}
+          APPROVALS: ${{ needs.approvals.result }}
+          RECOVERY: ${{ needs.recovery.result }}
           LINUX: ${{ needs.regression.result }}
           DESKTOP: ${{ needs.desktop.result }}
         run: |
-          echo "Windows=$WINDOWS Linux=$LINUX Tauri=$DESKTOP"
-          [[ "$WINDOWS" == success && "$LINUX" == success && "$DESKTOP" == success ]]
+          echo "Windows=$WINDOWS Approvals=$APPROVALS Recovery=$RECOVERY Linux=$LINUX Tauri=$DESKTOP"
+          [[ "$WINDOWS" == success && "$APPROVALS" == success && "$RECOVERY" == success && "$LINUX" == success && "$DESKTOP" == success ]]
