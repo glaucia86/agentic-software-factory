@@ -6,7 +6,7 @@ Refs #N
 <!-- Choose one matching label. Use semver:breaking for incompatible changes in 0.x.
      Escolha uma classificação. Use semver:breaking para mudanças incompatíveis em 0.x.
      semver:none | semver:patch | semver:minor | semver:breaking | semver:major -->
-SemVer:
+SemVer: semver:IMPACT
 
 ## User impact
 
@@ -20,7 +20,8 @@ Describe the problem, expected behavior and scope of this change.
 - [ ] Checked generated files and reviewed what the package includes
 - [ ] Verified the linked issue predates the PR and mapped its acceptance criteria to evidence
 - [ ] Updated CHANGELOG.md and CHANGELOG.pt-BR.md
-- [ ] Updated affected site guides, commands and demos in both languages or explained why the steps stay the same
+- [ ] Updated the affected commands, examples and guides in both languages
+- [ ] For code targeting main, updated README.md, README.pt-BR.md, both changelogs and the bilingual site manual
 - [ ] Ran `npm run check:context` and `node site/check.mjs` on the proposed commit
 
 ## Data and rollout

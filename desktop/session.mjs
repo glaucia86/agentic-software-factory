@@ -91,7 +91,7 @@ export async function openProject(folder) {
     foco: 'LOCAL',
     atual: 'LOCAL',
     perfil: true,
-    versao: '0.4.1',
+    versao: '0.5.0',
     alvo: 'Projeto local',
     status: 'PRONTA',
     itens: [card],

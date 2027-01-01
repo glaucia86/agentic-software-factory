@@ -10,7 +10,7 @@ import {homedir} from 'node:os'
 import {createHash, randomUUID} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
 
-const version = '0.4.1'
+const version = '0.5.0'
 import { win, hash, encode, now, exists, mkdir, abs, same, fail, requireThat, normal, read, str, json, fileId,
   newFile, installFile, local, gitBytes, git, environment, checkTree, fingerprint } from './perfil-io.mjs'
 import {interpretar} from './doctor/incidente.mjs'

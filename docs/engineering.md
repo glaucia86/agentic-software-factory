@@ -1,4 +1,4 @@
-# Engineering guide for the private preview
+# Factory engineering guide
 
 **English** · [Português do Brasil](engineering.pt-BR.md)
 
@@ -27,7 +27,7 @@ A successful run links a requirement to its regression, the candidate commit, th
 
 Write new implementations and domain identifiers in English. English is the official language and the default for new profiles. Provide Brazilian Portuguese for each new user-facing message. Existing profiles without a language preference retain Portuguese. Test both languages with the same inputs. The language setting applies to new prose in plans and reviews. Keep user documents, console evidence, enum values, paths and commands unchanged. The read-only offline observer keeps its selection in memory. Legacy wire names, generated code and project-facing contracts are migration boundaries. Preserve a compatibility facade until all consumers and saved-state tests migrate. Never mechanically rename existing project checkpoints. Check in generated runtime modules so a user can run the CLI without a TypeScript toolchain.
 
-Run `npm ci --ignore-scripts`, `npm run build`, `npm run preparar` and `npm test`. The private runtime manifest includes tracked files only. Stage new runtime paths before preparing it. `npm run preview` builds a separate test bundle locally. It does not publish, sign, update or install a release. The Windows shortcut test needs Windows. Linux tests use Node 24+, Git and Python 3.
+Run `npm ci --ignore-scripts`, `npm run build`, `npm run preparar` and `npm test`. The runtime manifest includes tracked files only. Stage new runtime paths before preparing it. `npm run preview` builds a separate test bundle locally. It does not publish, sign, update or install a release. The Windows shortcut test needs Windows. Linux tests use Node 24+, Git and Python 3.
 
 ## Context and harness
 

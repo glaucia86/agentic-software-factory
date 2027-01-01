@@ -1,10 +1,14 @@
 # Factory updates
 
-**English** · [Português do Brasil](atualizacoes.md) · [Home](../README.md) · [Private releases](https://github.com/glaucia86/agentic-software-factory/releases)
+**English** · [Português do Brasil](atualizacoes.md) · [Home](../README.md) · [Releases](https://github.com/glaucia86/agentic-software-factory/releases)
 
 The original 0.4.0 installation ZIP contains the runtime, an offline demo and the private update launcher. Its runtime manifest matches the original 0.4.0 distribution. The portable development preview has its own [startup instructions](operations.md#open-the-cli).
 
 The installed shortcut checks for a runtime update when opened. It leaves active sessions, project selection and task permissions alone. Incompatible launcher changes require explicit migration.
+
+## Moving from the old Windows launcher
+
+The original launcher expects a private repository. It cannot fetch updates from the public repository. Wait until **0.5.0 is published as a signed stable release**. Verify the release and source tag, close Factory and run `Instalar.cmd` from that fully extracted stable source once. This updates the GitHub launcher and preserves the configured publisher and disabled or custom channels. Check the channel status and verify the public key independently before accepting updates. Test candidates separately with the portable ZIP. The installer backs up the recognized original launcher as `github-040.cjs` and stops if it encounters a customized copy.
 
 ## Windows entry points
 
@@ -42,7 +46,7 @@ A previously downloaded package can be validated offline. To skip channel checks
 
 ## Delivery
 
-1. The [launcher](../canal/github.cjs) checks the repository's identity and private visibility using GitHub CLI. It queries the latest stable release without downloading a development branch.
+1. The [launcher](../canal/github.cjs) checks the public repository's name, visibility, ID and owner ID using GitHub CLI. It queries the latest stable release without downloading a development branch.
 2. For a newer `vX.Y.Z` tag it expects exactly one `factory-release.json` attachment up to 8 MiB. It checks the size, advertised digest when present, Ed25519 signature, manifest, file hashes and version using the trusted public key in the profile.
 3. Under the local application lock it rechecks the version and channel before placing the package in the dedicated folder.
 4. The [runtime client](../motor/lib/distribuicao/cliente.mjs) verifies the signature again, stages the candidate and tests the version, Doctor and dashboard. It rechecks under lock before changing the active reference.
@@ -72,4 +76,4 @@ After the initial `v0.4.0` ZIP, automatic delivery requires a signed package. Co
 
 Work on a development branch of the Factory clone. Review the code, update both package versions and runtime references, and check the CLI version. The generator only includes tracked runtime paths. Stage the intended runtime files before generating the manifest. Run `npm run preparar`, inspect `motor/arquivos.json` and `canal/pacote.json`, run `npm test` and inspect the staged diff. The generator protects the original 0.4.0 runtime. Full testing requires Git, Node.js and Python, with Linux for some simulations.
 
-Publication is a separate maintainer operation following approval and integration. On the publishing computer the approved branch must be clean and synchronized. Confirm the manifest with `node canal/preparar.mjs --conferir`. The [publisher](../canal/publicar.mjs) requires write access, matching local and remote revisions, a higher release version and an unused tag. It signs and verifies locally, publishes the release and checks the attachment. Inspect tags and existing releases before retrying an interrupted publication. Recipients with the verified public key receive the update on their next online launch.
+Publication is a separate maintainer operation following approval and integration. On the publishing computer the approved branch must be clean and synchronized. Confirm the manifest with `node canal/preparar.mjs --conferir`. The [publisher](../canal/publicar.mjs) requires write access, matching local and remote revisions, a higher release version and an unused tag. It signs and verifies locally, publishes the release and checks the attachment. Inspect tags and existing releases before retrying an interrupted publication. On a compatible launcher with GitHub updates enabled, recipients with the verified public key receive the update on their next online launch.

@@ -2,16 +2,16 @@
 
 [README](../README.pt-BR.md) · [English](operations.md)
 
-## Teste privado e proteção de dados
+## Teste local e proteção de dados
 
-A prévia permanece privada. Para experimentar em outro projeto, prefira um clone descartável, com dados sintéticos, sem configurações de produção. O ZIP padrão do repositório contém o canal pessoal de atualização e adaptações específicas de um projeto. Mantenha esse material restrito.
+O repositório da Factory é público. Use a distribuição portátil em um clone descartável, com dados fictícios e sem configurações de produção. O ZIP do código-fonte inclui também o atualizador e adaptadores específicos de projetos.
 
 O preparo guiado usa o provedor autorizado no projeto. Um provedor remoto pode receber documentação e trechos do projeto. O painel usa um endereço local privado que também dá acesso às permissões existentes. Não compartilhe esse endereço, os registros, as capturas de código nem o conteúdo de `.factory/`. O GitHub é opcional no fluxo de projetos novos. Os controladores externos conservam as próprias autorizações.
 
 - [Quais dados saem da máquina e quais proteções existem](../SECURITY.pt-BR.md)
 - [Arquitetura, critérios de prova e habilidades recomendadas](engineering.pt-BR.md)
 
-## Terminal na prévia 0.4.1
+## Terminal na candidata 0.5.0
 
 No ZIP portátil, extraia em uma pasta nova. Com Git e Node.js 24 ou superior, execute `node factory.mjs` para escolher entre os shells disponíveis. No Windows, também é possível abrir `Agentic Software Factory.cmd`. **Enter** mantém o terminal atual. A escolha também pode ser feita diretamente no shell já aberto.
 
@@ -64,12 +64,12 @@ Digite `/mcp` na aba **Factory CLI** do painel ou use **K → M** no menu nativo
 
 ### Instalar no Windows
 
-1. Tenha **Node.js 24 ou superior com SQLite** e **Git** no PATH. Para implementar com agentes, configure o **Codex CLI** autenticado com suporte ao App Server. Para receber atualizações privadas, autentique o **GitHub CLI** com acesso de leitura a este repositório.
+1. Tenha **Node.js 24 ou superior com SQLite** e **Git** no PATH. Para implementar com agentes, configure o **Codex CLI** autenticado com suporte ao App Server. Para receber atualizações assinadas, autentique o **GitHub CLI** com acesso de leitura a este repositório.
 2. Abra a [release da Factory](https://github.com/glaucia86/agentic-software-factory/releases/latest), clique em **Source code (zip)** e use **Extrair tudo** em uma pasta fora dos seus projetos.
 3. Execute **`Instalar.cmd`** na raiz extraída. O instalador termina sem iniciar uma sprint. Se o nome do atalho já estiver ocupado, use o caminho que o terminal indicar.
 4. Procure **Agentic Factory** no menu Iniciar. O atalho com o ícone da fábrica consulta o canal de atualizações e abre o assistente. Se o Windows não permitir criar o ícone, abra `%USERPROFILE%\.agentic-factory\app\Agentic Factory.cmd`. Selecione a pasta principal do repositório.
 
-A prévia 0.4.1 está nesta branch. A release estável pode ser anterior. Para conferir o painel desta revisão, extraia o ZIP da branch e abra `Demonstracao.html`. A distribuição automática exige uma release assinada.
+A 0.5.0 é uma candidata. Confira a tag antes de instalar. O iniciador da 0.4.0 precisa de [migração após a publicação estável](atualizacoes.md). Para testar esta revisão sem alterar a instalação, use o ZIP portátil ou abra `Demonstracao.html` na raiz do código-fonte.
 
 > [!IMPORTANT]
 > Já existe um executor ativo? Mantenha o terminal que o iniciou e use **P**. Uma instalação nova preserva a sessão aberta. A supervisão continua enquanto o processo original estiver rodando.
@@ -264,7 +264,7 @@ Algumas opções aparecem somente quando o diagnóstico ou o controlador oferece
 No PowerShell, parta da raiz de um projeto de confiança. Ajuste o primeiro caminho para a pasta extraída da Factory e use um identificador de sprint livre. O comando `planejar` usa o provedor autorizado para o projeto e pede as duas aprovações em um terminal interativo.
 
 ```powershell
-$factory = 'C:\Ferramentas\agentic-software-factory-0.4.1\motor\factory.cmd'
+$factory = 'C:\Ferramentas\agentic-software-factory-0.5.0\motor\factory.cmd'
 & $factory doctor --env
 & $factory planejar 07 .\spec.md
 & $factory conferir 07

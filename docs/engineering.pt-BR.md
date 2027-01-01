@@ -1,4 +1,4 @@
-# Guia de engenharia da prévia privada
+# Guia de engenharia da Factory
 
 [English](engineering.md) · **Português do Brasil**
 
@@ -29,7 +29,7 @@ Escreva implementações e novos identificadores de domínio em inglês. O idiom
 
 Mantenha compatibilidade com contratos e checkpoints gravados até migrar consumidores e testes. Inclua os módulos gerados no repositório para permitir o uso do CLI sem TypeScript instalado.
 
-Execute `npm ci --ignore-scripts`, `npm run build`, `npm run preparar` e `npm test`. O manifesto privado inclui apenas arquivos já rastreados. Inclua os caminhos novos do motor no índice antes de prepará-lo. `npm run preview` gera o pacote local separado. A publicação, assinatura, atualização e instalação têm fluxos próprios. O teste de atalhos requer Windows. No Linux, use Node.js 24+, Git e Python 3.
+Execute `npm ci --ignore-scripts`, `npm run build`, `npm run preparar` e `npm test`. O manifesto do motor inclui apenas arquivos já rastreados. Inclua os caminhos novos do motor no índice antes de prepará-lo. `npm run preview` gera o pacote local separado. A publicação, assinatura, atualização e instalação têm fluxos próprios. O teste de atalhos requer Windows. No Linux, use Node.js 24+, Git e Python 3.
 
 ## Contexto e ambiente de execução
 

@@ -54,7 +54,7 @@ test('a canceled measurement creates no project and an invalid duration cannot s
   }
 })
 
-test('private preview uses an explicit allowlist and starts without the original account or private adapter', (t) => {
+test('portable build uses an explicit allowlist and starts without the original account or private adapter', (t) => {
   const temp = mkdtempSync(join(tmpdir(), 'factory preview '))
   t.after(() => rmSync(temp, { recursive: true, force: true }))
   const zip = buildPreview(root)

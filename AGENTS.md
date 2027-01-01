@@ -13,6 +13,8 @@ Read the nearest applicable instructions, the relevant symbol and its test. Foll
 
 Find an open issue for this outcome in the same repository. If none exists, create one with authorization before opening the PR. Verify the issue number and acceptance criteria. Stop if the issue is missing, closed or itself a PR. Include `Refs #N` in the PR body, select one SemVer impact and update both changelogs and the affected bilingual guides. Reviewers check these against the issue.
 
+For code going to `main`, update both READMEs, both changelogs and the bilingual site manual in the same PR. Verify the generated guides with `node site/check.mjs`. Keep release approval, merge and signed publication separate.
+
 ## Before handing off
 
 Keep English and pt-BR behavior aligned. Reproduce the failure with synthetic data, fix the source, run the focused regression and check the delivered behavior. Record any missing proof.

@@ -76,7 +76,7 @@ function resumo(estado,projeto){
   const fim=estado.fase==='CONCLUIDO', id='LOCAL'
   const tarefa={id,titulo:projeto,estado:fim?'VERIFICADA_LOCAL':'EM_EXECUCAO',etapa:estado.fase,
     efeito:estado.mensagem,arquivos:[],revisoes:[],provas:[],depende:[]}
-  return {id:estado.id||'Local',foco:id,atual:id,perfil:true,versao:'0.4.1',alvo:'Projeto local',
+  return {id:estado.id||'Local',foco:id,atual:id,perfil:true,versao:'0.5.0',alvo:'Projeto local',
     status:estado.fase,itens:[tarefa],eventos:[],atualizado:estado.hora}
 }
 export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar=tocar){

@@ -1,8 +1,8 @@
-# Como a prévia privada trata seus dados
+# Como a Factory trata seus dados
 
 [English](SECURITY.md) · **Português do Brasil**
 
-Use um clone descartável de procedência conhecida com dados fictícios. Mantenha privados o repositório e seu histórico. Para testar a aplicação em outro computador, use a prévia portátil. O arquivo de código-fonte contém componentes específicos da instalação pessoal.
+Este repositório e os registros do Actions são públicos. Use clones descartáveis de procedência conhecida e dados fictícios. Mantenha em sigilo incidentes, dados de projeto e material de assinatura. Para testes locais, use o pacote portátil. O código-fonte inclui o canal de atualização e adaptadores específicos.
 
 ## O que cada ação pode acessar
 
@@ -69,7 +69,7 @@ A entrada pode recusar textos com padrões conhecidos de credenciais. O filtro d
 ## Revisão privada antes de distribuir
 
 1. Monte uma pasta separada com os arquivos selecionados. Inspecione exemplos, imagens, autoria, versões, artefatos, adaptadores e configuração. Examine o histórico à parte antes de mudar a visibilidade.
-2. Defina licença, direitos de redistribuição e canal de entrega. Mantenha o material de assinatura fora do código. Teste como outra pessoa, sem perfil anterior.
+2. Confira o público e os direitos de distribuição. A visibilidade pública por si só não concede uma licença. Mantenha o material de assinatura fora do código. Teste como outra pessoa, sem perfil anterior.
 3. Confira cada provedor e permissão de controle de versão. Para vários usuários, avalie um [GitHub App](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/about-creating-github-apps) com acesso mínimo a repositórios selecionados. Mantenha credenciais de serviço fora dos clientes.
 4. Se credenciais reais forem compartilhadas, interrompa a distribuição, revogue ou troque as credenciais no provedor e investigue as cópias e os registros. Corrigir um arquivo não recolhe cópias anteriores.
 

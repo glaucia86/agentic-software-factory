@@ -2,7 +2,7 @@
 
 **English** · [Português do Brasil](ARCHITECTURE.pt-BR.md) · [Overview](README.md) · [Operating guide](docs/operations.md) · [Data handling](SECURITY.md)
 
-**Private preview 0.4.1 · Native controller**
+**Release candidate 0.5.0 · Native controller**
 
 Factory keeps a sprint in the Git clone you opened. A card links a requirement to a test, a candidate commit, four reviews and a check after integration. You can inspect that chain even after the model session ends.
 

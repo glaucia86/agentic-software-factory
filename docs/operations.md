@@ -2,6 +2,8 @@
 
 [README](../README.md) · [Português](operations.pt-BR.md)
 
+For this 0.5.0 candidate use the portable ZIP in a fresh folder. The 0.4.0 Windows launcher needs a [one-time migration](updates.md) after stable publication.
+
 ## Try it offline
 
 Open [Demonstracao.html](../Demonstracao.html) in a browser to explore 18 dashboard scenes with simulated data. **PT** switches to Brazilian Portuguese and **EN** switches back. The selector keeps the current scene and card. The demo never touches a repository.

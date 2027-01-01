@@ -1,4 +1,4 @@
-﻿FACTORY DOCTOR 0.4.1   |   WINDOWS
+﻿FACTORY DOCTOR 0.5.0   |   WINDOWS
 
 Primeira vez
 1. Extraia a pasta inteira fora do projeto. Use Node.js 24 ou superior

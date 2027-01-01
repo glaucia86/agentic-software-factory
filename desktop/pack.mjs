@@ -36,10 +36,10 @@ else
 writeFileSync(
   join(destination, 'Desktop.txt'),
   [
-    'Agentic Software Factory · Tauri · 0.4.1',
-    'Private unsigned preview. Use an isolated trusted sample clone. Requires Node.js 24+, Git and system WebView.',
+    'Agentic Software Factory · Tauri · 0.5.0',
+    'Unsigned test build. Use an isolated trusted sample clone. Requires Node.js 24+, Git and system WebView.',
     'Open Factory Desktop for the demo. To open a project, run the command below in this folder.',
-    'Prévia privada sem assinatura. Use um clone de teste confiável. Requer Node.js 24+, Git e WebView do sistema.',
+    'Build de teste sem assinatura. Use um clone de teste confiável. Requer Node.js 24+, Git e WebView do sistema.',
     'Abra Factory Desktop para a demonstração. Para abrir um projeto, execute o comando nesta pasta.',
     'node factory.mjs --desktop "/path/to/project"',
     'Windows · WebView2   macOS · WKWebView   Linux · WebKitGTK 4.1',

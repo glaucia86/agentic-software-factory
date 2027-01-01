@@ -1,6 +1,6 @@
 # Architecture decision · Who owns a desktop session?
 
-**Private preview 0.4.1** · [Português do Brasil](#pt-br) · [Run the desktop](studio-desktop.md)
+**Desktop design · 0.5.0** · [Português do Brasil](#pt-br) · [Run the desktop](studio-desktop.md)
 
 A project can open in a browser, through a native WebView, or entirely in a terminal. A second implementation of project selection, Studio permissions or execution inside the WebView would risk inconsistent decisions between clients. Keep one Node engine. Load the desktop adapter only for `--desktop`.
 

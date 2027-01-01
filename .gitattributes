@@ -2,3 +2,5 @@
 *.cmd text eol=crlf
 *.png binary
 /motor/** -text !eol
+/motor/*.cmd whitespace=cr-at-eol
+/motor/INICIO.txt whitespace=cr-at-eol

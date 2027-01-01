@@ -23,7 +23,7 @@ import {translate} from './lib/doctor/locale.mjs'
 const tr=s=>translate(appearance.language,s)
 let [modo,id,...args]=process.argv.slice(2)
 const englishHelp=[
- 'Agentic Software Factory  /  0.4.1  /  Codex + Git',
+ 'Agentic Software Factory  /  0.5.0  /  Codex + Git',
  'Open guided setup with node factory.mjs [project]. In the menu press O, then 9 to change language.',
  'Command names and flags are the same in English and Portuguese.',
  '',
@@ -69,7 +69,7 @@ const englishHelp=[
  'Use --sem-painel to disable the dashboard, --sem-abrir to show its address only.',
 ].join('\n')
 const uso=[
- 'AI Soft Factory   /   0.4.1   /   Codex + Git',
+ 'AI Soft Factory   /   0.5.0   /   Codex + Git',
  'fabrica --studio / --team                 Ateliê de instruções e agentes por papel',
  'fabrica --connections                     Conexões e privacidade do projeto (K)',
  'fabrica laboratorio [--bloqueio]          Loja temporária, sem Codex ou rede externa',
@@ -162,7 +162,7 @@ async function testar(c){
 async function principal(){
   ok(Number(process.versions.node.split('.')[0])>=24,'Use Node.js 24 ou superior.')
   if(!modo||['ajuda','--help','-h'].includes(modo)){console.log(appearance.language==='en'?englishHelp:uso.replaceAll('fabrica ','fabrica-lab '));return}
-  if(modo==='--version'){console.log('0.4.1');return}
+  if(modo==='--version'){console.log('0.5.0');return}
   if(['--studio','--team','studio','atelie','team'].includes(modo)){
     ok(!id,'factory --studio | factory --team')
     const {studioMenu}=await import('./lib/doctor/studio.mjs')

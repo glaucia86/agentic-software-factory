@@ -1,6 +1,7 @@
 import { mkdirSync, copyFileSync, writeFileSync, existsSync, readdirSync, lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { factorySkyline, symbolOf as icon } from '../src/ui/workspace.mts'
+import { candidate } from './candidate.mjs'
 import { chapters } from './chapters.mjs'
 import { playground } from './playground.mjs'
 import { productNavigation } from './navigation.mjs'
@@ -160,7 +161,7 @@ ${nav ? nav.footer : ''}
       .join('')
     const heading =
       key === 'docs'
-        ? `<div class="hero">${factorySkyline()}<div><small>${t('PRODUCT GUIDE', 'GUIA DO PRODUTO')} &nbsp; / &nbsp; 0.4.1</small>
+        ? `<div class="hero">${factorySkyline()}<div><small>${t('PRODUCT GUIDE', 'GUIA DO PRODUTO')} &nbsp; / &nbsp; ${candidate(t)}</small>
  <h1>${t('How the Factory<br>works.', 'Como a Factory<br>funciona.')}</h1>
  <a class="start" href="${file('install')}">${t('Get started', 'Começar')} ${icon('next')}</a></div></div>`
         : `<div class="crumb">${group(i)} ${icon('next')} ${label}</div><h1>${title}</h1>`
@@ -169,7 +170,7 @@ ${nav ? nav.footer : ''}
       page(
         key,
         label,
-        `<div class="layout"><nav id="chapters">${links}<div class="version"><i></i> ${t('Private preview', 'Prévia privada')} · 0.4.1</div></nav>
+        `<div class="layout"><nav id="chapters">${links}<div class="version"><i></i> ${candidate(t)}</div></nav>
 <main id="content">${heading}<p class="intro">${intro}</p>
 ${sections.map(([h, b, extra], n) => `<section id="part-${n + 1}"><h2><a href="#part-${n + 1}">${h}</a></h2><p>${b}</p>${block(extra)}</section>`).join('')}
 <footer>${i ? card(all[i - 1], t('Previous', 'Anterior'), 'back') : ''}${i < all.length - 1 ? card(all[i + 1], t('Next', 'Próximo'), 'next') : card(all[0], t('Back to', 'Voltar para'), 'overview')}</footer></main>

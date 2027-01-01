@@ -36,6 +36,19 @@ const { abs,local,mkdir,installFile,exists } = await import('../motor/lib/perfil
 
 const {atalhosWindows,comandoCanal:cmd} = await import('../motor/lib/atalhos.mjs')
 
+// Exact launcher shipped by 0.4.0 and the 0.4.1 previews. Never replace a custom copy.
+const anterior = '649b0c2d4eff2fc45e40c67ed2823db5eafeff0de3954a20e2d17270f12b29aa'
+function ponteAnterior(app,entrada) {
+  const path = local(app,'github.cjs')
+  if(!exists(path)) return
+  const salvo = base.ler(app,'github.cjs')
+  if(salvo.equals(entrada)) return
+  exigir(hash(salvo)===anterior,'Iniciador GitHub personalizado preservado. Confira a instalação existente.')
+  const copia = local(app,'github-040.cjs')
+  exigir(!exists(copia)||base.ler(app,'github-040.cjs').equals(salvo),'Cópia anterior diferente preservada.')
+  return salvo
+}
+
 function desktop() {
   if(process.platform!=='win32') return
   const ps = join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe')
@@ -52,8 +65,14 @@ export function instalarCanal(home,area,{nativo=false}={}) {
   exigir(hash(entrada)===resumo['canal/github.cjs'] &&
     hash(ler(join(fonte,'lib','iniciar.cjs')))===github.inicio,'Ponte de distribuição incompatível.')
   const nome = 'Agentic Factory.cmd'
+  ponteAnterior(app,entrada)
   const {iniciar}=instalar(fonte,home)
   const ativo = base.exclusivo(app,()=>{
+    const salvo = ponteAnterior(app,entrada)
+    if(salvo){
+      installFile(local(app,'github-040.cjs'),salvo)
+      base.gravar(app,'github.cjs',entrada)
+    }
     installFile(local(app,'github.cjs'),entrada)
     installFile(local(app,nome),cmd)
     const c = lerCanal(app)

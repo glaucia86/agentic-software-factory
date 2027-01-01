@@ -4,11 +4,13 @@ on:
   pull_request:
     branches:
       - feat/doctor-windows-041
-    # Include PRs retargeted to the preview branch.
+      - main
+    # Recheck the issue and release impact after changes to the PR.
     types: [opened, synchronize, reopened, ready_for_review, edited]
   push:
     branches:
       - feat/doctor-windows-041
+      - main
 
 permissions:
   contents: read
@@ -148,6 +150,33 @@ jobs:
         if: matrix.suite == 'package'
         run: node site/check.mjs
 
+  documentation:
+    name: Documentation & Release Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - *node
+      - name: Read the linked issue from this repository
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          issue=$(jq -er '.pull_request.body | capture("(?im)^Refs[ \\t]+#(?<number>[1-9][0-9]*)[ \\t]*\\r?$") | .number' "$GITHUB_EVENT_PATH") || {
+            echo "Link the original open issue on its own line with Refs #N."
+            exit 1
+          }
+          gh api "repos/$GITHUB_REPOSITORY/issues/$issue" --jq '{number,state,created_at,pr:has("pull_request")}' > "$RUNNER_TEMP/issue.json"
+      - name: Check issue, SemVer, manifests and documentation on the proposed merge
+        run: node tools/check-release.mjs
+
   desktop:
     name: Tauri · ${{ matrix.os }}
     strategy:
@@ -157,9 +186,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - *checkout
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
       - *node
       - *install
+      - name: Build the portable ZIP
+        run: npm run preview
+      - name: Verify fresh installation, shell, diagnostics and offline demo
+        run: node tools/check-portable.mjs
+      - name: Rehearse upgrade from 0.4.0 and rollback in a disposable profile
+        run: node tools/check-upgrade.mjs
       - name: Resolve Linux WebView packages from fresh indexes
         if: runner.os == 'Linux'
         id: webview
@@ -205,7 +243,7 @@ jobs:
               echo 'save=true' >> "$GITHUB_OUTPUT"
             fi
           fi
-      # A PR can read the preview branch cache. Only a successful preview push seeds it.
+      # Only successful pushes save the dependency cache for the corresponding branch.
       - name: Restore Rust dependencies
         id: cargo-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -234,8 +272,8 @@ jobs:
         run: |
           node desktop/pack.mjs
           tar czf "Factory-${{ runner.os }}-${{ runner.arch }}.tar.gz" -C dist/native-*/ Factory
-      - name: Retain private test build for seven days
-        if: github.event_name == 'push'
+      - name: Retain unsigned preview test build for seven days
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/doctor-windows-041'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Factory-${{ runner.os }}-${{ runner.arch }}
@@ -261,7 +299,7 @@ jobs:
 
   pr-gate:
     name: Factory PR gate
-    needs: [preview, terminal, approvals, recovery, regression, desktop]
+    needs: [preview, terminal, approvals, recovery, regression, desktop, documentation]
     # Never let a failed or skipped dependency silently skip the required check.
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
@@ -277,6 +315,8 @@ jobs:
           RECOVERY: ${{ needs.recovery.result }}
           LINUX: ${{ needs.regression.result }}
           DESKTOP: ${{ needs.desktop.result }}
+          DOCS: ${{ needs.documentation.result }}
         run: |
           echo "Windows=$WINDOWS Terminal=$TERMINAL Approvals=$APPROVALS Recovery=$RECOVERY Linux=$LINUX Tauri=$DESKTOP"
-          [[ "$WINDOWS" == success && "$TERMINAL" == success && "$APPROVALS" == success && "$RECOVERY" == success && "$LINUX" == success && "$DESKTOP" == success ]]
+          echo "Documentation and release checks=$DOCS"
+          [[ "$WINDOWS" == success && "$TERMINAL" == success && "$APPROVALS" == success && "$RECOVERY" == success && "$LINUX" == success && "$DESKTOP" == success && "$DOCS" == success ]]

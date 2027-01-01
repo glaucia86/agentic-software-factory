@@ -58,7 +58,7 @@ export function createMcpManager(store, { open = openWire, key = mcpKey, now = D
                 const hello = (await send('initialize', {
                     protocolVersion: versions[0],
                     capabilities: {},
-                    clientInfo: { name: 'agentic-software-factory', version: '0.4.1' },
+                    clientInfo: { name: 'agentic-software-factory', version: '0.5.0' },
                 }));
                 ensureMcp((versions.includes(hello.protocolVersion) ||
                     (target.kind === 'docker' && hello.protocolVersion === '2024-11-05')) &&

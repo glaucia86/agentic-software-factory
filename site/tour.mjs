@@ -35,8 +35,8 @@ export function connections(t, file) {
       'GitHub Copilot',
       proposed,
       t(
-        'Copilot is not connected in this preview. You can authorize the GitHub CLI separately to open PRs and follow checks.',
-        'A prévia ainda não conecta o Copilot. Você pode autorizar o GitHub CLI separadamente para abrir PRs e acompanhar o CI.',
+        'Copilot is not connected in this candidate. You can authorize the GitHub CLI separately to open PRs and follow checks.',
+        'A candidata ainda não conecta o Copilot. Você pode autorizar o GitHub CLI separadamente para abrir PRs e acompanhar o CI.',
       ),
     ],
     [
@@ -53,8 +53,8 @@ export function connections(t, file) {
       'Antigravity',
       proposed,
       t(
-        'Connecting Google Antigravity is under consideration. This preview cannot import its agents, account or sessions.',
-        'A conexão com o Google Antigravity está em estudo. Esta prévia ainda não importa agentes, conta ou sessões da ferramenta.',
+        'Connecting Google Antigravity is under consideration. This candidate cannot import its agents, account or sessions.',
+        'A conexão com o Google Antigravity está em estudo. Esta candidata ainda não importa agentes, conta ou sessões da ferramenta.',
       ),
     ],
     [
@@ -62,8 +62,8 @@ export function connections(t, file) {
       'Grok Build',
       proposed,
       t(
-        'A Grok Build connector is under consideration. This preview cannot start a coding session or read your usage.',
-        'A integração com o Grok Build está em estudo. Esta prévia ainda não inicia uma sessão de código nem consulta seu consumo.',
+        'A Grok Build connector is under consideration. This candidate cannot start a coding session or read your usage.',
+        'A integração com o Grok Build está em estudo. Esta candidata ainda não inicia uma sessão de código nem consulta seu consumo.',
       ),
     ],
     [

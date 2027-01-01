@@ -8,18 +8,21 @@
 <p align="center"><strong>Leve um requisito do teste que falha até uma mudança revisada.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041"><img alt="CI · Windows, macOS, Linux" src="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml/badge.svg?branch=feat%2Fdoctor-windows-041"></a>
-  <a href="#downloads"><img alt="CD · Private builds" src="docs/images/delivery.svg"></a>
+  <a href="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Amain"><img alt="CI · Windows, macOS, Linux" src="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml/badge.svg?branch=main"></a>
   <img alt="Node.js 24+" src="docs/images/runtime.svg">
-  <img alt="Preview 0.4.1" src="docs/images/preview.svg">
-  <img alt="Private" src="docs/images/access.svg">
 </p>
 
-[English](README.md) · **Português do Brasil** · [CI/CD](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041) · [Segurança](SECURITY.pt-BR.md) · [Como contribuir](CONTRIBUTING.pt-BR.md)
+[English](README.md) · **Português do Brasil** · [CI](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Amain) · [Segurança](SECURITY.pt-BR.md) · [Como contribuir](CONTRIBUTING.pt-BR.md)
 
 [Arquitetura](ARCHITECTURE.pt-BR.md) · [Memória](ARCHITECTURE.pt-BR.md#onde-fica-a-memória) · [MCP](docs/integrations.pt-BR.md#mcp) · [Histórico de versões](CHANGELOG.pt-BR.md) · [Releases](https://github.com/glaucia86/agentic-software-factory/releases) · [Atividade](https://github.com/glaucia86/agentic-software-factory/activity)
 
 A Agentic Software Factory transforma uma especificação em mudanças testáveis no seu clone Git. Você revisa o plano no CLI. A Factory trabalha em cópias isoladas do código (worktrees) e registra testes e revisões independentes para cada commit candidato. O painel mostra qual cartão pode avançar e por quê.
+
+**Candidata 0.5.0 para a `main`** · [Novidades](CHANGELOG.pt-BR.md) · [Guia offline](site/README.md#português)
+
+Esta candidata incorpora a [prévia v0.4.1-preview.14](https://github.com/glaucia86/agentic-software-factory/tree/v0.4.1-preview.14). A versão 0.5.0 ainda não foi publicada. O repositório é público e o produto ainda não tem licença de código aberto.
+
+Agora você pode aprovar PRD e SPEC separadamente, acompanhar os testes no Kanban e no Pipeline e conferir se o destino recebeu o commit e o pacote esperados. Uma resposta HTTP 200 com a versão antiga mantém a entrega pendente. Uma pessoa decide o aceite com base no recibo atual. [Veja como conferir a entrega](docs/operations.pt-BR.md#conferir-a-candidata-no-destino).
 
 **[Baixar a demonstração offline](Demonstracao.html)** · [Testar o carrinho](#exemplo-do-carrinho) · [Configurar um projeto](#primeira-sprint)
 
@@ -103,53 +106,66 @@ Um teste local comprova apenas o comportamento que exercitou. Para um serviço e
 
 - **Corrigir uma regressão** quando você consegue descrever a falha atual, o resultado esperado e o comportamento que deve permanecer intacto.
 - **Deixar uma tarefa rodando** quando é possível aprovar os arquivos, testes e destino da entrega de antemão. Uma prova ausente ou decisão pendente pode pausar a execução.
-- **Coordenar repositórios** no [Ateliê de instruções](docs/studio-desktop.md#atelie). Mapeie dependências, consulte um papel e registre uma prova conjunta. Cada clone ainda exige uma execução própria. A prévia não integra vários repositórios em uma única operação.
+- **Coordenar repositórios** no [Ateliê de instruções](docs/studio-desktop.md#atelie). Mapeie dependências, consulte um papel e registre uma prova conjunta. Cada clone ainda exige uma execução própria. A candidata não integra vários repositórios em uma única operação.
 
 ## Downloads
 
-A prévia é privada. Entre com uma conta que já tenha acesso ao repositório.
+Para explorar o painel sem instalar nada, baixe a [demonstração offline](Demonstracao.html). Para testar o CLI, use o código-fonte. O [GitHub Releases](https://github.com/glaucia86/agentic-software-factory/releases) não oferece binários. O ZIP portátil é uma prévia local sem assinatura. Gerá-lo não publica uma release assinada nem altera o [canal de atualizações](docs/atualizacoes.md).
 
-| Escolha | Onde baixar | Requisitos |
-| --- | --- | --- |
-| Painel offline | [Demonstração](Demonstracao.html) → **Download raw file** | Navegador |
-| CLI | [ZIP da branch](https://github.com/glaucia86/agentic-software-factory/archive/refs/heads/feat/doctor-windows-041.zip) → extraia em uma pasta nova | Node.js 24+ com SQLite e Git |
-| Desktop + CLI | [Actions](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041+event%3Apush) → última execução aprovada → **Artifacts** | As mesmas ferramentas e o WebView do sistema |
-| Canal instalado do Windows | [Última release estável](https://github.com/glaucia86/agentic-software-factory/releases/latest) | Siga o [guia de instalação e atualizações](docs/atualizacoes.md) da versão |
+### Gerar o ZIP portátil
 
-**Pacotes privados.** Os pushes que passam no CI da branch de prévia oferecem pacotes desktop sem assinatura por sete dias. Depois disso, use o CLI ou [compile a janela localmente](docs/studio-desktop.md#atelie).
+1. Instale [Node.js 24 ou superior](https://nodejs.org/en/download) com SQLite, npm e [Git](https://git-scm.com/downloads). No Windows, use o Git para Windows. No macOS, `xcode-select --install` instala as ferramentas do Git.
+2. No GitHub, abra o commit da candidata em **Browse files → Code → Download ZIP** e extraia o código em uma pasta nova. Se usar um clone, confira o SHA com `git rev-parse HEAD` e a ausência de alterações com `git status --short`. A [tag da prévia](https://github.com/glaucia86/agentic-software-factory/tree/v0.4.1-preview.14) reproduz a base 0.4.1. A ponta da `main` pode estar em outra revisão.
+3. Na raiz limpa do código-fonte, ao lado de `package.json`, execute os comandos abaixo. No PowerShell, use `npm.cmd` no lugar de `npm` se a política local restringir scripts.
 
-**Pré-releases privadas.** Procure `v0.4.1-preview.N` em [Releases](https://github.com/glaucia86/agentic-software-factory/releases). Cada [prévia verificada](docs/agent-releases.pt-BR.md) aponta para um commit de merge específico. Confira as notas e o SHA antes de testar. O ZIP da branch pode incluir mudanças posteriores. Use uma pasta separada para preservar a versão instalada no Windows.
+```sh
+node --version
+git --version
+npm ci --ignore-scripts --no-audit --no-fund
+npm run preview
+```
 
-Extraia o ZIP fora do seu projeto. Para o desktop, extraia também o `.tar.gz` e abra a pasta `Factory`. Confira `node --version` e `git --version`. Execute os comandos abaixo na pasta extraída. O JavaScript já vem compilado. Só o desenvolvimento requer `npm ci`.
-
-Para baixar o desktop no Actions, escolha uma execução bem-sucedida do evento **push** na branch da prévia. Em cada sistema, o primeiro comando executa o exemplo do carrinho. O segundo abre o painel offline e exige o pacote desktop.
+O resultado é `dist/Agentic-Software-Factory-Preview.zip`. Escolha **um** dos roteiros abaixo na mesma pasta. Cada um extrai o CLI em uma pasta nova ao lado do código-fonte. Mantenha-a fora dos seus projetos e da instalação anterior. Confira se a candidata indica `0.5.0` e [verifique o resultado do carrinho](#exemplo-do-carrinho). O teste do CLI extraído dispensa npm e conta de IA.
 
 ### Windows
 
-Use o PowerShell com [Node.js](https://nodejs.org/en/download) e [Git para Windows](https://git-scm.com/downloads/win). Para o desktop, escolha `Factory-Windows-X64`, confira o [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) e rode `Verificar Windows.cmd` no pacote portátil.
+No PowerShell, rode a verificação em um projeto temporário. Após confirmar o cancelamento, a exclusão local do Git e a pausa manual, pressione uma tecla para continuar.
 
 ```powershell
-node .\factory.mjs --demo
-node .\factory.mjs --desktop --demo
+Expand-Archive .\dist\Agentic-Software-Factory-Preview.zip -DestinationPath ..\Factory-050
+Set-Location ..\Factory-050
+node .\factory.mjs --shell current --version
+& ".\Verificar Windows.cmd"
+node .\factory.mjs --shell current --demo
 ```
 
 ### macOS
 
-Instale [Node.js](https://nodejs.org/en/download) e Git (`xcode-select --install`). Em Macs com Apple silicon, escolha `Factory-macOS-ARM64`. O macOS inclui WKWebView. Em Macs Intel, use o CLI ou compile localmente. Respeite a política do dispositivo para aplicativos sem assinatura.
+Use o Terminal. O CLI funciona sem a janela nativa.
 
 ```bash
+ditto -x -k dist/Agentic-Software-Factory-Preview.zip ../Factory-050
+cd ../Factory-050
+node factory.mjs --shell current --version
 bash ./factory.sh --demo
-node factory.mjs --desktop --demo
 ```
 
 ### Linux
 
-Instale [Node.js](https://nodejs.org/en/download) e Git. Em sistemas sem interface gráfica, use o CLI. Para o desktop, escolha `Factory-Linux-X64` em uma distribuição x86-64 compatível. O pacote foi preparado para Ubuntu 24.04 com `libwebkit2gtk-4.1-0`, GTK 3 e sessão gráfica.
+Use Bash e instale `unzip` pelo gerenciador de pacotes da distribuição. O CLI dispensa sessão gráfica.
 
 ```bash
+unzip dist/Agentic-Software-Factory-Preview.zip -d ../Factory-050
+cd ../Factory-050
+node factory.mjs --shell current --version
 bash ./factory.sh --demo
-node factory.mjs --desktop --demo
 ```
+
+**Desktop opcional.** O ZIP contém apenas o CLI e seus arquivos de apoio. Para abrir a janela, [compile o Tauri](docs/studio-desktop.md#atelie) na raiz do código-fonte com o WebView do sistema e execute `node factory.mjs --desktop --demo` nessa raiz.
+
+**Atualizações no Windows.** Antes de receber atualizações assinadas pelo repositório público, [substitua o iniciador antigo do GitHub](docs/atualizacoes.md). Ele só reconhece a configuração privada anterior. O ZIP portátil não o substitui.
+
+**Como voltar.** Encerre o teste. Reabra a última versão verificada na pasta original e confira `node factory.mjs --shell current --version`. Preserve o processo e os arquivos de qualquer sprint em andamento. Use a versão que a iniciou.
 
 ## Primeira sprint
 
@@ -172,7 +188,7 @@ node factory.mjs "/caminho/do/clone"
 
 [Configurar um provedor](docs/integrations.pt-BR.md) · [Testar uma ferramenta MCP](docs/integrations.pt-BR.md#mcp) · [Autorizar o GitHub](docs/integrations.pt-BR.md#github)
 
-| Conexão | Disponível na 0.4.1 |
+| Conexão | Disponível na candidata 0.5.0 |
 | --- | --- |
 | Codex CLI com App Server | Planejamento e, com permissão explícita, implementação e revisões autônomas (AFK). Entre com `codex login`. |
 | Claude via Anthropic Messages e OpenCode Inference | Planejamento e consultas individuais no Ateliê com chave de API dedicada. |
@@ -181,7 +197,7 @@ node factory.mjs "/caminho/do/clone"
 | GitHub CLI | Permissão separada para PRs ou merge por regras. A execução remota também exige início explícito com `--github dona/repositorio`. |
 | Ferramentas MCP opcionais | Docker local ou HTTPS. Autorize cada ferramenta e confirme cada chamada. O modo AFK não executa chamadas MCP. |
 
-**Em estudo.** A prévia ainda não oferece sessões nativas de Claude Code, OpenCode CLI, GitHub Copilot, Devin e Antigravity. O planejamento por API não conecta uma assinatura nem habilita a execução AFK.
+**Em estudo.** A candidata ainda não oferece sessões nativas de Claude Code, OpenCode CLI, GitHub Copilot, Devin e Antigravity. O planejamento por API não conecta uma assinatura nem habilita a execução AFK.
 
 ## Comandos
 
@@ -210,7 +226,7 @@ O console do painel permite navegar pela Factory. Para executar comandos de sist
 
 | Sintoma | O que conferir |
 | --- | --- |
-| Pacote desktop ausente | Confira o evento e a data da execução. O CLI funciona sem a janela desktop. |
+| ZIP ausente | Confirme o sucesso dos dois comandos npm na raiz limpa do código-fonte. Procure em `dist/` e preserve a instalação anterior. |
 | Shell bloqueado ou indisponível | Rode `node factory.mjs --shell current` na pasta da Factory. |
 | Plano salvo sem opção de implementar | Confira em **K** se o Codex tem permissão para AFK. Se houver exigência de revisão manual, examine `plano.json` e `implementation-slices.md`. |
 | Fila parada | Mantenha o terminal original aberto. Use **D** para diagnóstico e **I** para o histórico de recuperação quando disponíveis. Preserve o checkpoint e resolva a causa indicada antes de retomar. |
@@ -221,9 +237,11 @@ Consulte o [guia de dados e comunicação privada](SECURITY.pt-BR.md) antes de c
 
 ## Desenvolvimento
 
-Leia [Como contribuir](CONTRIBUTING.pt-BR.md) antes de propor alterações. Este repositório é privado. Ter acesso à prévia não concede autorização para redistribuição. Os avisos de terceiros continuam válidos.
+Leia [Como contribuir](CONTRIBUTING.pt-BR.md). Comece toda PR, inclusive em rascunho, com uma issue aberta neste repositório. Inclua `Refs #N` com o número real e escolha um impacto SemVer. Toda PR de código para a `main` deve atualizar os dois READMEs, os dois históricos de versões e a documentação do site em inglês e português do Brasil. Rode `node site/check.mjs` e `npm run check:context` na revisão proposta.
 
-[Guia de operação](docs/operations.pt-BR.md) · [Escopo da prévia](docs/previa-0.4.1.md) · [Engenharia](docs/engineering.pt-BR.md) · [Ateliê e desktop](docs/studio-desktop.md#atelie) · [Atualizações](docs/atualizacoes.md)
+O acesso público não concede permissão geral de redistribuição do produto. Os avisos de terceiros continuam válidos.
+
+[Guia de operação](docs/operations.pt-BR.md) · [Histórico da prévia 0.4.1](docs/previa-0.4.1.md) · [Engenharia](docs/engineering.pt-BR.md) · [Ateliê e desktop](docs/studio-desktop.md#atelie) · [Atualizações](docs/atualizacoes.md)
 
 [Código de conduta](CODE_OF_CONDUCT.pt-BR.md) · [Checklist de release](docs/releases.pt-BR.md) · [Histórico de versões](CHANGELOG.pt-BR.md)
 

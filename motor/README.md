@@ -1,4 +1,4 @@
-# Agentic Software Factory 0.4.1
+# Agentic Software Factory 0.5.0
 
 ## Comece pelo atalho
 
@@ -28,7 +28,7 @@ Nenhuma autorização de uso de aparelho é concedida. A fila física ordinária
 
 ## Verificação antecipada em projetos novos
 
-Os planos nativos criados a partir da SPEC pela 0.4.1 habilitam `antecipar`. O contrato fica salvo antes da implementação em `plano.json` e projetado em `implementation-slices.md`. Não altere um plano já em andamento. Planos importados podem habilitar essa opção se usarem comandos locais, curtos, repetíveis, independentes de servidor e com o caminho do teste como argumento isolado. Projetos com o ciclo de inicialização de serviços em `verificacao` continuam usando o fluxo de jornada original.
+Os planos nativos criados a partir da SPEC pela 0.5.0 habilitam `antecipar`. O contrato fica salvo antes da implementação em `plano.json` e projetado em `implementation-slices.md`. Não altere um plano já em andamento. Planos importados podem habilitar essa opção se usarem comandos locais, curtos, repetíveis, independentes de servidor e com o caminho do teste como argumento isolado. Projetos com o ciclo de inicialização de serviços em `verificacao` continuam usando o fluxo de jornada original.
 
 1. Para cada fatia, escreva o comportamento em termos do que o usuário observa e inclua casos negativos nas provas. Liste em `validacoesFinais` as observações que podem aguardar a integração, por exemplo uma medição em equipamento físico. A lista aceita descrições e nunca executa comandos.
 2. O motor valida a falha esperada do teste inicial e congela seu conteúdo. Antes de criar o commit, executa o teste e todos os critérios locais do cartão. Uma falha impede o commit. O histórico inclui a origem, a rodada e os resultados em `antes-do-commit-*.json`.
@@ -159,7 +159,7 @@ Os nomes `factory` e `fabrica-lab` apontam para a mesma CLI instalada pelo npm. 
 
 O diagnóstico termina com código 0 em LIMPO, REPARADO ou RESTAURADO, 3 em REPARAVEL e 2 em BLOQUEADO. Erros de uso retornam 1. LIMPO confirma a inspeção do worktree, sem qualificar provas ou aprovar uma entrega. O JSON contém a situação, grupos e quantidades identificados ou a causa e a orientação de bloqueio. O modo de leitura não adquire reservas, roda builds ou acessa a rede.
 
-### Supervisão da 0.4.1
+### Supervisão da 0.5.0
 
 O [contrato de incidentes](OPERACAO.md) permite habilitar novos códigos e provas no perfil privado, sem criar uma nova versão do Doctor. O diagnóstico JSON traz uma decisão estruturada. O modo AUTOMATICA exige uma sessão de supervisão autorizada.
 
@@ -262,7 +262,7 @@ Para estender as regras, adicione um detector de caminho, uma prova de origem e 
 
 ## Observar a Sprint 06 do Lubbli
 
-A versão 0.4.1 inclui um painel em tons de barro com temas claro e escuro, diagramas e inspeção de alterações e um adaptador de leitura para a fila V5 da T04 até a T22. A V5 permanece dona da fila. O laboratório, o inventário de skills e o observador funcionam sem autenticação no Codex. Nenhum desses comandos exige configuração de perfil de projeto.
+A versão 0.5.0 inclui um painel em tons de barro com temas claro e escuro, diagramas e inspeção de alterações e um adaptador de leitura para a fila V5 da T04 até a T22. A V5 permanece dona da fila. O laboratório, o inventário de skills e o observador funcionam sem autenticação no Codex. Nenhum desses comandos exige configuração de perfil de projeto.
 
 **Para observar a sprint, use P no menu, o HTML local ou o comando `dashboard 06`.** O comando `afk` tem outra função e pode iniciar trabalho real. Não use o laboratório para tentar continuar o Lubbli.
 
@@ -279,8 +279,8 @@ Esta instalação é opcional. Se for usá-la, o exemplo supõe que o .tgz da pa
 Use Node.js 24 ou superior e Git. Em outra janela do PowerShell, instale uma vez em prefixo exclusivo. A antiga instalação e o controlador da sprint continuam nos caminhos originais.
 
 ```powershell
-$pkg = Join-Path $HOME 'Downloads\ai-soft-factory-local-0.4.1.tgz'
-$prefixo = Join-Path $env:LOCALAPPDATA 'AgenticFactory\lab-0.4.1'
+$pkg = Join-Path $HOME 'Downloads\ai-soft-factory-local-0.5.0.tgz'
+$prefixo = Join-Path $env:LOCALAPPDATA 'AgenticFactory\lab-0.5.0'
 Push-Location $HOME
 try {
     npm.cmd install --offline --global --ignore-scripts --no-audit --no-fund --prefix $prefixo $pkg
@@ -296,7 +296,7 @@ A consulta das skills é opcional. `dashboard 06` abre o navegador e mantém a l
 
 ```powershell
 Set-Location 'C:\Labs\lubbli'
-& "$env:LOCALAPPDATA\AgenticFactory\lab-0.4.1\fabrica-lab.cmd" dashboard 06
+& "$env:LOCALAPPDATA\AgenticFactory\lab-0.5.0\fabrica-lab.cmd" dashboard 06
 ```
 
 ### Como interpretar o painel
@@ -332,8 +332,8 @@ Versão experimental local para desenvolver e avaliar a fábrica sem alterar a e
 Os exemplos de instalação abaixo supõem que o arquivo .tgz da pasta opcional foi copiado para Downloads. Não é necessário instalar para usar o Doctor. Use outra janela do PowerShell, fora de um projeto ativo. O laboratório precisa de Node.js 24 ou superior e Git. A instalação abaixo usa prefixo próprio e não muda o PATH. O comando criado nesta versão é `fabrica-lab`. Preserve o controlador e o painel da sprint em curso.
 
 ```powershell
-$pkg = Join-Path $HOME 'Downloads\ai-soft-factory-local-0.4.1.tgz'
-$prefixo = Join-Path $env:LOCALAPPDATA 'AgenticFactory\lab-0.4.1'
+$pkg = Join-Path $HOME 'Downloads\ai-soft-factory-local-0.5.0.tgz'
+$prefixo = Join-Path $env:LOCALAPPDATA 'AgenticFactory\lab-0.5.0'
 npm.cmd install --global --offline --ignore-scripts --no-audit --no-fund --prefix $prefixo $pkg
 if ($LASTEXITCODE -ne 0) { throw 'Instalação local não concluída.' }
 $lab = Join-Path $prefixo 'fabrica-lab.cmd'

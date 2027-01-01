@@ -1,6 +1,6 @@
 {
   "name": "ai-soft-factory-local",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Fábrica local de software com Codex, provas de comportamento e controle de sessões",
   "type": "module",
   "private": true,

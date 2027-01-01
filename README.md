@@ -8,18 +8,21 @@
 <p align="center"><strong>Take a requirement from a failing test to a reviewed change.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041"><img alt="CI · Windows, macOS, Linux" src="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml/badge.svg?branch=feat%2Fdoctor-windows-041"></a>
-  <a href="#downloads"><img alt="CD · Private builds" src="docs/images/delivery.svg"></a>
+  <a href="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Amain"><img alt="CI · Windows, macOS, Linux" src="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml/badge.svg?branch=main"></a>
   <img alt="Node.js 24+" src="docs/images/runtime.svg">
-  <img alt="Preview 0.4.1" src="docs/images/preview.svg">
-  <img alt="Private" src="docs/images/access.svg">
 </p>
 
-**English** · [Português do Brasil](README.pt-BR.md) · [CI/CD](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+**English** · [Português do Brasil](README.pt-BR.md) · [CI](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Amain) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 [Architecture](ARCHITECTURE.md) · [Memory](ARCHITECTURE.md#where-memory-lives) · [MCP](docs/integrations.md#mcp) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/glaucia86/agentic-software-factory/releases) · [Activity](https://github.com/glaucia86/agentic-software-factory/activity)
 
 Agentic Software Factory turns a specification into testable changes in a Git clone. You review the plan in the CLI. Factory works in separate Git worktrees and records tests and independent reviews against each candidate commit. The dashboard shows which card can move next and why.
+
+**0.5.0 candidate for `main`** · [What’s new](CHANGELOG.md) · [Offline handbook](site/README.md)
+
+This candidate incorporates [preview v0.4.1-preview.14](https://github.com/glaucia86/agentic-software-factory/tree/v0.4.1-preview.14). Version 0.5.0 is still unpublished. The repository is public. The product has no open source license yet.
+
+You can now approve the PRD and SPEC separately, follow checks in Kanban and Pipeline and verify that the expected commit and package reached the target environment. HTTP 200 from an older build leaves delivery pending. A person decides whether to accept the current receipt. [Learn how to verify delivery](docs/operations.md#verify-the-deployed-candidate).
 
 **[Download the offline demo](Demonstracao.html)** · [Run the cart example](#cart-example) · [Set up a project](#first-sprint)
 
@@ -103,53 +106,66 @@ A local check proves only the behavior it exercised. For a live service, define 
 
 - **Fix a regression** when you can describe the current failure, the desired result and behavior that must stay intact.
 - **Leave a bounded task running** when you can approve the files, tests and delivery target in advance. A missing check or unresolved decision can pause the run.
-- **Coordinate repositories** in the [Instruction studio](docs/studio-desktop.md). Map dependencies, consult a role and record a joint check. Each clone still needs its own run. This preview cannot merge several repositories as one operation.
+- **Coordinate repositories** in the [Instruction studio](docs/studio-desktop.md). Map dependencies, consult a role and record a joint check. Each clone still needs its own run. This candidate cannot merge several repositories as one operation.
 
 ## Downloads
 
-This is a private preview. Sign in with an account that already has repository access.
+To explore the dashboard without installing anything, download the [offline demo](Demonstracao.html). To try the CLI, start from source. [GitHub Releases](https://github.com/glaucia86/agentic-software-factory/releases) has no binary downloads. The portable ZIP is an unsigned local preview. Building it does not publish a signed release or change the [update channel](docs/updates.md).
 
-| Choose | Get it | What you need |
-| --- | --- | --- |
-| Offline dashboard | [Demo file](Demonstracao.html) → **Download raw file** | A browser |
-| CLI | [Branch archive](https://github.com/glaucia86/agentic-software-factory/archive/refs/heads/feat/doctor-windows-041.zip) → extract to a new folder | Node.js 24+ with SQLite and Git |
-| Desktop + CLI | [Actions](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041+event%3Apush) → latest successful run → **Artifacts** | Same tools plus the system WebView |
-| Installed Windows channel | [Latest stable release](https://github.com/glaucia86/agentic-software-factory/releases/latest) | Follow the [installation and update guide](docs/updates.md) for that release |
+### Build the portable ZIP
 
-**Private builds.** Successful pushes to the preview branch provide unsigned desktop archives for seven days. If a build has expired, use the CLI or [build the window locally](docs/studio-desktop.md).
+1. Install [Node.js 24 or later](https://nodejs.org/en/download) with SQLite, npm and [Git](https://git-scm.com/downloads). Use Git for Windows on Windows. On macOS, `xcode-select --install` installs Git tools.
+2. On GitHub, open the candidate commit and select **Browse files → Code → Download ZIP**. Extract the source into a fresh folder. If using a clone, check the SHA with `git rev-parse HEAD` and a clean working tree with `git status --short`. The [preview tag](https://github.com/glaucia86/agentic-software-factory/tree/v0.4.1-preview.14) reproduces the 0.4.1 baseline. The tip of `main` may differ.
+3. Run these commands in the clean source root alongside `package.json`. In PowerShell, use `npm.cmd` in place of `npm` if local policy restricts scripts.
 
-**Private pre-releases.** Look for `v0.4.1-preview.N` in [Releases](https://github.com/glaucia86/agentic-software-factory/releases). Each [verified preview](docs/agent-releases.md) points to a specific merge commit. Check its notes and SHA before testing. The branch archive can include later changes. Use a separate folder to keep the installed Windows version intact.
+```sh
+node --version
+git --version
+npm ci --ignore-scripts --no-audit --no-fund
+npm run preview
+```
 
-Extract the downloaded ZIP outside your project. For a desktop artifact, also extract its `.tar.gz`, then open the `Factory` folder. Check `node --version` and `git --version`. The commands below run in the extracted folder. The runtime uses the included JavaScript files. Only contributors need `npm ci`.
-
-For a desktop build in Actions, choose a successful **push** run for the preview branch. The first command for each OS runs the cart demo. The second opens the offline dashboard and needs the desktop package.
+The result is `dist/Agentic-Software-Factory-Preview.zip`. Choose **one** of the following procedures from the same directory. Each extracts the CLI to a new folder beside the source. Keep it outside your projects and any existing installation. Expect `0.5.0` for this candidate, then [check the cart results](#cart-example). Once extracted, the CLI demo runs without npm or a model account.
 
 ### Windows
 
-Use PowerShell with [Node.js](https://nodejs.org/en/download) and [Git for Windows](https://git-scm.com/downloads/win). For desktop, choose `Factory-Windows-X64`, check [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and run `Verificar Windows.cmd` in the portable package.
+Use PowerShell. The Windows check uses a temporary project. After it confirms cancellation, local Git exclusion and a preserved manual pause, press a key to continue.
 
 ```powershell
-node .\factory.mjs --demo
-node .\factory.mjs --desktop --demo
+Expand-Archive .\dist\Agentic-Software-Factory-Preview.zip -DestinationPath ..\Factory-050
+Set-Location ..\Factory-050
+node .\factory.mjs --shell current --version
+& ".\Verificar Windows.cmd"
+node .\factory.mjs --shell current --demo
 ```
 
 ### macOS
 
-Install [Node.js](https://nodejs.org/en/download) and Git (`xcode-select --install`). Apple silicon users can choose `Factory-macOS-ARM64`. macOS includes WKWebView. On Intel Macs, use the CLI or build locally. Follow your device policy for unsigned apps.
+Use Terminal. The CLI works without the native window.
 
 ```bash
+ditto -x -k dist/Agentic-Software-Factory-Preview.zip ../Factory-050
+cd ../Factory-050
+node factory.mjs --shell current --version
 bash ./factory.sh --demo
-node factory.mjs --desktop --demo
 ```
 
 ### Linux
 
-Install [Node.js](https://nodejs.org/en/download) and Git. Use the CLI on headless systems. For desktop, choose `Factory-Linux-X64` on a compatible x86-64 distribution. The build targets Ubuntu 24.04 with `libwebkit2gtk-4.1-0`, GTK 3 and a graphical session.
+Use Bash and install `unzip` with your distribution’s package manager. The CLI works without a graphical session.
 
 ```bash
+unzip dist/Agentic-Software-Factory-Preview.zip -d ../Factory-050
+cd ../Factory-050
+node factory.mjs --shell current --version
 bash ./factory.sh --demo
-node factory.mjs --desktop --demo
 ```
+
+**Optional desktop.** The ZIP contains only the CLI and its supporting files. For the native window, [build Tauri](docs/studio-desktop.md) with the system WebView in the source root, then run `node factory.mjs --desktop --demo` there.
+
+**Windows updates.** Before receiving signed updates from the public repository, [replace the old GitHub launcher](docs/updates.md). It recognizes only the former private configuration. The portable ZIP leaves it in place.
+
+**Return to the previous version.** Exit the test. Reopen your last verified build in its original folder and check `node factory.mjs --shell current --version`. Preserve the process and files of any running sprint. Keep using the build that started it.
 
 ## First sprint
 
@@ -172,7 +188,7 @@ node factory.mjs "/path/to/clone"
 
 [Configure a provider](docs/integrations.md) · [Test an MCP tool](docs/integrations.md#mcp) · [Authorize GitHub](docs/integrations.md#github)
 
-| Connection | Available in 0.4.1 |
+| Connection | Available in the 0.5.0 candidate |
 | --- | --- |
 | Codex CLI with App Server | Planning and, with explicit permission, unattended implementation and reviews (AFK). Sign in with `codex login`. |
 | Claude through Anthropic Messages, OpenCode Inference | Planning and individual Studio consultations with a dedicated API key. |
@@ -181,7 +197,7 @@ node factory.mjs "/path/to/clone"
 | GitHub CLI | Separate permission for PRs or policy-based merges. Remote runs also require an explicit `--github owner/repository` start. |
 | Optional MCP tools | Local Docker or HTTPS. Authorize each tool and confirm each call. No unattended MCP calls. |
 
-**Under consideration.** Native sessions for Claude Code, OpenCode CLI, GitHub Copilot, Devin and Antigravity are unavailable in this preview. API planning does not connect a subscription or enable AFK execution.
+**Under consideration.** Native sessions for Claude Code, OpenCode CLI, GitHub Copilot, Devin and Antigravity are unavailable in this candidate. API planning does not connect a subscription or enable AFK execution.
 
 ## Commands
 
@@ -210,7 +226,7 @@ The dashboard console handles navigation. Use your own terminal for shell comman
 
 | Symptom | What to check |
 | --- | --- |
-| No desktop artifact | Check the event type and date of the run. The CLI archive works without a desktop host. |
+| Missing ZIP | Confirm that both npm commands succeeded in the clean source root. Look in `dist/` and keep the previous installation intact. |
 | Shell blocked or unavailable | Run `node factory.mjs --shell current` in the Factory folder. |
 | Plan saved, no implementation option | In **K**, check Codex AFK access. If manual review is required, inspect `plano.json` and `implementation-slices.md`. |
 | Queue stopped | Keep the original terminal open. Use **D** for diagnostics and **I** for recovery history when available. Preserve the checkpoint and resolve the reported cause before resuming. |
@@ -221,9 +237,11 @@ Review [data handling and private reporting](SECURITY.md) before connecting a re
 
 ## Development
 
-Read [Contributing](CONTRIBUTING.md) before preparing a change. This repository is private. Access to the preview does not grant permission to redistribute it. Third-party notices continue to apply.
+Read [Contributing](CONTRIBUTING.md) first. Start every PR, including drafts, with an open issue in this repository. Include `Refs #N` with the actual issue number and select one SemVer impact. Every code PR to `main` must update both READMEs, both changelogs and the site documentation in English and Brazilian Portuguese. Run `node site/check.mjs` and `npm run check:context` on the proposed revision.
 
-[Operating guide](docs/operations.md) · [Preview scope](docs/preview-0.4.1.md) · [Engineering](docs/engineering.md) · [Studio and desktop](docs/studio-desktop.md) · [Updates](docs/updates.md)
+Public access grants no general permission to redistribute the product. Third-party notices continue to apply.
+
+[Operating guide](docs/operations.md) · [0.4.1 preview history](docs/preview-0.4.1.md) · [Engineering](docs/engineering.md) · [Studio and desktop](docs/studio-desktop.md) · [Updates](docs/updates.md)
 
 [Code of conduct](CODE_OF_CONDUCT.md) · [Release checklist](docs/releases.md) · [Changelog](CHANGELOG.md)
 

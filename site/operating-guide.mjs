@@ -44,8 +44,8 @@ export function operatingGuide(t) {
       [
         t('Resume safely', 'Confira a retomada'),
         t(
-          'On a handoff, the engine checks the working copy and requires a new session to confirm it read the handoff before deleting the temporary file. In 0.4.1, two consecutive handoffs for the same role without a change to the working copy block the run. Review the scope before trying again. Automatic subdivision is still a proposal.',
-          'Na passagem, o motor confere a cópia de trabalho e exige que a nova sessão confirme a leitura antes de apagar o arquivo temporário. Na 0.4.1, duas passagens seguidas do mesmo papel sem mudanças na cópia de trabalho bloqueiam a execução. Revise o escopo antes de tentar de novo. A subdivisão automática ainda é uma proposta.',
+          'On a handoff, the engine checks the working copy and requires a new session to confirm it read the handoff before deleting the temporary file. Two consecutive handoffs for the same role without a change to the working copy block the run. Review the scope before trying again. Automatic subdivision is still a proposal.',
+          'Na passagem, o motor confere a cópia de trabalho e exige que a nova sessão confirme a leitura antes de apagar o arquivo temporário. Duas passagens seguidas do mesmo papel sem mudanças na cópia de trabalho bloqueiam a execução. Revise o escopo antes de tentar de novo. A subdivisão automática ainda é uma proposta.',
         ),
       ],
       [
@@ -56,7 +56,7 @@ export function operatingGuide(t) {
         ),
       ],
       [
-        t('Try the preview', 'Experimente a prévia'),
+        t('Try the CLI', 'Experimente o CLI'),
         t(
           'The native queue uses Codex for implementation. OpenCode Inference and Anthropic Messages support planning. GitHub and MCP tools need separate permissions. The local CLI demo below uses a shopping cart, runs real tests and simulates implementation and reviews.',
           'A fila nativa usa o Codex para implementar. OpenCode Inference e a API Messages da Anthropic permitem planejar. GitHub e ferramentas MCP exigem permissões próprias. A demonstração local do CLI usa um carrinho de compras, executa testes reais e simula a implementação e as revisões.',

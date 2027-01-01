@@ -1,8 +1,8 @@
-# Data handling in the private preview
+# How Factory handles data
 
 **English** · [Português do Brasil](SECURITY.pt-BR.md)
 
-This is a personal development build. Use disposable clones you trust and synthetic inputs. Keep the private repository and its history private. Do not use the source archive as a portable distribution.
+This repository and its Actions logs are public. Use trusted disposable clones and synthetic inputs. Keep incident details, project data and signing material private. For local testing, use the portable build. The source archive includes the update channel and project-specific adapters.
 
 ## Where data goes
 
@@ -66,10 +66,10 @@ Local profiles and receipts can also live under `~/.agentic-factory/`. The model
 
 Known credential-shaped values can stop document intake. The display filter masks some sensitive fields, email addresses, machine-local user paths and private dashboard links. It cannot identify every name, business fact, document, typed secret or indirect disclosure. Review source content, generated text and the diff before publication. Environment allowlists narrow what native checks, the viewer and Codex receive. They do not restrict filesystem access, scripts, extensions, hooks, network access or external project controllers. Use an isolated OS account or disposable environment for unfamiliar code.
 
-## Private review before any future publication
+## Distribution review
 
 1. Build from an explicit set of files in a separate directory. Inspect the extracted content, examples, screenshots, author metadata, releases, artifacts, project adapters and configuration. Review repository history independently before considering any visibility change.
-2. Decide on a license, redistribution rights and a neutral release channel. Keep signing material outside the codebase. Test the release as a different user with no previous Factory profile.
+2. Verify distribution rights and the intended audience. Public visibility alone grants no license. Keep signing material outside the codebase. Test the release as a different user with no previous Factory profile.
 3. Review each model provider and source-control permission separately. For future multiple users, evaluate a [GitHub App](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/about-creating-github-apps) with selected repositories and minimal permissions. Keep service credentials off distributed clients.
 4. If actual credentials have been shared, stop redistributing the material, revoke or rotate them with the provider, and investigate copies and logs. Sanitizing one file cannot retract previous copies.
 

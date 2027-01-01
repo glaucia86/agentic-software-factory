@@ -1,4 +1,5 @@
 // Reviewed product copy only. Do not pull text from sessions, repositories or prompts.
+import { version, zip, build, windows, bash } from './candidate.mjs'
 import { operatingGuide } from './operating-guide.mjs'
 
 export function chapters(pt) {
@@ -30,10 +31,10 @@ export function chapters(pt) {
           ),
         ],
         [
-          t('What the preview covers', 'O que a prévia oferece'),
+          t('What the candidate covers', 'O que a candidata oferece'),
           t(
-            'The Playground uses simulated results. For a real project, you can authorize Codex to change and test code locally. Sending changes to GitHub requires separate permission. For multiple repositories, the preview supports planning, shared rules and manual test records.',
-            'O Playground simula os resultados. Em um projeto real, você pode autorizar o Codex a alterar e testar o código localmente. Enviar mudanças ao GitHub exige outra permissão. Em vários repositórios, a prévia oferece planejamento, regras comuns e registro manual de testes.',
+            'The Playground uses simulated results. For a real project, you can authorize Codex to change and test code locally. Sending changes to GitHub requires separate permission. For multiple repositories, the candidate supports planning, shared rules and manual test records.',
+            'O Playground simula os resultados. Em um projeto real, você pode autorizar o Codex a alterar e testar o código localmente. Enviar mudanças ao GitHub exige outra permissão. Em vários repositórios, a candidata oferece planejamento, regras comuns e registro manual de testes.',
           ),
         ],
       ],
@@ -42,63 +43,74 @@ export function chapters(pt) {
       'install',
       'terminal',
       t('Install and launch', 'Instalação'),
-      t('Open your first project', 'Abra seu primeiro projeto'),
+      t('Build and test the CLI', 'Gere e teste o CLI'),
       t(
-        'Try the interactive demo on the home page without signing in. For the CLI alone, extract the preview branch archive. The desktop package includes the CLI and a Tauri window.',
-        'Explore a demonstração na página inicial sem fazer login. Para usar só o CLI, extraia o ZIP da branch de prévia. O pacote desktop reúne o CLI e uma janela Tauri.',
+        `The ${version} candidate includes preview v0.4.1-preview.14. It has no published signed release. GitHub Releases has no binaries. Try the dashboard on the home page without an account or build the unsigned CLI preview from source.`,
+        `A candidata ${version} incorpora a prévia v0.4.1-preview.14. Ainda não há uma release assinada dessa candidata. O GitHub Releases não oferece binários. Explore o painel na página inicial sem conta ou gere a prévia do CLI sem assinatura a partir do código-fonte.`,
       ),
       [
         [
-          t('Choose a build', 'Escolha o pacote'),
+          t('Check the source', 'Confira o código-fonte'),
           t(
-            'In GitHub Actions, filter by branch feat/doctor-windows-041 and event push. Open a successful preview run. Under Artifacts, download your platform’s ZIP within seven days. In a folder outside your projects, extract the ZIP, then the enclosed tar.gz. Open the Factory folder. These builds are unsigned. Follow your organization’s installation policy.',
-            'No GitHub Actions, filtre pela branch feat/doctor-windows-041 e pelo evento push. Abra uma execução bem-sucedida da prévia. Em Artifacts, no fim do resumo, baixe o ZIP do seu sistema em até sete dias. Fora dos projetos, extraia o ZIP e depois o tar.gz que veio dentro dele. Abra a pasta Factory. Os pacotes não têm assinatura. Siga a política de instalação da sua organização.',
+            'Install Git and Node.js 24 or later with SQLite and npm. In the public repository glaucia86/agentic-software-factory on GitHub, open the candidate commit and choose Browse files → Code → Download ZIP. Extract into a new folder. In a clone, check the commit with git rev-parse HEAD and confirm git status --short is empty. The historical preview tag reports 0.4.1.',
+            'Instale Git e Node.js 24 ou superior com SQLite e npm. No repositório público glaucia86/agentic-software-factory no GitHub, abra o commit da candidata e escolha Browse files → Code → Download ZIP. Extraia em uma pasta nova. Em um clone, confira o commit com git rev-parse HEAD e verifique se git status --short não lista alterações. A tag da prévia histórica indica 0.4.1.',
+          ),
+          'code:node --version\ngit --version',
+        ],
+        [
+          t('Build the portable ZIP', 'Gere o ZIP portátil'),
+          t(
+            `Run these commands in the clean source root beside package.json. In PowerShell, use npm.cmd if local policy restricts scripts. Expect ${zip}. Follow just the steps for your OS below, starting in that same directory. Use a new destination outside your projects and existing installation.`,
+            `Rode estes comandos na raiz limpa do código-fonte, ao lado de package.json. No PowerShell, use npm.cmd se a política local restringir scripts. O resultado é ${zip}. Siga apenas os passos do seu sistema abaixo, a partir da mesma pasta. Use uma pasta de destino nova, fora dos projetos e da instalação anterior.`,
+          ),
+          'code:' + build,
+        ],
+        [
+          'Windows',
+          t(
+            'Install Git for Windows and use PowerShell. The Windows check runs in a temporary project. After it confirms cancellation, local Git exclusion and a preserved manual pause, press a key to continue.',
+            'Instale o Git para Windows e use o PowerShell. A verificação roda em um projeto temporário. Após confirmar o cancelamento, a exclusão local do Git e a pausa manual, pressione uma tecla para continuar.',
+          ),
+          `code:Expand-Archive ${zip} -DestinationPath ..\\Factory-050\nSet-Location ..\\Factory-050\nnode .\\factory.mjs --shell current --version\n& ".\\Verificar Windows.cmd"\n${windows}`,
+        ],
+        [
+          'macOS',
+          t(
+            'Use Terminal. If you need Git, install the command line tools with xcode-select --install before building.',
+            'Use o Terminal. Caso precise do Git, instale as ferramentas de linha de comando com xcode-select --install antes de gerar o ZIP.',
+          ),
+          `code:ditto -x -k ${zip} ../Factory-050\ncd ../Factory-050\nnode factory.mjs --shell current --version\n${bash}`,
+        ],
+        [
+          'Linux',
+          t(
+            'Use Bash and install unzip with your distribution’s package manager. The CLI works without a graphical session.',
+            'Use Bash e instale unzip pelo gerenciador de pacotes da distribuição. O CLI dispensa sessão gráfica.',
+          ),
+          `code:unzip ${zip} -d ../Factory-050\ncd ../Factory-050\nnode factory.mjs --shell current --version\n${bash}`,
+        ],
+        [
+          t('Check the cart results', 'Confira o resultado do carrinho'),
+          t(
+            `Expect ${version} for this candidate. The demo runs real tests in a temporary Git repository with simulated implementation and reviews. In the directory printed at the end, look for VERIFICADA_LOCAL on both cards in CANDIDATA.md and AGUARDA_ACEITE in estado.json. A person still decides acceptance.`,
+            `A candidata deve indicar ${version}. A demonstração roda testes reais em um repositório Git temporário com implementação e revisões simuladas. Na pasta indicada ao final, procure VERIFICADA_LOCAL nos dois cartões de CANDIDATA.md e AGUARDA_ACEITE em estado.json. O aceite ainda cabe a uma pessoa.`,
           ),
         ],
         [
-          t('Check prerequisites', 'Confira os requisitos'),
+          t('Optional desktop build', 'Compilação desktop opcional'),
           t(
-            'Install Git and Node.js 24 or newer with SQLite. Run these checks in the folder containing factory.mjs. This preview reports 0.4.1. The demos need no model account. For implementation, sign in through a compatible Codex CLI with App Server support.',
-            'Instale Git e Node.js 24 ou superior com SQLite. Rode os comandos na pasta que contém factory.mjs. Esta prévia mostra a versão 0.4.1. As demonstrações dispensam uma conta de IA. Para implementar, entre pelo Codex CLI com suporte ao App Server.',
+            'The portable CLI ZIP excludes the desktop host. For a native window, install Rust and the Tauri prerequisites for your system. Use WebView2 on Windows, WKWebView on macOS or GTK 3 and WebKitGTK 4.1 with a graphical session on Linux. Run these commands back in the source root.',
+            'O ZIP do CLI não inclui o desktop. Para abrir a janela nativa, instale Rust e os pré-requisitos do Tauri para o seu sistema. Use WebView2 no Windows, WKWebView no macOS ou GTK 3 e WebKitGTK 4.1 com sessão gráfica no Linux. Volte à raiz do código-fonte e execute estes comandos.',
           ),
-          'code:node --version\ngit --version\nnode factory.mjs --version',
+          'code:cargo build --release --locked --manifest-path desktop/Cargo.toml\nnode factory.mjs --desktop --demo',
         ],
         [
-          'Windows x64',
+          t('Return to the previous build', 'Volte à versão anterior'),
           t(
-            'Choose Factory-Windows-X64 and confirm that WebView2 Runtime is installed. Start Verificar Windows.cmd to check a disposable project. Open Factory Desktop.cmd for the walkthrough. The native CLI also works in PowerShell or Git Bash.',
-            'Escolha Factory-Windows-X64 e confirme que o WebView2 Runtime está instalado. Execute Verificar Windows.cmd para testar um projeto descartável. Abra Factory Desktop.cmd para explorar. O CLI também funciona no PowerShell e no Git Bash.',
+            'The local ZIP leaves the stable updater untouched. To receive signed updates from the public repository, replace the old GitHub launcher as described in docs/updates.md. Close the test build and reopen the previous verified version in its original folder. Check the version there. Keep active sprints with their original process and build.',
+            'O ZIP local preserva o canal estável de atualizações. Para receber atualizações assinadas do repositório público, substitua o iniciador antigo do GitHub conforme docs/atualizacoes.md. Encerre o teste e reabra a versão verificada anterior na pasta original. Confira a versão nessa pasta. Mantenha as sprints em andamento com o processo e a versão de origem.',
           ),
-        ],
-        [
-          'macOS · Apple silicon',
-          t(
-            'Choose Factory-macOS-ARM64. The system supplies WKWebView. Use Terminal in the extracted folder. On Intel Macs, run the CLI or compile a native build for your architecture.',
-            'Escolha Factory-macOS-ARM64. O sistema fornece WKWebView. Use o Terminal na pasta extraída. Em Macs Intel, execute o CLI ou compile o desktop para sua arquitetura.',
-          ),
-        ],
-        [
-          'Linux x64',
-          t(
-            'Choose Factory-Linux-X64 on a compatible distribution. The build runs on Ubuntu 24.04. The desktop needs GTK 3 and WebKitGTK 4.1 (libwebkit2gtk-4.1-0 on Ubuntu). Without a graphical session, use the CLI.',
-            'Escolha Factory-Linux-X64 em uma distribuição compatível. O pacote é gerado no Ubuntu 24.04. O desktop requer GTK 3 e WebKitGTK 4.1 (libwebkit2gtk-4.1-0 no Ubuntu). Sem interface gráfica, use o CLI.',
-          ),
-        ],
-        [
-          t('Try the CLI demo', 'Teste o CLI'),
-          t(
-            'Choose a shell if prompted or press Enter to keep the current terminal. This demo creates a temporary Git repository and runs real tests. Implementation and reviews are simulated. The last line shows where to inspect the result.',
-            'Se o CLI pedir, escolha um shell ou pressione Enter para usar o terminal atual. A demonstração cria um repositório Git temporário e executa testes reais. A implementação e as revisões são simuladas. A última linha indica onde conferir o resultado.',
-          ),
-          'code:node factory.mjs --demo',
-        ],
-        [
-          t('Open the desktop demo', 'Explore a versão desktop'),
-          t(
-            'In the Tauri window, open Kanban and select a card to follow its progress. This walkthrough resets on reload. To inspect a trusted project, replace --demo with the quoted path to its Git root. If the clone has multiple sprints, select one in the CLI.',
-            'Na janela Tauri, abra o Kanban e escolha um cartão para acompanhar o progresso. A demonstração recomeça ao recarregar. Para inspecionar um projeto de confiança, troque --demo pelo caminho entre aspas até a raiz do clone. Se houver várias sprints, escolha uma no CLI.',
-          ),
-          'code:node factory.mjs --desktop --demo',
+          'code:node factory.mjs --shell current --version',
         ],
       ],
     ],
@@ -128,10 +140,17 @@ export function chapters(pt) {
           'code:node factory.mjs "/path/to/project"',
         ],
         [
+          t('Approve the requirements', 'Aprove os requisitos'),
+          t(
+            'G authorizes planning with the selected provider. Check each draft and SHA-256. Type PRD to approve the product requirements. Resolve any technical questions and type SPEC to approve that specification before slicing. Enter pauses the review. G resumes it.',
+            'G autoriza o planejamento com o provedor escolhido. Confira cada rascunho e seu SHA-256. Digite PRD para aprovar os requisitos do produto. Resolva as dúvidas técnicas e digite SPEC para aprovar essa especificação antes de gerar as fatias. Enter pausa a revisão. G permite retomá-la.',
+          ),
+        ],
+        [
           t('Review the plan', 'Revise o plano'),
           t(
-            'G authorizes planning. Under .factory/sprint-01/, open implementation-slices.md, dependencias.json and plano.json. Find the filter card. Does it list the files the agent can change and a test that catches a completed task still visible under “Pending”?',
-            'G autoriza o planejamento. Em .factory/sprint-01/, abra implementation-slices.md, dependencias.json e plano.json. Localize o cartão do filtro. Ele indica os arquivos que o agente pode alterar e um teste que falha se uma tarefa concluída aparecer em “Pendentes”?',
+            'Under .factory/sprint-01/, open implementation-slices.md, dependencias.json and plano.json. Find the filter card. Does it list the files the agent can change and a test that catches a completed task still visible under “Pending”?',
+            'Em .factory/sprint-01/, abra implementation-slices.md, dependencias.json e plano.json. Localize o cartão do filtro. Ele indica os arquivos que o agente pode alterar e um teste que falha se uma tarefa concluída aparecer em “Pendentes”?',
           ),
         ],
         [
@@ -216,8 +235,8 @@ export function chapters(pt) {
         [
           t('Review the order', 'Confira a ordem'),
           t(
-            'From the extracted Factory folder, open the directory containing the manifest. The map puts the API first. Two independent projects can share a planning wave when both list their resources and none overlap. Resolve cycles by splitting contract changes into compatible stages. Reopen the desktop map when topology changes.',
-            'Na pasta Factory extraída, abra o diretório que contém o manifesto. O mapa coloca a API primeiro. Dois projetos independentes podem entrar na mesma onda de planejamento quando ambos declaram seus recursos e não há sobreposição. Resolva ciclos dividindo a mudança de contrato em etapas compatíveis. Reabra o mapa desktop quando a topologia mudar.',
+            'From the source root with the optional desktop built, open the directory containing the manifest. The map puts the API first. Two independent projects can share a planning wave when both list their resources and none overlap. Resolve cycles by splitting contract changes into compatible stages. Reopen the desktop map when topology changes.',
+            'Na raiz do código-fonte com o desktop opcional compilado, abra o diretório que contém o manifesto. O mapa coloca a API primeiro. Dois projetos independentes podem entrar na mesma onda de planejamento quando ambos declaram seus recursos e não há sobreposição. Resolva ciclos dividindo a mudança de contrato em etapas compatíveis. Reabra o mapa desktop quando a topologia mudar.',
           ),
           'code:node factory.mjs --desktop "/path/to/workspace"',
         ],
@@ -406,17 +425,17 @@ export function chapters(pt) {
       ),
       [
         [
-          t('No download in Actions', 'Não encontro o pacote no Actions'),
+          t('Missing ZIP', 'ZIP ausente'),
           t(
-            'Confirm you have repository access. Pull request checks do not provide portable downloads. Filter by event push and branch feat/doctor-windows-041, then look for a successful run from the past seven days. If all artifacts expired, use the CLI from the branch archive.',
-            'Confira se você tem acesso ao repositório. As verificações de pull requests não oferecem pacotes portáteis. Filtre pelo evento push e pela branch feat/doctor-windows-041. Procure uma execução bem-sucedida dos últimos sete dias. Se os artefatos expiraram, use o CLI do ZIP da branch.',
+            `Look for ${zip} after npm run preview. If the build failed, check Node.js 24+, Git and npm, then follow the installation guide in a new clean copy of the candidate. Preserve the previous installation.`,
+            `Procure ${zip} após npm run preview. Se a compilação falhar, confira Node.js 24+, Git e npm e siga o guia de instalação em uma nova cópia limpa da candidata. Preserve a instalação anterior.`,
           ),
         ],
         [
           t('The CLI works but the window does not open', 'O CLI funciona, mas a janela não abre'),
           t(
-            'Check that the desktop package matches your operating system and processor. Extract both archive layers. Keep the desktop folder next to factory.mjs. Check WebView2 on Windows and WebKitGTK on Linux. Try the desktop demo before opening a project.',
-            'Confira se o pacote desktop corresponde ao sistema e ao processador. Extraia o ZIP e o tar.gz. Mantenha a pasta desktop ao lado de factory.mjs. Confira o WebView2 no Windows e o WebKitGTK no Linux. Teste a demonstração desktop antes de abrir um projeto.',
+            'The desktop requires a separate build. Check the system WebView and the Tauri build in the source tree. Run the demo from that source root before opening a project.',
+            'O desktop exige uma compilação separada. Confira o WebView do sistema e a compilação do Tauri no código-fonte. Rode a demonstração na raiz do código-fonte antes de abrir um projeto.',
           ),
           'code:node factory.mjs --desktop --demo',
         ],
@@ -431,8 +450,8 @@ export function chapters(pt) {
         [
           t('The planner rejects the base branch', 'O planejador recusa a branch de origem'),
           t(
-            'Run the checks below in the test clone. Expect a branch name and a commit ID. This preview rejects plan bases starting with feat/, factory-local/ or sprint/. Use a separate test clone on a compatible branch such as pilot. Keep the original checkout intact.',
-            'Rode os comandos abaixo no clone de teste. Confira se aparecem o nome da branch e o identificador do commit. Esta prévia recusa como origem do plano nomes que começam com feat/, factory-local/ ou sprint/. Use um clone de teste separado em uma branch compatível, como piloto. Preserve a cópia original.',
+            'Run the checks below in the test clone. Expect a branch name and a commit ID. This candidate rejects plan bases starting with feat/, factory-local/ or sprint/. Use a separate test clone on a compatible branch such as pilot. Keep the original checkout intact.',
+            'Rode os comandos abaixo no clone de teste. Confira se aparecem o nome da branch e o identificador do commit. Esta candidata recusa como origem do plano nomes que começam com feat/, factory-local/ ou sprint/. Use um clone de teste separado em uma branch compatível, como piloto. Preserve a cópia original.',
           ),
           'code:git branch --show-current\ngit rev-parse --verify HEAD',
         ],
@@ -493,8 +512,8 @@ export function chapters(pt) {
         [
           t('Check the released version', 'Confira a versão publicada'),
           t(
-            'This preview does not deploy your app. Use your own release process and record how to restore the previous version. Check the version that reached the destination and try the filter with authorized test data. If you only tested locally, record that limit and keep any required approval pending.',
-            'A prévia não publica o app por você. Use seu processo de publicação e registre como voltar à versão anterior. Confira qual versão chegou ao destino e teste o filtro com dados autorizados. Se você só testou localmente, registre esse limite e mantenha pendente o aceite necessário.',
+            'This candidate does not deploy your app. Use your own release process and record how to restore the previous version. Check the version that reached the destination and try the filter with authorized test data. If you only tested locally, record that limit and keep any required approval pending.',
+            'A candidata não publica o app por você. Use seu processo de publicação e registre como voltar à versão anterior. Confira qual versão chegou ao destino e teste o filtro com dados autorizados. Se você só testou localmente, registre esse limite e mantenha pendente o aceite necessário.',
           ),
         ],
       ],
@@ -546,15 +565,15 @@ export function chapters(pt) {
       t('Access and costs', 'Acesso e custos'),
       t('Access, costs and private support', 'Acesso, custos e suporte privado'),
       t(
-        'Version 0.4.1 is a private preview. You can explore the downloaded demo without a model account. Check access and provider terms before planning with project data. The preview shows usage when available. Confirm charges on the provider’s bill.',
-        'A versão 0.4.1 é uma prévia privada. Você pode explorar a demonstração baixada sem conta de IA. Confira os acessos e os termos do provedor antes de planejar com dados do projeto. A prévia mostra o consumo quando há medição. Confirme o valor cobrado na fatura do provedor.',
+        'Explore the demo without a model account. Check provider terms before planning with project data. Factory shows usage when available. Confirm charges on the provider’s bill.',
+        'Explore a demonstração sem conta de IA. Confira os termos do provedor antes de planejar com dados do projeto. A Factory mostra o consumo quando há medição. Confira a cobrança na fatura do provedor.',
       ),
       [
         [
-          t('Check your access', 'Confira seu acesso'),
+          t('Source access and licensing', 'Acesso ao código e licença'),
           t(
-            'Sign in to GitHub with an account that has access to the private repository. If the preview is missing, check with the maintainer through your collaboration channel. Keep the files within the authorized group. Access does not include redistribution rights.',
-            'Entre no GitHub com uma conta que tenha acesso ao repositório privado. Se a prévia não aparecer, procure a pessoa responsável pelo canal usado para combinar a colaboração. Mantenha os arquivos no grupo autorizado. O acesso não concede direito de redistribuição.',
+            'The repository is public. The product has no open source license yet. Public access grants no general permission to redistribute it. Third-party notices still apply. Keep project data and session links private.',
+            'O repositório é público. O produto ainda não tem licença de código aberto. O acesso público não concede permissão geral de redistribuição. Os avisos de terceiros continuam válidos. Mantenha os dados do projeto e os links de sessão em privado.',
           ),
         ],
         [
@@ -565,19 +584,20 @@ export function chapters(pt) {
           ),
         ],
         [
-          t('What changed in 0.4.1', 'Novidades da 0.4.1'),
+          t(`What’s new in the ${version} candidate`, `Novidades da candidata ${version}`),
           t(
-            'Try Kanban and Pipeline, the optional Tauri window and joint checks in the instruction studio. The release channel still serves the last published version. Keep the preview in a separate folder and run this command there to verify the version.',
-            'Explore o Kanban, o Pipeline, a janela opcional do Tauri e as provas conjuntas no Ateliê. O canal de atualizações continua na última versão publicada. Mantenha a prévia em uma pasta separada e execute este comando nela para conferir a versão.',
+            'Approve PRD and SPEC before slicing. Inspect commit checks in Kanban and Pipeline. Record cross-repository tests in the instruction studio. Verify the commit, package and environment before accepting a delivery receipt. HTTP 200 from an older build keeps delivery open. The candidate remains unpublished. A signed release requires separate approval.',
+            'Aprove PRD e SPEC antes de gerar fatias. Confira as provas por commit no Kanban e no Pipeline. Registre testes entre repositórios no Ateliê. Verifique o commit, o pacote e o ambiente antes de aceitar um recibo de entrega. HTTP 200 com versão antiga mantém a entrega em aberto. A candidata ainda não foi publicada. Uma release assinada exige aprovação própria.',
           ),
           'code:node factory.mjs --shell current --version',
         ],
         [
           t('Propose a change', 'Proponha uma mudança'),
           t(
-            'Find an open issue in the private repository or create one with the expected result and a way to check it. Before opening even a draft PR, reference that issue with Refs #N, choose one SemVer impact and update both changelogs and the affected guides. Use the actual issue number in place of N.',
-            'Localize uma issue aberta no repositório privado ou crie uma com o resultado esperado e uma forma de verificá-lo. Antes de abrir uma PR, mesmo em rascunho, inclua Refs #N com o número da issue, escolha um impacto SemVer e atualize os dois históricos e os guias afetados.',
+            'Start every PR, including drafts, with an open issue in this repository. Include Refs #N with its actual number, then choose one SemVer impact. Every code PR to main must update both READMEs, both changelogs and the site documentation in English and Brazilian Portuguese.',
+            'Comece toda PR, inclusive em rascunho, com uma issue aberta neste repositório. Inclua Refs #N com o número real e escolha um impacto SemVer. Toda PR de código para a main deve atualizar os dois READMEs, os dois históricos de versões e a documentação do site em inglês e português do Brasil.',
           ),
+          'code:node site/check.mjs\nnpm run check:context',
         ],
         [
           t('Get help privately', 'Peça ajuda em privado'),

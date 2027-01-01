@@ -36,10 +36,10 @@ export const alvoV5=stop,travaV5=stop,pausaV5=stop,localizarV5=stop,verificarPro
   compararTentativaV5=stop,conferirFonteV5=stop,comLeituraExclusiva=stop,confirmarStatusPausaV5=stop,consultarDecisao=stop,
   codexView=stop,vincularV5=stop,painelAntigo=stop,contextoMonitorV5=stop,dadosMonitorV5=stop
 `
-const readme = `Agentic Software Factory | Private local preview
+const readme = `Agentic Software Factory | Local test build
 
 Extract into a new folder. Requires Git and Node.js 24 or newer. Run Verificar Windows.cmd on Windows
-for an isolated check. This is a private preview, not a signed release. Do not redistribute.
+for an isolated check. This test build is unsigned. Keep the stable installation separate.
 Run node factory.mjs to choose a shell. On Windows you can open Agentic Software Factory.cmd.
 To use an existing shell run bash ./factory.sh in Bash or .\\factory.ps1 in PowerShell.
 From a clone root, node /path/to/factory.mjs --changes 01 summarizes local sprint changes.
@@ -58,10 +58,10 @@ with your account permissions. Keep the dashboard link and project data private.
 
 Português (Brasil)
 
-Agentic Software Factory | Prévia privada para testes locais
+Agentic Software Factory | Versão de teste local sem assinatura
 
 Extraia em uma pasta nova, fora dos projetos e da instalação anterior. Requer Node.js 24+ e Git.
-Comece por Verificar Windows.cmd. Ele usa um projeto temporário, sem instalar, chamar o Codex ou abrir o seu projeto.
+No Windows, comece por Verificar Windows.cmd. Ele usa um projeto temporário, sem instalar, chamar o Codex ou abrir o seu projeto.
 Abra Agentic Software Factory.cmd e selecione um clone de teste confiável com commit inicial.
 Você também pode arrastar a pasta desse clone para o arquivo .cmd. Isso abre o menu do projeto.
 N abre o preparo guiado. C anexa a especificação. G autoriza planejar com o provedor selecionado.
@@ -79,7 +79,7 @@ Na raiz do clone, node /caminho/factory.mjs --changes 01 resume as mudanças da 
 Abra com node factory.mjs, bash ./factory.sh ou .\\factory.ps1 no PowerShell. --demo usa dados fictícios.
 Use as setas para mudar de aba e de página. FACTORY_VIEW=log mantém a saída em texto corrido.
 A permite escrita local e execução de testes. Enter retorna ao menu interativo. S e S encerram.
-Não selecione uma sprint em andamento. O adaptador legado e o atualizador privado estão desativados.
+Não selecione uma sprint em andamento. O adaptador legado e o atualizador automático estão desativados.
 Em um terminal na pasta extraída, node motor/fabrica.mjs demo usa dados fictícios sem login.
 O painel é local. Não compartilhe o endereço nem capturas de código, diagnósticos ou decisões.
 O Codex pode enviar conteúdo ao provedor. Remova dados pessoais, segredos e documentos reais dos testes.

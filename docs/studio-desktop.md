@@ -16,7 +16,7 @@ Local history and reservations live under the user’s private `.agentic-factory
 
 [Session architecture and Linux rendering options](desktop-design.md)
 
-The CLI and the browser run without Tauri. The portable desktop needs Node.js 24+, Git, and the system WebView. The native host is built separately per OS. The private preview is unsigned.
+The CLI and the browser run without Tauri. The portable desktop needs Node.js 24+, Git, and the system WebView. The native host is built separately per OS. The test build is unsigned.
 
 | System | WebView |
 | --- | --- |
@@ -46,7 +46,7 @@ Histórico e reservas ficam na pasta privada `.agentic-factory/connections` do u
 
 ### Desktop opcional
 
-CLI e navegador continuam independentes do Tauri. A prévia nativa é privada, portátil e sem assinatura. Requer Node.js 24+, Git e o componente de navegador do sistema, conforme a tabela acima.
+CLI e navegador continuam independentes do Tauri. A prévia nativa é portátil e sem assinatura. Requer Node.js 24+, Git e o componente de navegador do sistema, conforme a tabela acima.
 
 Na pasta extraída, use `node factory.mjs --desktop --demo` para explorar ou `node factory.mjs --desktop "/caminho/do/projeto"` para abrir um clone ou workspace de confiança. Sem caminho, abre a pasta atual. No código-fonte, instale os [pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/) e compile com `cargo build --release --locked --manifest-path desktop/Cargo.toml`. O comando `node desktop/check.mjs` mede uma janela com clone descartável e outra com a demonstração.
 

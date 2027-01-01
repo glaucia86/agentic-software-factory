@@ -2,7 +2,7 @@
 
 [English](CONTRIBUTING.md) · **Português do Brasil** · [Visão geral](README.pt-BR.md)
 
-Este guia é para quem tem autorização para colaborar. Mantenha branches, código e materiais de revisão no repositório privado. Combine os termos de participação com a mantenedora antes de contribuir. Ter acesso ao projeto não concede direito de distribuição.
+Este repositório e os registros do CI são públicos. Use exemplos fictícios e mantenha dados de clientes, credenciais e detalhes de incidentes fora da PR. Combine os termos de participação e distribuição com a mantenedora.
 
 ## Prepare o ambiente
 
@@ -63,6 +63,8 @@ Para alterações no terminal, rode `npm run preview:cli`. Para documentação, 
 
 Siga o [guia de PRs e prévias](docs/agent-releases.pt-BR.md) no commit exato. Abra uma PR focada com base em `feat/doctor-windows-041` e compartilhe suas provas locais. O GitHub Actions testa a combinação da PR com a branch de destino em Windows e Linux, verifica o manual bilíngue e compila e testa o Tauri em Windows, macOS e Linux. Confira **Factory PR gate** na revisão mais recente. Se falhar, abra a execução com erro na aba **Checks**.
 
-Somente pushes na branch de prévia guardam os pacotes privados do desktop. Para exigir a aprovação antes do merge, quem administra o repositório pode tornar **Factory PR gate** obrigatório nas regras de `feat/doctor-windows-041`. O fluxo não faz merge, implantação ou publicação de releases.
+Para preparar uma release, crie uma branch a partir da prévia verificada e abra uma PR de integração para a `main`. Toda mudança de código destinada à `main` exige os dois READMEs, os dois históricos e ao menos uma fonte bilíngue do manual em `site/chapters.mjs` ou `site/operating-guide.mjs`. Documente mudanças de verificação ou compatibilidade mesmo que os comandos continuem iguais.
+
+O **Documentation & Release Gate** confere uma linha isolada `Refs #N`, data e tipo da issue aberta, uma única classificação como `semver:minor` no corpo da PR, metadados de versão e mudanças na documentação. Quem revisa confere as duas traduções e o impacto acumulado. O **Factory PR gate** também exige instalação portátil nova e testes Tauri nos três sistemas. Apenas pushes da prévia guardam pacotes de teste. A administração pode exigir o gate nas regras das branches. O CI não faz merge nem assina releases.
 
 Em caso de possível exposição, interrompa o compartilhamento de artefatos e siga o [processo privado](SECURITY.pt-BR.md).

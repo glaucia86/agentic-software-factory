@@ -1,3 +1,4 @@
+import { candidate, windows, bash } from './candidate.mjs'
 import { connections, tour } from './tour.mjs'
 import { symbolOf as icon } from '../src/ui/workspace.mts'
 import { fabio, palette, spriteWidth } from '../src/lib/doctor/companion.mts'
@@ -21,9 +22,9 @@ ${[...paths].map(([c, d]) => `<path fill="rgb(${palette[c].replaceAll(';', ',')}
 export function product(t, file) {
   const next = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>'
   const systems = [
-    ['Windows', 'Factory-Windows-X64', 'WebView2', 'node .\\factory.mjs --desktop --demo'],
-    ['macOS', 'Factory-macOS-ARM64', 'Apple silicon', 'node factory.mjs --desktop --demo'],
-    ['Linux', 'Factory-Linux-X64', 'GTK 3 + WebKitGTK 4.1', 'node factory.mjs --desktop --demo'],
+    ['Windows', 'PowerShell', 'Git for Windows', windows],
+    ['macOS', 'Terminal', 'Git + Bash', bash],
+    ['Linux', 'Bash', 'Git + unzip', bash],
   ]
   const demo = t('Interactive demo', 'Demonstração interativa')
   const install = t('Installation guide', 'Guia de instalação')
@@ -31,7 +32,7 @@ export function product(t, file) {
   <div class="scene">
     <div class="art" aria-hidden="true"><img src="factory-dusk.webp" alt="" width="1983" height="793" fetchpriority="high"><div class="patrol"><i class="mechanic"></i></div><i class="embers"></i></div>
     <div class="wrap pitch">
-      <div class="release"><i></i>${t('Private preview', 'Prévia privada')} <span>/</span> v0.4.1</div>
+      <div class="release"><i></i>${candidate(t)}</div>
       <h1>Agentic <br><em>Software Factory</em></h1>
       <p>${t('Bring your coding agents. Factory breaks your spec into tasks, manages context across sessions and tests each change against your requirements.', 'Você traz seus agentes. A Factory divide a especificação em tarefas, gerencia o contexto entre sessões e testa se cada entrega cumpre o que você pediu.')}</p>
       <div class="actions">
@@ -63,11 +64,11 @@ export function product(t, file) {
 
   <div class="setup" id="install">
     <div class="wrap install-grid">
-      <div><div class="kicker">${t('Private preview', 'Prévia privada')} / 0.4.1</div>
+      <div><div class="kicker">${candidate(t)}</div>
       <h2>${t('Run Factory locally.', 'Use a Factory na sua máquina.')}</h2>
       <p>${t(
-        'You need Git, Node.js 24 or later and access to the private repository. In GitHub Actions, download the ZIP from a successful preview push. Extract the ZIP, then the tar.gz inside it. Open the Factory folder.',
-        'Você precisa do Git, do Node.js 24 ou superior e de acesso ao repositório privado. No GitHub Actions, baixe o ZIP de um push aprovado na prévia. Extraia o ZIP e o tar.gz que veio dentro dele. Abra a pasta Factory.',
+        'Install Git and Node.js 24+ with npm. Follow the installation guide to build the CLI with npm run preview in a clean copy of the source. Extract the ZIP, then run the cart demo below from that folder. No model account is needed.',
+        'Instale o Git e o Node.js 24+ com npm. Siga o guia de instalação para gerar o CLI com npm run preview em uma cópia limpa do código-fonte. Extraia o ZIP e rode o exemplo do carrinho nessa pasta. O teste dispensa conta de IA.',
       )}</p>
       <a href="${file('install')}" class="follow">${install} ${next}</a></div>
       <div class="shell">

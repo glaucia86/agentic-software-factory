@@ -1,8 +1,8 @@
-# Lista de verificação da release privada
+# Lista de verificação da release
 
 [English](releases.md) · [Histórico](../CHANGELOG.pt-BR.md) · [Atualização e restauração](atualizacoes.md)
 
-## Pré-release privada
+## Pré-release pública
 
 Siga o [guia da prévia](agent-releases.pt-BR.md) após a mantenedora integrar pessoalmente uma PR autorizada em `feat/doctor-windows-041`. Exija sucesso no **Factory PR gate** da PR revisada e nas verificações de **push** do SHA exato do merge. Confira a validação de contexto nesse push e repita `npm run check:context` em uma cópia limpa do mesmo commit. Pare se faltar uma prova ou houver divergência.
 
@@ -15,11 +15,13 @@ Publicar uma release assinada pode atualizar as instalações existentes na pró
 ### Antes de publicar a versão estável
 
 - [ ] Combine a versão, o público, a pessoa responsável pela restauração e o escopo. Descreva como atualizar, o que muda e as limitações nos dois históricos. Confira permissões, avisos de terceiros e direitos de distribuição.
-- [ ] Confirme as verificações da revisão aprovada. Compare o manifesto, a versão do CLI e as versões dos pacotes. Registre o commit testado, os sistemas operacionais, as provas e os testes pulados.
-- [ ] Siga o [procedimento de manutenção](atualizacoes.md). O publicador exige uma `main` local limpa no mesmo commit do remoto privado, uma tag `vX.Y.Z` livre, uma versão superior e a identidade de assinatura configurada. Mantenha o material de assinatura fora das execuções de PR.
+- [ ] Confira o **Factory PR gate** da revisão aprovada e todo o **push** do merge exato na `main`. Repita `npm run check:context` e `node canal/preparar.mjs --conferir` nesse SHA limpo. Confira as versões de CLI, desktop e pacotes, plataformas, testes pulados, os dois READMEs, ambos os históricos e o manual bilíngue do site.
+- [ ] Siga o [procedimento de manutenção](atualizacoes.md). O publicador exige uma `main` local limpa no mesmo commit do remoto público, uma tag `vX.Y.Z` livre, uma versão superior e a identidade de assinatura configurada. Mantenha o material de assinatura fora das execuções de PR.
 - [ ] Obtenha aprovação explícita para publicar. O fluxo de revisão não publica versões.
 
 ### Registro da release estável
+
+Revise o texto bilíngue em `docs/release-notes/vX.Y.Z.md` antes do merge. O publicador confere a PR integrada, os testes da revisão final e o push daquele merge, e inclui links para as duas execuções nas notas. Verifique o contexto da tag após a publicação.
 
 Para uma versão estável aprovada, a pessoa responsável executa o publicador na máquina de distribuição. Ele confere o destino, assina e verifica a atualização antes de chamar o GitHub Releases. Reserve o canal para versões estáveis.
 

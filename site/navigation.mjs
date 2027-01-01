@@ -1,3 +1,4 @@
+import { candidate } from './candidate.mjs'
 import { symbolOf as icon } from '../src/ui/workspace.mts'
 
 // Shared by the product and playground. Every destination ships in the offline bundle.
@@ -47,7 +48,7 @@ export function productNavigation(t, file, home) {
   const header = `<div id="sections" role="navigation" aria-label="${t('Main', 'Principal')}">${menu(product)}${play}${menu(develop)}${menu(workflows)}${menu(resources)}</div>`
   const footer = `<footer class="wrap directory">
   <div class="identity"><a class="brand" href="${home ? '#content' : file('index')}"><img src="logo.png" alt="" width="28" height="28">Agentic Software Factory</a>
-    <span>${t('Private preview', 'Prévia privada')} · 0.4.1</span>
+    <span>${candidate(t)}</span>
     <p>${t('Build a task list in the Playground without an account.', 'Crie uma lista de tarefas no Playground sem conectar uma conta.')}</p>
     ${home ? play : `<a href="${anchor('demo')}">${t('Explore the dashboard', 'Explorar o painel')}</a>`}
   </div>

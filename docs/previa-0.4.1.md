@@ -2,7 +2,7 @@
 
 [English](preview-0.4.1.md) · **Português do Brasil**
 
-**Prévia privada em validação.** O atalho instalado pela 0.4.0 acompanha as releases. Um commit nesta branch não troca a versão instalada. Para observar uma sprint já ativa, mantenha o processo original aberto e use o painel de leitura da versão em uso.
+**Histórico da série 0.4.1.** Para testar a candidata atual, consulte o [guia de operação](operations.pt-BR.md). Confira a [migração do iniciador](atualizacoes.md) antes de atualizar uma instalação da 0.4.0.
 
 [Windows](#verificar-a-prévia-no-windows) · [Terminal](#terminal) · [Painel](#painel) · [Escopo e limites](#escopo-e-limites) · [Medições](#medições) · [Testes](#testes)
 
@@ -22,7 +22,7 @@ Para abrir o menu de um clone de teste, arraste a pasta para **Agentic Software 
 
 ## Terminal
 
-[English](operations.md#open-the-cli) · [Português](operations.pt-BR.md#terminal-na-prévia-041)
+[English](operations.md#open-the-cli) · [Português](operations.pt-BR.md#terminal-na-candidata-050)
 
 O lançador `node factory.mjs` permite escolher um shell disponível. Para iniciar diretamente, use `bash ./factory.sh` ou `.\factory.ps1`. As opções ficam no menu do projeto. A primeira abertura usa inglês. O painel possui um seletor independente.
 

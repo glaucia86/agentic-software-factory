@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) · **Português do Brasil** · [Visão geral](README.pt-BR.md) · [Guia de operação](docs/operations.pt-BR.md) · [Tratamento de dados](SECURITY.pt-BR.md)
 
-**Prévia privada 0.4.1 · Controlador nativo**
+**Candidata 0.5.0 · Controlador nativo**
 
 A Factory mantém a sprint no clone Git que você abriu. Cada cartão liga um requisito a um teste, um commit candidato, quatro pareceres e uma verificação após a integração. É possível conferir esse percurso mesmo depois que a sessão do modelo termina.
 

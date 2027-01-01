@@ -2,7 +2,7 @@
 
 **English** · [Português do Brasil](previa-0.4.1.md)
 
-This private preview is under validation. The 0.4.0 shortcut follows releases. Changes on the development branch leave that installation intact. To observe an active sprint, keep its original process open and use that version's read-only viewer.
+**Historical 0.4.1 preview.** For the current candidate, see the [operating guide](operations.md). Check the [launcher migration](updates.md) before updating a 0.4.0 installation.
 
 [Windows](#windows) · [Terminal](#terminal) · [Dashboard](#dashboard) · [Scope](#scope) · [Measurements](#measurements) · [Tests](#tests)
 

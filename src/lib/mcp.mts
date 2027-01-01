@@ -90,7 +90,7 @@ export function createMcpManager(
         const hello = (await send('initialize', {
           protocolVersion: versions[0],
           capabilities: {},
-          clientInfo: { name: 'agentic-software-factory', version: '0.4.1' },
+          clientInfo: { name: 'agentic-software-factory', version: '0.5.0' },
         })) as {
           protocolVersion: string
           serverInfo: { name: string; version: string }

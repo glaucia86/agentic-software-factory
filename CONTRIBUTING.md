@@ -2,7 +2,7 @@
 
 **English** · [Português do Brasil](CONTRIBUTING.pt-BR.md) · [Project overview](README.md)
 
-This guide is for authorized collaborators. Keep branches, code and review material inside the private repository. Confirm the terms of participation with the maintainer before contributing. Repository access alone grants no distribution rights.
+This repository and CI logs are public. Use synthetic examples and keep customer data, credentials and incident details out of the PR. Confirm contribution and distribution rights with the maintainer.
 
 ## Set up a development checkout
 
@@ -63,6 +63,8 @@ Use `npm run preview:cli` for terminal changes. For documentation, check relativ
 
 Follow the [PR and preview guide](docs/agent-releases.md) on the exact commit. Open a focused PR against `feat/doctor-windows-041` and share your local evidence. GitHub Actions tests the proposed merge on Windows and Linux, checks the bilingual handbook and builds and tests Tauri on Windows, macOS and Linux. Look for **Factory PR gate** on the latest revision. If it fails, open the failing job under **Checks** for details.
 
-Only pushes to the preview branch retain private desktop builds. To enforce the check before merging, a maintainer can require **Factory PR gate** in the rules for `feat/doctor-windows-041`. This workflow does not merge, deploy or publish releases.
+For a release, branch from the verified preview and target `main` with an integration PR. Every code change targeting `main` must update both READMEs, both changelogs and at least one bilingual manual source in `site/chapters.mjs` or `site/operating-guide.mjs`. Cover changes to verification or compatibility there even when commands stay the same.
+
+**Documentation & Release Gate** checks one standalone `Refs #N` line, the open issue's date and type, a single `semver:minor` or other supported impact in the PR body, version metadata and the documentation diff. Reviewers check the accuracy of both translations and the aggregate impact. **Factory PR gate** also requires a fresh portable installation and Tauri tests on all three platforms. Only preview pushes retain test builds. Maintainers can require the gate in branch rules. CI never merges or signs a release.
 
 For a suspected exposure, stop sharing artifacts and follow the [private reporting process](SECURITY.md).

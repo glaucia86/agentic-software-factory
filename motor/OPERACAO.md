@@ -1,4 +1,4 @@
-# Operação do Factory Doctor 0.4.1
+# Operação do Factory Doctor 0.5.0
 
 ## Primeira instalação e uso diário
 
