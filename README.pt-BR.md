@@ -39,7 +39,7 @@ A prévia é privada. Entre com uma conta que já tenha acesso ao repositório.
 | --- | --- | --- |
 | Painel offline | [Demonstração](Demonstracao.html) → **Download raw file** | Navegador |
 | CLI | [ZIP da branch](https://github.com/glaucia86/agentic-software-factory/archive/refs/heads/feat/doctor-windows-041.zip) → extraia em uma pasta nova | Node.js 24+ com SQLite e Git |
-| Desktop + CLI | [Actions](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041) → última execução aprovada → **Artifacts** | As mesmas ferramentas e o WebView do sistema |
+| Desktop + CLI | [Actions](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041+event%3Apush) → última execução aprovada → **Artifacts** | As mesmas ferramentas e o WebView do sistema |
 | Canal instalado do Windows | [Releases privadas](https://github.com/glaucia86/agentic-software-factory/releases/latest) | Siga o [guia de instalação e atualizações](docs/atualizacoes.md) da versão |
 
 **Entrega privada.** O CI testa a prévia e gera pacotes sem assinatura para os destinos abaixo. Os artefatos expiram em sete dias. Depois disso, use o CLI ou [compile a janela localmente](docs/studio-desktop.md#atelie). O canal de releases pode ter uma versão anterior. O fluxo não publica releases nem faz deploy público.

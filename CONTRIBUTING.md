@@ -35,6 +35,8 @@ git diff --check
 
 Use `npm run preview:cli` for terminal changes. For documentation, check relative links, heading anchors and commands from a fresh extraction. For a change to native behavior include the OS, runtime, build method and observed result. Record skipped tests explicitly.
 
-Open a focused PR against `feat/doctor-windows-041` for the preview. The native workflow runs after a push to that branch. Share local evidence on the PR and distinguish it from CI on an earlier commit. Keep merges, releases, Pages and distribution separate from review.
+Open a focused PR against `feat/doctor-windows-041` and share your local evidence. GitHub Actions tests the proposed merge on Windows and Linux, checks the bilingual handbook and builds and tests Tauri on Windows, macOS and Linux. Look for **Factory PR gate** on the latest revision. If it fails, open the failing job under **Checks** for details.
+
+Only pushes to the preview branch retain private desktop builds. To enforce the check before merging, a maintainer can require **Factory PR gate** in the rules for `feat/doctor-windows-041`. This workflow does not merge, deploy or publish releases.
 
 For a suspected exposure, stop sharing artifacts and follow the [private reporting process](SECURITY.md).

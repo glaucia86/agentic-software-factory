@@ -39,7 +39,7 @@ This is a private preview. Sign in with an account that already has repository a
 | --- | --- | --- |
 | Offline dashboard | [Demo file](Demonstracao.html) → **Download raw file** | A browser |
 | CLI | [Branch archive](https://github.com/glaucia86/agentic-software-factory/archive/refs/heads/feat/doctor-windows-041.zip) → extract to a new folder | Node.js 24+ with SQLite and Git |
-| Desktop + CLI | [Actions](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041) → latest successful run → **Artifacts** | Same tools plus the system WebView |
+| Desktop + CLI | [Actions](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041+event%3Apush) → latest successful run → **Artifacts** | Same tools plus the system WebView |
 | Installed Windows channel | [Private releases](https://github.com/glaucia86/agentic-software-factory/releases/latest) | Follow the [installation and update guide](docs/updates.md) for that release |
 
 **Private delivery.** CI tests the preview and builds unsigned archives for the targets below. Artifacts expire after seven days. If a build has expired, use the CLI or [build the window locally](docs/studio-desktop.md). The release channel can have an earlier version. No automatic release or public deployment is configured.

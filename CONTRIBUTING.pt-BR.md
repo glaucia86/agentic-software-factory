@@ -35,6 +35,8 @@ git diff --check
 
 Para alterações no terminal, rode `npm run preview:cli`. Para documentação, confira links relativos, âncoras e comandos a partir de uma extração nova. Para o desktop, informe sistema, runtime, método de compilação e resultado observado. Identifique testes que ficaram de fora.
 
-Abra uma PR focada com base em `feat/doctor-windows-041`. O fluxo nativo roda após um push nessa branch. Compartilhe as provas locais e identifique quando o CI se refere a um commit anterior. A revisão não autoriza merge, release, Pages ou distribuição.
+Abra uma PR focada com base em `feat/doctor-windows-041` e compartilhe suas provas locais. O GitHub Actions testa a combinação da PR com a branch de destino em Windows e Linux, verifica o manual bilíngue e compila e testa o Tauri em Windows, macOS e Linux. Confira **Factory PR gate** na revisão mais recente. Se falhar, abra a execução com erro na aba **Checks**.
+
+Somente pushes na branch de prévia guardam os pacotes privados do desktop. Para exigir a aprovação antes do merge, quem administra o repositório pode tornar **Factory PR gate** obrigatório nas regras de `feat/doctor-windows-041`. O fluxo não faz merge, implantação ou publicação de releases.
 
 Em caso de possível exposição, interrompa o compartilhamento de artefatos e siga o [processo privado](SECURITY.pt-BR.md).
