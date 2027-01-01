@@ -52,12 +52,9 @@ jobs:
 
       - name: Testar atalhos, lançadores, diagnóstico da branch e escolha de fonte
         run: >-
-          node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
+          node --test --test-concurrency=2 --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
           testes/plan-base.test.mjs testes/source-choice.test.mjs
           testes/changes.test.mjs testes/changes-language.test.mjs testes/r2_changes.test.mjs
-
-      - name: Verificar o painel, as preferências e o Fábio
-        run: node --test --test-reporter=spec testes/workspace.test.mjs testes/connections.test.mjs testes/mcp.test.mjs testes/studio.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
 
       - name: Validar os lançadores em PowerShell e Git Bash
         shell: pwsh
@@ -69,6 +66,18 @@ jobs:
             Write-Host "$shellName $version"
           }
 
+      - name: Medir o painel por um minuto com um projeto de teste
+        run: npm run --silent measure -- 1
+
+  # Give the timed dashboard sample its own runner while terminal tests run.
+  terminal:
+    name: Windows · ConPTY and stacks
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *node
+      - *install
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.13'
@@ -81,10 +90,7 @@ jobs:
       - name: Testar ConPTY, preparação, privacidade e diagnóstico de tecnologias com Python e TypeScript
         env:
           FACTORY_TEST_CONPTY: '1'
-        run: node --test --test-reporter=spec testes/experiencia.test.mjs testes/approval-ui.test.mjs testes/privacy.test.mjs testes/stacks.test.mjs
-
-      - name: Medir o painel por um minuto com um projeto de teste
-        run: npm run --silent measure -- 1
+        run: node --test --test-concurrency=2 --test-reporter=spec testes/experiencia.test.mjs testes/approval-ui.test.mjs testes/privacy.test.mjs testes/stacks.test.mjs
 
   # Isolate Git-heavy rehearsals from the terminal checks and timed dashboard sample.
   approvals:
@@ -97,7 +103,7 @@ jobs:
       - *install
       - name: Exercise authoring, document approval and offline import
         run: >-
-          node --test --test-reporter=spec testes/authoring.test.mjs
+          node --test --test-concurrency=2 --test-reporter=spec testes/authoring.test.mjs
           testes/document-approval.test.mjs testes/approval-journey.test.mjs
           testes/planning-evidence.test.mjs testes/import-language.test.mjs
 
@@ -109,6 +115,9 @@ jobs:
       - *checkout
       - *node
       - *install
+      - name: Verificar o painel, as preferências e o Fábio
+        run: node --test --test-concurrency=2 --test-reporter=spec testes/workspace.test.mjs testes/connections.test.mjs testes/mcp.test.mjs testes/studio.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
+
       - name: Rehearse progress checks and bounded recovery in disposable worktrees
         run: node --test --test-reporter=spec testes/proof-split.test.mjs
 
@@ -194,7 +203,7 @@ jobs:
 
   pr-gate:
     name: Factory PR gate
-    needs: [preview, approvals, recovery, regression, desktop]
+    needs: [preview, terminal, approvals, recovery, regression, desktop]
     # Never let a failed or skipped dependency silently skip the required check.
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
@@ -205,10 +214,11 @@ jobs:
         shell: bash
         env:
           WINDOWS: ${{ needs.preview.result }}
+          TERMINAL: ${{ needs.terminal.result }}
           APPROVALS: ${{ needs.approvals.result }}
           RECOVERY: ${{ needs.recovery.result }}
           LINUX: ${{ needs.regression.result }}
           DESKTOP: ${{ needs.desktop.result }}
         run: |
-          echo "Windows=$WINDOWS Approvals=$APPROVALS Recovery=$RECOVERY Linux=$LINUX Tauri=$DESKTOP"
-          [[ "$WINDOWS" == success && "$APPROVALS" == success && "$RECOVERY" == success && "$LINUX" == success && "$DESKTOP" == success ]]
+          echo "Windows=$WINDOWS Terminal=$TERMINAL Approvals=$APPROVALS Recovery=$RECOVERY Linux=$LINUX Tauri=$DESKTOP"
+          [[ "$WINDOWS" == success && "$TERMINAL" == success && "$APPROVALS" == success && "$RECOVERY" == success && "$LINUX" == success && "$DESKTOP" == success ]]
