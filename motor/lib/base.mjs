@@ -85,10 +85,24 @@ export const niveis=['baixo','medio','alto']
 export function caminho(p){
   return typeof p==='string'&&p.length<195&&!p.startsWith('/')&&!p.endsWith('/')&&p.split('/').every(x=>/^[\p{L}\p{N}_@()+.\[\] -]+$/u.test(x)&&!/^[-. ]|[ .]$|^(?:node_modules|vendor|dist|build)$/i.test(x))&&!/\.pem$|credential|\.key$|keystore|\.pfx$/i.test(p)
 }
+const prefixoReservado=/^(feat|factory-local|sprint)\//i
+function baseValida(branch){
+  return typeof branch==='string'&&/^[a-z0-9][a-z0-9_./-]*$/i.test(branch)&&
+    !branch.includes('..')&&!branch.includes('//')&&!prefixoReservado.test(branch)&&!/[./]$/.test(branch)
+}
+export function conferirBasePlanejamento(branch,language){
+  if(baseValida(branch))return
+  const en=language==='en',nome=texto(branch,240)||'HEAD',prefixo=prefixoReservado.exec(branch)?.[0]
+  const motivo=en?
+    'Cannot plan from branch “'+nome+'”. '+(prefixo?'Factory reserves the prefix '+prefixo+'.':'This name is not a valid plan base.'):
+    'Não é possível planejar na branch “'+nome+'”. '+(prefixo?'A Factory reserva o prefixo '+prefixo+'.':'O nome é inválido para a base do plano.')
+  const acao=en?
+    'In an isolated clone, create a branch such as ensaio-local at the same commit. Copy any untracked planning documents and open Factory there. Your original branch stays unchanged.':
+    'Em um clone isolado, crie uma branch como ensaio-local no mesmo commit. Copie os documentos de planejamento ainda não versionados e abra a Factory nesse clone. A branch original fica intacta.'
+  throw Object.assign(Error(motivo+' '+acao),{codigo:'BASE_INCOMPATIVEL',motivo,acao,branch:nome})
+}
 export function validar(p){
-  ok(p?.versao===1&&typeof p.base==='string'&&/^[a-z0-9][a-z0-9_./-]*$/i.test(p.base)&&
-    !p.base.includes('..')&&!p.base.includes('//')&&!/^(feat|factory-local|sprint)\//i.test(p.base)&&
-    !/[./]$/.test(p.base),'Defina versao 1 e uma base de origem válida, separada da integração.')
+  ok(p?.versao===1&&baseValida(p.base),'Defina versao 1 e uma base de origem válida, separada da integração.')
   ok(Array.isArray(p.tarefas)&&p.tarefas.length&&p.tarefas.length<=999,'Forneça de 1 a 999 tarefas.')
   const cmd=a=>Array.isArray(a)&&a.length>=2&&a.every(x=>typeof x==='string'&&x.length>0&&x.length<300&&!/[\r\n\0]/.test(x))&&['node','python','python3','py','npm','dotnet','cargo','go','ruby','java','javac','php'].includes(a[0])&&!a.includes('-e')&&!a.includes('--eval')&&!a.includes('-c')&&(a[0]!=='npm'||['test','run','ci'].includes(a[1]))
   const str=x=>typeof x==='string'&&x.trim().length>=2&&x.length<=1500

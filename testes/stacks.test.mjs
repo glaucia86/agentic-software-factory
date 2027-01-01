@@ -654,3 +654,101 @@ test('a limit alert discloses no reviewer text and cannot suppress a separate op
   }
   assert.equal(limitNotification({ ...panel, status: 'RODANDO' }), '')
 })
+
+test('Doctor P05 finds each test directory and the desktop Rust manifest without running code', async (t) => {
+  const { mkdirSync } = await import('node:fs')
+  const { recomendar } = await import('../motor/lib/produto.mjs')
+  const { inspectProject, planningNotes, describeContext } =
+    await import('../motor/lib/project-context.mjs')
+  const { describe } = await import('../motor/lib/doctor/locale.mjs')
+  const root = mkdtempSync(join(tmpdir(), 'factory-context-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const inspect = () => inspectProject(root, recomendar(root))
+  for (const folder of ['testes', 'motor/tests']) {
+    mkdirSync(join(root, folder), { recursive: true })
+    writeFileSync(join(root, folder, 'cart.test.mjs'), 'throw Error("do not run")')
+    assert.equal(inspect().tests, true, folder)
+    rmSync(join(root, folder), { recursive: true })
+  }
+  mkdirSync(join(root, 'desktop'))
+  writeFileSync(join(root, 'desktop', 'Cargo.toml'), '[package]\nname="demo"')
+  mkdirSync(join(root, 'testes'))
+  mkdirSync(join(root, 'motor', 'tests'))
+  assert.deepEqual(
+    recomendar(root).map((s) => s.arquivo),
+    ['desktop/Cargo.toml'],
+  )
+  const report = inspect()
+  assert.deepEqual(report.stacks, ['Rust'])
+  assert.deepEqual(report.testFolders, ['testes', 'motor/tests'])
+  const notes = planningNotes(report, [])['operacao/contexto.md']
+  assert.match(notes, /testes, motor\/tests/)
+  assert.match(notes, /desktop\/Cargo.toml/)
+  assert.match(notes, /Confirme/)
+  writeFileSync(join(root, 'package.json'), '{}')
+  assert.match(describe('en', describeContext(inspect())), /JavaScript or TypeScript · Rust/)
+})
+
+test('Doctor P05 keeps package scripts as passive hints and excludes unreadable manifests', async (t) => {
+  const { existsSync } = await import('node:fs')
+  const { inspectProject, preparationReport, planningNotes } =
+    await import('../motor/lib/project-context.mjs')
+  const { describe } = await import('../motor/lib/doctor/locale.mjs')
+  const root = mkdtempSync(join(tmpdir(), 'factory-script-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const pkg = join(root, 'package.json')
+  const manifest = JSON.stringify({ scripts: { test: 'node marker.mjs PRIVATE_VALUE' } })
+  writeFileSync(
+    join(root, 'marker.mjs'),
+    'import { writeFileSync } from "node:fs"; writeFileSync(new URL("ran", import.meta.url), "")',
+  )
+  writeFileSync(pkg, manifest)
+  const report = inspectProject(root, [])
+  assert.deepEqual(report.testScripts, ['package.json'])
+  assert.equal(report.tests, true)
+  const summary = preparationReport(report, [])
+  assert.match(describe('en', summary.context), /test script/)
+  assert.doesNotMatch(summary.context, /pasta de testes/)
+  assert.doesNotMatch(
+    JSON.stringify([report, summary, planningNotes(report, [])]),
+    /PRIVATE_VALUE|marker.mjs/,
+  )
+  assert.equal(existsSync(join(root, 'ran')), false)
+  for (const invalid of [
+    '{',
+    manifest + ' '.repeat(65536),
+    '{"scripts":{"test":false}}',
+    '{"scripts":{"test":" "}}',
+  ]) {
+    writeFileSync(pkg, invalid)
+    assert.equal(inspectProject(root, []).tests, false)
+  }
+})
+
+test('Doctor P05 ignores unrelated trees, linked components, test folders and manifests', async (t) => {
+  const { mkdirSync, symlinkSync } = await import('node:fs')
+  const { recomendar } = await import('../motor/lib/produto.mjs')
+  const { inspectProject } = await import('../motor/lib/project-context.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'factory-scope-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const root = join(dir, 'project')
+  const outside = join(dir, 'outside')
+  mkdirSync(join(outside, 'tests'), { recursive: true })
+  writeFileSync(join(outside, 'Cargo.toml'), '[package]')
+  writeFileSync(join(outside, 'package.json'), '{"scripts":{"test":"placeholder"}}')
+  mkdirSync(join(root, 'node_modules', 'tests'), { recursive: true })
+  mkdirSync(join(root, 'web', 'deep', 'testes'), { recursive: true })
+  const type = process.platform === 'win32' ? 'junction' : 'dir'
+  for (const alias of ['motor', 'desktop', 'testes']) symlinkSync(outside, join(root, alias), type)
+  if (process.platform !== 'win32') {
+    symlinkSync(join(outside, 'package.json'), join(root, 'package.json'))
+    symlinkSync(join(outside, 'Cargo.toml'), join(root, 'web', 'Cargo.toml'))
+  }
+  const report = inspectProject(root, recomendar(root))
+  assert.deepEqual(report.stacks, [])
+  assert.equal(report.tests, false)
+  const linkedRoot = join(root, 'desktop')
+  const skipped = inspectProject(linkedRoot, recomendar(linkedRoot))
+  assert.deepEqual(skipped.stacks, [])
+  assert.equal(skipped.tests, false)
+})

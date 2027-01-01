@@ -2,16 +2,45 @@ import {forPlan,useNext} from '../studio.mjs'
 import {inspectProject,describeContext,inspectTaskGuides} from '../project-context.mjs'
 import {assertSafeDocument} from '../privacy.mjs'
 import {readdirSync,lstatSync} from 'node:fs'
-import {contexto,exclusivo,antigo,ok,hash,git,ref,validar,salvarNovo,sha} from '../base.mjs'
+import {conferirBasePlanejamento,contexto,exclusivo,antigo,ok,hash,git,ref,validar,salvarNovo,sha} from '../base.mjs'
 import {str,local,exists,json} from '../perfil-io.mjs'
 import {planningMethodOf} from '../task-readiness.mjs'
 import {planejar,plano} from '../pedidos.mjs'
 import {linhas as planGroups} from '../paralelo.mjs'
-import {documentos,consulta,recomendar} from '../produto.mjs'
+import {documentos,consulta,recomendar,compararAceite,specParaPlano} from '../produto.mjs'
 import {executar} from '../fluxo.mjs'
 import {criarRaiz} from './estrutura.mjs'
 import {exigir} from './erros.mjs'
 import {contextoDoctor} from './alvo.mjs'
+import {appearance} from './visual.mjs'
+
+function lerFonte(c,fonte){
+  const p=local(c.root,fonte),stat=lstatSync(p)
+  ok(stat.isFile()&&stat.size<=300000,'A entrada precisa ser um arquivo Markdown regular.')
+  const md=str(p)
+  assertSafeDocument(md)
+  ok(!md.includes('\0')&&md.length<=72000,'Revise a entrada. Forneça até 72 mil caracteres.')
+  return md
+}
+export async function escolherAceite(input,perguntar,en=false){
+  const {origem,trechosAceite}=input
+  const linha=(key,doc)=>{
+    const {linha,modo}=origem.aceite[key]
+    const efeito=modo==='humano'?(en?'Requires human approval':'Exige aceite humano'):
+      (en?'Allows automatic approval':'Permite aceite automático')
+    return key+' · '+doc.fonte+' #'+linha+' · SHA-256 '+doc.digest.slice(0,12)+' · '+efeito+'\n  “'+trechosAceite[key]+'”'
+  }
+  const key=await perguntar([
+    en?'Product acceptance · Check that both rules refer to the same step.':'Aceite do produto · Confira se as regras tratam da mesma etapa.',
+    linha('SPEC',origem),linha('PRD',origem.aceite.PRD),
+    en?'S keeps the SPEC. P replaces the entire SPEC line with the displayed PRD line in the planning copy.':
+      'S mantém a SPEC. P troca a linha inteira da SPEC pela linha exibida do PRD na cópia para planejamento.',
+    en?'Only G authorizes sending that copy. This choice does not approve delivery or execution.':
+      'Só G autoriza enviar essa cópia. A escolha não autoriza execução nem aprova a entrega.',
+    en?'S · SPEC   P · PRD   Enter · Cancel > ':'S · SPEC   P · PRD   Enter · Cancelar > '
+  ].join('\n'))
+  if(key==='S'||key==='P')return {...input,escolhaAceite:key==='S'?'SPEC':'PRD'}
+}
 
 // Só ofereça partida da SPEC em clone que não pertence a outra fila ou perfil.
 export function entrada(cwd=process.cwd(),proprias){
@@ -30,21 +59,37 @@ export function entrada(cwd=process.cwd(),proprias){
   if(!arquivos.length)return
   const doc=x=>x.split('/').at(-1).toLowerCase()
   for(const nome of ordem)ok(arquivos.filter(x=>doc(x)===nome).length<2,'Encontrei mais de uma cópia de '+nome+'. Escolha uma fonte.')
-  const fonte=ordem.map(n=>arquivos.find(x=>doc(x)===n)).find(Boolean),p=local(c.root,fonte)
+  const fonte=ordem.map(n=>arquivos.find(x=>doc(x)===n)).find(Boolean)
   const tipo=['SPEC','PRD','ENTREVISTA'][ordem.indexOf(doc(fonte))]
-  ok(lstatSync(p).isFile()&&lstatSync(p).size<=300000,'A entrada precisa ser um arquivo Markdown regular.')
-  const spec=str(p)
-  assertSafeDocument(spec)
+  const spec=lerFonte(c,fonte)
   ok(spec.trim().length>20&&spec.length<=72000,'Revise a entrada. Forneça de 21 a 72 mil caracteres.')
   const alteracoes=git(c.root,'status','--porcelain=v1','--untracked-files=all','-z').split('\0').filter(Boolean)
   ok(alteracoes.every(x=>x.startsWith('?? ')&&arquivos.includes(x.slice(3))),'O clone contém trabalho fora da documentação. Preserve as mudanças antes de iniciar a nova sprint.')
   exigir(!exists(local(c.root,'.factory/sprint-01/execucao/PAUSAR')),'PAUSA_MANUAL','A sprint está em pausa manual.')
+  conferirBasePlanejamento(a.branch,appearance.language)
   const origem={fonte,tipo,digest:hash(spec),branch:a.branch,head:a.head}
   ok(!ref(c.root,'refs/heads/factory-local/01'),'A branch de integração já existe. Preserve o histórico e escolha outro ID com planejar.')
   ok(sha(a.head)&&a.branch,'A SPEC precisa de uma branch com commit de base.')
   const input={id:'01',origem,spec,existente:!!sprints.length}
+  const outra=tipo==='SPEC'&&arquivos.find(x=>doc(x)==='prd.md')
+  if(outra){
+    const prd=lerFonte(c,outra),conflito=compararAceite(spec,prd)
+    input.versaoPRD=outra+'@'+hash(prd)
+    if(conflito){
+      const {SPEC,PRD}=conflito
+      origem.aceite={SPEC:{linha:SPEC.linha,modo:SPEC.modo},PRD:{fonte:outra,digest:hash(prd),linha:PRD.linha,modo:PRD.modo}}
+      input.trechosAceite={SPEC:SPEC.trecho,PRD:PRD.trecho}
+    }
+  }
   if(input.existente){
-    input.planVersion=hash(str(local(c.root,'.factory/sprint-01/origem.json')))
+    const recibo=str(local(c.root,'.factory/sprint-01/origem.json')),meta=JSON.parse(recibo)
+    input.planVersion=hash(recibo)
+    if(origem.aceite||meta.aceite){
+      const aviso='SPEC e PRD · A decisão do plano salvo não corresponde às fontes. Preserve o plano e revise os documentos.'
+      ok(meta.fonte===origem.fonte&&meta.digest===origem.digest&&JSON.stringify(meta.aceite)===JSON.stringify(origem.aceite),aviso)
+      input.escolhaAceite=meta.escolhaAceite
+      ok(meta.arquivos?.['spec.md']===hash(specParaPlano(input)),aviso)
+    }
     if(!proprias)input.manualReview=requiresReview(json(local(c.root,'.factory/sprint-01/plano.json')),origem)
   }
   return input
@@ -74,13 +119,17 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
     let expected=inicio.planVersion
     const confirmar=()=>{
       const atual=entrada(c.r,marcas)
-      ok(!cancelado()&&atual&&atual.planVersion===expected&&JSON.stringify(atual.origem)===JSON.stringify(inicio.origem)&&
+      ok(!cancelado()&&atual&&atual.planVersion===expected&&atual.versaoPRD===inicio.versaoPRD&&JSON.stringify(atual.origem)===JSON.stringify(inicio.origem)&&
         ref(c.r,'refs/heads/'+inicio.origem.branch)===inicio.origem.head&&!exists(c.estado),
         'A entrada, a reserva ou a base mudou. O Doctor preservou o trabalho e cancelou a partida.')
       return atual
     }
     const novo=confirmar(),{origem,existente}=novo
     if(!existente){
+      if(origem.aceite){
+        novo.escolhaAceite=inicio.escolhaAceite
+        specParaPlano(novo)
+      }
       c.studio=forPlan(c,inicio.studioTicket)
       criarRaiz(c)
       confirmar()
@@ -88,6 +137,7 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
       emitir('PLANEJAR','Gerando fatias da SPEC em modo de leitura.')
       assertSafeDocument(spec)
       const fontes=recomendar(c.r),preparacao=inspectProject(c.r,fontes,spec)
+      confirmar()
       const plano={...await planejador(c,spec,origem.branch,registro,preparacao),antecipar:true}
       delete plano.studio
       if(c.studio)plano.studio=c.studio
@@ -95,13 +145,14 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
       validar(plano)
       confirmar()
       extras['contexto.json']=JSON.stringify({fontes,preparacao,etapas:registro},null,2)+'\n'
-      useNext(c,inicio.studioTicket,()=>salvarNovo(c,plano,spec,origem,extras))
+      useNext(c,inicio.studioTicket,()=>salvarNovo(c,plano,spec,{...origem,escolhaAceite:novo.escolhaAceite},extras))
     }
     const receipt=str(local(c.dir,'origem.json')),meta=JSON.parse(receipt)
     if(!existente)expected=hash(receipt)
     ok(hash(receipt)===expected,'O plano mudou. Confira os cartões novamente.')
     const content=str(local(c.dir,'plano.json'))
     ok(meta.fonte===origem.fonte&&meta.digest===origem.digest&&meta.branch===origem.branch&&meta.head===origem.head&&
+      JSON.stringify(meta.aceite)===JSON.stringify(origem.aceite)&&meta.escolhaAceite===novo.escolhaAceite&&
       meta.tipo===origem.tipo&&meta.arquivos&&['spec.md','implementation-slices.md','dependencias.json','contexto.json'].every(n=>meta.arquivos[n])&&
       Object.entries(meta.arquivos).every(([n,h])=>/^(?:spec|PRD|respostas-grill-me|implementation-slices)\.md$|^(?:contexto|dependencias)\.json$|^operacao\/(?:contexto|harness)\.md$/.test(n)&&hash(str(local(c.dir,n)))===h)&&
       meta.plano===hash(content)&&meta.md===hash(str(local(c.dir,'implementation.md'))),

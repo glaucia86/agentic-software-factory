@@ -70,6 +70,10 @@ const english: Record<string, string> = {
   'Escolha um arquivo .md': 'Select a .md file',
   Guias: 'Guides',
   Testes: 'Tests',
+  'Script declarado': 'Script declared',
+  'script de teste declarado': 'test script declared',
+  'Confira o script de teste declarado antes de executá-lo.':
+    'Check the declared test script before running it.',
   'Pasta detectada': 'Folder found',
   'A localizar': 'Not found yet',
   Integração: 'Integration',
