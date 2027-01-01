@@ -21,7 +21,25 @@ For the optional desktop host, follow [the native guide](docs/studio-desktop.md)
 
 Read the [code of conduct](CODE_OF_CONDUCT.md). For a bug report, include the OS, version, smallest synthetic example and expected result. For documentation or translation, test the steps and keep both languages aligned. For accessibility, include the affected keyboard sequence and viewport. For code, identify the behavior and regression check. For new dependencies or artwork, provide the source, version and distribution terms.
 
-Record user-visible changes in the [English](CHANGELOG.md) and [Portuguese](CHANGELOG.pt-BR.md) changelogs. Follow the [release checklist](docs/releases.md) when preparing a release.
+## Start with an issue
+
+Search open issues in this repository before opening any PR, including drafts, fixes, documentation and CI. Reuse a matching issue or [describe a new one](.github/ISSUE_TEMPLATE/change.md) first. Verify that it is open and describes the expected result and acceptance checks. For sensitive incidents follow [private reporting](SECURITY.md) and keep the tracking issue free of sensitive details.
+
+Include `Refs #N` in the PR body with the actual issue number. Link the PR back from the issue. State which checks passed and which remain. A preview merge does not close unfinished work.
+
+## Choose one SemVer impact
+
+| Classification | Effect on the product |
+| --- | --- |
+| `semver:none` | No product contract change, for example docs, tests, CI or an internal refactor |
+| `semver:patch` | Compatible fix, including security and performance corrections |
+| `semver:minor` | New compatible capability |
+| `semver:breaking` | Incompatible change in 0.x. Bump the minor version with explicit approval and migration steps |
+| `semver:major` | Incompatible change from 1.0.0 onward |
+
+Check commands, APIs, stored data and documented behavior. Use the highest impact since the previous stable release when grouping changes. From 0.4.0 a fix gives 0.4.1 and a feature plus that fix gives 0.5.0. Declaring 1.0.0 is a separate stability decision.
+
+Record every update in the [English](CHANGELOG.md) and [Portuguese](CHANGELOG.pt-BR.md) changelogs. Update affected site guides, commands, README files and demos in both languages. For internal changes, explain in the PR why the user steps stay the same. Reviewers verify both languages against the issue. Follow the [release checklist](docs/releases.md) for signed publication.
 
 ## Make a focused change
 
@@ -35,6 +53,7 @@ Record user-visible changes in the [English](CHANGELOG.md) and [Portuguese](CHAN
 ```bash
 npm test
 npm run check:context
+node site/check.mjs
 npm run preview
 node canal/preparar.mjs --conferir
 git diff --check
