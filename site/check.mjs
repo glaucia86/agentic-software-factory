@@ -4,6 +4,7 @@ import { chapters } from './chapters.mjs'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { Script } from 'node:vm'
 
 const root = join(import.meta.dirname, '..', 'dist', 'handbook')
 const files = new Set(readdirSync(root))
@@ -17,9 +18,13 @@ assert.deepEqual(
   guides,
   chapters(true).map(([key]) => key),
 )
-assert.equal(pages.size, (guides.length + 2) * 2)
+assert.equal(pages.size, (guides.length + 3) * 2)
 for (const file of ['factory-dusk.webp', 'assembly.webp', 'fabio.svg', 'walk.svg', 'ATTRIBUTION.md'])
   assert.ok(files.has(file), file)
+// Validate scripts in classic browser mode without evaluating generated code.
+for (const file of ['app.js', 'tour.js', 'playground.js'])
+  new Script(readFileSync(join(root, file), 'utf8'), { filename: file })
+
 let checked = 0
 for (const [name, html] of pages) {
   const pt = name.endsWith('.pt-BR.html')
@@ -42,6 +47,10 @@ for (const [name, html] of pages) {
     continue
   }
   if (name.startsWith('index.')) {
+    for (const brand of ['github-copilot', 'grok-build']) {
+      const entry = html.split(`src="${brand}.svg"`)[1]?.split('</button>')[0]
+      assert.ok(entry && entry.includes(pt ? 'Em estudo' : 'Under consideration'), brand)
+    }
     assert.match(html, /<iframe [^>]*sandbox="allow-scripts"[^>]*>/)
     assert.ok(html.includes('src="' + (pt ? 'demo.pt-BR.html' : 'demo.html') + '"'))
     assert.ok(html.includes("frame-src 'self'"))
@@ -51,7 +60,7 @@ for (const [name, html] of pages) {
       ['os', 3],
       ['step', 3],
       ['stop', 4],
-      ['tool', 7],
+      ['tool', 8],
     ]) {
       const indices = Array.from(html.matchAll(new RegExp(`data-${attribute}="(\\d+)"`, 'g')), (m) =>
         Number(m[1]),
@@ -71,6 +80,7 @@ for (const [name, html] of pages) {
       'Claude Code',
       'OpenCode',
       'GitHub Copilot',
+      'Grok Build',
       'Devin',
       'Antigravity',
     ])
@@ -87,7 +97,15 @@ for (const [name, html] of pages) {
     if (hash) assert.ok(pages.get(file || name)?.includes(`id="${hash}"`), name + ' → ' + target)
     checked++
   }
-  for (const key of ['index', ...guides]) {
+  if (name.startsWith('playground.')) {
+    for (const key of ['labAct', 'labReset', 'labDetails', 'labReason', 'labTrace'])
+      assert.ok(ids.includes(key), key)
+    assert.equal((html.match(/data-case="/g) || []).length, 3)
+    assert.equal((html.match(/data-node="/g) || []).length, 5)
+    assert.match(html, /src="playground.js"/)
+    assert.doesNotMatch(html, /src="tour.js"|<form/)
+  }
+  for (const key of ['index', 'playground', ...guides]) {
     const chapter = key + (pt ? '.pt-BR.html' : '.html')
     assert.ok(html.includes(`href="${chapter}"`), name + ' → ' + chapter)
   }

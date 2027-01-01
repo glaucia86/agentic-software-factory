@@ -25,7 +25,6 @@ export function product(t, file) {
     ['macOS', 'Factory-macOS-ARM64', 'Apple silicon', 'node factory.mjs --desktop --demo'],
     ['Linux', 'Factory-Linux-X64', 'GTK 3 + WebKitGTK 4.1', 'node factory.mjs --desktop --demo'],
   ]
-  const docs = t('Documentation', 'Documentação')
   const demo = t('Interactive demo', 'Demonstração interativa')
   const install = t('Installation guide', 'Guia de instalação')
   return `<main id="content">
@@ -34,7 +33,7 @@ export function product(t, file) {
     <div class="wrap pitch">
       <div class="release"><i></i>${t('Private preview', 'Prévia privada')} <span>/</span> v0.4.1</div>
       <h1>${t('From spec to', 'Da ideia ao')}<br><em>${t('verified code.', 'código verificado.')}</em></h1>
-      <p>${t('Plan a sprint, follow your coding agents and see the tests behind every change before you merge.', 'Planeje a sprint, acompanhe seus agentes e confira os testes de cada mudança antes do merge.')}</p>
+      <p>${t('Turn a product requirement into small changes. Follow your agents and inspect the tests behind each one.', 'Transforme um requisito em pequenas entregas. Acompanhe seus agentes e confira os testes de cada mudança.')}</p>
       <div class="actions">
         <a class="primary" href="#workflow">${t('Enter the factory', 'Entrar na fábrica')} ${next}</a>
         <a class="secondary" href="#demo">${icon('play')} ${t('Try the demo', 'Explorar demo')}</a>
@@ -47,6 +46,12 @@ export function product(t, file) {
   </div>
   ${connections(t, file)}
   ${tour(t, file, next)}
+  <div class="wrap invite">
+    <div><div class="kicker">Playground</div>
+    <h2>${t('The build passed. Can you ship?', 'O CI passou. Dá para entregar?')}</h2>
+    <p>${t('Test the cart and check which revision earned the green check. No account needed.', 'Teste o carrinho e descubra qual versão recebeu a aprovação. Sem precisar de conta.')}</p></div>
+    <a href="${file('playground')}">${t('Check the evidence', 'Investigar as provas')} ${next}</a>
+  </div>
   <div class="wrap showcase" id="demo">
     <div class="demo-bar">
       <h2><i></i>${demo}</h2>
@@ -78,10 +83,5 @@ export function product(t, file) {
       </div>
     </div>
   </div>
-</main>
-<footer class="wrap"><a class="brand" href="#content"><img src="logo.png" alt="" width="28" height="28">Agentic Software Factory</a>
-  <a href="${file('docs')}">${docs}</a>
-  <a href="${file('privacy')}">${t('Privacy', 'Privacidade')}</a>
-  <a href="${file('commands')}">${t('CLI reference', 'Comandos')}</a>
-  <a href="${file('help')}">${t('Troubleshooting', 'Solução de problemas')}</a></footer>`
+</main>`
 }

@@ -456,5 +456,87 @@ export function chapters(pt) {
         ],
       ],
     ],
+    [
+      'teams',
+      'gather',
+      t('Team pilot', 'Piloto em equipe'),
+      t('Test a release across two repositories', 'Teste uma entrega em dois repositórios'),
+      t(
+        'Use two disposable clones, api and store. Simulate a lost checkout response. Can the shopper retry without creating a duplicate order? Choose who will review the evidence and decide whether to release.',
+        'Use dois clones de teste, api e store. Simule a perda da resposta ao finalizar uma compra. A pessoa consegue tentar de novo sem duplicar o pedido? Defina quem vai conferir as provas e decidir sobre a publicação.',
+      ),
+      [
+        [
+          t('Agree on a regression test', 'Defina o teste de regressão'),
+          t(
+            'Open /studio in the workspace dashboard. Select both projects and QA. Save a rule requiring a failing test before each fix. The API must return the same order ID on retry. The store must show one order. A new purchase must still create a second order.',
+            'Abra /atelie no painel do workspace. Selecione os dois projetos e QA. Salve uma regra que exija um teste que falhe antes de cada correção. Na segunda tentativa, a API deve devolver o mesmo ID e a loja deve exibir um único pedido. Uma nova compra deve gerar um segundo pedido.',
+          ),
+        ],
+        [
+          t('Check each clone', 'Confira cada clone'),
+          t(
+            'In K, review each clone’s model and permissions. Reserve the rule for the next guided plan in each clean clone. Review both plans separately. Check that store depends on api and that each plan includes its regression test. Saving a rule leaves AGENTS.md unchanged.',
+            'Em K, confira o modelo e as permissões de cada clone. Reserve a regra para o próximo plano guiado em cada clone limpo. Revise os planos separadamente. Confirme se store depende de api e se cada plano inclui o teste de regressão. Salvar a regra preserva o AGENTS.md.',
+          ),
+        ],
+        [
+          t('Test the exact pair', 'Teste as duas versões juntas'),
+          t(
+            'In each clone, check the commit under test. If the studio flags changes, create a new rule version. Record both local test results. Then run the store against that API with synthetic purchases A, A and B. Record the two commit IDs and the observed order count. Repeat the joint check after any new local result.',
+            'Em cada clone, confira o commit em teste. Se o Ateliê indicar mudanças, crie uma nova versão da regra. Registre os dois resultados locais. Depois, teste a loja com essa API usando compras fictícias A, A e B. Anote os dois commits e a quantidade de pedidos observada. Repita a prova conjunta após cada novo resultado local.',
+          ),
+          'code:git rev-parse --verify HEAD',
+        ],
+        [
+          t('Decide on partial integration', 'Decida sobre a integração parcial'),
+          t(
+            'If only the API lands, hold the release. Record which versions are live and test the previous store against the new API. The release owner decides how to proceed. Factory records observations. The team coordinates merges and verifies the final pair at the authorized destination.',
+            'Se apenas a API for integrada, suspenda a publicação. Anote as versões em uso e teste a loja anterior com a nova API. A pessoa responsável pela entrega decide como prosseguir. A Factory registra as observações. A equipe coordena os merges e confere a combinação final no destino autorizado.',
+          ),
+        ],
+      ],
+    ],
+    [
+      'access',
+      'verify',
+      t('Access and costs', 'Acesso e custos'),
+      t('Access, costs and private support', 'Acesso, custos e suporte privado'),
+      t(
+        'Version 0.4.1 is a private preview. You can explore the downloaded demo without a model account. Check access and provider terms before planning with project data. The preview shows usage when available. Confirm charges on the provider’s bill.',
+        'A versão 0.4.1 é uma prévia privada. Você pode explorar a demonstração baixada sem conta de IA. Confira os acessos e os termos do provedor antes de planejar com dados do projeto. A prévia mostra o consumo quando há medição. Confirme o valor cobrado na fatura do provedor.',
+      ),
+      [
+        [
+          t('Check your access', 'Confira seu acesso'),
+          t(
+            'Sign in to GitHub with an account that has access to the private repository. If the preview is missing, check with the maintainer through your collaboration channel. Keep the files within the authorized group. Access does not include redistribution rights.',
+            'Entre no GitHub com uma conta que tenha acesso ao repositório privado. Se a prévia não aparecer, procure a pessoa responsável pelo canal usado para combinar a colaboração. Mantenha os arquivos no grupo autorizado. O acesso não concede direito de redistribuição.',
+          ),
+        ],
+        [
+          t('Check potential costs', 'Confira os possíveis custos'),
+          t(
+            'Before pressing G to plan or confirming a role consultation, check the selected model, quota, billing and retention with the provider. The Free API option lets you supply an endpoint. Its operator sets the terms. Use the offline demo to explore without sending a model request.',
+            'Antes de usar G para planejar ou confirmar uma consulta por papel, confira modelo, cota, cobrança e retenção com o provedor. A opção API gratuita permite informar um endereço. Quem opera o serviço define as condições. Explore a demonstração offline sem enviar consultas a um modelo.',
+          ),
+        ],
+        [
+          t('What changed in 0.4.1', 'Novidades da 0.4.1'),
+          t(
+            'Try Kanban and Pipeline, the optional Tauri window and joint checks in the instruction studio. The release channel still serves the last published version. Keep the preview in a separate folder and run this command there to verify the version.',
+            'Explore o Kanban, o Pipeline, a janela opcional do Tauri e as provas conjuntas no Ateliê. O canal de atualizações continua na última versão publicada. Mantenha a prévia em uma pasta separada e execute este comando nela para conferir a versão.',
+          ),
+          'code:node factory.mjs --shell current --version',
+        ],
+        [
+          t('Get help privately', 'Peça ajuda em privado'),
+          t(
+            'Send the maintainer your version, operating system and a short reproduction with fictional data. Omit session links and credentials. For possible data exposure, follow SECURITY.md. For a conduct concern involving the maintainer, contact another uninvolved owner or an independent reporting channel.',
+            'Envie à pessoa responsável a versão, o sistema operacional e passos curtos para reproduzir o problema com dados fictícios. Omita links de sessão e credenciais. Para possível exposição de dados, siga SECURITY.pt-BR.md. Se um incidente de conduta envolver essa pessoa, procure outro responsável sem envolvimento ou um canal independente.',
+          ),
+        ],
+      ],
+    ],
   ]
 }

@@ -6,7 +6,7 @@ export function connections(t, file) {
     [
       'codex',
       'Codex',
-      t('Planning + AFK', 'Planejamento + AFK'),
+      t('Planning + AFK', 'Planos + AFK'),
       t(
         'Use the official Codex CLI and authorize this project to plan or to implement and test changes while you are away.',
         'Use o Codex CLI oficial e autorize o projeto a planejar ou também a implementar e testar mudanças enquanto você está fora.',
@@ -15,7 +15,7 @@ export function connections(t, file) {
     [
       'opencode',
       'OpenCode',
-      t('Planning API', 'API de planejamento'),
+      t('Planning API', 'API de planos'),
       t(
         'OpenCode Inference uses a dedicated API key for planning. Your interactive CLI session stays in OpenCode.',
         'O OpenCode Inference usa uma chave de API própria para planejar. Sua sessão interativa continua no OpenCode.',
@@ -55,6 +55,15 @@ export function connections(t, file) {
       t(
         'Connecting Google Antigravity is under consideration. This preview cannot import its agents, account or sessions.',
         'A conexão com o Google Antigravity está em estudo. Esta prévia ainda não importa agentes, conta ou sessões da ferramenta.',
+      ),
+    ],
+    [
+      'grok-build',
+      'Grok Build',
+      proposed,
+      t(
+        'A Grok Build connector is under consideration. This preview cannot start a coding session or read your usage.',
+        'A integração com o Grok Build está em estudo. Esta prévia ainda não inicia uma sessão de código nem consulta seu consumo.',
       ),
     ],
     [
