@@ -32,11 +32,11 @@ export function product(t, file) {
     <div class="art" aria-hidden="true"><img src="factory-dusk.webp" alt="" width="1983" height="793" fetchpriority="high"><div class="patrol"><i class="mechanic"></i></div><i class="embers"></i></div>
     <div class="wrap pitch">
       <div class="release"><i></i>${t('Private preview', 'Prévia privada')} <span>/</span> v0.4.1</div>
-      <h1>${t('From spec to', 'Da ideia ao')}<br><em>${t('verified code.', 'código verificado.')}</em></h1>
-      <p>${t('Turn a product requirement into small changes. Follow your agents and inspect the tests behind each one.', 'Transforme um requisito em pequenas entregas. Acompanhe seus agentes e confira os testes de cada mudança.')}</p>
+      <h1>Agentic <br><em>Software Factory</em></h1>
+      <p>${t('Bring your coding agents. Factory breaks your spec into tasks, manages context across sessions and tests each change against your requirements.', 'Você traz seus agentes. A Factory divide a especificação em tarefas, gerencia o contexto entre sessões e testa se cada entrega cumpre o que você pediu.')}</p>
       <div class="actions">
-        <a class="primary" href="#workflow">${t('Enter the factory', 'Entrar na fábrica')} ${next}</a>
-        <a class="secondary" href="#demo">${icon('play')} ${t('Try the demo', 'Explorar demo')}</a>
+        <a class="primary" href="${file('playground')}">${icon('play')} ${t('Try the Playground', 'Testar no Playground')}</a>
+        <a class="secondary" href="#workflow">${t('How it works', 'Como funciona')} ${next}</a>
       </div>
       <div class="platforms" role="group" aria-label="${t('Install for your system', 'Instale no seu sistema')}">
         ${systems.map(([os], i) => `<a href="#install" data-os="${i}"><img alt="" width="16" height="16" src="${os.toLowerCase()}.svg">${os}</a>`).join('')}
@@ -47,10 +47,10 @@ export function product(t, file) {
   ${connections(t, file)}
   ${tour(t, file, next)}
   <div class="wrap invite">
-    <div><div class="kicker">Playground</div>
-    <h2>${t('The build passed. Can you ship?', 'O CI passou. Dá para entregar?')}</h2>
-    <p>${t('Test the cart and check which revision earned the green check. No account needed.', 'Teste o carrinho e descubra qual versão recebeu a aprovação. Sem precisar de conta.')}</p></div>
-    <a href="${file('playground')}">${t('Check the evidence', 'Investigar as provas')} ${next}</a>
+    <div><div class="kicker">${t('Inside the harness', 'Por dentro da Factory')}</div>
+    <h2>${t('What happens when a session fills up?', 'E quando a janela de contexto enche?')}</h2>
+    <p>${t('See what the next agent needs to resume a task and how to check that the original requirement still holds.', 'Veja o que o próximo agente precisa para retomar a tarefa e como conferir se o requisito original foi atendido.')}</p></div>
+    <a href="${file('harness')}">${t('Read the handbook', 'Abrir o manual')} ${next}</a>
   </div>
   <div class="wrap showcase" id="demo">
     <div class="demo-bar">

@@ -54,9 +54,9 @@ for (const pt of [false, true]) {
   const t = (en, br) => (pt ? br : en)
   const all = chapters(pt)
   const file = (key, br = pt) => key + (br ? '.pt-BR' : '') + '.html'
-  const labTitle = t('Playground · Check a delivery', 'Playground · Confira uma entrega')
+  const labTitle = t('Playground · Build a task list', 'Playground · Crie uma lista de tarefas')
   const search =
-    `<a href="${file('playground')}" data-body="${t('simulation outdated test mugs CI approval', 'simulação teste antigo canecas CI aceite')}">${labTitle}</a>` +
+    `<a href="${file('playground')}" data-body="${t('run agent test task list context handoff', 'executar agente teste lista tarefas contexto retomada')}">${labTitle}</a>` +
     all
       .flatMap(([id, , name, page, lead, parts]) => [
         `<a href="${file(id)}" data-body="${escape(name + ' ' + lead)}">${page}</a>`,
@@ -96,33 +96,37 @@ ${nav ? nav.footer : ''}
   }
   pages.set(
     file('index'),
-    page('index', t('From spec to verified code', 'Da ideia ao código verificado'), product(t, file)),
+    page(
+      'index',
+      t('Manage coding agents and verify delivery', 'Coordene agentes e comprove cada entrega'),
+      product(t, file),
+    ),
   )
   pages.set(file('playground'), page('playground', labTitle, playground(t, file)))
   pages.set(file('demo'), demo(pt))
   const steps = [
     [
       t('Reproduce', 'Reproduzir'),
-      t('2 mugs × R$5', '2 canecas × R$ 5'),
+      t('Both tasks are visible', 'As duas tarefas aparecem'),
       t(
-        'Observed R$5. Expected R$10. Keep the failing test.',
-        'Total observado de R$ 5. Esperado de R$ 10. Preserve o teste que falha.',
+        'Mark one task as done. Select Pending. The completed task should disappear, but both tasks stay visible.',
+        'Conclua uma tarefa e selecione Pendentes. A tarefa concluída deveria sumir da tela, mas as duas continuam visíveis.',
       ),
     ],
     [
       t('Fix', 'Corrigir'),
-      t('2 × R$5 = R$10', '2 × R$ 5 = R$ 10'),
+      t('Only the pending task is visible', 'Só a tarefa pendente aparece'),
       t(
-        'Multiply price by quantity. Recheck one mug and an empty cart.',
-        'Multiplique o preço pela quantidade. Teste uma caneca e o carrinho vazio.',
+        'Filter the view and keep both tasks in the list. Select All to show both again.',
+        'Filtre o que aparece na tela e mantenha as duas tarefas na lista. Selecione Todas para vê-las de novo.',
       ),
     ],
     [
       t('Verify', 'Comprovar'),
-      t('3 checks passed', '3 testes passaram'),
+      t('Both checks passed', 'Os dois testes passaram'),
       t(
-        'Check the same candidate in review. Confirm the total again at the authorized destination.',
-        'Revise a mesma versão candidata. Confira o total novamente no destino autorizado.',
+        'Check the delivered version. Pending shows one task. All shows both.',
+        'Confira a versão entregue. Pendentes mostra uma tarefa. Todas mostra as duas.',
       ),
     ],
   ]
@@ -131,11 +135,11 @@ ${nav ? nav.footer : ''}
     const group = (n) =>
       n < 2
         ? t('Start here', 'Primeiros passos')
-        : n < 6
+        : n < 7
           ? t('Working with Factory', 'Usando a Factory')
-          : n < 8
+          : n < 9
             ? t('Operations', 'Operação')
-            : n < 10
+            : n < 11
               ? t('Reference', 'Referência')
               : t('Evaluation', 'Avaliação')
     const card = (item, prompt, svg) =>
@@ -151,13 +155,13 @@ ${nav ? nav.footer : ''}
     const links = all
       .map(
         ([id, svg, name], n) =>
-          `${[0, 2, 6, 8, 10].includes(n) ? `<p>${group(n)}</p>` : ''}<a href="${file(id)}" ${id === key ? 'aria-current="page"' : ''}>${icon(svg)}${name}</a>`,
+          `${[0, 2, 7, 9, 11].includes(n) ? `<p>${group(n)}</p>` : ''}<a href="${file(id)}" ${id === key ? 'aria-current="page"' : ''}>${icon(svg)}${name}</a>`,
       )
       .join('')
     const heading =
       key === 'docs'
         ? `<div class="hero">${factorySkyline()}<div><small>${t('PRODUCT GUIDE', 'GUIA DO PRODUTO')} &nbsp; / &nbsp; 0.4.1</small>
- <h1>${t('From spec to<br>verified change.', 'Da especificação<br>à entrega verificada.')}</h1>
+ <h1>${t('How the Factory<br>works.', 'Como a Factory<br>funciona.')}</h1>
  <a class="start" href="${file('install')}">${t('Get started', 'Começar')} ${icon('next')}</a></div></div>`
         : `<div class="crumb">${group(i)} ${icon('next')} ${label}</div><h1>${title}</h1>`
     pages.set(

@@ -1,285 +1,412 @@
-// The simulation compares a test record against one candidate. No project access.
+// In-memory exercise. Only the sample app can be assembled. No user JS or external service.
 {
+  const br = document.documentElement.lang === 'pt-BR'
+  const t = (en, pt) => (br ? pt : en)
+  const id = (key) => document.getElementById('lab' + key)
   const lab = document.querySelector('.lab')
-  const byId = (id) => document.getElementById(id)
-  const set = (id, text) => {
-    byId(id).textContent = text
+  const plans = JSON.parse(lab.dataset.plans)
+  const samples = JSON.parse(lab.dataset.samples)
+  const toggles = [...lab.querySelectorAll('[data-feature]')]
+  const current = () =>
+    toggles.reduce((mask, input) => mask | (input.checked ? Number(input.dataset.feature) : 0), 0)
+  const features = new Map(
+    toggles.map((input) => [Number(input.dataset.feature), input.previousElementSibling.textContent]),
+  )
+  const names = (bits) => bits.map((bit) => features.get(bit)).join(' + ')
+  let nextId = 0
+  const taskItem = (titulo, concluida = false) => ({ id: 'task-' + ++nextId, titulo, concluida })
+  const seed = () => [
+    taskItem(t('Water the plants', 'Regar plantas'), true),
+    taskItem(t('Buy coffee', 'Comprar café')),
+  ]
+  const element = (name, className, text = '') => {
+    const node = document.createElement(name)
+    node.className = className
+    node.textContent = text
+    return node
   }
-  const pt = document.documentElement.lang === 'pt-BR'
-  const t = (en, br) => (pt ? br : en)
-  const cases = [...lab.querySelectorAll('[data-case]')]
-  const nodes = [...lab.querySelectorAll('[data-node]')]
-  const phases = ['bug', 'stale', 'local']
-  const broken = '4b8d91a'
-  const candidate = '92fe812'
-  const older = 'ce218d4'
-  const cost = (revision, quantity) => (revision === broken ? 5 : quantity * 5)
-  const flows = {
-    bug: [
-      2,
-      'changed',
-      t('Apply the fix', 'Aplicar correção'),
-      t('Two mugs cost only R$ 5', 'Duas canecas por apenas R$ 5'),
-      t(
-        'CI only checked a single item. The code ignores quantity. Multiply the unit price by the number of mugs.',
-        'O CI só conferiu uma unidade. O código ignora a quantidade. Multiplique o preço unitário pelo número de canecas.',
-      ),
-    ],
-    changed: [
-      2,
-      'review',
-      t('Test the fix', 'Testar a correção'),
-      t('The code changed', 'O código mudou'),
-      t(
-        'The failing test belongs to 4b8d91a. Run the three cases on the new version, 92fe812, before review.',
-        'A falha é da versão 4b8d91a. Rode os três casos na nova versão, 92fe812, antes da revisão.',
-      ),
-    ],
-    stale: [
-      2,
-      'review',
-      t('Retest 92fe812', 'Testar 92fe812'),
-      t('Right result, wrong version', 'Resultado certo, versão errada'),
-      t(
-        'All three checks passed on ce218d4. The candidate is 92fe812. Repeat the checks to link the result to this commit.',
-        'Os três casos passaram em ce218d4. A candidata é 92fe812. Repita os testes para vincular a prova a este commit.',
-      ),
-    ],
-    review: [
-      3,
-      'destination',
-      t('Simulate review', 'Simular revisão'),
-      t('Three checks passed', 'Três casos passaram'),
-      t(
-        'The fix and the tests now share the same commit. Have a reviewer check the formula and the empty cart on 92fe812.',
-        'Código e testes agora têm o mesmo commit. Um revisor precisa conferir a fórmula e o carrinho vazio em 92fe812.',
-      ),
-    ],
-    destination: [
-      4,
-      'local',
-      t('Verify locally', 'Verificar localmente'),
-      t('Review passed', 'Revisão aprovada'),
-      t(
-        'Run the cart at the authorized target, the local test environment. Verify the two mugs still cost R$ 10.',
-        'Abra o carrinho no destino autorizado, o ambiente local de teste. Confirme que as duas canecas ainda custam R$ 10.',
-      ),
-    ],
-    local: [
-      4,
-      'accepted',
-      t('Simulate sign-off', 'Simular aceite'),
-      t('Your decision is pending', 'Falta o seu aceite'),
-      t(
-        'The local result matches the requirement. The plan requires human sign-off for this version. CI cannot grant it.',
-        'O resultado local atende ao requisito. O plano exige aceite humano desta versão. O CI não pode dar esse aceite.',
-      ),
-    ],
-    accepted: [
-      4,
-      null,
-      t('Try again', 'Repetir cenário'),
-      t('Local sign-off recorded', 'Aceite local simulado'),
-      t(
-        '92fe812 met the agreed behavior in this exercise. The simulation ends here. No remote merge or release took place.',
-        'A versão 92fe812 cumpriu o combinado neste exercício. A simulação termina aqui, sem merge remoto ou publicação.',
-      ),
-    ],
-  }
-  let selected = 0
-  let phase = phases[selected]
-  let focus = 2
-  let stop
-  function view() {
-    const sha = phase === 'bug' ? broken : candidate
-    const tested = phase === 'changed' ? broken : phase === 'stale' ? older : sha
-    const pass = [0, 1, 2].every((n) => cost(tested, n) === 5 * n)
-    const matching = sha === tested
-    const reviewed = ['destination', 'local', 'accepted'].includes(phase)
-    const verified = ['local', 'accepted'].includes(phase)
-    const accepted = phase === 'accepted'
-    return { sha, tested, pass, matching, reviewed, verified, accepted }
-  }
-  function inspect(index) {
-    const { sha, tested, pass, matching, reviewed, verified, accepted } = view()
-    const fixed = sha !== broken
-    if (index !== focus) {
-      clearTimeout(stop)
-      lab.classList.toggle('lab-back', index < focus)
-      lab.classList.add('lab-walk')
-      stop = setTimeout(() => lab.classList.remove('lab-walk', 'lab-back'), 640)
+
+  // Test and preview use identical controls. Task labels are plain text.
+  function makeApp(mask, tasks) {
+    const root = element('div', 'todo')
+    const title = element('h2', 'todo-title', t('My tasks', 'Minhas tarefas'))
+    const count = element('span', 'todo-count')
+    const meter = element('progress', 'todo-meter')
+    meter.setAttribute('aria-label', t('Completed tasks', 'Tarefas concluídas'))
+    const filters = element('div', 'todo-tabs')
+    const all = element('button', 'todo-all', t('All', 'Todas'))
+    const pending = element('button', 'todo-pending', t('Pending', 'Pendentes'))
+    const rows = element('ul', 'todo-rows')
+    const add = element('div', 'todo-add')
+    const input = element('input', 'todo-input')
+    input.placeholder = t('New task', 'Nova tarefa')
+    input.setAttribute('aria-label', input.placeholder)
+    input.maxLength = 80
+    input.autocomplete = 'off'
+    const plus = element('button', 'todo-plus', '+')
+    plus.setAttribute('aria-label', t('Add task', 'Adicionar tarefa'))
+    const clear = element('button', 'todo-clear', t('Clear completed', 'Remover concluídas'))
+    let filtered = false
+    filters.append(all, pending)
+    add.append(input, plus)
+    root.append(title)
+    if (mask & 2) {
+      title.append(count)
+      root.append(meter)
     }
-    focus = index
-    lab.dataset.focus = String(index)
-    nodes.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)))
-    const details = [
-      [
-        t('Acceptance criteria', 'Critérios de aceite'),
-        'SPEC · C01',
-        '2 × R$ 5 = R$ 10',
-        t(
-          'One mug costs R$ 5. Two cost R$ 10. Remove the last mug and the total must drop to R$ 0.',
-          'Uma caneca custa R$ 5. Duas custam R$ 10. Ao remover a última caneca, o total deve voltar a R$ 0.',
-        ),
-      ],
-      [
-        'cart.js',
-        'SHA ' + sha,
-        fixed ? 'total = price * quantity' : 'total = price',
-        fixed
-          ? t(
-              'The unit price now scales with quantity. Select Test to inspect the evidence for this version.',
-              'O preço unitário agora é multiplicado pela quantidade. Selecione Teste para conferir a versão da prova.',
-            )
-          : t(
-              'The function always returns the unit price, even if the cart is empty.',
-              'A função sempre devolve o preço de uma unidade, até quando o carrinho está vazio.',
-            ),
-      ],
-      [t('Cart test', 'Teste do carrinho'), 'SHA ' + tested],
-      [
-        t('Code review', 'Revisão de código'),
-        'SHA ' + sha,
-        reviewed
-          ? t('Approved', 'Aprovada')
-          : phase === 'review'
-            ? t('Ready for review', 'Pronta para revisão')
-            : t('Waiting for tests', 'Aguardando testes'),
-        reviewed
-          ? t(
-              'The reviewer checked the change and all three cases against this exact commit.',
-              'O revisor conferiu a alteração e os três casos neste mesmo commit.',
-            )
-          : phase === 'review'
-            ? t(
-                'Compare the calculation in cart.js with the spec. A quantity of zero should yield R$ 0.',
-                'Compare o cálculo de cart.js com a especificação. Quantidade zero deve resultar em R$ 0.',
-              )
-            : t(
-                'Review needs passing evidence for the candidate commit. Inspect Code and Test to compare their revisions.',
-                'A revisão precisa de testes aprovados na candidata. Compare as versões em Código e Teste.',
-              ),
-      ],
-      [
-        t('Local environment', 'Ambiente local'),
-        'SHA ' + sha,
-        verified
-          ? t('2 mugs · R$ 10', '2 canecas · R$ 10')
-          : t('Waiting for verification', 'Aguardando verificação'),
-        accepted
-          ? t(
-              'Simulated sign-off applies only to this local result.',
-              'O aceite simulado vale só para este resultado local.',
-            )
-          : verified
-            ? t(
-                'The local check passed. Human sign-off is still pending.',
-                'A verificação local passou. O aceite humano continua pendente.',
-              )
-            : reviewed
-              ? t(
-                  'Run the reviewed version here. The expected total is R$ 10.',
-                  'Rode a versão revisada aqui. O total esperado é R$ 10.',
-                )
-              : t(
-                  'The selected destination requires a reviewed commit before verification.',
-                  'O destino escolhido exige um commit revisado antes da verificação.',
-                ),
-      ],
-    ][index]
-    set('labCaption', details[0])
-    set('labHash', details[1])
-    byId('labFact').hidden = index === 2
-    byId('labTable').hidden = index !== 2
-    if (index !== 2) {
-      set('labKey', details[2])
-      set('labExplanation', details[3])
-      return
+    if (mask & 1) root.append(filters)
+    root.append(rows, add)
+    if (mask & 4) root.append(clear)
+
+    function render() {
+      const done = tasks.filter((item) => item.concluida).length
+      meter.max = tasks.length || 1
+      meter.value = done
+      count.textContent = done + ' / ' + tasks.length
+      all.setAttribute('aria-pressed', String(!filtered))
+      pending.setAttribute('aria-pressed', String(filtered))
+      clear.disabled = done === 0
+      rows.replaceChildren()
+      for (const task of tasks) {
+        if (filtered && task.concluida) continue
+        const row = element('li', '')
+        row.dataset.task = task.id
+        const label = element('label', '')
+        const box = element('input', '')
+        box.type = 'checkbox'
+        box.checked = task.concluida
+        box.onchange = () => {
+          task.concluida = box.checked
+          const index = [...rows.children].indexOf(row)
+          render()
+          const next = rows.children[Math.min(index, rows.children.length - 1)]
+          ;(next?.querySelector('input') ?? input).focus({ preventScroll: true })
+        }
+        label.append(box, element('span', '', task.titulo))
+        row.append(label)
+        rows.append(row)
+      }
+      if (!rows.children.length) {
+        rows.append(
+          element(
+            'li',
+            'todo-empty',
+            filtered
+              ? t('No pending tasks', 'Nenhuma tarefa pendente')
+              : t('No tasks yet', 'Nenhuma tarefa ainda'),
+          ),
+        )
+      }
     }
-    for (const cell of lab.querySelectorAll('[data-actual]')) {
-      const n = Number(cell.dataset.actual)
-      const actual = cost(tested, n)
-      const correct = actual === n * 5
-      cell.dataset.result = correct ? 'pass' : 'fail'
-      cell.textContent = 'R$ ' + actual + (correct ? '  ✓' : '  ×')
-    }
-    set(
-      'labTrace',
-      !matching
-        ? t('Different revisions', 'Versões diferentes') + ' · ' + tested + ' ≠ ' + sha
-        : pass
-          ? t('All three cases passed on this revision.', 'Três casos passaram nesta versão.')
-          : t('Only the single mug passes.', 'Só o caso de uma caneca passou.'),
-    )
-  }
-  function render() {
-    const { sha, pass, matching, verified, accepted, reviewed } = view()
-    const [index, next, label, title, reason] = flows[phase]
-    const states = [
-      ['ok', '2 × R$ 5'],
-      [phase === 'bug' ? 'fail' : 'ok', sha],
-      !matching
-        ? ['wait', t('Old proof', 'Prova antiga')]
-        : pass
-          ? ['ok', t('3 passed', '3 passaram')]
-          : ['fail', t('2 failed', '2 falharam')],
-      reviewed
-        ? ['ok', t('Approved', 'Aprovada')]
-        : phase === 'review'
-          ? ['wait', t('In review', 'Em revisão')]
-          : ['off', t('Waiting', 'Aguardando')],
-      accepted
-        ? ['ok', t('Signed off', 'Aceito')]
-        : verified
-          ? ['wait', t('Sign-off', 'Aceite')]
-          : reviewed
-            ? ['wait', t('Check', 'Verificar')]
-            : ['off', t('Blocked', 'Bloqueado')],
-    ]
-    lab.dataset.phase = phase
-    const symbols = { ok: '✓', wait: '!', fail: '×', off: '·' }
-    nodes.forEach((node, i) => {
-      const [state, summary] = states[i]
-      node.dataset.state = state
-      node.querySelector('.lab-state').textContent = summary
-      node.querySelector('i').textContent = symbols[state]
-    })
-    set('labTitle', title)
-    set('labReason', reason)
-    byId('labAct').querySelector('span').textContent = label
-    byId('labAct').onclick = () => {
-      phase = next || phases[selected]
+    all.onclick = () => {
+      filtered = false
       render()
     }
-    inspect(index)
-  }
-  function choose(i) {
-    selected = i
-    phase = phases[i]
-    cases.forEach((btn, n) => btn.setAttribute('aria-pressed', String(i === n)))
-    render()
-  }
-  for (const [group, action] of [
-    [cases, choose],
-    [nodes, inspect],
-  ]) {
-    group.forEach((item, i) => {
-      item.onclick = () => action(i)
-      item.onkeydown = (event) => {
-        const size = group.length
-        const next = {
-          ArrowLeft: (i + size - 1) % size,
-          ArrowRight: (i + 1) % size,
-          Home: 0,
-          End: size - 1,
-        }[event.key]
-        if (!Number.isInteger(next)) return
-        event.preventDefault()
-        group[next].focus()
-        action(next)
+    pending.onclick = () => {
+      filtered = true
+      render()
+    }
+    clear.onclick = () => {
+      for (let i = tasks.length - 1; i >= 0; i--) if (tasks[i].concluida) tasks.splice(i, 1)
+      render()
+      input.focus({ preventScroll: true })
+    }
+    plus.onclick = () => {
+      const text = input.value.trim()
+      if (text) {
+        tasks.push(taskItem(text))
+        input.value = ''
+        render()
       }
-    })
+      input.focus({ preventScroll: true })
+    }
+    input.onkeydown = (event) => {
+      if (event.key === 'Enter' && !event.isComposing) plus.click()
+    }
+    render()
+    return root
   }
-  byId('labReset').onclick = () => choose(selected)
-  render()
+
+  // Independent assertions against fresh copies of the candidate. A missing
+  // control, a wrong count or a lost item must prevent a successful result.
+  function verify(requested, candidate) {
+    const results = []
+    function check(text, exercise) {
+      const view = makeApp(candidate, seed())
+      // Native checkbox change events require a connected control.
+      view.hidden = true
+      document.body.append(view)
+      const find = (selector) => view.querySelector(selector)
+      const list = () => [...view.querySelectorAll('.todo-rows label')].map((node) => node.textContent)
+      const create = () => {
+        find('.todo-input').value = 'Demo'
+        find('.todo-plus').click()
+      }
+      let ok = false
+      try {
+        ok = exercise(find, list, create) === true
+      } catch {
+        /* missing control */
+      } finally {
+        view.remove()
+      }
+      results.push({ text, ok })
+    }
+    check(t('New tasks appear in the list.', 'Uma nova tarefa aparece na lista.'), (_, list, create) => {
+      create()
+      return list().length === 3 && list().at(-1) === 'Demo'
+    })
+    check(t('A task can be marked as done.', 'É possível concluir uma tarefa.'), (find) => {
+      find('.todo-rows input:not(:checked)').click()
+      return !find('.todo-rows input:not(:checked)') && !!find('.todo-rows input:checked')
+    })
+    if (requested & 1) {
+      check(
+        t('Pending shows just the unfinished task.', 'Pendentes mostra só a tarefa em aberto.'),
+        (find, list) => {
+          find('.todo-pending').click()
+          return list().length === 1 && list()[0] === seed()[1].titulo
+        },
+      )
+      check(t('All restores both tasks.', 'Todas volta a exibir as duas tarefas.'), (find, list) => {
+        const snapshot = () =>
+          [...viewRows()].map((row) => [
+            row.dataset.task,
+            row.textContent,
+            row.querySelector('input').checked,
+          ])
+        function viewRows() {
+          return find('.todo-rows').querySelectorAll('[data-task]')
+        }
+        const initial = snapshot()
+        find('.todo-pending').click()
+        find('.todo-all').click()
+        return list().length === 2 && JSON.stringify(snapshot()) === JSON.stringify(initial)
+      })
+      check(
+        t(
+          'A new task appears even after the last one is done.',
+          'Após concluir tudo, uma nova tarefa aparece em Pendentes.',
+        ),
+        (find, list, create) => {
+          find('.todo-pending').click()
+          find('.todo-rows input').click()
+          if (list().length !== 0) return false
+          create()
+          return list().length === 1 && list()[0] === 'Demo'
+        },
+      )
+    }
+    if (requested & 2)
+      check(t('Progress goes from 1/2 to 2/2.', 'O progresso muda de 1/2 para 2/2.'), (find) => {
+        const bar = find('progress')
+        if (bar.value !== 1 || bar.max !== 2) return false
+        find('.todo-rows input:not(:checked)').click()
+        return bar.value === 2 && bar.max === 2
+      })
+    if (requested & 4)
+      check(
+        t('Clearing keeps the pending task.', 'Remover concluídas preserva a tarefa pendente.'),
+        (find, list) => {
+          find('.todo-clear').click()
+          return list().length === 1 && list()[0] === seed()[1].titulo
+        },
+      )
+    return results
+  }
+
+  let tasks = seed()
+  let revision = 0
+  let timer
+  const message = (text) => {
+    id('Notice').textContent = text
+  }
+  function preview(after) {
+    id('Before').setAttribute('aria-pressed', String(!after))
+    id('After').setAttribute('aria-pressed', String(after))
+    id('App').replaceChildren(makeApp(after ? revision : 0, tasks))
+    if (after && revision & 1)
+      message(
+        t(
+          'Try Pending, then All. The completed task should return.',
+          'Clique em Pendentes e depois em Todas. A tarefa concluída deve reaparecer.',
+        ),
+      )
+    else if (after && revision & 2)
+      message(
+        t(
+          'Complete a task and watch the progress bar.',
+          'Conclua uma tarefa e veja a barra de progresso mudar.',
+        ),
+      )
+    else if (after)
+      message(
+        t(
+          'Try clearing completed tasks. Pending tasks stay on the list.',
+          'Remova as concluídas. As tarefas pendentes ficam na lista.',
+        ),
+      )
+    else
+      message(
+        revision
+          ? t('Compare the same tasks in the new version.', 'Compare as mesmas tarefas na nova versão.')
+          : t(
+              'Run Factory to add your selected features.',
+              'Execute a Factory para adicionar as funções escolhidas.',
+            ),
+      )
+  }
+  function controls(working) {
+    id('Options').disabled = working
+    id('Act').disabled = working || !current()
+    id('Act').querySelector('span').textContent = working
+      ? t('Running…', 'Em execução…')
+      : revision
+        ? t('Run again', 'Executar novamente')
+        : t('Run Factory', 'Executar Factory')
+    id('Before').disabled = working
+    id('After').disabled = working || !revision
+    id('Running').hidden = !working
+    id('App').hidden = working
+  }
+  function reset() {
+    clearTimeout(timer)
+    lab.dataset.phase = 'idle'
+    tasks = seed()
+    revision = 0
+    for (const input of [...toggles, id('Session')]) input.checked = input.defaultChecked
+    id('Receipt').open = false
+    id('Receipt').hidden = true
+    id('Events').replaceChildren()
+    id('Checks').replaceChildren()
+    id('History').replaceChildren()
+    controls(false)
+    preview(false)
+  }
+  id('Reset').onclick = reset
+  id('Before').onclick = () => preview(false)
+  id('After').onclick = () => preview(true)
+  id('Options').onchange = () => {
+    controls(false)
+    message(
+      !current()
+        ? t('Select at least one feature.', 'Selecione pelo menos uma função.')
+        : revision
+          ? t('Run again to apply your new choices.', 'Execute novamente para aplicar suas escolhas.')
+          : t('Ready to build. Run Factory.', 'Tudo pronto. Clique em Executar Factory.'),
+    )
+  }
+  function start() {
+    const requested = current()
+    if (!requested || lab.dataset.phase === 'running') return
+    const change = id('Session').checked
+    const waves = plans[requested]
+    const events = id('Events')
+    let session = { requested, assembled: 0 }
+    const stages = []
+    const step = (label, description, action) => stages.push({ label, description, action })
+    const baseline = verify(requested, 0)
+    const missing = baseline.filter((result) => !result.ok).length
+    step(
+      t('Check the starter app', 'Testar o app inicial'),
+      t(
+        `The starter app passes ${baseline.length - missing} of ${baseline.length} tests.`,
+        `O app inicial passou em ${baseline.length - missing} de ${baseline.length} testes.`,
+      ),
+      () => missing > 0 && baseline.slice(0, 2).every((result) => result.ok),
+    )
+    for (const [index, wave] of waves.entries()) {
+      step(
+        wave.length === 2
+          ? t('Parallel tasks', 'Tarefas em paralelo')
+          : t('Implementation', 'Implementação'),
+        names(wave),
+        () => {
+          for (const bit of wave) session.assembled |= bit
+          return true
+        },
+      )
+      if (index === 0 && change) {
+        const prepare = samples.find((s) => s.nivel === 60)
+        const cutoff = samples.find((s) => s.nivel === 65)
+        step(
+          t('Session change', 'Troca de sessão'),
+          t(
+            `At ${prepare.pct}% context use, save the request and progress. At ${cutoff.pct}%, resume in a new session.`,
+            `Com ${prepare.pct}% do contexto usado, o agente salva o pedido e o progresso. Com ${cutoff.pct}%, outro retoma a tarefa.`,
+          ),
+          () => {
+            // Only a small handoff crosses the simulated boundary.
+            session = structuredClone({ requested: session.requested, assembled: session.assembled })
+            return session.requested === requested
+          },
+        )
+      }
+    }
+    let checks = []
+    step(
+      t('Browser tests', 'Testes no navegador'),
+      t('Check the app against the original request.', 'Conferir o app com o pedido original.'),
+      () => {
+        checks = verify(requested, session.assembled)
+        return session.assembled === requested && checks.every((result) => result.ok)
+      },
+    )
+
+    lab.dataset.phase = 'running'
+    id('Receipt').hidden = true
+    id('Receipt').open = false
+    controls(true)
+    events.replaceChildren()
+    for (const { label, description } of stages) {
+      const li = element('li', '')
+      li.append(element('strong', '', label), element('span', '', description))
+      events.append(li)
+    }
+    if (id('Output').getBoundingClientRect().bottom > innerHeight)
+      id('Output').scrollIntoView({ block: 'start' })
+    id('Reset').focus({ preventScroll: true })
+    function finish(ok) {
+      lab.dataset.phase = ok ? 'complete' : 'blocked'
+      id('History').replaceChildren(
+        ...[...events.children].filter((row) => row.dataset.state).map((row) => row.cloneNode(true)),
+      )
+      id('Checks').replaceChildren(
+        ...checks.map(({ text, ok }) => element('li', ok ? 'pass' : 'fail', text)),
+      )
+      id('Score').textContent = ok
+        ? checks.length + t(' tests passed · View run', ' testes passaram · Ver execução')
+        : t('Build blocked · Inspect the checks', 'Entrega bloqueada · Ver testes')
+      id('Receipt').hidden = false
+      revision = ok ? session.assembled : 0
+      controls(false)
+      preview(ok)
+      if (!ok)
+        message(
+          t(
+            'The change failed verification. The starter app is still here.',
+            'A mudança falhou na verificação. Mantivemos o app inicial.',
+          ),
+        )
+    }
+    function advance(index) {
+      const stage = stages[index]
+      if (!stage) return finish(true)
+      const row = events.children[index]
+      row.dataset.state = 'active'
+      message(t('Step ', 'Etapa ') + (index + 1) + ' / ' + stages.length + ' · ' + stage.description)
+      timer = setTimeout(
+        () => {
+          const ok = stage.action()
+          row.dataset.state = ok ? 'pass' : 'fail'
+          if (ok) advance(index + 1)
+          else finish(false)
+        },
+        matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 1300,
+      )
+    }
+    advance(0)
+  }
+  id('Act').onclick = start
+  reset()
 }

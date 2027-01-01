@@ -103,10 +103,27 @@ for (const [name, html] of pages) {
     checked++
   }
   if (name.startsWith('playground.')) {
-    for (const key of ['labAct', 'labReset', 'labDetails', 'labReason', 'labTrace'])
+    for (const key of [
+      'labAct',
+      'labReset',
+      'labChecks',
+      'labApp',
+      'labSession',
+      'labEvents',
+      'labBefore',
+      'labAfter',
+    ])
       assert.ok(ids.includes(key), key)
-    assert.equal((html.match(/data-case="/g) || []).length, 3)
-    assert.equal((html.match(/data-node="/g) || []).length, 5)
+    assert.equal((html.match(/data-feature="/g) || []).length, 3)
+    assert.ok(html.includes(pt ? 'Executar Factory' : 'Run Factory'))
+    assert.doesNotMatch(html, /caneca|mugs|92fe812|4b8d91a/)
+    const plans = JSON.parse(html.match(/data-plans='([^']+)'/)[1])
+    for (let mask = 1; mask < 8; mask++) {
+      const expected = [1, 2, 4].filter((bit) => bit & mask)
+      assert.deepEqual(plans[mask].flat().sort(), expected)
+      assert.ok(plans[mask].every((group) => group.length <= 2 && group.length >= 1))
+    }
+    assert.ok(html.includes('href="harness' + (pt ? '.pt-BR' : '') + '.html"'))
     assert.match(html, /src="playground.js"/)
     assert.doesNotMatch(html, /src="tour.js"|<form/)
   }

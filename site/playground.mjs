@@ -1,86 +1,105 @@
-// The walkthrough works offline. All examples and revisions are fictional.
+import { limiar } from '../motor/lib/codex.mjs'
+import { proximaOnda } from '../motor/lib/paralelo.mjs'
+
 const paths = {
-  requirement: 'M8 5H5v16h14V5h-3 M8 3h8v5H8z M8 14l3 3 5-6',
-  code: 'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',
-  test: 'M8 3h8 M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3 M8 14h8',
-  review: 'M2 12q10-16 20 0-10 16-20 0 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-  destination: 'M4 3v18 M4 4q4-3 8 0t8 0v10q-4 3-8 0t-8 0',
-  reset: 'M4 10a8 8 0 1 1 1 7 M4 4v6h6',
-  arrow: 'M4 12h16m-7-7 7 7-7 7',
+  filter: 'M3 5h18M6 12h12M9 19h6',
+  progress: 'M12 3a9 9 0 1 0 9 9M12 3v9h9A9 9 0 0 0 12 3Z',
+  clear: 'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
   check: 'M4 12l5 5L20 6',
+  play: 'M6 4v16l13-8z',
+  reset: 'M4 10a8 8 0 1 1 1 7 M4 4v6h6',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  arrow: 'M4 12h16m-7-7 7 7-7 7',
+  layers: 'M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  down: 'M6 9l6 6 6-6',
 }
 const icon = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg>`
 
+// Run the engine on the seven possible selections during the static build.
+// Only tiny numeric schedules and threshold decisions travel to the browser.
+function schedule(mask) {
+  const pending = [1, 2, 4]
+    .filter((bit) => bit & mask)
+    .map((bit) => ({
+      id: bit,
+      arquivos: [`app/feature-${bit}.js`],
+      teste: `tests/feature-${bit}.js`,
+      recursos: [bit === 2 ? 'counter' : 'list'],
+      depende: [],
+      risco: 'baixo',
+    }))
+  const waves = []
+  const completed = new Set()
+  while (completed.size < pending.length) {
+    const wave = proximaOnda(
+      { tarefasParalelas: 2 },
+      pending.filter((t) => !completed.has(t.id)),
+      completed,
+    )
+    waves.push(wave.map(({ id }) => id))
+    wave.forEach(({ id }) => completed.add(id))
+  }
+  return waves
+}
+const plans = Array.from({ length: 8 }, (_, mask) => schedule(mask))
+const samples = [54, 61, 65].map((n) => limiar(n * 1000, 100000))
+
 export function playground(t, file) {
-  const cases = [
-    t('Wrong total', 'Total errado'),
-    t('Outdated test', 'Teste antigo'),
-    t('Local sign-off', 'Aceite local'),
+  const choices = [
+    ['filter', t('Filter pending tasks', 'Filtrar pendentes')],
+    ['progress', t('Show progress', 'Mostrar progresso')],
+    ['clear', t('Clear completed tasks', 'Remover concluídas')],
   ]
-  const steps = [
-    ['requirement', t('Requirement', 'Requisito')],
-    ['code', t('Code', 'Código')],
-    ['test', t('Test', 'Teste')],
-    ['review', t('Review', 'Revisão')],
-    ['destination', t('Target', 'Destino')],
-  ]
-  const reset = t('Reset case', 'Reiniciar cenário')
-  const mugs = t('mugs', 'canecas')
-  return `<main id="content" class="lab" data-phase="bug" data-focus="2">
-    <div class="lab-heading">
-      <div>
-        <div class="lab-kicker">Playground <span>/</span> ${t('Local simulation', 'Simulação local')}</div>
-        <h1>${t('Is this change ready?', 'Podemos entregar esta versão?')}</h1>
-        <p>${t('CI passed for one mug. Check what happens when a shopper buys two at R$5 each.', 'O CI passou com uma caneca. Confira o que acontece na compra de duas por R$ 5 cada.')}</p>
-      </div>
-      <button type="button" id="labReset" title="${reset}" aria-label="${reset}">${icon('reset')}<span>${reset}</span></button>
+  return `<main id="content" class="lab wrap" data-phase="idle" data-plans='${JSON.stringify(plans)}' data-samples='${JSON.stringify(samples)}'>
+    <div class="lab-intro">
+      <div class="lab-art" aria-hidden="true"><div class="lab-worker"><i></i></div></div>
+      <div class="kicker">Playground</div>
+      <h1>${t('Build a task list', 'Crie seu app de tarefas')}</h1>
+      <p>${t('Pick features, run Factory and try the result right here.', 'Escolha as funções, execute a Factory e teste o resultado aqui mesmo.')}</p>
     </div>
-    <div class="lab-cases" role="group" aria-label="${t('Choose a scenario', 'Escolha um cenário')}">
-      ${cases.map((name, i) => `<button data-case="${i}" aria-pressed="${i === 0}"><span>0${i + 1}</span>${name}</button>`).join('')}
-    </div>
-    <noscript>${t('Enable JavaScript to try the local simulation.', 'Ative o JavaScript para testar a simulação local.')}</noscript>
-    <div class="lab-bench">
-      <div class="lab-track" role="group" aria-label="${t('Inspect a step', 'Inspecione uma etapa')}">
-        <div class="lab-rail" aria-hidden="true"><div class="lab-operator"><i></i></div></div>
-        ${steps
-          .map(
-            (
-              [key, label],
-              i,
-            ) => `<button type="button" data-node="${i}" aria-pressed="${i === 2}" aria-controls="labDetails">
-          <span class="lab-symbol">${icon(key)}<i aria-hidden="true"></i></span>
-          <strong>${label}</strong>
-          <span class="lab-state"></span>
-        </button>`,
-          )
-          .join('')}
+    <noscript>${t('Enable JavaScript for this local exercise.', 'Ative o JavaScript para experimentar o app local.')}</noscript>
+    <div class="lab-grid">
+      <div class="lab-config">
+        <fieldset id="labOptions">
+          <legend>${t('What should we add?', 'O que vamos adicionar?')}</legend>
+          <p>${t('Your starter app already lets you add and complete tasks.', 'O app inicial já permite criar e concluir tarefas.')}</p>
+          ${choices.map(([key, label], i) => `<label class="lab-option">${icon(key)}<span>${label}</span><input data-feature="${1 << i}" type="checkbox" ${i !== 2 ? 'checked' : ''}></label>`).join('')}
+          <label class="lab-swap"><input type="checkbox" id="labSession" checked>${t('Simulate a session change', 'Simular troca de sessão')}</label>
+        </fieldset>
+        <button id="labAct" type="button">${icon('play')}<span>${t('Run Factory', 'Executar Factory')}</span></button>
+        <div class="lab-footnote">${icon('lock')}<span>${t('Runs in this tab. Simulated agents, real browser tests. No account or API needed.', 'Tudo nesta aba. Agentes simulados e testes reais no navegador. Sem conta ou API.')}</span></div>
       </div>
-      <div class="lab-inspect">
-        <div id="labDetails" aria-live="polite" aria-atomic="true">
-          <div class="lab-bar"><b id="labCaption"></b><code id="labHash"></code></div>
-          <div id="labTable">
-            <table aria-labelledby="labCaption">
-              <thead><tr><th>${t('Cart', 'Carrinho')}</th><th>${t('Expected', 'Esperado')}</th><th>${t('Observed', 'Observado')}</th></tr></thead>
-              <tbody>${[0, 1, 2].map((n) => `<tr><th scope="row"><span class="lab-mugs" aria-hidden="true">${'<i></i>'.repeat(n)}</span>${n} ${n === 1 ? t('mug', 'caneca') : mugs}</th><td>R$ ${5 * n}</td><td data-actual="${n}"></td></tr>`).join('')}</tbody>
-            </table>
-            <small id="labTrace"></small>
+      <div class="lab-output" id="labOutput">
+        <div class="lab-toolbar">
+          <div class="lab-tabs" role="group" aria-label="${t('App version', 'Versão do app')}">
+            <button id="labBefore" aria-pressed="true">${t('Starter app', 'App inicial')}</button>
+            <button id="labAfter" aria-pressed="false" disabled>${t('New version', 'Nova versão')}</button>
           </div>
-          <div id="labFact" hidden>
-            <strong id="labKey"></strong>
-            <p id="labExplanation"></p>
+          <button id="labReset" type="button" aria-label="${t('Reset Playground', 'Reiniciar Playground')}" title="${t('Reset Playground', 'Reiniciar Playground')}">${icon('reset')} <span>${t('Reset', 'Reiniciar')}</span></button>
+        </div>
+        <div class="lab-stage">
+          <div id="labApp"></div>
+          <div id="labRunning" hidden>
+            <div class="lab-runner"><i></i></div>
+            <h2>${t('Factory at work', 'Factory em execução')}</h2>
+            <ol id="labEvents"></ol>
           </div>
         </div>
-        <div class="lab-action">
-          <div class="lab-bar"><b>${t('Next action', 'Próxima ação')}</b><span class="lab-ci">${icon('check')}${t('CI passed', 'CI passou')}</span></div>
-          <div role="status" aria-atomic="true">
-            <h2 id="labTitle"></h2>
-            <p id="labReason"></p>
-          </div>
-          <button id="labAct" type="button"><span></span>${icon('arrow')}</button>
-        </div>
+        <div class="lab-status" role="status" aria-atomic="true"><i></i><span id="labNotice"></span></div>
       </div>
     </div>
-    <div class="lab-note"><span>${t('Sample data only. Nothing leaves this page.', 'Dados fictícios. Tudo acontece nesta página.')}</span>
-      <a href="${file('evidence')}">${t('How verification works', 'Como funciona a verificação')} ${icon('arrow')}</a></div>
+    <details id="labReceipt" hidden>
+      <summary>${icon('layers')} <span id="labScore"></span>${icon('down')}</summary>
+      <div class="lab-report"><div><h2>${t('How Factory ran', 'Como a Factory trabalhou')}</h2><ol id="labHistory"></ol></div>
+        <div><h2>${t('Tests on the new version', 'Testes na nova versão')}</h2><ul id="labChecks"></ul></div></div>
+    </details>
+    <div class="lab-links">
+      <details><summary>${t('What runs here?', 'O que roda aqui?')} ${icon('down')}</summary>
+        <p>${t(
+          'The Factory engine prepares the possible plans and evaluates sample context usage when the site is built. This page assembles your app from local components, simulates the agents and tests the controls on a separate copy. Reloading clears the tasks. No model, repository or deployment is involved.',
+          'O motor da Factory prepara os planos possíveis e avalia exemplos de uso do contexto ao gerar o site. Esta página monta o app com componentes locais, simula os agentes e testa os controles numa cópia separada. Recarregar apaga as tarefas. Nenhum modelo, repositório ou ambiente de produção é acessado.',
+        )}</p></details>
+      <a href="${file('harness')}">${t('Factory handbook', 'Manual da Factory')} ${icon('arrow')}</a>
+    </div>
   </main>`
 }
