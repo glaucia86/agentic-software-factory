@@ -91,6 +91,8 @@ jobs:
       - *checkout
       - *node
       - *install
+      - name: Check progressive disclosure
+        run: npm run check:context
       - name: Verificar o pacote e o motor com projetos temporários
         run: npm test
       - name: Check both languages and local links in the offline handbook
