@@ -1,0 +1,562 @@
+/* The same Fábio sprite walks the outdoor line and visits each station. */
+.platforms,
+.platforms a,
+.tools-heading,
+.tools-heading a,
+#story a,
+.stations button {
+  display: flex;
+  align-items: center;
+}
+.platforms {
+  gap: 24px;
+  margin-top: 17px;
+}
+.platforms a {
+  gap: 8px;
+  font-size: 13px;
+  color: #e3e5f4;
+  padding-block: 4px;
+}
+.platforms a:hover {
+  color: #ffdb45;
+}
+.platforms img,
+:root:not([data-mode='light']) :is(.mark-github-copilot, .mark-opencode) {
+  filter: invert(1);
+}
+#motion {
+  display: inline-grid;
+  place-items: center;
+  position: absolute;
+  right: 2.5%;
+  bottom: 6%;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #0c1021da;
+  border: 1px solid #d2d9ff59;
+  color: white;
+}
+#motion svg {
+  width: 15px;
+}
+#motion:hover {
+  color: #ffda37;
+}
+[data-motion='on'] #motion svg:last-child,
+body:not([data-motion='on']) #motion svg:first-child {
+  display: none;
+}
+.worker,
+.patrol {
+  aspect-ratio: 1;
+  position: absolute;
+  filter: drop-shadow(0 2px 0 #111327) drop-shadow(0 0 3px #101129bb);
+}
+.patrol {
+  width: 4.35%;
+  bottom: 18.45%;
+  left: 57.8%;
+}
+.mechanic,
+.mechanic::after {
+  position: absolute;
+  inset: 0;
+  background: url(fabio.svg) no-repeat left top / 1600% 100%;
+  image-rendering: pixelated;
+}
+.mechanic::after {
+  content: '';
+  opacity: 0;
+  background-image: url(walk.svg);
+  background-size: 400% 100%;
+}
+.embers {
+  position: absolute;
+  top: 77.5%;
+  left: 67.5%;
+  width: 5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(#fff37f91, #ffbf261a 60%, transparent 72%);
+}
+@keyframes tighten {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes walk-cycle {
+  to {
+    background-position: 133.3333% 0;
+  }
+}
+@keyframes patrol {
+  0%,
+  100% {
+    transform: translateX(-186%);
+  }
+  26%,
+  55% {
+    transform: translateX(40%);
+  }
+  81% {
+    transform: translateX(-186%);
+  }
+}
+@keyframes turn {
+  0%,
+  54.9%,
+  100% {
+    transform: scaleX(1);
+  }
+  55%,
+  99.9% {
+    transform: scaleX(-1);
+  }
+}
+@keyframes working {
+  0%,
+  25.9%,
+  55%,
+  80.9% {
+    background-image: none;
+  }
+  26%,
+  54.9%,
+  81%,
+  100% {
+    background-image: url(fabio.svg);
+  }
+}
+@keyframes stride {
+  0%,
+  25.9%,
+  55%,
+  80.9% {
+    opacity: 1;
+  }
+  26%,
+  54.9%,
+  81%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes glow {
+  to {
+    opacity: 0.35;
+  }
+}
+[data-motion='on'] .art:not(.silent) {
+  .patrol {
+    animation: patrol 8s linear infinite;
+  }
+  .mechanic {
+    animation:
+      turn 8s linear infinite,
+      working 8s linear infinite,
+      tighten 2s steps(15) infinite;
+  }
+  .mechanic::after {
+    animation:
+      walk-cycle 0.48s steps(4) infinite,
+      stride 8s linear infinite;
+  }
+  .embers {
+    animation: glow 1.5s ease-in-out infinite alternate;
+  }
+}
+/* Brand availability stays visible even before selecting a tool. */
+.tools {
+  padding: 48px 0 16px;
+}
+.tools-heading {
+  justify-content: space-between;
+  gap: 16px;
+}
+.tools-heading h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.15vw, 34px);
+}
+.tools-heading a,
+#story a {
+  color: var(--body);
+  font-size: 14px;
+  gap: 8px;
+  width: fit-content;
+}
+.tools-heading a:hover,
+#story a {
+  color: var(--gold);
+}
+.brands {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 26px;
+  border-block: 1px solid var(--line);
+}
+.brands button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  padding: 19px 2px;
+  position: relative;
+  border-bottom: 2px solid transparent;
+}
+.brands [aria-pressed='true'] {
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--gold) 8%, transparent));
+  border-color: var(--gold);
+}
+.brands button:hover {
+  background-color: var(--panel);
+}
+.brands span {
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--text);
+  letter-spacing: -0.025em;
+}
+.brands small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.brands button[aria-pressed='true'] small {
+  color: var(--gold);
+}
+.brands :is(img, svg) {
+  width: 29px;
+  height: 29px;
+  margin-bottom: 6px;
+}
+#capabilities {
+  min-height: 64px;
+  padding-top: 18px;
+}
+#capabilities p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+}
+#capabilities b {
+  color: var(--text);
+  margin-right: 6px;
+  font-weight: 640;
+}
+/* A continuous industrial floor, with automatic panning on small screens. */
+.process {
+  padding-block: 80px 32px;
+}
+.tour {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 18px;
+  overflow: hidden;
+  --x: 12.5%;
+}
+[data-station='1'] {
+  --x: 37.5%;
+}
+[data-station='2'] {
+  --x: 62.5%;
+}
+[data-station='3'] {
+  --x: 87.5%;
+}
+.stations {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.stations button {
+  justify-content: center;
+  padding: 16px 6px;
+  gap: 10px;
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+}
+.stations button[aria-pressed='true'] {
+  color: var(--gold);
+  background: var(--warm);
+  border-color: currentColor;
+}
+.stations button:hover {
+  color: var(--gold);
+}
+.stations small {
+  font: 12px/1.5 monospace;
+  opacity: 0.8;
+}
+.workshop {
+  overflow: hidden;
+}
+.hall {
+  position: relative;
+}
+.hall img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.worker {
+  left: var(--x);
+  transform: translateX(-50%);
+  width: 7.6%;
+  bottom: 29%;
+}
+[data-motion='on'] .tour {
+  .hall {
+    transition: transform 0.85s ease-in-out;
+  }
+  .worker {
+    transition: left 0.85s ease-in-out;
+  }
+  .mechanic {
+    animation: tighten 2s steps(15) 1;
+  }
+  &.backward .mechanic {
+    transform: scaleX(-1);
+  }
+  &.walking .mechanic {
+    animation: none;
+    background-image: none;
+  }
+  &.walking .mechanic::after {
+    opacity: 1;
+    animation: walk-cycle 0.4s steps(4) infinite;
+  }
+}
+.scene-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 32px;
+  gap: 40px;
+  align-items: center;
+  min-height: 200px;
+}
+#story h3 {
+  font-size: 23px;
+  color: var(--text);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+#story p {
+  margin: 10px 0;
+  max-width: 70ch;
+}
+#story a:hover {
+  text-decoration: underline;
+}
+.brands button:focus-visible,
+.stations button:focus-visible {
+  outline-offset: -4px;
+}
+#visit svg {
+  fill: currentColor;
+}
+
+@media (max-width: 1250px) {
+  .product #open {
+    padding: 5px;
+    border: 0;
+    background: none;
+    width: auto;
+  }
+  .product #open span,
+  .product kbd {
+    display: none;
+  }
+  .brands button span {
+    font-size: 14px;
+  }
+  .brands button small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1070px) {
+  .brands {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pitch {
+    padding-block: 42px;
+  }
+  .platforms {
+    gap: 18px;
+  }
+  .product .brand {
+    font-size: 16px;
+  }
+  .product #sections {
+    gap: 16px;
+  }
+}
+@media (max-width: 940px) {
+  .tools {
+    padding-top: 32px;
+  }
+  .tools-heading a {
+    font-size: 13px;
+  }
+  .process {
+    padding-block: 42px 20px;
+  }
+  .scene-copy {
+    gap: 24px;
+    padding: 24px;
+  }
+  .showcase {
+    margin-block: 24px 60px;
+  }
+  .platforms {
+    margin-top: 12px;
+  }
+  .stations button {
+    font-size: 14px;
+  }
+  .scene::after {
+    background:
+      linear-gradient(0deg, var(--paper), transparent 12%),
+      linear-gradient(90deg, #060817ef, #08091eba 36%, transparent 61%);
+  }
+}
+@media (max-width: 760px) {
+  .pitch {
+    padding-block: 40px max(62vw, 260px);
+  }
+  .platforms {
+    justify-content: center;
+  }
+  .platforms img {
+    width: 14px;
+    height: 14px;
+  }
+  .platforms a {
+    font-size: 12px;
+  }
+  .scene::after {
+    background: linear-gradient(0deg, var(--paper), transparent 7%);
+  }
+  .hall {
+    width: 220%;
+    transform: translateX(clamp(-54.55%, calc(22.727% - var(--x)), 0%));
+  }
+  .stations button {
+    font-size: 13px;
+    gap: 4px;
+    padding: 12px 0;
+    flex-direction: column;
+  }
+  .stations small {
+    font-size: 11px;
+  }
+  .scene-copy {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+  #story h3 {
+    font-size: 20px;
+  }
+  #story p {
+    font-size: 14px;
+  }
+  #motion {
+    bottom: 14px;
+    right: 12px;
+  }
+  .brand,
+  .product .top .brand {
+    font-size: 15px;
+  }
+}
+@media (max-width: 620px) {
+  .tools-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .brands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 8px;
+    margin-top: 16px;
+  }
+  .brands button {
+    grid-template-columns: 28px 1fr;
+    gap: 0 8px;
+    text-align: left;
+    justify-items: start;
+    align-items: center;
+    padding: 12px 4px;
+    border-radius: 6px;
+  }
+  .brands button span {
+    font-size: 13px;
+  }
+  .brands :is(img, svg) {
+    grid-row: span 2;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+  #capabilities {
+    min-height: 120px;
+  }
+  #story {
+    min-height: 178px;
+  }
+  .tour {
+    border-radius: 12px;
+  }
+  .tools {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 465px) {
+  .product .top .brand {
+    white-space: normal;
+    flex-shrink: 1;
+    font-size: 14px;
+    line-height: 1.1;
+    max-width: 164px;
+  }
+  .top .brand img {
+    display: block;
+    flex-shrink: 0;
+  }
+  .stations button {
+    font-size: 12px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .actions a {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 365px) {
+  .product .top .brand {
+    font-size: 13px;
+    max-width: 146px;
+  }
+  .product .top {
+    gap: 7px;
+  }
+  .brands button {
+    grid-template-columns: 21px 1fr;
+  }
+  .brands :is(img, svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .brands button span {
+    font-size: 12px;
+  }
+  .brands button small {
+    font-size: 10.5px;
+  }
+  .actions a {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
