@@ -41,6 +41,23 @@ An authenticated local dashboard link can invoke previously approved tools. Keep
 
 The local policy stores targets, catalog metadata, fingerprints and grants. Factory keeps previews in memory for up to 60 seconds. It does not write arguments or raw results to a tool log. Terminal scrollback, explicitly shared planning data, derived documents and server logs may retain content. Credential detection and output masking are partial. Only share reviewed text. A read-only hint is a server claim. Even a declared read could have side effects. Each invocation requires human confirmation. Verify the result before another attempt. OAuth discovery, arbitrary local commands, server-initiated requests and unattended agent calls are outside this preview.
 
+## Studio and desktop
+
+| Step | Review before proceeding |
+| --- | --- |
+| Save a rule | Rule, expected result, selected targets, revisions and notes live in the local profile under `~/.agentic-factory/connections/`. Check the repository list. The workspace can include several clones. Saving alone does not contact a model. |
+| Consult a role | Inspect the destination and proposed text before each confirmation. A read-only Codex session may read additional files in that project. The client and provider can retain their own records. |
+| Reserve a version | The reservation belongs to one clone. The next authorized guided plan can include the rule and proof. Removing the reservation does not recall a prompt that has already been sent. |
+| Open a desktop window | The host receives an ephemeral loopback address over a pipe. Keep the window and any screenshots private. Closing it ends the local viewer. Check any separate CLI process before assuming that work has stopped. |
+
+The live dashboard denies framing and requests no camera, microphone, location, display capture, USB or payment access through its browser permissions policy. Support varies by WebView. The input filter recognizes common signed links, authorization headers, cookies and service fields. A recognized signed URL is hidden in full by the display filter. These controls apply to data passing through the filters. Existing copies, terminal history, configuration files and third-party logs can still contain the original text.
+
+### If you suspect disclosure
+
+1. Pause the affected work and stop sharing the artifact. Close the local viewer. If a credential may have left its intended boundary, revoke or rotate it with its issuer and review the affected sessions.
+2. Note the time, preview revision, action, data categories, destinations and who had access. Preserve minimal evidence in restricted storage. Do not copy original secrets into tickets, screenshots or chat.
+3. Notify the maintainer and, where applicable, your organization's incident contact privately. Check provider retention, shared artifacts, backups and access records before resuming. Use synthetic data to verify the correction.
+
 ## Storage and limits
 
 `.factory/` contains documents, evidence, logs, pending decisions and working copies. Git exclusion prevents routine staging. It cannot prevent a force-add, backups, sync software or access by a process running under the same user. The guided flow refuses tracked files there. In a Git clone it uses the local exclude file when needed. Before Git initialization the folder gets its own ignore file.
