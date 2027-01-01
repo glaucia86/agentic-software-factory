@@ -4,10 +4,15 @@ import fs from 'node:fs'
 import {join} from 'node:path'
 import {texto,ler,obj,hash,ok,sha,processo,git,checarArquivo,caminhoWT,validar} from './base.mjs'
 import {orientacao} from './handoff.mjs'
+import {provaDestino,mensagemDestino,criterioVisivel} from './destino.mjs'
 const sensivel=/credential|passw|secret|token|senha|api[-_]?key|\.env|keystore|\.pfx$|\.pem$|\.key$|(?:^|\/)id_(?:rsa|ed25519)|private[-_.]?key/i
-export function filtrarLinha(l){
+export function filtrarLinha(l,limite=340){
   if(/(?:['"]?(?:token|secret|password|senha|passwd|api[-_]?key|authorization|cookie|private[_-]?key)['"]?\s*[=:]|bearer\s+|-----BEGIN .*PRIVATE KEY|[\w.-]+:\S+@)/i.test(l))return '[conteúdo omitido]'
-  return texto(l.replace(/\t/g,'  '),340)
+  return texto(l.replace(/\t/g,'  '),limite)
+}
+function criterioFinal(x){
+  const safe=filtrarLinha(x,3000)
+  return safe===x.replace(/\t/g,'  ').replace(/[\r\n]/g,' ')?criterioVisivel(x):safe
 }
 function consultar(w,args){
   const r=processo(w,['git','--no-optional-locks','--literal-pathspecs',...args],4500)
@@ -56,7 +61,7 @@ export function mostrarDiff(c,t,s,max=60){
     console.log('  '+s.id+'  '+file.path+'   +'+file.add+'  −'+file.del)
     for(const l of file.linhas.filter(x=>max>20||'+-'.includes(x.op))){
       if(--limite<0)break
-      const cor=process.stdout.isTTY&&!process.env.NO_COLOR&&['+','-'].includes(l.op)
+      const cor=process.stdout.isTTY&&!('NO_COLOR' in process.env)&&process.env.FORCE_COLOR!=='0'&&process.env.TERM!=='dumb'&&['+','-'].includes(l.op)
       const str='       '+l.op+' '+l.v
       console.log(cor?'\x1b['+(l.op==='+'?32:31)+'m'+str+'\x1b[0m':str)
     }
@@ -71,7 +76,7 @@ function eventos(c){
     const tamanho=fs.fstatSync(fd).size,len=Math.min(131072,tamanho),b=Buffer.alloc(len)
     fs.readSync(fd,b,0,len,tamanho-len)
     return b.toString().split('\n').flatMap(l=>{
-      try{const x=JSON.parse(l);return [{em:x.em,t:x.t,papel:texto(x.papel,30),evento:x.evento,thread:texto(x.thread,100).slice(-8),oculto:!['estacao','reaplicar','evidencia','revisoes','entrega','bloqueio','pausa','checkpoint','preparar_handoff','corte','remoto'].includes(x.evento),info:texto(x.info||x.resultado,130),pct:x.pct,cache:x.cache,duracaoMs:x.duracaoMs,tokens:x.tokens,janela:x.janela}]}catch{return []}
+      try{const x=JSON.parse(l);return [{em:x.em,t:x.t,papel:texto(x.papel,30),evento:x.evento,thread:texto(x.thread,100).slice(-8),oculto:!['estacao','reaplicar','evidencia','revisoes','entrega','bloqueio','pausa','checkpoint','preparar_handoff','corte','remoto'].includes(x.evento),info:texto(x.info||x.resultado,130),pct:x.pct,entrada:x.entrada,cache:x.cache,duracaoMs:x.duracaoMs,primeiroTextoMs:x.primeiroTextoMs,tokens:x.tokens,janela:x.janela}]}catch{return []}
     }).slice(-350).reverse()
   }finally{fs.closeSync(fd)}
 }
@@ -79,7 +84,9 @@ export function dados(c,escolha,todos=false){
   const p=obj(c.plano),lista=validar(p)
   const f=fs.existsSync(c.estado)?obj(c.estado):{id:c.id,versao:0,status:'PRONTA',fila:[],raiz:c.r}
   ok(f.id===c.id&&f.raiz===c.r&&(!f.plano||f.plano===hash(ler(c.plano))),'Plano ou origem divergente. Confira a passagem.')
-  const foco=f.cartaoParado||f.atual?.id||f.fila.at(-1)?.id||lista[0].id
+  const destino=provaDestino(c,p,f)
+  const final=destino&&(f.fila.find(row=>row.integrada===f.ponta)?.id||lista.at(-1).id)
+  const foco=f.cartaoParado||f.atual?.id||final||f.fila.at(-1)?.id||lista[0].id
   const atual=escolha||foco
   ok(lista.some(t=>t.id===atual),'Cartão fora do plano.')
   const ativos=[f.atual,f.previa].filter(Boolean)
@@ -93,6 +100,10 @@ export function dados(c,escolha,todos=false){
     const row=f.fila.find(x=>x.id===t.id),ativo=ativos.find(x=>x.id===t.id)
     let s=ativo
     const item={id:t.id,titulo:texto(t.titulo,110),estado:row?.estado||'PENDENTE',etapa:ativo?.etapa,previa:ativo!=null&&ativo===f.previa,depende:t.depende}
+    if(t.id===final){
+      item.destino=destino
+      if(destino.situacao!=='ACEITA')item.etapa=['VERIFICADA','RECUSADA'].includes(destino.situacao)?'ACEITE':'DESTINO'
+    }
     if(!todos&&atual!==t.id)return item
     const resultado=join(c.e,t.id,'resultado.json')
     if(!s&&row?.integrada&&fs.existsSync(resultado))s={...obj(resultado),etapa:'FINALIZADA'}
@@ -105,10 +116,10 @@ export function dados(c,escolha,todos=false){
     const plano={quem:texto(t.quem),referencia:texto(t.referencia),antes:texto(t.antes),risco:t.risco,fora:texto(t.fora),
       reversao:texto(t.reversao),teste:t.teste,arquivos:t.arquivos,provas:t.provas.map(x=>({criterio:texto(x.criterio),esperado:filtrarLinha(x.esperado)}))}
     const entrega=observarEntrega({...s,pr:s?.pr??row?.pr},!!f.repo,s?.integrada||row?.integrada,ativo?.etapa)
-    return {...item,plano,entrega,pr:entrega.pr,efeito:texto(t.depois,200),arquivos,provas,revisoes,base:s?.base?.slice(0,8),sha:s?.sha?.slice(0,8),branch:texto(s?.branch,100),rodada:s?.rodada,preparadaEm:s?.preparadaEm?.slice(0,8)}
+    return {...item,plano,entrega,pr:entrega.pr,efeito:texto(t.depois,200),arquivos,provas,revisoes,base:s?.base?.slice(0,8),sha:s?.sha?.slice(0,8),branch:texto(s?.branch,100),rodada:s?.rodada,limiteRodadas:3,preparadaEm:s?.preparadaEm?.slice(0,8)}
   })
-  return {id:c.id,foco,atual,itens,validacoesFinais:(p.validacoesFinais??[]).map(filtrarLinha),versao:f.versao,simulacao:!!f.simulacao,status:f.status,atualizado:f.atualizado,inicio:f.inicio,fim:f.fim,
-    alvo:texto(f.destino||p.base,80),proxima:orientacao(f),ocorrencia:texto(f.diagnostico,320),eventos:visiveis,agentes}
+  return {id:c.id,foco,atual,itens,validacoesFinais:(p.validacoesFinais??[]).map(criterioFinal),versao:f.versao,simulacao:!!f.simulacao,status:f.status,atualizado:f.atualizado,inicio:f.inicio,fim:f.fim,
+    alvo:texto(f.destino||p.base,80),proxima:destino?mensagemDestino(destino):orientacao(f),ocorrencia:texto(f.diagnostico,320),eventos:visiveis,agentes}
 }
 export function diffsTerminal(c,id){
   const v=dados(c,id)

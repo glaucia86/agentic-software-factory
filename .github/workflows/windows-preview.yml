@@ -1,0 +1,322 @@
+name: Prévia no Windows
+
+on:
+  pull_request:
+    branches:
+      - feat/doctor-windows-041
+      - main
+    # Recheck the issue and release impact after changes to the PR.
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  push:
+    branches:
+      - feat/doctor-windows-041
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  preview:
+    name: Windows Server 2025 · Node 24
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - &node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Confirmar o ambiente nativo
+        run: node -e "require('node:assert/strict').equal(process.platform, 'win32'); console.log(process.platform, process.version)"
+
+      - &install
+        name: Instalar dependências de desenvolvimento
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Conferir formatação
+        run: npm run format:check
+
+      - name: Conferir build e tipos e gerar a prévia portátil
+        run: npm run preview
+
+      - name: Conferir manifesto do motor
+        run: node canal/preparar.mjs --conferir
+
+      - name: Testar atalhos, lançadores, diagnóstico da branch e escolha de fonte
+        run: >-
+          node --test --test-concurrency=2 --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
+          testes/plan-base.test.mjs testes/source-choice.test.mjs
+          testes/changes.test.mjs testes/changes-language.test.mjs testes/r2_changes.test.mjs
+
+      - name: Validar os lançadores em PowerShell e Git Bash
+        shell: pwsh
+        run: |
+          $expected = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          foreach ($shellName in @('pwsh', 'bash')) {
+            $version = node factory.mjs --shell $shellName --version
+            if ($LASTEXITCODE -ne 0 -or $version -ne $expected) { throw "Falha em $shellName" }
+            Write-Host "$shellName $version"
+          }
+
+      - name: Medir o painel por um minuto com um projeto de teste
+        run: npm run --silent measure -- 1
+
+  # Give the timed dashboard sample its own runner while terminal tests run.
+  terminal:
+    name: Windows · ConPTY and stacks
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.13'
+
+      - name: Preparar o terminal de teste do Windows
+        run: >-
+          python -m pip install --disable-pip-version-check --only-binary=:all:
+          --no-deps --require-hashes -r testes/requirements-conpty.txt
+
+      - name: Testar ConPTY, preparação, privacidade e diagnóstico de tecnologias com Python e TypeScript
+        env:
+          FACTORY_TEST_CONPTY: '1'
+        run: node --test --test-concurrency=2 --test-reporter=spec testes/experiencia.test.mjs testes/approval-ui.test.mjs testes/privacy.test.mjs testes/stacks.test.mjs
+
+  # Isolate Git-heavy rehearsals from the terminal checks and timed dashboard sample.
+  approvals:
+    name: Windows · Product and technical approvals
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - name: Exercise authoring, document approval and offline import
+        run: >-
+          node --test --test-concurrency=2 --test-reporter=spec testes/authoring.test.mjs
+          testes/document-approval.test.mjs testes/approval-journey.test.mjs
+          testes/planning-evidence.test.mjs testes/import-language.test.mjs
+
+  recovery:
+    name: Windows · Handoffs and recovery
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - name: Verificar o painel, as preferências e o Fábio
+        run: node --test --test-concurrency=2 --test-reporter=spec testes/workspace.test.mjs testes/connections.test.mjs testes/mcp.test.mjs testes/studio.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
+
+      - name: Rehearse progress checks and bounded recovery in disposable worktrees
+        run: node --test --test-reporter=spec testes/proof-split.test.mjs
+      - name: Check target receipts and the bilingual delivery card with synthetic data
+        run: node --test --test-reporter=spec testes/target-evidence.test.mjs testes/target-dashboard.test.mjs
+
+  regression:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: package
+            name: Regressão em Linux · Node 24
+          - suite: engine
+            name: Motor em Linux · Node 24
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - name: Check progressive disclosure
+        if: matrix.suite == 'package'
+        run: npm run check:context
+      - name: Test ${{ matrix.suite }} with temporary projects
+        run: npm run test:${{ matrix.suite }}
+      - name: Check both languages and local links in the offline handbook
+        if: matrix.suite == 'package'
+        run: node site/check.mjs
+
+  documentation:
+    name: Documentation & Release Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - *node
+      - name: Read the linked issue from this repository
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          issue=$(jq -er '.pull_request.body | capture("(?im)^Refs[ \\t]+#(?<number>[1-9][0-9]*)[ \\t]*\\r?$") | .number' "$GITHUB_EVENT_PATH") || {
+            echo "Link the original open issue on its own line with Refs #N."
+            exit 1
+          }
+          gh api "repos/$GITHUB_REPOSITORY/issues/$issue" --jq '{number,state,created_at,pr:has("pull_request")}' > "$RUNNER_TEMP/issue.json"
+      - name: Check issue, SemVer, manifests and documentation on the proposed merge
+        run: node tools/check-release.mjs
+
+  desktop:
+    name: Tauri · ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - *node
+      - *install
+      - name: Build the portable ZIP
+        run: npm run preview
+      - name: Verify fresh installation, shell, diagnostics and offline demo
+        run: node tools/check-portable.mjs
+      - name: Rehearse upgrade from 0.4.0 and rollback in a disposable profile
+        run: node tools/check-upgrade.mjs
+      - name: Resolve Linux WebView packages from fresh indexes
+        if: runner.os == 'Linux'
+        id: webview
+        shell: bash
+        run: |
+          sudo apt-get -o Acquire::Languages=none update
+          packages=(libwebkit2gtk-4.1-dev libgtk-3-dev xvfb xauth dbus-daemon)
+          echo "packages=${packages[*]}" >> "$GITHUB_OUTPUT"
+          sudo apt-get -o Acquire::ForceHash=SHA256 --print-uris --download-only -y --no-install-recommends install "${packages[@]}" |
+            awk '$4 ~ /^SHA256:/ && $2 ~ /^[a-z0-9][a-zA-Z0-9.%+_~:-]*\.deb$/ {print substr($4, 8) "  " $2}' |
+            sort > "$RUNNER_TEMP/webview.sha256"
+          if [[ -s "$RUNNER_TEMP/webview.sha256" ]]; then
+            echo "plan=$(sha256sum "$RUNNER_TEMP/webview.sha256" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore exact WebView archives
+        id: debs
+        if: runner.os == 'Linux' && steps.webview.outputs.plan != ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/webview-debs/*.deb
+          key: webview-v1-${{ matrix.os }}-${{ runner.arch }}-${{ steps.webview.outputs.plan }}
+      - name: Install Linux WebView dependencies
+        if: runner.os == 'Linux'
+        id: install-webview
+        shell: bash
+        env:
+          PACKAGES: ${{ steps.webview.outputs.packages }}
+          CACHE_HIT: ${{ steps.debs.outputs.cache-hit }}
+        run: |
+          read -ra packages <<< "$PACKAGES"
+          manifest="$RUNNER_TEMP/webview.sha256"
+          cache="$RUNNER_TEMP/webview-debs"
+          # Ignore incomplete or damaged caches. Only stage files named by the current APT plan.
+          if [[ "$CACHE_HIT" == true ]] && (cd "$cache" && sha256sum --check --strict --quiet "$manifest"); then
+            (cd "$cache" && awk '{print $2}' "$manifest" | xargs -r sudo install -m 0644 -t /var/cache/apt/archives --)
+          fi
+          sudo apt-get -o APT::Keep-Downloaded-Packages=true install -y --no-install-recommends "${packages[@]}"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$CACHE_HIT" != true && -s "$manifest" ]]; then
+            cd /var/cache/apt/archives
+            if sha256sum --check --strict --quiet "$manifest"; then
+              mkdir -p "$cache"
+              awk '{print $2}' "$manifest" | xargs -r cp -t "$cache" --
+              echo 'save=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      # Only successful pushes save the dependency cache for the corresponding branch.
+      - name: Restore Rust dependencies
+        id: cargo-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: &cargo-dependencies |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            desktop/target/release
+          key: tauri-v1-${{ matrix.os }}-${{ runner.arch }}-1.101.0-release-${{ hashFiles('desktop/Cargo.toml', 'desktop/Cargo.lock', '.cargo/config*', 'desktop/.cargo/config*') }}
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install 1.101.0 --profile minimal --no-self-update
+      - name: Compile the optional native host
+        working-directory: desktop
+        run: cargo +1.101.0 build --release --locked
+      - name: Run native tests
+        working-directory: desktop
+        run: cargo +1.101.0 test --release --locked
+      - name: Open temporary Git project and offline walkthrough
+        if: runner.os != 'Linux'
+        run: node desktop/check.mjs
+      - name: Open temporary Git project and offline walkthrough on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a dbus-run-session -- node desktop/check.mjs
+      - name: Assemble isolated preview
+        shell: bash
+        run: |
+          node desktop/pack.mjs
+          tar czf "Factory-${{ runner.os }}-${{ runner.arch }}.tar.gz" -C dist/native-*/ Factory
+      - name: Retain unsigned preview test build for seven days
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/doctor-windows-041'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Factory-${{ runner.os }}-${{ runner.arch }}
+          path: Factory-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save verified WebView downloads after packaging
+        if: github.event_name == 'push' && steps.install-webview.outputs.save == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/webview-debs/*.deb
+          key: ${{ steps.debs.outputs.cache-primary-key }}
+      - name: Exclude the application and its tests from the dependency cache
+        if: github.event_name == 'push' && steps.cargo-cache.outputs.cache-hit != 'true'
+        working-directory: desktop
+        run: cargo +1.101.0 clean --release --locked -p factory-desktop
+      - name: Save Rust dependencies after packaging
+        if: github.event_name == 'push' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *cargo-dependencies
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
+
+  pr-gate:
+    name: Factory PR gate
+    needs: [preview, terminal, approvals, recovery, regression, desktop, documentation]
+    # Never let a failed or skipped dependency silently skip the required check.
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require every platform to pass
+        shell: bash
+        env:
+          WINDOWS: ${{ needs.preview.result }}
+          TERMINAL: ${{ needs.terminal.result }}
+          APPROVALS: ${{ needs.approvals.result }}
+          RECOVERY: ${{ needs.recovery.result }}
+          LINUX: ${{ needs.regression.result }}
+          DESKTOP: ${{ needs.desktop.result }}
+          DOCS: ${{ needs.documentation.result }}
+        run: |
+          echo "Windows=$WINDOWS Terminal=$TERMINAL Approvals=$APPROVALS Recovery=$RECOVERY Linux=$LINUX Tauri=$DESKTOP"
+          echo "Documentation and release checks=$DOCS"
+          [[ "$WINDOWS" == success && "$TERMINAL" == success && "$APPROVALS" == success && "$RECOVERY" == success && "$LINUX" == success && "$DESKTOP" == success && "$DOCS" == success ]]

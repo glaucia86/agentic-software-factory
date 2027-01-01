@@ -1,12 +1,16 @@
+import {childEnvironment} from '../privacy.mjs'
+import {tela,appearance} from './visual.mjs'
+import {translate} from './locale.mjs'
 import {lstatSync} from 'node:fs'
 import {environment,same} from '../perfil-io.mjs'
 // Observador dedicado. Funciona durante spawnSync, inclusive antes de haver plano.
 import {spawn,fork} from 'node:child_process'
 import {join,basename} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {aguardarPainel} from './terminal.mjs'
+import {aguardarPainel,linkPainel} from './terminal.mjs'
 import {servir,abrir} from '../dashboard.mjs'
 import {dados} from '../observacao.mjs'
+import {provaDestino} from '../destino.mjs'
 import {contexto,texto,agora} from '../base.mjs'
 import {exists,local,json} from '../perfil-io.mjs'
 import {dadosMonitorV5,contextoMonitorV5} from '../../compat/v5-monitor.mjs'
@@ -15,12 +19,13 @@ import {canal} from '../avisos.mjs'
 const arquivo=fileURLToPath(import.meta.url)
 export function observarDoctor({raiz=process.cwd(),id,fonte='git',auto=true,web=true,push=false,som=true}={}){
   return new Promise((resolve,reject)=>{
-    const p=fork(arquivo,[],{stdio:['ignore','inherit','inherit','ipc'],windowsHide:true,execArgv:[]})
+    const env=childEnvironment(push?'alerts':'display')
+    const p=fork(arquivo,[],{env,stdio:['ignore','inherit','inherit','ipc'],windowsHide:true,execArgv:[]})
     let pronto=false,fechando=false
     const falha=()=>{
       clearTimeout(timeout)
-      if(!pronto)reject(Error('O painel do Doctor não iniciou. Nenhum executor foi acionado.'))
-      else if(!fechando)console.warn('O painel parou. O controlador original conserva o terminal.')
+      if(!pronto)reject(Error(translate(appearance.language,'O painel do Doctor não iniciou. Nenhum executor foi acionado.')))
+      else if(!fechando)console.warn(translate(appearance.language,'O painel parou. O controlador original conserva o terminal.'))
     }
     const timeout=setTimeout(()=>{p.kill();falha()},15000)
     p.once('error',falha);p.once('exit',falha)
@@ -28,18 +33,25 @@ export function observarDoctor({raiz=process.cwd(),id,fonte='git',auto=true,web=
     p.once('message',({url})=>{
       clearTimeout(timeout);pronto=true
       if(url){
-        console.log('\nPainel local · somente leitura · mantenha o link privado\n'+url)
+        const hint=process.env.FACTORY_BROWSER==='0'?'Painel em segundo plano. Use L no menu para mostrar o endereço.':
+          'Painel solicitado no navegador. Use L para mostrar o endereço.'
+        const link=auto&&process.stdout.isTTY&&linkPainel(url)?translate(appearance.language,hint):url
+        console.log('\n'+tela.evento('PAINEL','Somente leitura · mantenha o link privado')+'\n  '+link+'\n')
         if(auto)abrir(url)
       }
-      resolve({url,atualizar:(fase,mensagem,extra={})=>{
-        console.log('Doctor · '+fase+' · '+texto(mensagem,500))
+      resolve({url,conectado:()=>p.connected&&!fechando,atualizar:(fase,mensagem,extra={},exibir=true)=>{
+        if(exibir)console.log(tela.evento(fase,mensagem,extra.jaExibido))
         enviar({fase,mensagem:texto(mensagem,500),...extra})
       },async fechar(aguardar=false){
         if(aguardar&&p.connected&&process.stdin.isTTY&&url){
-          await aguardarPainel({fonte,raiz})
+          await aguardarPainel({fonte,raiz,url})
         }
         fechando=true
         enviar({fim:true})
+        if(p.connected)await new Promise(resolve=>{
+          const timer=setTimeout(resolve,2000)
+          p.once('disconnect',()=>{clearTimeout(timer);resolve()})
+        })
       }})
     })
     enviar({raiz,id,fonte,web,push,som,desktop:process.platform==='win32'&&!!process.stdout.isTTY})
@@ -64,7 +76,7 @@ function resumo(estado,projeto){
   const fim=estado.fase==='CONCLUIDO', id='LOCAL'
   const tarefa={id,titulo:projeto,estado:fim?'VERIFICADA_LOCAL':'EM_EXECUCAO',etapa:estado.fase,
     efeito:estado.mensagem,arquivos:[],revisoes:[],provas:[],depende:[]}
-  return {id:estado.id||'Local',foco:id,atual:id,perfil:true,versao:'0.4.0',alvo:'Projeto local',
+  return {id:estado.id||'Local',foco:id,atual:id,perfil:true,versao:'0.5.0',alvo:'Projeto local',
     status:estado.fase,itens:[tarefa],eventos:[],atualizado:estado.hora}
 }
 export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar=tocar){
@@ -104,6 +116,11 @@ export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar
       const p=local(raiz,'.factory/sprint-'+id+'/execucao/estado.json')
       if(!exists(p))return {status:'PRONTA'}
       const f=json(p)
+      if(f.status==='AGUARDA_ACEITE'){
+        const destino=provaDestino(nativo,json(nativo.plano),f)
+        const foco=f.fila.find(row=>row.integrada===f.ponta)?.id
+        return {status:f.status,atualizado:f.atualizado,foco,itens:[{id:foco,destino}]}
+      }
       return {status:f.status,atualizado:f.atualizado,foco:f.atual?.id,itens:f.atual?[f.atual]:[]}
     }
   }
@@ -117,7 +134,7 @@ export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar
       termometro=avaliar(d,r)
       if(termometro.evento&&termometro.evento!==notificado){
         notificado=termometro.evento
-        console.log('\nAÇÃO NECESSÁRIA · '+termometro.pedido)
+        if(r.fase!=='INTERVENCAO')console.log('\n'+tela.evento('AÇÃO NECESSÁRIA',termometro.pedido))
         if(som||desktop)alertar(som)
         if(saida)pendente=saida({status:'BLOQUEADA',id,cartaoParado:d?.foco,diagnostico:'Confira o painel local do Doctor.'})
           .catch(()=>console.warn('Aviso externo sem confirmação. Consulte o painel local.'))
@@ -125,19 +142,31 @@ export async function central({raiz,id,fonte,web,push,som,desktop=false},alertar
     }finally{lendo=false}
   }
   const pagina=async(_,escolha)=>{
-    let d
-    try{d=await ler(escolha)}catch{
-      if(ultimo)return {...ultimo,doctor:{...r,...termometro,desatualizado:true}}
+    let d,paused=false
+    try{
+      d=await ler(escolha)
+      if(fonte==='nativa'&&['source','plan','review'].includes(r.preparation?.step)){
+        paused=exists(local(raiz,'.factory/PAUSAR'))||
+          exists(local(raiz,'.factory/sprint-'+id+'/execucao/PAUSAR'))
+      }
+    }catch{
+      return {...(ultimo||resumo(r,projeto)),doctor:{...r,...termometro,desatualizado:true}}
     }
     if(!d)d=resumo(r,projeto)
     if(!d.perfil)ultimo=d
-    return {...d,doctor:{...r,...termometro}}
+    const doctor={...r,...termometro}
+    // Project a read-only pause without consuming or changing the terminal decision.
+    if(paused)doctor.preparation={...r.preparation,step:'paused',groups:undefined,readiness:undefined}
+    return {...d,doctor}
   }
-  const app=web?await servir({},pagina):null
+  const app=web?await servir({},pagina,fonte==='git'||fonte==='nativa'?raiz:undefined):null
   const timer=setInterval(ciclo,1900)
   await ciclo()
   return {url:app?.url,pagina,async mudar(m){
     const {fase,mensagem,codigo,tentativa}=m
+    if(fonte==='nativa'&&m.preparation)r.preparation=m.preparation
+    else if(['CONFERIR','EXECUTAR','INTERVENCAO','OBSERVAR','PARADO','CONCLUIDO'].includes(fase)||
+      (['idle','saved','error','manual','paused'].includes(r.preparation?.step)&&['PLANEJAR','PLANO','PRD','SPEC'].includes(fase)))delete r.preparation
     if(fase==='INCIDENTE')delete r.exclusiva
     if(fase==='SESSAO'&&r.causa==='RECIBO_REVISAO'&&/^T[0-9]{2,3}$/.test(m.alvo)&&
         /^[0-9a-f]{12}$/.test(m.candidata)&&Number.isSafeInteger(m.recebidos)){

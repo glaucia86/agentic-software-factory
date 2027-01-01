@@ -19,7 +19,7 @@ function executar(args, maxBuffer = 1024*1024, timeout = 7000) {
     env: {...process.env, GH_HOST:'github.com', GH_PROMPT_DISABLED:'1',
       GH_NO_UPDATE_NOTIFIER:'1', GH_PAGER:'cat', NO_COLOR:'1'}
   })
-  exigir(r.status === 0 && !r.error,'GitHub indisponível. Confira a rede e o acesso do GitHub CLI ao repositório privado.')
+  exigir(r.status === 0 && !r.error,'GitHub indisponível. Confira a rede e o acesso do GitHub CLI ao repositório da Factory.')
   return r.stdout
 }
 
@@ -27,7 +27,7 @@ const api = (gh,rota='',...opcoes) =>
   gh(['api','--hostname','github.com','repos/'+repo+rota,...opcoes])
 function metadados(gh) {
   const r = JSON.parse(api(gh))
-  exigir(r.id === id && r.full_name === repo && r.private === true && r.owner?.id === 1631477,
+  exigir(r.id === id && r.full_name === repo && r.private === false && r.visibility === 'public' && r.owner?.id === 1631477,
     'Identidade ou visibilidade divergente no GitHub.')
   const release = JSON.parse(api(gh,'/releases/latest'))
   exigir(release.draft === false && release.prerelease === false && release.published_at &&

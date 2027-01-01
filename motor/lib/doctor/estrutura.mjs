@@ -1,5 +1,7 @@
 // A consulta usa só metadados dos níveis conhecidos. Não carrega scripts do projeto.
-import {mkdirSync, readdirSync, lstatSync} from 'node:fs'
+import {mkdirSync, readdirSync, lstatSync,writeFileSync} from 'node:fs'
+import {appearance} from './visual.mjs'
+import {translate} from './locale.mjs'
 import {join,dirname} from 'node:path'
 import {contexto,exclusivo,privado,ok,texto,processo} from '../base.mjs'
 import {local,exists,environment,abs,git,same} from '../perfil-io.mjs'
@@ -7,11 +9,11 @@ import {contextoDoctor} from './alvo.mjs'
 
 export function criarRaiz(c){
   const dir=local(c.r,'.factory')
+  privado(c)
   if(exists(dir)){
     ok(lstatSync(dir).isDirectory(),'.factory precisa ser uma pasta local.')
     return false
   }
-  privado(c)
   mkdirSync(dir,{mode:0o700})
   return true
 }
@@ -44,20 +46,21 @@ export function estrutura(root=process.cwd()){
   return {presente:true,sprints}
 }
 export function mostrarEstrutura(cwd){
+  const tr=s=>translate(appearance.language,s)
   const r=estrutura(cwd)
-  console.log('\n.factory · consulta local · '+(r.presente?'presente':'ausente'))
+  console.log('\n.factory · '+tr('consulta local')+' · '+tr(r.presente?'presente':'ausente'))
   for(const s of r.sprints){
-    console.log(texto(s.id)+' · '+s.tickets+' cartões · '+s.contratos+' contratos · '+s.areas.join(', '))
-    console.log('  Plano '+(s.plano?'presente':'não localizado')+' · validação '+(s.validacao?'presente':'não localizada')+' · passagem '+(s.passagem?'presente':'não localizada'))
-    if(s.arquivosOperacionais)console.log('  Scripts ou cópias em operação · '+s.arquivosOperacionais+' · preservados, sem execução.')
+    console.log(texto(s.id)+' · '+s.tickets+tr(' cartões')+' · '+s.contratos+tr(' contratos')+' · '+s.areas.join(', '))
+    console.log(tr('  Plano ')+tr(s.plano?'presente':'não localizado')+' · '+tr('validação ')+tr(s.validacao?'presente':'não localizada')+' · '+tr('passagem ')+tr(s.passagem?'presente':'não localizada'))
+    if(s.arquivosOperacionais)console.log(tr('  Scripts ou cópias em operação')+' · '+s.arquivosOperacionais+' · '+tr('preservados, sem execução.'))
   }
 }
 
 // Antes do primeiro commit ainda não há HEAD para conferir. O menu pode
-// preparar somente a pasta vazia. Nunca cria .git, branch, commit ou sprint.
-export function semBase(root=process.cwd()){
+// preparar a pasta local. Nunca cria .git, branch, commit ou sprint.
+export function semBase(root=process.cwd(),includePrepared=false){
   if(Object.keys(process.env).some(x=>/^GIT_(DIR|WORK_TREE|INDEX_FILE|COMMON_DIR|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/i.test(x)&&process.env[x]))return
-  if(exists(local(root,'.factory'))||dirname(root)===root)return
+  if((!includePrepared&&exists(local(root,'.factory')))||dirname(root)===root)return
   const gitTop=processo(root,['git','rev-parse','--show-toplevel'])
   if(gitTop.code===0){
     const c=environment(root)
@@ -83,4 +86,5 @@ export async function iniciarSemBase(root,motivo){
     })
   }
   mkdirSync(local(root,'.factory'),{mode:0o700})
+  writeFileSync(local(root,'.factory/.gitignore'),'*\n',{flag:'wx',mode:0o600})
 }

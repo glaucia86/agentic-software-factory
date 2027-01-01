@@ -24,7 +24,7 @@ function cache(d,n='9.8.1'){
 function repositorio(t){
  const td=fs.realpathSync(fs.mkdtempSync(join(tmpdir(),'factory doctor ç-')))
  t.after(()=>fs.rmSync(td,{recursive:true,force:true}))
- const root=join(td,'loja local'),home=join(td,'perfil'),env={...process.env,HOME:home,USERPROFILE:home,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:join(home,'vazio')}
+ const root=join(td,'loja local'),home=join(td,'perfil'),env={...process.env,HOME:home,USERPROFILE:home,FACTORY_LANG:'pt-BR',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:join(home,'vazio')}
  fs.mkdirSync(root);fs.mkdirSync(home)
  git(root,'init','-q','-b','main')
  for(const [k,v] of Object.entries({'user.name':'Teste','user.email':'a@example.invalid','core.hooksPath':join(root,'.git','sem-hooks'),'commit.gpgsign':'false','core.autocrlf':'false'}))git(root,'config',k,v)
@@ -897,7 +897,7 @@ test('H após A mantém o painel, recusa outra execução e revalida o documento
  const x=pausaProduto(t),teclas=['H','A','H',''],log=[]
  const frase='Controlador obter decisão explícita sobre exceção à regra de parada da T06.'
  x.gravar(x.md.replace(/^- Próximo passo .*$/m,'- Próximo passo BLOQUEADA · '+frase+' · '+frase))
- await aguardarPainel({fonte:'v5',raiz:x.root,escrever:s=>log.push(s),ler:async rotulo=>{
+ await aguardarPainel({language:'pt-BR',fonte:'v5',raiz:x.root,escrever:s=>log.push(s),ler:async rotulo=>{
    assert.match(rotulo,/H.*Enter/)
    if(teclas.length===2)salvar(x.doc,'Outra passagem')
    return teclas.shift()
@@ -1279,4 +1279,96 @@ test('Condição futura · ordem atual, texto não confirmado ou restrição de 
  const v=x.s.revisoes[0]
  v.resultado=x.l.participantes[v.papel].estado='CORRIGIR'
  assert.equal(comOrientacao(x,texto).status,'BLOQUEADO')
+})
+function filaNoLimite(t,rodada=3){
+ const x=legado(t)
+ const {s,head,base,doc,e,state,f}=x
+ const chave=s.passagens.coordenacao.chave
+ Object.assign(s,{fase:'LIMITE',rodada,causas:Array.from({length:rodada},(_,i)=>hash(rodada<3?'repetida':'causa'+i)),
+   ocorrencia:{tipo:'CODIGO',origem:'REVISAO',sha:head}})
+ delete s.revisaoParalela
+ s.revisoes.push({papel:'verificacao',conversa:randomUUID(),base,sha:head,provasLocais:'OK',resultado:'APROVADO'})
+ const md='## agora · T06 · LIMITE · coordenacao\n- Leitura '+chave+'\n'+base+' '+head+
+   '\n- Próximo passo Limite da tarefa atingido. Preserve a rodada e as evidências. · Decisão de teste-privado sobre a construção.\n'
+ s.passagens.coordenacao.digest=hash(md)
+ salvar(doc,md);salvar(join(e,'HANDOFF-SESSION.md'),'histórico\n'+md);salvar(state,f)
+ return x
+}
+test('Limite da V5 é uma parada do controlador. O diagnóstico diferencia três rodadas de causa recorrente e preserva a fila',t=>{
+ for(const rodada of [2,3,4]){
+  const x=filaNoLimite(t,rodada)
+  const antes=[x.state,x.doc].map(ler)
+  for(const r of [x.check(),x.check('--fix')]){
+   assert.equal(r.status,'BLOQUEADO')
+   assert.equal(r.codigo,'LIMITE_V5')
+   assert.equal(r.tarefa,'T06')
+   assert.equal(r.rodada,rodada)
+   assert.equal(r.retomavel,false)
+   assert.match(r.motivo,rodada===2?/repeti/ : rodada===3?/3 de 3/:/4.*excepcional/)
+   assert.doesNotMatch(JSON.stringify(r),/teste-privado|Observação privada|0\/4|autorizar pelo painel/)
+  }
+  assert.deepEqual([x.state,x.doc].map(ler),antes)
+  assert.equal(git(x.w,'status','--porcelain','-uall').split('\n').length,24)
+  salvar(x.doc,'outra passagem')
+  assert.equal(x.check().codigo,'V5_DIVERGENTE')
+  salvar(join(x.e,'s06-auto.lock'),'ocupado')
+  assert.equal(x.check().codigo,'OCUPADO')
+ }
+})
+test('Terminal da fila em limite mostra uma decisão única e o efeito verdadeiro da tecla A',t=>{
+ const x=filaNoLimite(t)
+ const a=x.invoke(['assistente',x.root],{input:'A\n',env:{...x.env,NO_COLOR:'1'}})
+ assert.equal(a.status,2,a.stderr)
+ assert.match(a.stdout,/DECISÃO NECESSÁRIA/)
+ assert.match(a.stdout,/A\s+Abrir painel em leitura/)
+ assert.match(a.stdout,/H\s+Ler a passagem/)
+ assert.match(a.stdout,/Enter\s+Sair/)
+ assert.doesNotMatch(a.stdout,/exceção automática|supervisionar em AFK|Iniciando o controlador|teste-privado|\x1b\[|Escolha recebida/)
+ assert.equal(a.stdout.match(/Limite atingido na rodada/g)?.length,1,a.stdout)
+ assert.equal(a.stdout.match(/LIMITE_V5/g)?.length,1,a.stdout)
+ assert.ok(!fs.existsSync(join(x.home,'.agentic-factory','projects')))
+})
+test('S encerra só a consulta do painel, mesmo quando a passagem está disponível',async()=>{
+ const {aguardarPainel}=await import('../lib/doctor/terminal.mjs')
+ const teclas=['S','A',''],mensagens=[]
+ await aguardarPainel({language:'pt-BR',fonte:'v5',ler:async rotulo=>{assert.match(rotulo,/Enter ou S/);return teclas.shift()},escrever:s=>mensagens.push(s)})
+ assert.deepEqual(mensagens,[])
+ assert.deepEqual(teclas,['A',''])
+})
+test('Terminal compacto preserva os atalhos, limita linhas e só usa cores em console com suporte',async()=>{
+ const {visual}=await import('../lib/doctor/visual.mjs')
+ const {stripVTControlCharacters:limpo}=await import('node:util')
+ const dados={status:'BLOQUEADO',codigo:'LIMITE_V5',motivo:'\x1b[34mUma condição repetida.\x1b[0m',proxima:'Preserve a fila.'}
+ for(const columns of [40,65,80,140])for(const env of [{},{COLORTERM:'truecolor'},{WT_SESSION:'ativo'},{NO_COLOR:'1'},{TERM:'dumb'}])for(const isTTY of [true,false]){
+   const v=visual({isTTY,columns},env)
+   const tela=[v.titulo(),v.projeto('C:\\Projetos\\'+'exemplo'.repeat(13)),v.diagnostico(dados),v.menu(dados,{painel:true,temPasso:true,instalado:true,som:true})].join('\n')
+   assert.equal(limpo(tela)!==tela,isTTY&&!env.NO_COLOR&&!env.TERM)
+   assert.ok(!tela.includes('\x1b[34m'))
+   for(const linha of limpo(tela).split('\n'))assert.ok(linha.length<columns,linha)
+   for(const tecla of ['A','H','P','I','F','D','E','U','M','Enter'])assert.match(limpo(tela),new RegExp('\\b'+tecla+'   '))
+   assert.doesNotMatch(limpo(tela),/\bX   /)
+ }
+})
+test('L revela só o link do próprio painel durante a consulta',async()=>{
+ const {aguardarPainel}=await import('../lib/doctor/terminal.mjs')
+ const valido='http://127.0.0.1:5050/#'+'a'.repeat(56)
+ for(const url of [valido,'https://example.test/',valido+'\x1b[31m']){
+   const teclas=['L','S'],log=[]
+   await aguardarPainel({fonte:'git',url,ler:async()=>teclas.shift(),escrever:s=>log.push(s)})
+   assert.equal(log.length,1)
+   assert.equal(log[0].includes(url),url===valido)
+ }
+})
+
+test('An exhausted exceptional round offers consultation only, without requesting another decision',t=>{
+ const x=filaNoLimite(t,4)
+ const before=[x.state,x.doc].map(ler)
+ const result=x.invoke(['assistente',x.root],{input:'A\n',env:{...x.env,NO_COLOR:'1'}})
+ assert.equal(result.status,2,result.stderr)
+ assert.match(result.stdout,/LIMITE ATINGIDO/)
+ assert.match(result.stdout,/Não repita a construção/)
+ assert.match(result.stdout,/H\s+Ler a passagem/)
+ assert.doesNotMatch(result.stdout,/DECISÃO NECESSÁRIA|decisão solicitada|supervisionar em AFK|Iniciando o controlador/)
+ assert.deepEqual([x.state,x.doc].map(ler),before)
+ assert.ok(!fs.existsSync(join(x.home,'.agentic-factory','projects')))
 })

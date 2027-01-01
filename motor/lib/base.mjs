@@ -1,3 +1,4 @@
+import {planningNotes} from './project-context.mjs'
 import {kitAnterior as antigo, reservasAnteriores} from '../compat/v5.mjs'
 export {antigo}
 import fs from 'node:fs'
@@ -9,7 +10,8 @@ export const agora=()=>new Date().toISOString()
 export const hash=x=>createHash('sha256').update(x).digest('hex')
 export const ok=(teste,msg)=>{if(!teste)throw Error(msg)}
 export const pausa=ms=>new Promise(r=>setTimeout(r,ms))
-export const texto=(s,n=400)=>stripVTControlCharacters(String(s??'')).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/(bearer|token|password|secret|senha|api[_ -]?key)\s*[=: ]\s*\S+|(?:github_pat_|sk-|gh[pousr]_)[A-Za-z0-9_-]+/gi,'[omitido]').slice(0,n)
+import {redact,assertSafeDocument,checkTextFields,childEnvironment} from './privacy.mjs'
+export const texto=(s,n=400)=>redact(String(s??'')).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,n)
 export const json=s=>JSON.parse(s.replace(/^\uFEFF/,''))
 export const ler=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'')
 export const obj=p=>json(ler(p))
@@ -23,6 +25,7 @@ export function salvar(p,dados){
   }finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}
 }
 export function processo(cwd,argv,tempo=60000,input,env=process.env){
+  if(argv[0]==='gh')env=childEnvironment('github',env)
   const r=spawnSync(argv[0],argv.slice(1),{cwd,env:{...env,GH_PROMPT_DISABLED:'1',GIT_TERMINAL_PROMPT:'0',GIT_OPTIONAL_LOCKS:'0',GH_PAGER:'cat',NO_COLOR:'1'},timeout:tempo,maxBuffer:12*1024*1024,encoding:'utf8',windowsHide:true,killSignal:'SIGKILL',input})
   ok(!r.error&&Number.isInteger(r.status),'Falha ou prazo excedido em '+argv[0]+'. '+texto(r.error?.message,160))
   return {code:r.status,out:r.stdout||'',err:r.stderr||''}
@@ -55,12 +58,13 @@ export function contexto(repo,id){
 }
 export function privado(c){
   ok(!git(c.r,'ls-files','--','.factory'),'Há arquivos rastreados em .factory. Preserve o conteúdo e verifique a configuração.')
-  if(processo(c.r,['git','check-ignore','-q','--','.factory/teste']).code!==0){
+  if(processo(c.r,['git','check-ignore','-q','--','.factory/']).code!==0){
     const dir=segDir(c.common,'info');fs.mkdirSync(dir,{recursive:true})
     const alvo=join(dir,'exclude')
     if(fs.existsSync(alvo))ok(fs.lstatSync(alvo).isFile(),'Exclusão Git redirecionada.')
+    ok(!fs.existsSync(alvo)||!ler(alvo).split(/\r?\n/).includes('/.factory/'),'A configuração do Git impede a exclusão local de .factory. Confira as regras do projeto.')
     fs.appendFileSync(alvo,'\n/.factory/\n')
-    git(c.r,'check-ignore','-q','--','.factory/teste')
+    git(c.r,'check-ignore','-q','--','.factory/')
   }
 }
 export function exclusivo(c,fn){
@@ -81,10 +85,24 @@ export const niveis=['baixo','medio','alto']
 export function caminho(p){
   return typeof p==='string'&&p.length<195&&!p.startsWith('/')&&!p.endsWith('/')&&p.split('/').every(x=>/^[\p{L}\p{N}_@()+.\[\] -]+$/u.test(x)&&!/^[-. ]|[ .]$|^(?:node_modules|vendor|dist|build)$/i.test(x))&&!/\.pem$|credential|\.key$|keystore|\.pfx$/i.test(p)
 }
+const prefixoReservado=/^(feat|factory-local|sprint)\//i
+function baseValida(branch){
+  return typeof branch==='string'&&/^[a-z0-9][a-z0-9_./-]*$/i.test(branch)&&
+    !branch.includes('..')&&!branch.includes('//')&&!prefixoReservado.test(branch)&&!/[./]$/.test(branch)
+}
+export function conferirBasePlanejamento(branch,language){
+  if(baseValida(branch))return
+  const en=language==='en',nome=texto(branch,240)||'HEAD',prefixo=prefixoReservado.exec(branch)?.[0]
+  const motivo=en?
+    'Cannot plan from branch “'+nome+'”. '+(prefixo?'Factory reserves the prefix '+prefixo+'.':'This name is not a valid plan base.'):
+    'Não é possível planejar na branch “'+nome+'”. '+(prefixo?'A Factory reserva o prefixo '+prefixo+'.':'O nome é inválido para a base do plano.')
+  const acao=en?
+    'In an isolated clone, create a branch such as ensaio-local at the same commit. Copy any untracked planning documents and open Factory there. Your original branch stays unchanged.':
+    'Em um clone isolado, crie uma branch como ensaio-local no mesmo commit. Copie os documentos de planejamento ainda não versionados e abra a Factory nesse clone. A branch original fica intacta.'
+  throw Object.assign(Error(motivo+' '+acao),{codigo:'BASE_INCOMPATIVEL',motivo,acao,branch:nome})
+}
 export function validar(p){
-  ok(p?.versao===1&&typeof p.base==='string'&&/^[a-z0-9][a-z0-9_./-]*$/i.test(p.base)&&
-    !p.base.includes('..')&&!p.base.includes('//')&&!/^(feat|factory-local|sprint)\//i.test(p.base)&&
-    !/[./]$/.test(p.base),'Defina versao 1 e uma base de origem válida, separada da integração.')
+  ok(p?.versao===1&&baseValida(p.base),'Defina versao 1 e uma base de origem válida, separada da integração.')
   ok(Array.isArray(p.tarefas)&&p.tarefas.length&&p.tarefas.length<=999,'Forneça de 1 a 999 tarefas.')
   const cmd=a=>Array.isArray(a)&&a.length>=2&&a.every(x=>typeof x==='string'&&x.length>0&&x.length<300&&!/[\r\n\0]/.test(x))&&['node','python','python3','py','npm','dotnet','cargo','go','ruby','java','javac','php'].includes(a[0])&&!a.includes('-e')&&!a.includes('--eval')&&!a.includes('-c')&&(a[0]!=='npm'||['test','run','ci'].includes(a[1]))
   const str=x=>typeof x==='string'&&x.trim().length>=2&&x.length<=1500
@@ -151,6 +169,7 @@ export function checarArquivo(w,p){
 import {implementation,materiais} from './implementacao.mjs'
 import {linhas as ondasDoPlano} from './paralelo.mjs'
 export function salvarNovo(c,p,spec,origem,extras={}){
+  assertSafeDocument(spec);checkTextFields(p)
   ok(!fs.existsSync(c.dir),'Sprint já existe. Nenhum arquivo sobrescrito.')
   const tarefas=validar(p),md=implementation(p,c.id,tarefas,ondasDoPlano(p))
   privado(c)
@@ -158,11 +177,14 @@ export function salvarNovo(c,p,spec,origem,extras={}){
   salvar(join(temp,'plano.json'),p)
   const relacoes={ondas:ondasDoPlano(p),tarefas:tarefas.map(({id,depende,risco,recursos,arquivos,teste})=>({id,depende,risco,recursos,arquivos,teste}))}
   const arquivos={}
-  for(const [n,v] of Object.entries({...extras,'spec.md':spec,'implementation-slices.md':md,'dependencias.json':serial(relacoes)})){
-    ok(['spec.md','respostas-grill-me.md','PRD.md','contexto.json','dependencias.json','implementation-slices.md'].includes(n),'Documento de planejamento inesperado.')
+  const report=extras['contexto.json']&&json(extras['contexto.json']).preparacao
+  const notes=report?planningNotes(report,tarefas):{}
+  for(const [n,v] of Object.entries({...extras,...notes,'spec.md':spec,'implementation-slices.md':md,'dependencias.json':serial(relacoes)})){
+    ok(['spec.md','respostas-grill-me.md','respostas-grill-me-tech.md','aprovacoes.json','PRD.md','contexto.json','dependencias.json','implementation-slices.md','operacao/contexto.md','operacao/harness.md'].includes(n),'Documento de planejamento inesperado.')
     salvar(join(temp,n),v);arquivos[n]=hash(v)
   }
-  for(const [nome,conteudo] of Object.entries(materiais(p,c.id,tarefas,relacoes.ondas)))salvar(join(temp,nome),conteudo)
+  const sources={prd:extras['PRD.md'],spec,interview:Object.hasOwn(extras,'respostas-grill-me.md')}
+  for(const [nome,conteudo] of Object.entries(materiais(p,c.id,tarefas,relacoes.ondas,sources)))salvar(join(temp,nome),conteudo)
   salvar(join(temp,'implementation.md'),md)
   if(origem)salvar(join(temp,'origem.json'),{...origem,arquivos,plano:hash(serial(p)),md:hash(md)})
   salvar(join(temp,'execucao','LEIA-ME.txt'),'Estado privado desta sprint. Use o comando painel para observar.\n')

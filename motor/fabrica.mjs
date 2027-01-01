@@ -2,9 +2,9 @@
 import fs from 'node:fs'
 import {join,resolve} from 'node:path'
 import {homedir} from 'node:os'
-import {contexto,ler,obj,ok,antigo,exclusivo,agora,git,run,salvar,salvarNovo,texto,ref} from './lib/base.mjs'
+import {contexto,ler,obj,ok,antigo,exclusivo,agora,git,run,salvar,texto,ref} from './lib/base.mjs'
 import {Codex} from './lib/codex.mjs'
-import {plano,planejar,construcao} from './lib/pedidos.mjs'
+import {construcao} from './lib/pedidos.mjs'
 import {executar,planos} from './lib/fluxo.mjs'
 import {painel,relatorio} from './lib/painel.mjs'
 import {executarPerfil,painelPerfil} from './lib/perfis.mjs'
@@ -14,12 +14,64 @@ import {criarPassagem,conectarHooks,eventoHook} from './lib/handoff.mjs'
 import {painelWeb,observar} from './lib/dashboard.mjs'
 import {canal} from './lib/avisos.mjs'
 import {diffsTerminal} from './lib/observacao.mjs'
+import {registrarDestino,resumoDestino} from './lib/destino.mjs'
 import {contextoMonitorV5,dadosMonitorV5} from './compat/v5-monitor.mjs'
 import {exibirSkills} from './lib/inventario-skills.mjs'
 import {demo} from './lib/demo.mjs'
+import {appearance} from './lib/doctor/visual.mjs'
+import {translate} from './lib/doctor/locale.mjs'
+const tr=s=>translate(appearance.language,s)
 let [modo,id,...args]=process.argv.slice(2)
+const englishHelp=[
+ 'Agentic Software Factory  /  0.5.0  /  Codex + Git',
+ 'Open guided setup with node factory.mjs [project]. In the menu press O, then 9 to change language.',
+ 'Command names and flags are the same in English and Portuguese.',
+ '',
+ 'factory assistente [project]                Open the project menu',
+ 'factory --studio / --team                   Instruction studio and role agents',
+ 'factory --connections                       Project connections and privacy (K)',
+ 'factory demo                                Try an isolated demo without a provider',
+ 'factory laboratorio [--bloqueio]            Run a temporary store without Codex or an external network',
+ 'factory ondas 07                            Show independent tasks',
+ 'factory skills                              List local skill files without starting Codex',
+ 'factory dashboard 07 [--sem-abrir]          Start a read-only dashboard server',
+ 'factory diff 07 [T01]                       Inspect an allowed code change',
+ 'factory conectar 07                         Install local Codex hooks',
+ 'factory handoff 07                          Prepare a paused card for handoff',
+ 'factory status [--json]                     Show linked profile details',
+ 'factory afk [--online]                      Resume a linked controller',
+ 'factory afk 07 [--doctor]                   Start or continue a native queue with optional recovery',
+ 'factory gate                                Run profile checks only',
+ 'factory init [-- node --test]               Register project checks',
+ 'factory perfis                              Read about adapters and recovery',
+ 'factory doctor [ID] [--json]                Inspect Git, reservations and caches without changes',
+ 'factory doctor [ID] --fix                   Save known caches outside the worktree',
+ 'factory doctor [ID] --restore UUID          Restore a backup without overwriting files',
+ 'factory doctor --env                        Show tool versions and detected guides',
+ 'factory workspace [--painel]                Map dependencies between clones',
+ 'factory testar-codex                        Run two real read-only turns',
+ 'factory planejar 07 ./spec.md               Review PRD and SPEC before planning cards',
+ 'factory importar 07 ./spec.md ./plano.json  Import an existing local plan',
+ 'factory conferir 07                         Review the plan before execution',
+ 'factory iniciar 07                          Run on local branches only',
+ 'factory iniciar 07 --github owner/repo      Authorize PRs and sprint integration',
+ '                                            Add --auto-medio to include medium-risk merges',
+ 'factory painel [07]                         Monitor a profile or sprint until Ctrl+C',
+ 'factory pausar 07                           Request a safe stop',
+ 'factory retomar 07                          Resume the previously authorized mode',
+ 'factory status 07                           Inspect the queue and release candidate',
+ 'factory destino 07 preparar ENV SHA256      Set the expected target and package digest',
+ 'factory destino 07 registrar evidence.json  Check an observation offline',
+ 'factory destino 07 aceitar|recusar RECEIPT  Record a human decision for that receipt',
+ 'factory placar 07                           Show metrics',
+ '',
+ 'Use a trusted project. The plan can run local commands. GitHub requires explicit authorization.',
+ 'Use --sem-painel to disable the dashboard, --sem-abrir to show its address only.',
+].join('\n')
 const uso=[
- 'AI Soft Factory   /   0.4.0   /   Codex + Git',
+ 'AI Soft Factory   /   0.5.0   /   Codex + Git',
+ 'fabrica --studio / --team                 Ateliê de instruções e agentes por papel',
+ 'fabrica --connections                     Conexões e privacidade do projeto (K)',
  'fabrica laboratorio [--bloqueio]          Loja temporária, sem Codex ou rede externa',
  'fabrica ondas 07                          Ver ordem das tarefas independentes',
  'fabrica dashboard 06 [--sem-diff]         Monitor V5 em leitura quando houver estado legado',
@@ -47,7 +99,7 @@ const uso=[
  'factory afk [ID] --doctor                  Ativar recuperação no fluxo AFK',
  'factory doctor --env                       Versões de ferramentas e guias detectados',
  'fabrica testar-codex                       Dois turnos reais somente leitura',
- 'fabrica planejar 07 ./spec.md              Decompor a especificação com o Codex',
+ 'fabrica planejar 07 ./spec.md              Revisar PRD e SPEC antes de fatiar',
  'fabrica importar 07 ./spec.md ./plano.json Usar plano local já elaborado',
  'fabrica conferir 07                        Inspecionar o plano antes de executar',
  'fabrica iniciar 07                         Executar somente em branches locais',
@@ -58,16 +110,38 @@ const uso=[
  'fabrica pausar 07                          Solicitar parada segura',
  'fabrica retomar 07                         Retomar no modo escolhido originalmente',
  'fabrica status 07                          Consultar fila e candidata',
+ 'fabrica destino 07 preparar AMBIENTE SHA256 Definir o destino e o digest do pacote',
+ 'fabrica destino 07 registrar prova.json    Conferir uma observação offline',
+ 'fabrica destino 07 aceitar|recusar RECIBO  Registrar a decisão humana para o recibo',
  'fabrica placar 07                          Consultar indicadores',
  'Sem ID, o comando afk usa o perfil vinculado. Com ID, usa a fila nativa.',
  'Para habilitar GitHub no primeiro início, especifique --github dona/projeto.'
 ].join('\n')
 function conferir(c){
   const {p,tarefas,spec,plano}=planos(c)
-  console.log('SPEC '+spec.slice(0,16)+' · plano '+plano.slice(0,16)+' · base '+p.base+' · '+p.escopo)
-  for(const v of p.prevoo||[])console.log('Pré-voo · '+texto(v.nome)+' · '+JSON.stringify(v.verificar)+(v.preparar?' · saída '+v.quando+' permite '+JSON.stringify(v.preparar):''))
-  for(const t of p.tarefas)console.log((tarefas.includes(t)?'✓ ':'– ')+t.id+' · '+texto(t.titulo)+' · depende de '+(t.depende.join(', ')||'—')+' · '+t.provas.length+' provas · '+t.risco)
-  console.log('Confira escopo, scripts, checks, limites e responsáveis antes de iniciar. O plano controla comandos locais.\n'+c.plano)
+  const en=appearance.language==='en'
+  const scopes={
+    TODOS:en?'All cards':'Todos os cartões',
+    TODOS_EM_SERIE:en?'All cards in sequence':'Todos os cartões em sequência',
+    SEQUENCIAIS:en?'Cards in dependency chains':'Cartões com dependências entre si',
+  }
+  const scope=Array.isArray(p.escopo)?(en?'Selected cards · ':'Cartões selecionados · ')+p.escopo.join(', '):scopes[p.escopo]
+  const risks=en?{baixo:'low risk',medio:'medium risk',alto:'high risk'}:{baixo:'risco baixo',medio:'risco médio',alto:'risco alto'}
+  console.log('SPEC '+spec.slice(0,16)+(en?' · plan ':' · plano ')+plano.slice(0,16)+' · base '+p.base+' · '+scope)
+  for(const v of p.prevoo||[]){
+    const prepare=v.preparar?(en?' · exit code ':' · saída ')+v.quando+(en?' allows ':' permite ')+JSON.stringify(v.preparar):''
+    console.log((en?'Preflight · ':'Pré-voo · ')+texto(v.nome)+' · '+JSON.stringify(v.verificar)+prepare)
+  }
+  for(const t of p.tarefas){
+    const deps=t.depende.length?(en?'depends on ':'depende de ')+t.depende.join(', '):(en?'no dependencies':'sem dependências')
+    const count=t.provas.length
+    const checks=en?(count===1?'1 check':count+' checks'):(count===1?'1 prova':count+' provas')
+    console.log([(tarefas.includes(t)?'✓ ':'– ')+t.id,texto(t.titulo),deps,checks,risks[t.risco]].join(' · '))
+  }
+  console.log(en?
+    'Review the scope, scripts, checks, limits and owners before starting. This plan can run local commands.':
+    'Confira o escopo, os scripts, as verificações, os limites e os responsáveis antes de iniciar. O plano pode executar comandos locais.')
+  console.log(c.plano)
 }
 async function testar(c){
   const codex=new Codex(c.r)
@@ -87,8 +161,19 @@ async function testar(c){
 }
 async function principal(){
   ok(Number(process.versions.node.split('.')[0])>=24,'Use Node.js 24 ou superior.')
-  if(!modo||['ajuda','--help','-h'].includes(modo)){console.log(uso.replaceAll('fabrica ','fabrica-lab '));return}
-  if(modo==='--version'){console.log('0.4.0');return}
+  if(!modo||['ajuda','--help','-h'].includes(modo)){console.log(appearance.language==='en'?englishHelp:uso.replaceAll('fabrica ','fabrica-lab '));return}
+  if(modo==='--version'){console.log('0.5.0');return}
+  if(['--studio','--team','studio','atelie','team'].includes(modo)){
+    ok(!id,'factory --studio | factory --team')
+    const {studioMenu}=await import('./lib/doctor/studio.mjs')
+    return studioMenu(process.cwd(),{team:modo.endsWith('team')})
+  }
+  if(modo==='--connections'||modo==='connections'||modo==='conexoes'){
+    const {root}=await import('./lib/base.mjs')
+    const {connectionMenu}=await import('./lib/doctor/connections.mjs')
+    ok(!id,'Use factory --connections na raiz do projeto.')
+    return connectionMenu(root(process.cwd()))
+  }
   if(modo==='workspace'){
     ok(!id||id==='--painel','Use factory workspace [--painel].')
     const {abrirWorkspace}=await import('./lib/workspace.mjs')
@@ -108,7 +193,7 @@ async function principal(){
   }
   if(modo==='skills'){
     ok(!id,'Use fabrica-lab skills na raiz do clone.')
-    return exibirSkills(process.cwd())
+    return exibirSkills(process.cwd(),tr)
   }
   if(modo==='dashboard'&&id==='06'&&fs.existsSync(join(process.cwd(),'.factory','sprint-06','execucao','continuidade-04-22','estado.json'))){
     ok(args.every(x=>['--sem-abrir','--sem-diff','--uma-vez'].includes(x)),'O painel V5 só aceita --sem-abrir, --sem-diff e --uma-vez.')
@@ -159,21 +244,21 @@ async function principal(){
   }
   if(modo==='doctor'){
     ok(!args.length,'Use factory doctor --env sem outras opções.')
-    console.log('Projeto '+c.r+' · Node '+process.version)
+    console.log(tr('Projeto ')+c.r+' · Node '+process.version)
     for(const bin of ['git','codex','gh']){
       try{
         const argv=process.platform==='win32'&&bin==='codex'?[process.env.ComSpec||'cmd.exe','/d','/c','codex --version']:[bin,'--version']
         console.log(run(c.r,argv).split('\n')[0])
-      }catch{console.log(bin+' · indisponível')}
+      }catch{console.log(bin+' · '+tr('indisponível'))}
     }
     const dirs=[join(c.r,'.agents','skills'),join(homedir(),'.agents','skills'),join(process.env.CODEX_HOME||join(homedir(),'.codex'),'skills')]
-    for(const nome of ['find-skills','grill-me','write-a-prd','to-prd','handoff','to-spec','to-tickets','implement','tdd','code-review','code-review-and-quality','clean-code','ponytail']){
+    for(const nome of ['find-skills','grill-me','write-a-prd','to-prd','handoff','create-specification','to-spec','to-tickets','implement','tdd','code-review','code-review-and-quality','clean-code','ponytail']){
       const x=dirs.map(d=>join(d,nome,'SKILL.md')).find(f=>fs.existsSync(f))
-      console.log(nome+' · '+(x?'arquivo localizado':'não localizado nos caminhos diretos'))
+      console.log(nome+' · '+tr(x?'arquivo localizado':'não localizado nos caminhos diretos'))
     }
     const {recomendar}=await import('./lib/produto.mjs')
-    for(const x of recomendar(c.r))console.log(x.stack+' · '+x.arquivo+' · busca sugerida no catálogo · '+x.busca)
-    console.log('Presença em disco não confirma carregamento ou permissões.')
+    for(const x of recomendar(c.r))console.log(tr(x.stack)+' · '+x.arquivo+' · '+tr('busca sugerida no catálogo')+' · '+x.busca)
+    console.log(tr('Presença em disco não confirma carregamento ou permissões.'))
     return
   }
   if(modo==='painel'){await painel(c,args.includes('--uma-vez'));return}
@@ -187,6 +272,13 @@ async function principal(){
     console.log(criarPassagem(c,obj(c.estado)))
   })
   if(modo==='conferir'){conferir(c);return}
+  if(modo==='destino'){
+    ok(!antigo(contexto(c.r,'06')),'Clone com fila V5. Use o laboratório isolado para testar a nova versão.')
+    const proof=args.length?await exclusivo(c,()=>registrarDestino(c,args)):registrarDestino(c,args)
+    console.log(resumoDestino(proof,appearance.language).join('\n'))
+    if(['DIVERGENTE','RECUSADA'].includes(proof.situacao))process.exitCode=2
+    return
+  }
   if(modo==='status'||modo==='placar'){
     console.log(relatorio(c).join('\n'))
     if(modo==='placar'){
@@ -203,7 +295,7 @@ async function principal(){
   }
   if(modo==='pausar'){
     ok(fs.existsSync(c.estado)&&obj(c.estado).status==='RODANDO','Não há uma execução identificada.')
-    salvar(c.pausa,agora());console.log('Pausa solicitada. Aguarde a confirmação do executor.');return
+    salvar(c.pausa,agora());console.log(tr('Pausa solicitada. Aguarde a confirmação do executor.'));return
   }
   ok(['iniciar','retomar','testar-codex','importar','planejar'].includes(modo),'Comando desconhecido. Use fabrica ajuda.')
   ok(!antigo(contexto(c.r,'06')),'Clone com fila V5. Use o laboratório isolado para testar a nova versão.')
@@ -217,18 +309,12 @@ async function principal(){
     }
     if(modo==='testar-codex')return testar(c)
     if(['planejar','importar'].includes(modo)){
-      ok(!fs.existsSync(c.dir),'Essa sprint já existe. Nada foi substituído.')
-      ok(args.length===(modo==='importar'?2:1),'Confira caminhos da SPEC e do plano em fabrica ajuda.')
-      const spec=ler(resolve(args[0]))
-      ok(spec.trim().length>20&&spec.length<=72000,'Forneça uma SPEC em Markdown com até 72 mil caracteres. Separe anexos longos.')
-      let planoGerado
-      if(modo==='importar')planoGerado=obj(resolve(args[1]))
-      else {
-        const {consulta}=await import('./lib/produto.mjs')
-        planoGerado=await consulta(c,'SLICES',planejar(spec,git(c.r,'branch','--show-current')),plano,[])
-        planoGerado.antecipar=true
-      }
-      salvarNovo(c,planoGerado,spec);conferir(c);return
+      const en=appearance.language==='en'
+      ok(!fs.existsSync(c.dir),en?'This sprint already exists. No files were replaced.':'Essa sprint já existe. Nada foi substituído.')
+      ok(args.length===(modo==='importar'?2:1),en?'Check the SPEC and plan paths in --help.':'Confira os caminhos da SPEC e do plano em --help.')
+      const {planejarArquivo}=await import('./lib/doctor/planejar.mjs')
+      if(await planejarArquivo(c,args,modo==='importar',proprias))conferir(c)
+      return
     }
     const opt=new Set(args.filter(a=>['--sem-painel','--sem-abrir','--push'].includes(a)))
     args=args.filter(a=>!opt.has(a))
@@ -238,7 +324,7 @@ async function principal(){
     ok(!args.length||(modo==='iniciar'&&args[0]==='--github'&&(args.length===2||args.length===3&&args[2]==='--auto-medio')&&args[1].trim()),'Confira o comando de início. A retomada mantém o destino anterior.')
     planos(c)
     let fechar
-    if(afk&&!opt.has('--sem-painel'))try{fechar=await observar(c,!opt.has('--sem-abrir'))}catch{console.warn('Painel indisponível. Consulte o terminal.')}
+    if(afk&&!opt.has('--sem-painel'))try{fechar=await observar(c,!opt.has('--sem-abrir'))}catch{console.warn(tr('Painel indisponível. Consulte o terminal.'))}
     try{return await executar(c,{repo:args[1]||null,autoMedio:args[2]==='--auto-medio',retomar:modo==='retomar',notificar,assistido})}
     finally{fechar?.()}
   })
@@ -246,7 +332,6 @@ async function principal(){
 principal().catch(e=>{
   const msg=texto(e.message,750)
   if(process.argv.includes('--json')) console.log(JSON.stringify({error:msg}))
-  else console.error('Fábrica · '+msg)
+  else console.error(tr('Fábrica')+' · '+tr(msg))
   process.exitCode=1
 })
-

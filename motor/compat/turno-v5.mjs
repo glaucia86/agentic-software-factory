@@ -12,6 +12,7 @@ import {hash,read,local,newFile,fileId} from '../lib/perfil-io.mjs'
 import {orientarLeitura} from '../lib/doctor/revisao.mjs'
 import {exigir} from '../lib/doctor/erros.mjs'
 import {PIN} from './doctor-v5.mjs'
+import {apresentarV5} from './terminal-v5.mjs'
 
 const contrato=ok=>exigir(ok,'CONTRATO_V5','Não foi possível confirmar o contrato de leitura da V5.2.3.',
   'A cópia original e a fila foram preservadas. Confira a versão vinculada antes de prosseguir.')
@@ -91,7 +92,8 @@ export function conferirFonteV5(controller,r){
   const bytes=read(controller)
   contrato(hash(bytes)===PIN)
   const fonte=bytes.toString('utf8')
-  const texto=r.exclusiva?comporLeitura(fonte,r):anteciparLeitura(fonte)
+  const adaptada=r.exclusiva?comporLeitura(fonte,r):anteciparLeitura(fonte)
+  const texto=process.stdout.isTTY?apresentarV5(adaptada):adaptada
   const teste=spawnSync(process.execPath,['--input-type=module','--check'],{input:texto,encoding:'utf8',timeout:10000,windowsHide:true})
   contrato(teste.status===0&&!teste.error)
   return texto

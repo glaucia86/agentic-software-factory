@@ -287,6 +287,13 @@ test('O painel nativo distingue integração local, CI remota e o uso da sessão
  const document={getElementById(id){return dom[id]??={value:'0',dataset:{},scrollTo(){}}},querySelector(){return {offsetLeft:0,offsetTop:0}}}
  runInNewContext(html.split('<script>')[1].split('</script>')[0],{document,location:{hash:''}})
  const painel=()=>dom.app.innerHTML
+ const clique=dataset=>dom.app.onclick({target:{closest:()=>({dataset})}})
+ assert.match(painel(),/data-view="kanban"[^>]*aria-pressed="true"/)
+ assert.match(painel(),/data-lane="2"[^]*?data-card="T01"/)
+ clique({view:'pipeline'})
+ assert.match(painel(),/data-job="codigo" class="job phase-active"/)
+ assert.doesNotMatch(painel(),/data-job="ci"/)
+ clique({view:'overview'})
  assert.doesNotMatch(painel(),/data-step="(?:pr|ci)"/)
  assert.match(painel(),/Maior uso ativo/)
  assert.match(painel(),/class="value">56,9%/)
@@ -295,4 +302,7 @@ test('O painel nativo distingue integração local, CI remota e o uso da sessão
  assert.match(painel(),/data-step="ci" title="CI · Etapa atual" aria-current="step"/)
  assert.match(painel(),/PR #3/)
  assert.doesNotMatch(painel(),/class="value">56,9%/)
+ clique({view:'pipeline'})
+ assert.match(painel(),/data-job="ci" class="job phase-active"/)
+ assert.match(painel(),/data-job="merge" class="job phase-waiting"/)
 })

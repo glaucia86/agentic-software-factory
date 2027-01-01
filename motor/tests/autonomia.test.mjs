@@ -223,7 +223,8 @@ test('Antes do primeiro commit e antes do Git, A só prepara a pasta local, sem 
    const r=cmd(['assistente',root],'A\n')
    assert.equal(r.status,0,r.stdout+r.stderr)
    assert.ok(fs.existsSync(join(root,'.factory')),r.stdout)
-   assert.deepEqual(fs.readdirSync(join(root,'.factory')),[])
+   assert.deepEqual(fs.readdirSync(join(root,'.factory')),comGit?[]:['.gitignore'])
+   if(!comGit)assert.equal(fs.readFileSync(join(root,'.factory','.gitignore'),'utf8'),'*\n')
    assert.equal(fs.existsSync(join(root,'.git')),comGit)
    if(comGit)assert.notEqual(spawnSync('git',['rev-parse','--verify','HEAD'],{cwd:root}).status,0)
  }
@@ -442,8 +443,8 @@ test('Seleção de aplicativo em vez de projeto · novo seletor e nenhum arquivo
  fs.writeFileSync(join(pasta,'motor','arquivos.json'),'{}')
  fs.writeFileSync(join(pasta,'motor','fabrica.mjs'),'')
  const r=cmd(['assistente',pasta],root+'\n')
- assert.match(r.stdout+r.stderr,/pasta da Factory/)
- assert.match(r.stdout,/Projeto  ·  /)
+ assert.match(r.stdout+r.stderr,/This is the Factory directory/)
+ assert.match(r.stdout,/Project  ·  /)
  assert.ok(!fs.existsSync(join(pasta,'.factory')))
 })
 test('Serviço de perfil · 2 sondagens com espera e retomada somente depois do serviço responder',async t=>{

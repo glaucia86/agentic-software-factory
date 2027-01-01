@@ -53,7 +53,7 @@ function ambiente(t) {
     return assinar(motor,chave || createPrivateKey(bytes(join(priv,'editor','assinatura.pem'))))
   }
   function remoto(pacote, editar = () => {}) {
-    const projeto = {id:1518911089,private:true,full_name:repo,owner:{id:1631477}}
+    const projeto = {id:1518911089,private:false,visibility:'public',full_name:repo,owner:{id:1631477}}
     const release = {draft:false, prerelease:false, tag_name:'v'+proxima, published_at:'2026-12-30T00:00:00Z',
       assets:[{id:48,name:arquivo,state:'uploaded',size:pacote.length,digest:'sha256:'+base.hash(pacote)}]}
     editar(projeto,release)
@@ -137,7 +137,7 @@ test('Origem, release, tamanho, digest e versão assinada precisam coincidir',as
   const dados = a.candidata()
   const antes = base.ponteiro(a.app)
   for(const alterar of [
-    p=>p.private=false, p=>p.id++, p=>p.owner.id++, p=>p.full_name='outra/factory',
+    p=>p.private=true, p=>p.visibility='private', p=>delete p.visibility, p=>p.id++, p=>p.owner.id++, p=>p.full_name='outra/factory',
     (_,r)=>r.draft=true, (_,r)=>r.prerelease=true, (_,r)=>r.tag_name='v1.1.2-beta',
     (_,r)=>r.tag_name='v99.9.9', (_,r)=>r.assets=[], (_,r)=>r.assets.push(r.assets[0]),
     (_,r)=>r.assets[0].size++, (_,r)=>r.assets[0].size=9*1024*1024, (_,r)=>r.assets[0].digest='sha256:errado'
@@ -214,7 +214,7 @@ test('Arquivo local modificado interrompe a instalação antes de criar o perfil
   a.conferir()
 })
 
-test('O editor só publica uma versão inédita no SHA da main privada',async t=>{
+test('O editor só publica uma versão inédita no SHA da main pública',async t=>{
   const { conferirDestino }=await import('../canal/publicar.mjs')
   const sha='a'.repeat(40)
   const a=ambiente(t)
@@ -230,4 +230,19 @@ test('O editor só publica uma versão inédita no SHA da main privada',async t=
   assert.doesNotThrow(()=>conferirDestino(proxima,sha,gh))
   tags=[{ref:'refs/tags/v'+proxima}]
   assert.throws(()=>conferirDestino(proxima,sha,gh),/Tag já existente/)
+})
+
+test('A migração preserva iniciadores personalizados e o canal desativado',t=>{
+  const a = ambiente(t)
+  instalarCanal(a.home)
+  const launcher = join(a.app,'github.cjs')
+  fs.writeFileSync(launcher,'// personalizado')
+  const anterior = {...lerCanal(a.app),ativo:false}
+  base.gravar(a.app,'canal.json',json(anterior))
+  const ativo = base.ponteiro(a.app)
+  assert.throws(()=>instalarCanal(a.home),/personalizado preservado/)
+  assert.equal(bytes(launcher).toString(),'// personalizado')
+  assert.deepEqual(base.ponteiro(a.app),ativo)
+  assert.deepEqual(lerCanal(a.app),anterior)
+  a.conferir()
 })

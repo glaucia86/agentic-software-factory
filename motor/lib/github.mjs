@@ -1,3 +1,5 @@
+import {projectStore,authorizeDelivery} from './connections.mjs'
+import {bindGitHub} from './github-binding.mjs'
 import {ok,processo,run,git,sha,ref,pausa,hash,texto} from './base.mjs'
 export function nomeRemoto(url){
   const m=/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([a-z\d_.-]+\/[a-z\d_.-]+?)(?:\.git)?$/i.exec(url)
@@ -31,7 +33,24 @@ export function conferirAntesDoEnvio(pr,s,repo,base){
   ok(pr.state==='MERGED'||(pr.state==='OPEN'&&pr.baseRefOid===s.base&&!pr.isDraft&&!pr.mergeQueueEntry),'PR fechado, em fila, em rascunho ou com base alterada.')
 }
 const consulta='query($owner:String!,$nome:String!,$num:Int!){repository(owner:$owner,name:$nome){pullRequest(number:$num){number state isDraft author{login} baseRefName baseRefOid headRefName headRefOid headRepository{nameWithOwner} baseRepository{nameWithOwner} mergeCommit{oid} mergeQueueEntry{id} reviewDecision mergeable mergeStateStatus reviewThreads(first:100){nodes{isResolved isOutdated comments(last:1){nodes{path line body}}} pageInfo{hasNextPage}} latestReviews(first:100){nodes{author{__typename login} state commit{oid}} pageInfo{hasNextPage}} commits(last:1){nodes{commit{oid statusCheckRollup{state contexts(first:100){nodes{__typename ... on CheckRun{name status conclusion} ... on StatusContext{context state}} pageInfo{hasNextPage}}}}}}}}}'
-export function github(c,repo,p,autoMedio=false){
+export function inspectGitHub(root){
+  const repo=nomeRemoto(git(root,'remote','get-url','origin'))
+  ok(repo&&repo===nomeRemoto(git(root,'remote','get-url','--push','origin')),'Check GitHub origin · Confira o origin do GitHub.')
+  const api=(...args)=>JSON.parse(run(root,['gh','api','--hostname','github.com',...args]))
+  const user=api('user','--jq','{id: .id, login: .login}')
+  const info=api('repos/'+repo,'--jq','{id: .id, full_name: .full_name, permissions: {push: .permissions.push}, private: .private, visibility: .visibility}')
+  return {repo,binding:bindGitHub(user,info,repo),account:texto(user.login,64),visibility:info.visibility}
+}
+export function github(c,repo,p,autoMedio=false,expectedBinding,revision){
+  const store=projectStore(c.r)
+  const access=(action='pr')=>{
+    const policy=store.read()
+    ok(policy.revision===revision,'GitHub permissions changed · Permissões alteradas. Confira K.')
+    return authorizeDelivery(policy,repo,action)
+  }
+  const grant=access()
+  ok(!expectedBinding||grant.binding===expectedBinding,'A conta do GitHub ou o repositório mudou.')
+  expectedBinding=grant.binding
   ok(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)&&p.checks.length>0,'Para GitHub, indique organização/repositório e os checks obrigatórios no plano.')
   const [owner,nome]=repo.split('/')
   const r=c.r,base=c.destino
@@ -42,25 +61,34 @@ export function github(c,repo,p,autoMedio=false){
     }
   }
   origem()
-  const api=(...args)=>JSON.parse(run(r,['gh','api','--hostname','github.com',...args]))
+  const api=(...args)=>{access();return JSON.parse(run(r,['gh','api','--hostname','github.com',...args]))}
   const dest='repos/'+repo
-  const info=api(dest)
+  const user=()=>api('user','--jq','{id: .id}')
+  const repository=()=>api(dest,'--jq','{id: .id, full_name: .full_name, permissions: {push: .permissions.push}, default_branch: .default_branch, private: .private, visibility: .visibility}')
+  const info=repository()
   ok(info.full_name.toLowerCase()===repo.toLowerCase()&&info.permissions?.push&&info.default_branch===p.base&&info.default_branch!==base,'Confira repositório, branch padrão e acesso ao GitHub.')
-  function remoto(b){
+  const binding=bindGitHub(user(),info,repo,expectedBinding)
+  function verifyWrite(){
     origem()
+    const current=repository()
+    ok(current.default_branch===p.base,'A branch padrão mudou. Confira a origem.')
+    bindGitHub(user(),current,repo,binding)
+  }
+  function remoto(b){
+    access();origem()
     const lista=git(r,'ls-remote','--heads','origin','refs/heads/'+b)
     return lista?lista.split(/\s/)[0]:''
   }
   function obter(b){
     const h=remoto(b)
     ok(sha(h),'Branch ausente no remoto. '+b)
-    git(r,'fetch','--no-tags','origin','refs/heads/'+b)
+    access();git(r,'fetch','--no-tags','origin','refs/heads/'+b)
     ok(ref(r,h)===h&&remoto(b)===h,'Branch mudou durante a consulta.');return h
   }
   function enviar(h,b){
-    origem()
+    verifyWrite()
     ok(sha(h)&&(b===base||b.startsWith('feat/s'+c.id+'-t'))&&b!==p.base,'Destino de push recusado.')
-    const x=processo(r,['git','push','--no-follow-tags','origin',h+':refs/heads/'+b],120000)
+    access();const x=processo(r,['git','push','--no-follow-tags','origin',h+':refs/heads/'+b],120000)
     ok(remoto(b)===h,'Push sem confirmação. '+texto(x.err))
   }
   function preparar(inicial,esperada){
@@ -108,8 +136,9 @@ export function github(c,repo,p,autoMedio=false){
     s.publicado=s.sha;gravar('ENVIADO')
     if(!n){
       ok(!s.aberturaIncerta,'Abertura anterior sem confirmação. Confira o GitHub antes de repetir.')
+      verifyWrite()
       s.aberturaIncerta=true;gravar('ABRIR_PR')
-      processo(r,['gh','pr','create','--repo',repo,'--base',base,'--head',s.branch,'--title',s.id+' · '+s.titulo,'--body-file','-'],90000,cartao)
+      access();processo(r,['gh','pr','create','--repo','github.com/'+repo,'--base',base,'--head',s.branch,'--title',s.id+' · '+texto(s.titulo,160),'--body-file','-'],90000,cartao)
       s.pr=localizar(s)
       ok(s.pr,'PR sem confirmação. Não repetirei o pedido de abertura.')
     }
@@ -118,7 +147,8 @@ export function github(c,repo,p,autoMedio=false){
       const conf=lerPR(n)
       ok(conf.headRefOid===s.sha&&conf.baseRefName===base&&conf.headRefName===s.branch&&conf.state==='OPEN'&&conf.headRepository?.nameWithOwner?.toLowerCase()===repo.toLowerCase(),'PR divergente antes de atualizar a descrição.')
       gravar('ATUALIZAR_CARTAO')
-      run(r,['gh','pr','edit',String(n),'--repo',repo,'--body-file','-'],90000,cartao)
+      verifyWrite()
+      access();run(r,['gh','pr','edit',String(n),'--repo','github.com/'+repo,'--body-file','-'],90000,cartao)
     }
     s.cartaoPublicado=s.sha
     s.aberturaIncerta=false
@@ -133,8 +163,11 @@ export function github(c,repo,p,autoMedio=false){
         ok(remoto(base)===s.base&&remoto(s.branch)===s.sha,'Base ou candidato mudou antes do merge.')
         const final=lerPR(s.pr)
         ok(avaliar(final,s,p,repo,base,autoMedio)==='liberada','A situação do PR mudou antes do merge.')
+        verifyWrite()
+        if(access().level!=='merge')throw Object.assign(Error('PR #'+s.pr+' · PR only. Merge requires a person · Até o PR. Aguardando integração humana.'),{humanReview:true})
         s.mergePedido=true;gravar('PEDIR_MERGE')
-        processo(r,['gh','pr','merge',String(s.pr),'--repo',repo,'--match-head-commit',s.sha,'--'+(p.metodo||'squash')],120000)
+        access('merge')
+        processo(r,['gh','pr','merge',String(s.pr),'--repo','github.com/'+repo,'--match-head-commit',s.sha,'--'+(p.metodo||'squash')],120000)
         continue
       }
       if(situacao==='falha'||situacao==='discussao'){
@@ -148,12 +181,12 @@ export function github(c,repo,p,autoMedio=false){
         err.causa=hash(motivo)
         throw err
       }
-      if(situacao==='humana')throw Error('PR #'+s.pr+' aguarda aprovação humana do SHA atual para risco '+s.risco+'.')
+      if(situacao==='humana')throw Object.assign(Error('PR #'+s.pr+' aguarda aprovação humana do SHA atual para risco '+s.risco+'.'),{humanReview:true})
       ok(Date.now()<s.ate,'Aguardando o remoto. Prazo ativo do PR esgotado. Último estado '+situacao+'.')
       gravar('AGUARDAR_'+situacao.toUpperCase())
       await pausa(15000)
     }
   }
-  return {obter,preparar,entregar}
+  return {obter,preparar,entregar,binding}
 }
 

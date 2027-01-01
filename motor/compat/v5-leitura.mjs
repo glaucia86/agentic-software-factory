@@ -102,6 +102,7 @@ function sinaisV5(s,logs,sinal,reservas,agora){
  if(pausar)status='PAUSA_SOLICITADA'
  else if(tem){
    status=compativel&&!restrito&&idade!=null&&idade>=-5&&idade<=35&&!['FILA_PAUSA','FILA_FIM','CODEX_FIM','CODEX_ERRO'].includes(etapa)?'RODANDO':'RESERVADA'
+   if(status==='RODANDO'&&['AGUARDAR_RESPOSTA','ENTRADA_INVALIDA'].includes(etapa))status='AGUARDA_RESPOSTA'
  }else if(!s)status='ENCERRADA'
  else if(['FILA_PAUSA','CODEX_ERRO'].includes(etapa))status='PAUSADA'
  else if(etapa==='FILA_FIM')status='SEM_RESERVA'
@@ -112,18 +113,22 @@ function dicaV5(v,s,revs,passagens){
  const parcial=s?.fase==='REVISAR'&&revs.recebidos<4
  const obs=s?.ocorrencia
  const ocorrencia=[rotuloV5(obs?.tipo),rotuloV5(obs?.origem)].filter(Boolean).join(' · ')
+ if(v.status==='AGUARDA_RESPOSTA')return {ocorrencia:'',proxima:'Responda no terminal original que iniciou a execução. O painel é somente leitura.'}
  if(v.status==='RODANDO')return {ocorrencia:'',proxima:''}
  if(v.status==='ENCERRADA')return {ocorrencia:'',proxima:''}
  if(['RESERVADA','PAUSA_SOLICITADA'].includes(v.status))return {ocorrencia,proxima:'Confira o terminal original. Preserve as reservas e não abra outro executor.'}
  if(v.status!=='PAUSADA')return {ocorrencia,proxima:'Atividade não confirmada. Confira o terminal do controlador e as reservas antes de qualquer ação.'}
- if(obs?.tipo==='BLOQUEIO'&&obs.origem==='PRODUTO')return {ocorrencia,
+ const stopped=s?.fase==='LIMITE'
+ if(!stopped&&obs?.tipo==='BLOQUEIO'&&obs.origem==='PRODUTO')return {ocorrencia,
    proxima:'Confira a pendência de produto e consulte a orientação com H no terminal do Doctor. A fila continua pausada.'}
  const msg=[]
+ if(stopped)msg.push(s.rodada===4?'Rodada excepcional encerrada. Não repita a construção.':'Limite atingido. Consulte a passagem antes de qualquer nova decisão.')
  const nomes={verificacao:'verificação',codigo:'código',seguranca:'segurança',limpeza:'limpeza'}
  if(parcial)msg.push((revs.pendentes.length===1?'Parecer pendente de ':'Pareceres pendentes de ')+revs.pendentes.map(x=>nomes[x]).join(', ')+'.')
  if(revs.correcao.length)msg.push('Correção solicitada por '+revs.correcao.map(x=>nomes[x]).join(', ')+'.')
  if(revs.descartados)msg.push('Há pareceres incompatíveis com a candidata ou duplicados.')
  if(passagens.some(x=>x.estado!=='Íntegra'))msg.push('Confira as passagens divergentes ou ausentes. Preserve os arquivos originais.')
+ else if(stopped)msg.push('Preserve a rodada e as evidências.')
  else if(parcial)msg.push('O Doctor confere as leituras no terminal. Uma passagem íntegra ainda exige confirmação de quem a recebeu.')
  else msg.push('Confira o último diagnóstico e o cartão no controlador V5.')
  return {ocorrencia,proxima:msg.join(' ')}
@@ -173,7 +178,8 @@ export async function lerV5(io,escolha,agora=Date.now()){
     revisoes:presente&&s.fase!=='ISOLAR'?revs.itens:[],recebidos:presente?revs.recebidos:0,provas:presente?provasV5(s):[],arquivos:[],
     efeito:presente?(tratadaV5(s.resumo,410)||'Acompanhe as provas e os pareceres da V5.'):fechado?rotuloV5(h.estado):'Sem execução atual para este cartão.',
     branch:n<22?'feat/s06-'+id.toLowerCase():'sprint/06',pr:entrega.pr,entrega,
-    rodada:presente&&Number.isInteger(s.rodada)?s.rodada:null,base:shaV5(registro?.base)?registro.base.slice(0,12):null,
+    rodada:presente&&Number.isInteger(s.rodada)?s.rodada:null,limiteRodadas:3,excepcional:presente&&s.rodada===4,
+    base:shaV5(registro?.base)?registro.base.slice(0,12):null,
     sha:shaV5(candidata)?candidata.slice(0,12):null}
    if(id===atual){
      item.aviso=presente?'O modo HTML acompanha os registros. Para ver o código, abra a versão local com Node.':'O recorte de código acompanha o cartão atual da V5.'
@@ -202,5 +208,5 @@ export async function lerV5(io,escolha,agora=Date.now()){
  return {id:'06',legado:true,versao:'5',atual,foco,alvo:'sprint/06',simulacao:false,status:v.status,atualizado,itens,agentes,passagens,fisica,sinal:v,
    eventos:log.filter(x=>x.t===atual&&x.evento!=='uso').slice(0,20),
    ...dicaV5(v,s,revs,passagens),revisao:{recebidos:revs.recebidos,pendentes:revs.pendentes,correcao:revs.correcao,descartados:revs.descartados},
-   notificacao:[foco,Number.isInteger(s?.rodada)?s.rodada:'',shaV5(s?.sha)?s.sha.slice(0,12):'',v.status,v.em].join('-')}
+   notificacao:[foco,Number.isInteger(s?.rodada)?s.rodada:'',shaV5(s?.sha)?s.sha.slice(0,12):'',v.status,v.status==='AGUARDA_RESPOSTA'?'pergunta':v.em].join('-')}
 }

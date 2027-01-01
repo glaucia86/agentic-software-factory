@@ -25,6 +25,25 @@ export function localizarV5(app=process.env.LOCALAPPDATA){
   }
 }
 const validar=(v,m)=>exigir(v,'V5_DIVERGENTE',m,'Preserve a fila original e confira o status do controlador V5.')
+// LIMITE é terminal para a automação. Nunca tenta classificar a pausa como
+// releitura nem encaminha esse estado ao mecanismo de exceção de CONSTRUIR.
+function limiteV5(c,s,tarefa,raw,sinal){
+  validar(sinal==='FILA_PAUSA'&&Number.isSafeInteger(s.rodada)&&s.rodada>0&&s.rodada<=4&&
+    /^[a-f0-9]{40}$/.test(s.base)&&(!s.sha||/^[a-f0-9]{40}$/.test(s.sha)),
+    'Não foi possível confirmar a rodada e a pausa da tarefa.')
+  passoLocalV5(c.root)
+  validar(str(arquivoV5(c.root))===raw,'O checkpoint mudou durante a consulta.')
+  const causas=Array.isArray(s.causas)?s.causas:[]
+  const repetida=typeof causas.at(-1)==='string'&&causas.filter(x=>x===causas.at(-1)).length>1
+  const motivo=s.rodada===3?'Limite atingido na rodada 3 de 3.':
+    s.rodada===4?'Fim da rodada 4, excepcional. Nenhuma rodada adicional está liberada.':
+    repetida?'A mesma causa se repetiu na rodada '+s.rodada+'.':'O controlador encerrou as tentativas na rodada '+s.rodada+'.'
+  throw Object.assign(Error(tarefa+' · '+motivo),{
+    codigo:'LIMITE_V5',tarefa,rodada:s.rodada,sprint:LEGADO,
+    acao:s.rodada===4?'Não repita a construção. Preserve as evidências. H consulta a passagem e A abre o painel em leitura.':
+      'Consulte H no Doctor para ler a decisão solicitada. A só acompanha a fila. As evidências foram preservadas.'
+  })
+}
 export function alvoV5(c,examinarPedido){
   const e=execucaoV5(c.root),d=local(e,'continuidade-04-22'),estado=arquivoV5(c.root)
   const raw=str(estado),f=JSON.parse(raw),s=f.atual
@@ -43,6 +62,7 @@ export function alvoV5(c,examinarPedido){
   }
   validar(f.filaFisica?.versao===1&&Array.isArray(f.filaFisica.itens)&&!f.filaFisica.itens.some(i=>['PENDENTE','CRITICA','FALHOU'].includes(i.estado)),'Há uma prova física pendente ou a fila é inválida.')
   validar((!s.operacao||s.operacao==='NENHUMA')&&!s.pr&&!s.mergePedido&&!s.merge&&!s.aberturaIncerta&&!s.validacaoPendente&&!s.falhaValidacao&&!s.reconciliarValidacao,'Operação externa ou validação pendente.')
+  if(s.fase==='LIMITE')limiteV5(c,s,tarefa,raw,ultimaEtapa)
   validar(['CONSTRUIR','REVISAR','CONSOLIDAR'].includes(s.fase)&&Number.isInteger(s.rodada)&&s.rodada>=0&&s.rodada<=3,'Fase ou limite incompatível com manutenção automática.')
   validar(/^[a-f0-9]{40}$/.test(s.base)&&s.passagens?.coordenacao,'Base ou passagem de coordenação ausente.')
   const revisando=s.fase!=='CONSTRUIR'

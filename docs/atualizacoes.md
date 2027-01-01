@@ -1,21 +1,30 @@
 # Atualizações da Factory
 
-[Voltar ao início](../README.md) · [Releases privadas](https://github.com/glaucia86/agentic-software-factory/releases)
+[English](updates.md) · **Português do Brasil**
+
+[Voltar ao início](../README.pt-BR.md) · [Releases](https://github.com/glaucia86/agentic-software-factory/releases)
 
 A **0.4.0** é a instalação inicial. O ZIP do GitHub contém o motor original, uma demonstração offline e o iniciador do canal privado. O hash do manifesto do motor é o mesmo do pacote 0.4.0 distribuído antes do repositório.
 
 O canal atualiza **o motor da Factory** na abertura do atalho. Não abre o projeto, troca o processo de uma sessão ativa ou autoriza tarefas. Mudanças incompatíveis no iniciador exigem uma migração explícita.
+
+## Migração do iniciador antigo do Windows
+
+O iniciador original exige um repositório privado e não consegue consultar as atualizações do repositório público. Aguarde a **publicação da 0.5.0 estável assinada**. Confira a release e a tag de origem, feche a Factory e execute `Instalar.cmd` uma vez no código-fonte estável totalmente extraído. Isso atualiza o iniciador do GitHub e preserva a identidade do editor e os canais personalizados ou desativados. Consulte o estado do canal e confirme a chave pública por uma via independente antes de aceitar atualizações. Para testar candidatas, use o ZIP portátil em outra pasta. O instalador guarda o iniciador oficial anterior em `github-040.cjs` e interrompe a migração se encontrar uma cópia personalizada.
 
 ## Qual atalho usar
 
 | Arquivo | Função |
 | --- | --- |
 | `Instalar.cmd` | Instalar uma vez a partir de uma pasta extraída completa |
+| **Agentic Factory** | Atalho do menu Iniciar e da Área de Trabalho a partir da 0.4.1 |
 | `Agentic Factory.cmd` | Consultar o GitHub, validar a atualização e abrir o Doctor |
 | `Factory Doctor.cmd` | Iniciador anterior. Usa o canal local ou HTTPS configurado, sem consultar diretamente o GitHub |
 | `Atualizacoes.cmd` | Conferir a origem e a chave pública, desativar, reativar ou voltar uma versão |
 
-Os atalhos permanentes ficam em `%USERPROFILE%\.agentic-factory\app`. O instalador tenta também criar **Agentic Factory.cmd** na Área de Trabalho. Preserve os atalhos das sessões anteriores.
+Os atalhos permanentes ficam em `%USERPROFILE%\.agentic-factory\app`. A partir da 0.4.1, o instalador ou a primeira abertura interativa após uma atualização procura as pastas do usuário no Windows. O atalho `.lnk` aponta para o lançador permanente. O ícone fica no perfil, fora dos projetos.
+
+Se a Área de Trabalho tiver um `.cmd` idêntico ao distribuído, o instalador tenta guardá-lo em `app\atalho-anterior-*` depois de confirmar o novo atalho. Arquivos personalizados ficam onde estão. Se o Windows impedir a criação, abra o `Agentic Factory.cmd` no perfil. O comando preserva a consulta ao GitHub.
 
 ## Conferir sem abrir o Doctor
 
@@ -39,7 +48,7 @@ Sem rede, uma entrega já recebida na pasta local ainda pode ser validada. Para 
 
 ## Como uma atualização chega
 
-1. O [iniciador](../canal/github.cjs) confere a identidade e a visibilidade privada do repositório com o GitHub CLI. Ele consulta a última release estável, sem baixar o código da branch.
+1. O [iniciador](../canal/github.cjs) confere o nome, a visibilidade pública, o ID do repositório e o ID da proprietária com o GitHub CLI. Ele consulta a última release estável, sem baixar o código da branch.
 2. Para uma tag `vX.Y.Z` mais recente, ele procura um único anexo `factory-release.json` de até 8 MiB. Verifica tamanho, digest quando anunciado, assinatura Ed25519, manifesto, hashes e versão. A chave confiável já está no perfil do usuário.
 3. Sob a reserva local da aplicação, o iniciador confere se a versão e o canal continuam os mesmos. Só então coloca o pacote na pasta dedicada.
 4. O [cliente do motor](../motor/lib/distribuicao/cliente.mjs) valida a assinatura outra vez, cria uma pasta de candidata e testa a versão, o Doctor e o painel. Após nova conferência sob reserva, a referência ativa passa a apontar para a nova pasta.
@@ -78,11 +87,11 @@ npm test
 
 Confira `git diff --cached`, revise os arquivos novos, inclua as demais alterações pretendidas e integre a revisão à `main` da Factory. O gerador considera somente caminhos já rastreados do motor. O teste completo requer Git, Node.js e Python, com Linux para algumas simulações. O gerador bloqueia a regravação do motor 0.4.0 com bytes diferentes.
 
-Quando a `main` estiver limpa, sincronizada e aprovada, publique informando a versão exata. O exemplo abaixo pressupõe que a próxima versão já foi preparada como 0.4.1.
+Quando a `main` estiver limpa, sincronizada e aprovada, publique informando a versão exata. O exemplo abaixo pressupõe que a próxima versão já foi preparada como 0.5.0.
 
 ```sh
 node canal/preparar.mjs --conferir
-npm run publicar -- 0.4.1
+npm run publicar -- 0.5.0
 ```
 
-O [publicador](../canal/publicar.mjs) exige acesso de escrita, a mesma revisão local e remota, versão superior à release atual e tag inédita. Assina o motor localmente, verifica a assinatura, publica a release e confere a presença do anexo. Se houver interrupção, inspecione tags e releases antes de tentar de novo. A instalação nos demais computadores ocorre na próxima abertura online, com a chave pública cadastrada.
+O [publicador](../canal/publicar.mjs) exige acesso de escrita, a mesma revisão local e remota, versão superior à release atual e tag inédita. Assina o motor localmente, verifica a assinatura, publica a release e confere a presença do anexo. Se houver interrupção, inspecione tags e releases antes de tentar de novo. A próxima abertura online atualiza computadores com iniciador compatível, canal GitHub ativo e chave pública conferida.

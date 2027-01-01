@@ -1,10 +1,10 @@
-# Agentic Software Factory 0.4.0
+# Agentic Software Factory 0.5.0
 
 ## Comece pelo atalho
 
-No Windows, extraia a pasta inteira fora dos repositórios e abra **Instalar.cmd** uma vez. O instalador usa Node.js 24 ou superior com SQLite e Git. Ele grava o aplicativo no perfil do usuário e cria o atalho **Factory Doctor.cmd** na Área de Trabalho. Se encontrar um arquivo diferente com o mesmo nome, mantém o arquivo e informa o caminho alternativo.
+No Windows, extraia a pasta inteira fora dos repositórios e abra **Instalar.cmd** uma vez. O instalador usa Node.js 24 ou superior com SQLite e Git. Ele grava o aplicativo no perfil do usuário e tenta criar o atalho **Agentic Factory** no menu Iniciar e na Área de Trabalho. Se encontrar um arquivo diferente com o mesmo nome, mantém o arquivo e informa o caminho alternativo.
 
-O instalador termina sem selecionar projeto, chamar o Codex ou iniciar a fila. O atalho consulta o canal antes de abrir o seletor de projeto. Por padrão, o canal é uma pasta privada local. O [guia de operação](OPERACAO.md) explica como configurar uma fonte sincronizada ou HTTPS e como voltar à versão anterior.
+O instalador termina sem selecionar projeto, chamar o Codex ou iniciar a fila. O atalho consulta o canal antes de abrir o seletor de projeto. Na instalação pelo repositório, o atalho principal consulta GitHub Releases e preserva canais personalizados. O [guia de operação](OPERACAO.md) explica como configurar uma fonte sincronizada ou HTTPS e como voltar à versão anterior.
 
 **Se uma sprint estiver em andamento**, mantenha o terminal que iniciou a execução aberto. Use **P** apenas para acompanhar uma sprint existente. A sessão original continua com o motor de origem. O novo atalho não assume a supervisão daquela sessão.
 
@@ -28,7 +28,7 @@ Nenhuma autorização de uso de aparelho é concedida. A fila física ordinária
 
 ## Verificação antecipada em projetos novos
 
-Os planos nativos criados a partir da SPEC pela 0.4.0 habilitam `antecipar`. O contrato fica salvo antes da implementação em `plano.json` e projetado em `implementation-slices.md`. Não altere um plano já em andamento. Planos importados podem habilitar essa opção se usarem comandos locais, curtos, repetíveis, independentes de servidor e com o caminho do teste como argumento isolado. Projetos com o ciclo de inicialização de serviços em `verificacao` continuam usando o fluxo de jornada original.
+Os planos nativos criados a partir da SPEC pela 0.5.0 habilitam `antecipar`. O contrato fica salvo antes da implementação em `plano.json` e projetado em `implementation-slices.md`. Não altere um plano já em andamento. Planos importados podem habilitar essa opção se usarem comandos locais, curtos, repetíveis, independentes de servidor e com o caminho do teste como argumento isolado. Projetos com o ciclo de inicialização de serviços em `verificacao` continuam usando o fluxo de jornada original.
 
 1. Para cada fatia, escreva o comportamento em termos do que o usuário observa e inclua casos negativos nas provas. Liste em `validacoesFinais` as observações que podem aguardar a integração, por exemplo uma medição em equipamento físico. A lista aceita descrições e nunca executa comandos.
 2. O motor valida a falha esperada do teste inicial e congela seu conteúdo. Antes de criar o commit, executa o teste e todos os critérios locais do cartão. Uma falha impede o commit. O histórico inclui a origem, a rodada e os resultados em `antes-do-commit-*.json`.
@@ -52,7 +52,7 @@ Os exemplos demonstram uma busca lexical com resposta extrativa e um cliente com
 
 Use Instalar.cmd uma única vez para migrar o aplicativo 0.3.10 ou sair do modo portátil. A correção de leitura está incluída. Se o terminal antigo estiver parado em **Painel aberto. Enter encerra apenas a supervisão**, pressione Enter nesse terminal para sair do observador. Quando houver um executor ativo, mantenha-o aberto e use **P** apenas para observar.
 
-Com a fila livre, selecione o mesmo clone em **Factory Doctor.cmd** e pressione **A** uma vez. O Doctor consulta a memória do clone sem zerar os limites. **I** mostra os incidentes. Na V5, **H** mostra a instrução atual da coordenação. Preserve a pasta privada do usuário e a pasta de execução.
+Com a fila livre, selecione o mesmo clone em **Agentic Factory** e pressione **A** uma vez. O Doctor consulta a memória do clone sem zerar os limites. **I** mostra os incidentes. Na V5, **H** mostra a instrução atual da coordenação. Preserve a pasta privada do usuário e a pasta de execução.
 
 ### Revisão com várias confirmações ausentes
 
@@ -82,23 +82,25 @@ Quando a passagem individual está vazia e não houve troca, a orientação expl
 
 ## Acompanhar uma tarefa
 
-Para experimentar o painel do ZIP sem selecionar um repositório, abra **Demonstracao-0.4.0.html** e clique em **Reproduzir**. Os 13 momentos usam dados simulados. O PR e os commits da demonstração são ilustrativos. A reprodução termina ao chegar à próxima tarefa.
+Para experimentar o painel do ZIP sem selecionar um repositório, abra **Demonstracao.html** e clique em **Reproduzir**. Os 13 momentos usam dados simulados. O PR e os commits da demonstração são ilustrativos. A reprodução termina ao chegar à próxima tarefa.
 
 - A faixa superior indica a etapa atual, qual é o próximo passo e se alguém pediu correção. Selecione uma etapa para examinar o diagrama. **Automático** volta a acompanhar as mudanças.
-- Em **Revisores**, a seta índigo em movimento indica uma análise em curso. Verde identifica aprovação e âmbar sinaliza um pedido de correção ou atenção. Na nova rodada, a contagem acompanha a nova candidata.
+- Em **Revisores**, a seta azul indica uma análise em curso. Verde-petróleo identifica aprovação e âmbar sinaliza um pedido de correção ou atenção. Na nova rodada, a contagem acompanha a nova candidata.
 - **Janela de contexto** mostra o último percentual publicado por agente e o horário da amostra. **Auto** seleciona o maior uso entre os agentes com atividade confirmada. Clique em um nome para observar aquele papel. Um traço significa que faltam dados.
 - A faixa de atenção visual começa em 55%. O painel indica a preparação do handoff a 60% e o limiar de troca a 65%. Os eventos do controlador confirmam os passos realizados. Os indicadores de contexto não iniciam sessões nem disparam notificações por si sós.
 - **Entrega** acompanha o PR, a CI, o pedido de merge, o commit integrado e os testes de integração. Em integrações locais, os passos remotos ficam ocultos. A leitura vem dos registros locais e não consulta o GitHub diretamente.
 - Selecione uma tarefa anterior na fila para examiná-la. **Seguir** volta à tarefa em execução. O tema pode ser alterado no cabeçalho. A animação respeita a preferência de redução de movimento do sistema.
 
-## Factory Doctor
+## Diagnóstico e recuperação com o Doctor
+
+O assistente da Agentic Software Factory oferece **C** para copiar uma especificação externa em um clone novo e limpo. **G** gera o plano com o Codex e permite conferir os cartões. **A** inicia a execução local quando as verificações permitem. Use **D** para refazer o diagnóstico. A abertura animada pode ser desligada com `FACTORY_MOTION=0`.
 
 Se o Git parar a fila por causa de arquivos gerados, o Doctor confere a origem de cada mudança e guarda os caches reconhecidos fora do repositório. Um arquivo desconhecido ou uma decisão de produto interrompe a recuperação. As provas e os pareceres continuam sob responsabilidade do executor original.
 
 ### Windows sem digitar comandos
 
 1. Extraia o ZIP numa pasta própria, fora do projeto. Use Node.js 24 ou superior e Git já disponíveis no computador.
-2. Abra **Instalar.cmd** uma vez e depois use **Factory Doctor.cmd** na Área de Trabalho. Escolha a raiz do projeto. O diagnóstico inicial não chama o controlador.
+2. Abra **Instalar.cmd** uma vez e depois use **Agentic Factory** na Área de Trabalho. Escolha a raiz do projeto. O diagnóstico inicial não chama o controlador.
 3. Pressione **A** uma vez, sem Enter. Mantenha o terminal aberto. Quando há mais de uma sprint nativa, indique o ID solicitado.
 
 | Tecla | Ação |
@@ -157,7 +159,7 @@ Os nomes `factory` e `fabrica-lab` apontam para a mesma CLI instalada pelo npm. 
 
 O diagnóstico termina com código 0 em LIMPO, REPARADO ou RESTAURADO, 3 em REPARAVEL e 2 em BLOQUEADO. Erros de uso retornam 1. LIMPO confirma a inspeção do worktree, sem qualificar provas ou aprovar uma entrega. O JSON contém a situação, grupos e quantidades identificados ou a causa e a orientação de bloqueio. O modo de leitura não adquire reservas, roda builds ou acessa a rede.
 
-### Supervisão da 0.4.0
+### Supervisão da 0.5.0
 
 O [contrato de incidentes](OPERACAO.md) permite habilitar novos códigos e provas no perfil privado, sem criar uma nova versão do Doctor. O diagnóstico JSON traz uma decisão estruturada. O modo AUTOMATICA exige uma sessão de supervisão autorizada.
 
@@ -260,7 +262,7 @@ Para estender as regras, adicione um detector de caminho, uma prova de origem e 
 
 ## Observar a Sprint 06 do Lubbli
 
-A versão 0.4.0 inclui um painel em índigo com temas claro e escuro, diagramas e inspeção de alterações e um adaptador de leitura para a fila V5 da T04 até a T22. A V5 permanece dona da fila. O laboratório, o inventário de skills e o observador funcionam sem autenticação no Codex. Nenhum desses comandos exige configuração de perfil de projeto.
+A versão 0.5.0 inclui um painel em tons de barro com temas claro e escuro, diagramas e inspeção de alterações e um adaptador de leitura para a fila V5 da T04 até a T22. A V5 permanece dona da fila. O laboratório, o inventário de skills e o observador funcionam sem autenticação no Codex. Nenhum desses comandos exige configuração de perfil de projeto.
 
 **Para observar a sprint, use P no menu, o HTML local ou o comando `dashboard 06`.** O comando `afk` tem outra função e pode iniciar trabalho real. Não use o laboratório para tentar continuar o Lubbli.
 
@@ -277,8 +279,8 @@ Esta instalação é opcional. Se for usá-la, o exemplo supõe que o .tgz da pa
 Use Node.js 24 ou superior e Git. Em outra janela do PowerShell, instale uma vez em prefixo exclusivo. A antiga instalação e o controlador da sprint continuam nos caminhos originais.
 
 ```powershell
-$pkg = Join-Path $HOME 'Downloads\ai-soft-factory-local-0.4.0.tgz'
-$prefixo = Join-Path $env:LOCALAPPDATA 'AgenticFactory\lab-0.4.0'
+$pkg = Join-Path $HOME 'Downloads\ai-soft-factory-local-0.5.0.tgz'
+$prefixo = Join-Path $env:LOCALAPPDATA 'AgenticFactory\lab-0.5.0'
 Push-Location $HOME
 try {
     npm.cmd install --offline --global --ignore-scripts --no-audit --no-fund --prefix $prefixo $pkg
@@ -294,7 +296,7 @@ A consulta das skills é opcional. `dashboard 06` abre o navegador e mantém a l
 
 ```powershell
 Set-Location 'C:\Labs\lubbli'
-& "$env:LOCALAPPDATA\AgenticFactory\lab-0.4.0\fabrica-lab.cmd" dashboard 06
+& "$env:LOCALAPPDATA\AgenticFactory\lab-0.5.0\fabrica-lab.cmd" dashboard 06
 ```
 
 ### Como interpretar o painel
@@ -330,8 +332,8 @@ Versão experimental local para desenvolver e avaliar a fábrica sem alterar a e
 Os exemplos de instalação abaixo supõem que o arquivo .tgz da pasta opcional foi copiado para Downloads. Não é necessário instalar para usar o Doctor. Use outra janela do PowerShell, fora de um projeto ativo. O laboratório precisa de Node.js 24 ou superior e Git. A instalação abaixo usa prefixo próprio e não muda o PATH. O comando criado nesta versão é `fabrica-lab`. Preserve o controlador e o painel da sprint em curso.
 
 ```powershell
-$pkg = Join-Path $HOME 'Downloads\ai-soft-factory-local-0.4.0.tgz'
-$prefixo = Join-Path $env:LOCALAPPDATA 'AgenticFactory\lab-0.4.0'
+$pkg = Join-Path $HOME 'Downloads\ai-soft-factory-local-0.5.0.tgz'
+$prefixo = Join-Path $env:LOCALAPPDATA 'AgenticFactory\lab-0.5.0'
 npm.cmd install --global --offline --ignore-scripts --no-audit --no-fund --prefix $prefixo $pkg
 if ($LASTEXITCODE -ne 0) { throw 'Instalação local não concluída.' }
 $lab = Join-Path $prefixo 'fabrica-lab.cmd'

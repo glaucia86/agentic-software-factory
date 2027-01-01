@@ -1,11 +1,13 @@
-# Operação do Factory Doctor 0.4.0
+# Operação do Factory Doctor 0.5.0
 
 ## Primeira instalação e uso diário
 
 1. Tenha Node.js 24 ou superior com SQLite e Git no PATH do Windows. Extraia o ZIP inteiro fora do projeto. Abra **Instalar.cmd**. A instalação local termina sem abrir projeto e sem iniciar executor.
-2. Use **Factory Doctor.cmd** na Área de Trabalho. Se o nome já pertencia a outro arquivo, o instalador conserva o original. Abra o atalho em `%USERPROFILE%\.agentic-factory\app` nesse caso.
+2. Procure **Agentic Factory** no menu Iniciar. Se o nome já pertencia a outro arquivo, o instalador conserva o original. Abra o atalho em `%USERPROFILE%\.agentic-factory\app` nesse caso.
 3. Selecione a raiz do projeto. Se houver um executor rodando, mantenha o terminal dele e use **P** para observar uma sprint identificada. Para uma fila livre, confira a candidata, a etapa e o escopo. Pressione **A** uma vez e mantenha a janela aberta.
 4. Use **I** para conferir o histórico privado de recuperações. Na V5, **H** lê a passagem no menu ou após a devolução do terminal. **U** abre o gerenciador de atualizações no menu da versão instalada.
+
+Na etapa LIMITE confirmada, **H** mostra a decisão pendente e **A** abre o painel em leitura. Com o terminal devolvido e o painel aberto, use **L** para ver o link privado. **Enter** ou **S** fecha a consulta.
 
 O modo portátil em `motor` e uma instalação npm separada não usam o novo atalho. Para usar as atualizações, abra o atalho instalado. Não copie o motor para dentro de um projeto. É possível remover a pasta de extração depois de guardar o arquivo original para contingência.
 

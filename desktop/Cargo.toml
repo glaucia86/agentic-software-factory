@@ -1,0 +1,19 @@
+[package]
+name = "factory-desktop"
+version = "0.5.0"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = "=2.8.1"
+
+[dependencies]
+tauri = { version = "=2.13.1", default-features = false, features = ["wry"] }
+
+[profile.release]
+strip = true
+opt-level = "s"
+codegen-units = 8
+
+[profile.dev]
+debug = 0

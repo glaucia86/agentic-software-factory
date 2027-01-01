@@ -1,4 +1,12 @@
+import {conferirAprovacoes} from './approval.mjs'
+import {dividir,pedidoParcial,verificarParte} from './subdivisao.mjs'
+import {projectStore,authorize,authorizeDelivery} from './connections.mjs'
+import {studioContext} from './studio.mjs'
+import {displayValue,checkTextFields,assertSafeDocument} from './privacy.mjs'
 import {regressao} from './regressao.mjs'
+import {tela,appearance} from './doctor/visual.mjs'
+import {translate,describe} from './doctor/locale.mjs'
+import {createAfkView} from './doctor/afk-view.mjs'
 import {pedirRegressao,reproduzir,antecipar} from './antecipar.mjs'
 import {RECIBO} from './doctor/revisao.mjs'
 import {planoLeitura,conferirLeitura} from './revisao-nativa.mjs'
@@ -17,9 +25,11 @@ import {inspecionarSkills,validarSkills} from './revisores.mjs'
 import {verificarJornada} from './jornada.mjs'
 import {criarPassagem,expirarAoRetomar,orientacao} from './handoff.mjs'
 import {mostrarDiff} from './observacao.mjs'
+import {provaDestino,mensagemDestino} from './destino.mjs'
 import {github} from './github.mjs'
 export function planos(c){
   ok(!antigo(c),'Esta sprint usa o kit anterior. Use apenas o painel de compatibilidade enquanto ela estiver ativa.')
+  conferirAprovacoes(c)
   const p=obj(c.plano),tarefas=validar(p)
   return {p,tarefas,spec:hash(ler(c.spec)),plano:hash(ler(c.plano))}
 }
@@ -34,6 +44,12 @@ export function motivoAtual(f){
   if(f.status==='AGUARDA_ACEITE')return 'Revisar a candidata '+f.ponta+' e decidir o aceite fora do executor.'
   if(['BLOQUEADA','PAUSADA'].includes(f.status))return orientacao(f)
   return f.atual?.passagem||'Reconciliar a etapa '+(f.atual?.etapa||'de seleção')+' antes de avançar.'
+}
+function nextActionLabel(f,c,p){
+  const target=provaDestino(c,p,f)
+  if(target)return mensagemDestino(target,appearance.language)
+  if(appearance.language==='en'&&f.status==='AGUARDA_ACEITE')return 'Review candidate '+f.ponta+' and decide on acceptance outside the executor.'
+  return describe(appearance.language,motivoAtual(f))
 }
 function salvarEstado(c,f){
   f.versao++;f.atualizado=agora()
@@ -65,6 +81,7 @@ export function falhou(s,causa,motivo){
 function travar(m){const e=Error(m);e.bloqueio=true;throw e}
 export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=false,autoMedio=false,notificar=null,assistido=false}={}){
   const {p,tarefas,spec,plano}=planos(c)
+  assertSafeDocument(ler(c.spec));checkTextFields(p)
   ok(fs.existsSync(c.estado)===retomar,retomar?'Ainda não há execução para retomar.':'Já existe execução. Use retomar para preservar a fila.')
   ok(!simulacao||(!repo&&fabrica),'Demonstração sem rede.')
   privado(c)
@@ -75,11 +92,20 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     fila:tarefas.map(t=>({id:t.id,estado:'PENDENTE'})),sessoes:0,turnos:0,intervencoes:0,atual:null}
   ok(f.raiz===c.r&&f.id===c.id&&f.simulacao===simulacao&&f.spec===spec&&f.plano===plano,'Projeto ou escopo mudou desde a primeira partida. Preserve o trabalho e compare os planos.')
   ok(f.destino===(f.repo?c.destino:'factory-local/'+c.id)&&(!repo||f.repo===repo),'O destino diverge da autorização inicial.')
-  if(f.status==='AGUARDA_ACEITE'){console.log(motivoAtual(f));return}
+  if(f.status==='AGUARDA_ACEITE'){createAfkView().finish(f);console.log(nextActionLabel(f,c,p));return}
   ok(f.status!=='BLOQUEADA','Bloqueio real · '+f.diagnostico)
   ok(!retomar||f.status!=='RODANDO','Fim anterior incerto. Inspecione a execução interrompida e a trava antes de reconciliar.')
   if(retomar)for(const s of [f.atual,f.previa])if(s?.inventario){
     ok(fs.existsSync(s.w)&&s.inventario===inventario(s.w),'Conteúdo alterado durante a pausa. Reconcilie sem substituir os arquivos.')
+  }
+  const policy=fabrica?null:projectStore(c.r).read()
+  if(policy){
+    ok(!c.privacyRevision||c.privacyRevision===policy.revision,'Connections changed · Confira K.')
+    const grant=authorize(policy,'afk')
+    if(f.repo)authorizeDelivery(policy,f.repo,'pr')
+    const target=hash(JSON.stringify(grant))
+    ok(!f.providerBinding||f.providerBinding===target,'AFK identity or model changed · Conta ou modelo divergente. Confira o plano.')
+    f.providerBinding=target
   }
   if(retomar&&fs.existsSync(c.pausa)){
     ok(!assistido,'Pausa manual preservada.')
@@ -97,7 +123,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
   const parado=()=>encerrando||fs.existsSync(c.pausa)||fs.existsSync(join(c.r,'.factory','PAUSAR'))
   function log(papel,evento,d={}){
     const x={em:agora(),t:f.atual?.id||'-',papel,evento,...d}
-    fs.appendFileSync(c.log,JSON.stringify(x)+'\n',{mode:0o600})
+    fs.appendFileSync(c.log,JSON.stringify(x,displayValue)+'\n',{mode:0o600})
     if(evento==='checkpoint'||evento==='preparar_handoff'||evento==='corte'){
       for(const s of [f.atual,f.previa])if(s)try{s.inventario=inventario(s.w)}catch{s.inventario=null}
       salvarEstado(c,f)
@@ -105,13 +131,32 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     if(evento==='alteracao'&&Date.now()-(ultimoDiff.get(x.t)||0)>5000){
       ultimoDiff.set(x.t,Date.now())
       const reserva=[f.atual,f.previa].find(s=>s?.id===x.t)
+      if(reserva)fabio.clear()
+      if(reserva&&process.stdout.isTTY)console.log(tela.linha({...x,fase:'DIFF',info:d.arquivos+(d.arquivos===1?' arquivo':' arquivos')+' · +'+d.adicoes+' −'+d.remocoes}))
       if(reserva)try{mostrarDiff(c,tarefas.find(t=>t.id===x.t),reserva,8)}catch{}
+      if(reserva)fabio.show(f,x)
     }
     const rotulos={releitura:'Nova leitura da passagem',estacao:'',checkpoint:'Contexto salvo',preparar_handoff:'Preparando passagem',corte:'Troca de sessão',pausa:'Pausa',entrega:'Entrega',bloqueio:'Bloqueio',reaplicar:'Nova base',evidencia:'Verificação',revisoes:'Revisão'}
+    if(process.stdout.isTTY&&['remoto','metodo'].includes(evento)){
+      fabio.clear()
+      console.log(tela.linha({...x,fase:evento==='remoto'?'ENTREGA':'MÉTODO'}))
+      fabio.show(f,x)
+    }
+    if(evento==='inicio'||(evento==='fim'&&x.resultado==='HANDOFF'))fabio.show(f,x)
+    rotulos.subdivisao=appearance.language==='en'?'Working on part':'Executando parte'
     if(Object.hasOwn(rotulos,evento)){
       const hora=new Date(x.em).toLocaleTimeString('pt-BR',{hour12:false})
-      const titulo=evento==='estacao'&&d.info?.startsWith('ISOLAR')?tarefas.find(t=>t.id===x.t)?.titulo:''
-      const resumo=[rotulos[evento],titulo,d.info||d.resultado,d.pct?d.pct.toFixed(1)+'%':''].filter(Boolean).join('  ·  ')
+      const original=evento==='estacao'&&d.info?.startsWith('ISOLAR')?tarefas.find(t=>t.id===x.t)?.titulo:''
+      const titulo=f.simulacao&&appearance.language==='en'?(original==='Somar duas unidades'?'Add two units':original==='Zerar ao retirar a última unidade'?'Reset the total when the last unit is removed':original):original
+      if(process.stdout.isTTY){
+        const [fase,...detalhes]=evento==='estacao'?String(d.info).split(' · '):[rotulos[evento].toUpperCase(),d.info||d.resultado]
+        const pct=Number.isFinite(d.pct)?d.pct.toFixed(1).replace('.',appearance.language==='en'?'.':',')+'%':''
+        fabio.clear()
+        console.log(tela.linha({...x,fase,info:[titulo,...detalhes,pct].filter(Boolean).join(' · ')}))
+        fabio.show(f,x)
+        return
+      }
+      const resumo=[translate(appearance.language,rotulos[evento]),titulo,describe(appearance.language,d.info||d.resultado||''),d.pct?d.pct.toFixed(1)+'%':''].filter(Boolean).join('  ·  ')
       console.log(hora+'  '+x.t+'  '+texto(resumo,165))
     }
   }
@@ -119,6 +164,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
   const parar=()=>{encerrando=true;srv?.interromper();aux?.interromper()}
   function conferir(){
     ok(!parado(),'Pausa solicitada. A etapa permanece salva.')
+    conferirAprovacoes(c)
     ok(hash(ler(c.plano))===plano&&hash(ler(c.spec))===spec,'Alteração do plano ou da SPEC durante o trabalho.')
     if([f.atual,f.previa].some(s=>s&&Date.now()>=s.prazo&&s.etapa!=='SMOKE'))travar('Orçamento de tempo do cartão esgotado.')
   }
@@ -141,6 +187,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     ok(ctx.id!==recusada,'O servidor reutilizou a sessão que falhou na leitura.')
     try{
       await lerTroca(c,s,papel,ctx,async(leitor,prompt,schema)=>{
+        fabio.show(f,{t:s.id,papel:'passagem'})
         const catalogo=servico(s).listarSkills?await servico(s).listarSkills(s.w).catch(()=>[]):[]
         return executarTurno(leitor,s,'passagem',prompt,schema,escolher(catalogo,'HANDOFF'))
       },gravar)
@@ -168,24 +215,30 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     conferir()
     if(++f.turnos>850)travar('Orçamento de turnos esgotado.')
     gravar()
-    const r=await servico(s).turno(ctx,{cwd:s.w,papel,prompt,schema,skills,minutos:Math.min(30,(s.prazo-Date.now())/60000)})
+    const r=await servico(s).turno(ctx,{cwd:s.w,papel,prompt:studioContext(p.studio)+prompt,schema,skills,minutos:Math.min(30,(s.prazo-Date.now())/60000)})
     ok(!parado(),'Pausa solicitada.')
     return r
   }
-  function passar(s,papel,saida,antes,anterior){
-    const atual=inventario(s.w)
-    s.semAvanco[papel]=atual===antes?(s.semAvanco[papel]||0)+1:0
-    s.inventario=atual
+  function passar(s,papel,saida,anterior,t){
+    // A changed working tree is a recovery constraint, never proof of progress.
+    s.semAvanco[papel]=(s.semAvanco[papel]||0)+1
+    s.inventario=inventario(s.w)
     const msg=texto(saida.proxima||saida.resumo||'Conferir arquivos e continuar a etapa atual.')
     if(papel==='implementador')s.passagem=msg
     else s.parciais[papel]=msg
     registrarTroca(c,f,s,papel,anterior,saida)
     gravar()
     ok(obj(c.estado).versao===f.versao&&ler(c.handoff).includes(s.id),'Handoff sem confirmação de gravação.')
-    if(s.semAvanco[papel]>=2)travar('Duas trocas sem avanço verificável em '+papel+'.')
+    if(s.semAvanco[papel]>=2){
+      conferir()
+      if(papel!=='implementador'||!dividir(f,p,s,t))
+        travar('Duas trocas sem avanço verificável em '+papel+'. Confira os critérios e provas antes de dividir o cartão.')
+      gravar()
+      log('fábrica','subdivisao',{t:s.id,info:'1/2'})
+    }
   }
   async function implementar(t,s){
-    const antes=inventario(s.w)
+    const parte=pedidoParcial(t,s)
     const writer=escritores.get(s.id)??await sessao(s,'implementador',true)
     escritores.set(s.id,writer)
     s.autor=writer.id;s.autores=[...new Set([...(s.autores||[]),writer.id])]
@@ -194,12 +247,12 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
       writer.metodo=escolher(catalogo,'RED')
       log('implementador','metodo',{t:s.id,info:writer.metodo.length?'TDD solicitado no catálogo':'Ciclo RED e GREEN do motor'})
     }
-    const {saida,trocar}=await executarTurno(writer,s,'implementador',construir(t,s,s.etapa),construcao,writer.metodo)
+    const {saida,trocar}=await executarTurno(writer,s,'implementador',construir(parte||t,s,s.etapa,parte&&s.subdivisao.parte),construcao,writer.metodo)
     await servico(s).repouso()
     if(trocar||saida.resultado==='HANDOFF')await liberar(s)
-    if(saida.resultado==='HANDOFF'){passar(s,'implementador',saida,antes,writer.id);return false}
+    if(saida.resultado==='HANDOFF'){passar(s,'implementador',saida,writer.id,t);return false}
     if(saida.resultado!=='OK')travar('Implementação inconclusiva. '+texto(saida.resumo))
-    s.semAvanco.implementador=0;s.resumo=texto(saida.resumo)
+    s.resumo=texto(saida.resumo)
     return true
   }
   async function revisarTudo(t,s){
@@ -223,11 +276,16 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
         if(resposta.status!=='fulfilled')continue
         const {ctx,papel,saida}=resposta.value
         await srv.soltar(ctx)
-        if(saida.resultado==='HANDOFF'){passar(s,papel,saida,inventario(s.w),ctx.id);continue}
+        if(saida.resultado==='HANDOFF'){passar(s,papel,saida,ctx.id);continue}
         ok(saida.sha===s.sha&&saida.base===s.base&&!s.autores.includes(ctx.id),'Parecer de outra versão ou do autor.')
         ok(['APROVADO','REPROVADO','BLOQUEADA'].includes(saida.resultado)&&Array.isArray(saida.bloqueios),'Parecer incompleto.')
         s.revisoes[papel]={skills:skills[papel].map(v=>v.name),thread:ctx.id,modelo:ctx.modelo,resultado:saida.resultado,nota:saida.nota,base:s.base,sha:s.sha,resumo:texto(saida.resumo),bloqueios:saida.bloqueios.map(x=>texto([x.severidade,x.arquivo,x.linha,x.reproducao,x.correcao].join(' · '),550))}
         gravar()
+        if(process.stdout.isTTY){
+          fabio.clear()
+          console.log(tela.linha({t:s.id,papel,fase:saida.resultado,info:Object.keys(s.revisoes).length+'/'+Object.keys(papeis).length+' · '+s.revisoes[papel].resumo}))
+          fabio.show(f,{t:s.id})
+        }
       }
       const falhas=respostas.flatMap((r,i)=>r.status==='rejected'?[{motivo:r.reason,papel:pendentes[i]}]:[])
       if(falhas.length){
@@ -272,7 +330,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     const adiantada=s===f.previa
     ok(w===caminhoWT(c,t)+(adiantada?'-previa':'')&&s.branch===(adiantada?'factory-preview/':'feat/s')+c.id+'-'+t.id.toLowerCase()&&s.base===f.ponta,'Reserva de trabalho divergente.')
     const row=f.fila.find(r=>r.id===t.id)
-    function tem(p){s.provas.push(p);gravar()}
+    function tem(p){s.provas.push(p);gravar();fabio.show(f,{t:s.id})}
     if(s.etapa==='ISOLAR'){
       ok(baseInterna()===s.base,'Base alterada antes da reserva.')
       abrir(s)
@@ -298,6 +356,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
       if(s.etapa==='RED'){
         if(s.reproduzir){
           reproduzir(t,s)
+          s.semAvanco.implementador=0
           etapa(s,'CONSTRUIR');return
         }
         confere(w,s,t,true)
@@ -305,15 +364,24 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
         s.red=prova(w,'RED',t.redGreen,t.falha,true)
         ok(d===inventario(w),'O teste alterou o worktree durante o RED.')
         s.digestTeste=hash(fs.readFileSync(checarArquivo(w,t.teste)))
+        s.semAvanco.implementador=0
         etapa(s,'CONSTRUIR')
       }else{
         await liberar(s)
+        conferir()
+        if(!verificarParte(t,s,conferir)){
+          etapa(s,'CONSTRUIR')
+          log('fábrica','subdivisao',{t:s.id,info:'2/2'})
+          return
+        }
         confere(w,s,t,false)
         if(p.antecipar){
           log('testes','evidencia',{t:s.id,info:'Executando critérios locais antes do commit'})
           antecipar(c,t,s,conferir)
+          s.semAvanco.implementador=0
         }
         commit(w,s,t)
+        fabio.clear()
         try{mostrarDiff(c,t,s,12)}catch{console.log(s.id+' · Diff momentaneamente indisponível.')}
         s.reaproveitar=false
         s.provas=[{...s.red,sha:s.sha,base:s.base,teste:s.digestTeste}];s.revisoes={}
@@ -337,6 +405,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
         return r
       })
       salvarProva(reversao(w,s))
+      s.semAvanco.implementador=0
       salvar(join(c.e,s.id,'provas-'+s.sha+'.json'),s.provas)
       log('testes','evidencia',{info:s.provas.length+' provas · '+s.sha.slice(0,8)})
       etapa(s,'REVISAR');return
@@ -355,7 +424,10 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
       }else{
         const b='refs/heads/'+f.destino
         ok(!git(c.r,'worktree','list','--porcelain').split('\n').includes('branch '+b),'A branch de integração local está em uso.')
-        if(baseInterna()===s.base)git(c.r,'update-ref',b,s.sha,s.base)
+        if(baseInterna()===s.base){
+          conferir()
+          git(c.r,'update-ref',b,s.sha,s.base)
+        }
         ok(baseInterna()===s.sha,'A ponta local da sprint mudou.')
         s.integrada=s.sha
       }
@@ -382,6 +454,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     conferirLeitura(f.atual,f.recuperacao)
     for(const papel of f.recuperacao.papeis)f.atual.transferencias[papel].especial=true
   }
+  const fabio=createAfkView()
   process.on('SIGINT',parar);process.on('SIGTERM',parar)
   try{
     if(retomar){
@@ -391,11 +464,15 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     }
     delete f.recuperacao
     f.status='RODANDO';f.diagnostico='';f.cartaoParado=null;gravar()
-    srv=fabrica?fabrica(log,parado):new Codex(c.r,log,parado)
+    fabio.show(f)
+    srv=fabrica?fabrica(log,parado):new Codex(c.r,log,parado,{revision:policy.revision})
     const ua=await srv.conectar();log('Codex','conexao',{info:texto(ua,95)})
     if(f.repo){
       if(!f.preparada)inspecionarSkills(await srv.listarSkills(c.r),true)
-      remoto=github(c,f.repo,p,f.autoMedio===true)
+      ok(!retomar||typeof f.githubBinding==='string','Esta sprint remota é anterior à confirmação de conta. Use a versão de origem para concluir a operação.')
+      remoto=github(c,f.repo,p,f.autoMedio===true,f.githubBinding,policy?.revision)
+      f.githubBinding=remoto.binding
+      gravar()
       if(!f.preparada){
         const remote=remoto.preparar(true,f.origem)
         ok(remote===f.origem,'O destino já tem alterações. Planeje contra a base correta.')
@@ -443,7 +520,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
       if(prev&&prev.etapa!=='PROVAR'){
         if(!aux){
           const registrar=(papel,evento,d)=>log(papel,evento,{...d,t:f.previa?.id||'-'})
-          aux=fabrica?fabrica(registrar,parado):new Codex(c.r,registrar,parado)
+          aux=fabrica?fabrica(registrar,parado):new Codex(c.r,registrar,parado,{revision:policy.revision})
           await aux.conectar()
         }
         const lote=[s,prev].filter(x=>['ISOLAR','RED','CONSTRUIR'].includes(x.etapa))
@@ -475,7 +552,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     salvar(join(c.e,'CANDIDATA.md'),['# Candidata · '+c.id,'',f.destino+' · '+f.ponta,'',...f.fila.map(r=>'- '+r.id+' · '+r.estado+' · '+r.integrada+(r.pr?' · PR #'+r.pr:'')),'',
       ...(p.validacoesFinais??[]).map(v=>'- [ ] Pendente no ambiente integrado · '+texto(v,500)),
       'Aguardando aceite humano sobre esta versão. Registre o ambiente, os testes reais, as pendências e a decisão. Um aceite não autoriza release ou publicação.',''].join('\n'))
-    gravar();console.log(motivoAtual(f))
+    gravar();fabio.finish(f);console.log(nextActionLabel(f,c,p))
   }catch(e){
     f.status=e.bloqueio?'BLOQUEADA':'PAUSADA'
     if(!parado()&&!e.bloqueio&&e.recuperacao&&!e.preservar)f.recuperacao=e.recuperacao
@@ -488,11 +565,13 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     for(const s of [f.atual,f.previa])if(s&&fs.existsSync(s.w))try{s.inventario=inventario(s.w)}catch{}
     gravar()
     salvar(join(c.e,'PAUSA-'+f.versao+'.json'),{status:f.status,em:f.atualizado,id:afetado?.id,etapa:afetado?.etapa,rodada:afetado?.rodada,motivo:f.diagnostico,proxima:motivoAtual(f)})
+    fabio.finish(f,{humanReview:e.humanReview===true})
     try{criarPassagem(c,f)}catch(err){console.warn('Passagem curta preservada · '+texto(err.message))}
-    console.error('Próxima ação  ·  '+orientacao(f))
+    console.error(translate(appearance.language,'Próxima ação')+'  ·  '+describe(appearance.language,orientacao(f)))
     if(notificar)try{await notificar(f)}catch{console.warn('Aviso externo não confirmado. Confira o painel local.')}
     log('fábrica',e.bloqueio?'bloqueio':'pausa',{t:f.cartaoParado,info:f.diagnostico});throw e
   }finally{
+    fabio.close()
     process.off('SIGINT',parar);process.off('SIGTERM',parar)
     const resultados=await Promise.allSettled([aux,srv].filter(Boolean).map(x=>x.fechar()))
     const erros=resultados.filter(x=>x.status==='rejected')
@@ -500,4 +579,3 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
   }
   return f
 }
-

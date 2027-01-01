@@ -1,3 +1,4 @@
+import {tela,appearance} from './visual.mjs'
 import {decisao} from './politica.mjs'
 import {estrategia} from './estrategia.mjs'
 import fs from 'node:fs'
@@ -5,7 +6,7 @@ import {join,dirname,basename} from 'node:path'
 import {homedir} from 'node:os'
 import {randomUUID} from 'node:crypto'
 import {setTimeout as espera} from 'node:timers/promises'
-import {texto} from '../base.mjs'
+import {texto,conferirBasePlanejamento} from '../base.mjs'
 import {abs,exists,local,str,hash,read,json,encode,newFile,mkdir,git,gitBytes,now,same} from '../perfil-io.mjs'
 import {contextoDoctor} from './alvo.mjs'
 import {catalogar,grupo,planoPara} from './regras.mjs'
@@ -35,11 +36,34 @@ export function verificarHistorico(dir,restaurar){
       exigir(false,'INCOMPLETO','A operação '+id+' foi interrompida.','Revise o recibo e use doctor --restore '+id+' antes de prosseguir.')
   }
 }
-function snapshot(cwd,id,locks,restaurar){
+function documentosIniciais(root,linhasGit){
+  if(!linhasGit.length||linhasGit.length>3)return
+  const pasta=local(root,'.factory')
+  if(exists(pasta)&&fs.readdirSync(pasta).some(n=>/^(?:sprint-|wt$|handoff(?:\.md|\.controle\.json)$)/i.test(n)))return
+  const nomes=linhasGit.map(x=>x.slice(3))
+  if(new Set(nomes.map(n=>basename(n).toLowerCase())).size!==nomes.length)return
+  // O guia valida o conteúdo depois. O diagnóstico só consulta nomes e metadados.
+  for(const nome of nomes){
+    const stat=fs.lstatSync(local(root,nome))
+    if(!stat.isFile()||stat.size<21||stat.size>300000)return
+  }
+  return nomes
+}
+function snapshot(cwd,id,locks,restaurar,examinarBase=false){
   const b=contextoDoctor(cwd,id,locks), {a,c}=b
   const dir=privado(c)
   verificarHistorico(dir,restaurar)
   const linhasGit=linhas(a.wt), index=indice(a.wt)
+  // Preserve o diagnóstico de trabalho local, caches e filas com executor próprio.
+  if(examinarBase&&a.tipo==='git'&&!a.perfilHash&&
+    linhasGit.every(x=>/^\?\? (?:(?:docs|\.factory)\/)?(?:spec|prd|respostas-grill-me)\.md$/i.test(x))){
+    // Antes da primeira execução, o plano guiado ainda não tem estado.json para identificar a sprint.
+    exigir(!exists(local(c.root,'.factory/sprint-01/execucao/PAUSAR')),'PAUSA_MANUAL',
+      'Pausa manual presente.','Confirme a situação no controlador original. A pausa foi preservada.')
+    conferirBasePlanejamento(a.branch,appearance.language)
+    const documentos=documentosIniciais(c.root,linhasGit)
+    if(documentos)return {...b,documentos}
+  }
   const itens=planoPara(a.wt,linhasGit,index)
   const plano=hash(JSON.stringify([b.selo,itens]))
   return {...b,dir,index,itens,plano,linhasGit}
@@ -63,6 +87,8 @@ function bloquear(e){
     e.code==='EXDEV'?'A área privada e o projeto precisam estar no mesmo volume para mover sem cópia.':
     e.acao||'Confira o projeto e os arquivos locais. A execução continua parada.'
   return {status:'BLOQUEADO',codigo:e.codigo||e.code||'INSPECAO',motivo:texto(e.message,450),proxima:texto(proxima,500),
+    ...(e.codigo==='BASE_INCOMPATIVEL'?{motivo:e.motivo,branch:e.branch,retomavel:false}:{}),
+    ...(e.codigo==='LIMITE_V5'?{tipo:'v5',sprint:e.sprint,tarefa:e.tarefa,etapa:'LIMITE',rodada:e.rodada,retomavel:false}:{}),
     recibo:e.recibo}
 }
 async function reservado(s,fn){
@@ -183,8 +209,16 @@ export async function doctor(op={}){
 }
 async function diagnosticar({cwd=process.cwd(),id,fix=false,restore,esperado,confirmacaoPausa}={}){
   try{
-    const s=snapshot(cwd,id,undefined,restore)
+    const s=snapshot(cwd,id,undefined,restore,!fix&&!restore)
     if(esperado)mudou(esperado===s.plano)
+    if(s.documentos){
+      const en=appearance.language==='en'
+      return {status:'AGUARDANDO',codigo:'DOCUMENTO_LOCAL',tipo:'git',retomavel:false,
+        branch:texto(s.a.branch),head:s.a.head,
+        motivo:(en?'Untracked planning documents':'Documentos de planejamento fora do Git')+' · '+s.documentos.join(' · '),
+        proxima:en?'Open the project menu and press N to review the documents. Implementation needs separate approval.':
+          'Abra o menu do projeto e pressione N para revisar os documentos. A implementação exige autorização separada.'}
+    }
     if(restore)return await reservado(s,locks=>{
       const atual=snapshot(cwd,id,locks,restore)
       mudou(atual.plano===s.plano)
@@ -206,20 +240,7 @@ async function diagnosticar({cwd=process.cwd(),id,fix=false,restore,esperado,con
   }catch(e){return bloquear(e)}
 }
 export function mostrar(r){
-  const pronto=r.status==='LIMPO'&&r.retomavel&&r.exclusiva?.leituras?.length
-  const situacao=pronto?'REVISÃO PRONTA PARA RETOMAR':['RELEITURA_V5','RETOMAR_V5'].includes(r.codigo)?'AGUARDA SUA ESCOLHA':r.status
-  console.log('\nFactory Doctor  ·  '+situacao)
-  if(r.tipo)console.log([r.tipo,r.sprint,r.tarefa,r.etapa,r.branch,r.head?.slice(0,12)].filter(Boolean).map(x=>texto(x)).join('  ·  '))
-  if(r.revisao)console.log(r.revisao.recebidos+' pareceres preservados'+(r.revisao.corrigir?.length?'  ·  CORRIGIR '+r.revisao.corrigir.join(', '):'')+
-    (r.revisao.pendentes?.length?'  ·  '+(r.revisao.pendentes.length===1?'pendente ':'pendentes ')+r.revisao.pendentes.join(', '):''))
-  for(const g of r.grupos||[])console.log('  '+g.regra+'  ·  '+g.arquivos+' arquivo(s)  ·  '+g.caminho)
-  if(r.exclusiva&&r.retomavel)console.log('RECIBO_REVISAO  ·  Recuperar só '+r.revisao.pendentes.join(', ')+'  ·  uma tentativa para esta candidata')
-  else if(r.leitura&&r.retomavel)console.log('A confirmação de leitura será solicitada ao revisor pelo controlador.')
-  if(r.incidente&&r.decisao?.modo==='AUTOMATICA')console.log('Recuperação automática · '+r.decisao.tentativasRestantes+' tentativa(s) disponível(is) · '+r.decisao.esperaMs/1000+' s de espera')
-  if(r.codigo)console.log(r.codigo+'  ·  '+r.motivo)
-  if(r.backup)console.log(r.preservados+' arquivo(s) preservados em '+r.backup)
-  if(r.recibo)console.log('Recibo  ·  '+r.recibo)
-  console.log(r.proxima)
+  console.log(tela.diagnostico(r))
 }
 
 // Conferência já dentro da reserva do lançador. A leitura anterior não concede

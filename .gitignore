@@ -15,3 +15,18 @@ factory-release.json
 Thumbs.db
 dist/
 coverage/
+# Local credentials and operator-specific state
+/.codex/auth.json
+/.codex/sessions/
+/.config/gh/
+/.ssh/
+/.npmrc
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+*.sqlite-wal
+*.sqlite-shm
+/desktop/target/
+/desktop/gen/
