@@ -25,6 +25,7 @@ import {inspecionarSkills,validarSkills} from './revisores.mjs'
 import {verificarJornada} from './jornada.mjs'
 import {criarPassagem,expirarAoRetomar,orientacao} from './handoff.mjs'
 import {mostrarDiff} from './observacao.mjs'
+import {provaDestino,mensagemDestino} from './destino.mjs'
 import {github} from './github.mjs'
 export function planos(c){
   ok(!antigo(c),'Esta sprint usa o kit anterior. Use apenas o painel de compatibilidade enquanto ela estiver ativa.')
@@ -44,7 +45,9 @@ export function motivoAtual(f){
   if(['BLOQUEADA','PAUSADA'].includes(f.status))return orientacao(f)
   return f.atual?.passagem||'Reconciliar a etapa '+(f.atual?.etapa||'de seleção')+' antes de avançar.'
 }
-function nextActionLabel(f){
+function nextActionLabel(f,c,p){
+  const target=provaDestino(c,p,f)
+  if(target)return mensagemDestino(target,appearance.language)
   if(appearance.language==='en'&&f.status==='AGUARDA_ACEITE')return 'Review candidate '+f.ponta+' and decide on acceptance outside the executor.'
   return describe(appearance.language,motivoAtual(f))
 }
@@ -89,7 +92,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     fila:tarefas.map(t=>({id:t.id,estado:'PENDENTE'})),sessoes:0,turnos:0,intervencoes:0,atual:null}
   ok(f.raiz===c.r&&f.id===c.id&&f.simulacao===simulacao&&f.spec===spec&&f.plano===plano,'Projeto ou escopo mudou desde a primeira partida. Preserve o trabalho e compare os planos.')
   ok(f.destino===(f.repo?c.destino:'factory-local/'+c.id)&&(!repo||f.repo===repo),'O destino diverge da autorização inicial.')
-  if(f.status==='AGUARDA_ACEITE'){createAfkView().finish(f);console.log(nextActionLabel(f));return}
+  if(f.status==='AGUARDA_ACEITE'){createAfkView().finish(f);console.log(nextActionLabel(f,c,p));return}
   ok(f.status!=='BLOQUEADA','Bloqueio real · '+f.diagnostico)
   ok(!retomar||f.status!=='RODANDO','Fim anterior incerto. Inspecione a execução interrompida e a trava antes de reconciliar.')
   if(retomar)for(const s of [f.atual,f.previa])if(s?.inventario){
@@ -549,7 +552,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     salvar(join(c.e,'CANDIDATA.md'),['# Candidata · '+c.id,'',f.destino+' · '+f.ponta,'',...f.fila.map(r=>'- '+r.id+' · '+r.estado+' · '+r.integrada+(r.pr?' · PR #'+r.pr:'')),'',
       ...(p.validacoesFinais??[]).map(v=>'- [ ] Pendente no ambiente integrado · '+texto(v,500)),
       'Aguardando aceite humano sobre esta versão. Registre o ambiente, os testes reais, as pendências e a decisão. Um aceite não autoriza release ou publicação.',''].join('\n'))
-    gravar();fabio.finish(f);console.log(nextActionLabel(f))
+    gravar();fabio.finish(f);console.log(nextActionLabel(f,c,p))
   }catch(e){
     f.status=e.bloqueio?'BLOQUEADA':'PAUSADA'
     if(!parado()&&!e.bloqueio&&e.recuperacao&&!e.preservar)f.recuperacao=e.recuperacao

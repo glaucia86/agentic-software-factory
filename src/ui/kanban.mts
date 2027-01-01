@@ -9,6 +9,7 @@ type BoardItem = {
   revisoes?: { resultado: string; recebida?: boolean }[]
   sha?: string | null
   pr?: number | null
+  destino?: { situacao: string }
   entrega?: {
     pr?: number | null
     pedido?: boolean
@@ -83,7 +84,24 @@ function progressLabel(item: BoardItem) {
   }
   return Object.hasOwn(stageText, stage) ? stageText[stage] : stage.replaceAll('_', ' ')
 }
-const finishedCard = (item: BoardItem) => ['INTEGRADA', 'VERIFICADA_LOCAL'].includes(item.estado)
+const deliveryLabels: Record<string, string> = {
+  PENDENTE: 'Prova pendente',
+  DIVERGENTE: 'Divergência no destino',
+  VERIFICADA: 'Aguarda aceite humano',
+  RECUSADA: 'Entrega recusada',
+  ACEITA: 'Entrega aceita',
+}
+export function destinationLabel(target: { situacao: string }) {
+  return Object.hasOwn(deliveryLabels, target.situacao)
+    ? deliveryLabels[target.situacao]
+    : 'Prova inválida'
+}
+export function finishedCard(item: BoardItem) {
+  return (
+    ['INTEGRADA', 'VERIFICADA_LOCAL'].includes(item.estado) &&
+    (!item.destino || item.destino.situacao === 'ACEITA')
+  )
+}
 export function boardLane(item: BoardItem, data: BoardData, completed?: Set<string>): number {
   if (finishedCard(item)) return 4
   if (
@@ -96,7 +114,7 @@ export function boardLane(item: BoardItem, data: BoardData, completed?: Set<stri
         )))
   )
     return 3
-  if (deliveryStages.includes(item.etapa ?? '')) return 5
+  if (item.destino || deliveryStages.includes(item.etapa ?? '')) return 5
   if (['PROVAR', 'REVISAR', 'CONSOLIDAR', 'QUALIFICAR', 'ACEITE', 'RETORNO'].includes(item.etapa ?? ''))
     return 2
   if ((item.etapa && item.etapa !== 'PRONTA') || ['EM_EXECUCAO', 'RODANDO'].includes(item.estado))
@@ -163,13 +181,13 @@ export function renderBoard(data: BoardData, expanded: boolean, escapeText: (tex
     const tag =
       lane === 2 && reports.length
         ? `<span class="verdicts"><span aria-hidden="true">${dots}</span>${reportCount}/4</span>`
-        : item.sha && lane !== 4
+        : item.sha && lane !== 4 && !item.destino
           ? `<code>${escapeText(item.sha.slice(0, 7))}</code>`
           : ''
     return `<button data-card="${id}" class="ticket column-${lane}" aria-pressed="${data.atual === item.id}" data-current="${data.foco === item.id}">
      <span class="ticket-ref"><b>${id}</b>${round ? '<span>' + escapeText(round) + '</span>' : ''}${item.previa ? '<span>Prévia</span>' : ''}</span>
      <span class="ticket-title"${data.demo ? '' : ' translate="no"'}>${title}</span>
-     <small>${laneGlyph(lane)}<span>${escapeText(caption)}</span></small>
+     <small>${laneGlyph(lane)}<span>${escapeText(item.destino && lane !== 3 ? destinationLabel(item.destino) : caption)}</span></small>
      ${tag ? '<span class="ticket-extra">' + tag + '</span>' : ''}</button>`
   }
   const columns = displayOrder.filter((i) => i !== 3 || items[i].length > 0)

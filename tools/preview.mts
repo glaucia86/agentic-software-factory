@@ -13,6 +13,7 @@ const cli =
   memoria painel planejar politica recuperacao regras reserva revisao sala session setup studio splash terminal terminal-view themes locale vigia visual`)
 const allowed = [
   'fabrica.mjs',
+  'lib/destino.mjs',
   'ui/painel.html',
   'ui/agentic-factory.ico',
   'compat/revisao-perfil.mjs',

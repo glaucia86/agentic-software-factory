@@ -4393,10 +4393,10 @@ const verbos={fisica:'Prova física',revisao_paralela:'Revisão',fluxo:'Fluxo da
 const nomes={codigo:'Código e qualidade',limpeza:'Clareza e simplicidade',seguranca:'Segurança e privacidade',verificacao:'Verificação independente',RED:'Falha esperada na base',GREEN:'Teste após a correção',suite:'Suíte de regressão',smoke:'Teste após integração','reversao-git':'Reversão da árvore Git',iniciar:'Preparação do ambiente',prontidao:'Prontidão do ambiente',encerrar:'Limpeza do ambiente'}
 let estado,escolha='',aba='code',abaFixada=false,file=0,ultimo='',enviada='',pedido=0,alertas=false,concluida=false
 const chave=location.hash.slice(1)
-const concluiu=t=>['INTEGRADA','VERIFICADA_LOCAL'].includes(t.estado)
+const concluiu=finishedCard
 const parado=d=>['PAUSADA','BLOQUEADA','AGUARDA_RESPOSTA'].includes(d.status)
 const cl=(t,d)=>parado(d)&&t.id===d.foco?'stop':concluiu(t)?'done':t.etapa?'running':''
-const status=(t,d)=>parado(d)&&t.id===d.foco?etiquetas[d.status]:t.previa&&t.etapa==='PROVAR'?'Prévia pronta':etiquetas[t.etapa||t.estado]||'Na fila'
+const status=(t,d)=>parado(d)&&t.id===d.foco?etiquetas[d.status]:t.destino?destinationLabel(t.destino):t.previa&&t.etapa==='PROVAR'?'Prévia pronta':etiquetas[t.etapa||t.estado]||'Na fila'
 const session=(d)=>gravacao?'Demonstração local':d.legado?'Observador V5':d.simulacao?'Laboratório local':'Painel local'
 // Os diagramas são projeções dos registros em memória. Nenhuma transição é disparada pelo navegador.
 const short={codigo:'Código',limpeza:'Clareza',verificacao:'Verificação',seguranca:'Segurança'}
@@ -4454,7 +4454,7 @@ const agenteNome=p=>short[p]||({coordenacao:'Coordenação',implementacao:'Imple
 const percentual=n=>([55,60,65].some(k=>n<k&&n>=k-.05)?Math.floor(10*n)/10:n).toFixed(1).replace('.',',')+'%'
 const rodando=(d,t)=>d.status==='RODANDO'&&!(t.previa&&t.etapa==='PROVAR')&&!d.encerrando&&!d.doctor?.desatualizado&&!d.doctor?.instavel&&!d.doctor?.pedido&&
  !['ESPERA','PARADO','INTERVENCAO','CONCLUIDO'].includes(d.doctor?.fase)&&(t.id===d.foco||t.previa)&&!concluiu(t)&&!!t.etapa
-const saiuDaRevisao=t=>['PUBLICAR','ACOMPANHAR','RETORNO','ENTREGAR','SMOKE','POS_MERGE','QUALIFICAR','ACEITE','FECHAR'].includes(t.etapa)
+const saiuDaRevisao=t=>['PUBLICAR','ACOMPANHAR','RETORNO','ENTREGAR','SMOKE','POS_MERGE','QUALIFICAR','DESTINO','ACEITE','FECHAR'].includes(t.etapa)
 function rotaDoCartao(d,t){
  const e=t.entrega||{},pr=e.pr||t.pr,remota=d.legado||e.remota||pr
  const fase=t.etapa,feito=concluiu(t),aceite=d.legado&&t.id==='T22',qualificar=d.legado&&t.id==='T21'
@@ -4464,16 +4464,18 @@ function rotaDoCartao(d,t){
  const etapas=aceite?[['aceite','Aceite','prove'],['fechar','Conclusão','ok']]:
  [['base','Preparação','branch'],['build','Construção','build'],['provas','Provas','prove'],['review','Revisão','review'],
  ...(local?[['merge','Integração','merge']]:[['pr',pr?'PR #'+pr:'PR','pull'],['ci','CI','ci'],['merge','Merge','merge']]),
- ['smoke','Pós-merge','pulse'],...(qualificar?[['qualificar','Dispositivo','prove']]:[]),['next',prox,'next']]
+ ['smoke','Pós-merge','pulse'],...(qualificar?[['qualificar','Dispositivo','prove']]:[]),
+ ...(t.destino?[['destino','Destino','target'],['aceite','Aceite humano','prove']]:[['next',prox,'next']])]
  let chave=({ISOLAR:'base',RED:'base',CONSTRUIR:'build',PROVAR:'provas',REVISAR:'review',CONSOLIDAR:'review',
    PUBLICAR:'pr',ACOMPANHAR:'ci',RETORNO:'ci',ENTREGAR:local?'merge':'pr',SMOKE:'smoke',POS_MERGE:'smoke',QUALIFICAR:'qualificar',ACEITE:'aceite',FECHAR:'fechar'})[fase]
- if(!aceite&&!qualificar&&e.integrada)chave='smoke'
+ if(t.destino)chave=fase==='ACEITE'?'aceite':'destino'
+ else if(!aceite&&!qualificar&&e.integrada)chave='smoke'
  else if(['ENTREGAR','PUBLICAR','ACOMPANHAR'].includes(fase)&&pr){
    chave=e.pedido||['fila','liberada','politica','humana'].includes(e.remoto)?'merge':'ci'
  }
  const stopped=stoppedCard(d)?.id===t.id
  if(stopped&&t.recebidos)chave='review'
- if(feito)chave=aceite?'fechar':'next'
+ if(feito)chave=aceite?'fechar':t.destino?'aceite':'next'
  const idx=etapas.findIndex(x=>x[0]===chave)
  const recusas=t.revisoes.filter(x=>['CORRIGIR','REPROVADO'].includes(x.resultado)).map(x=>agenteNome(x.papel))
  const recebidos=t.revisoes.filter(x=>x.recebida??true).length
@@ -4498,6 +4500,7 @@ function rotaDoCartao(d,t){
  if(chave==='build'&&t.rodada>1)mensagem=t.sha?'Nova rodada de implementação. A candidata exige novas provas e revisões.':
    'Rodada '+t.rodada+' sem candidata registrada. A contagem de pareceres recomeça para a nova versão.'
  if(feito)mensagem=aceite?'Aceite registrado.':seguinte&&d.legado?'Tarefa concluída. Próxima na fila · '+seguinte.id+'.':'Tarefa concluída.'
+ if(t.destino)mensagem=destinationLabel(t.destino)
  if(pausa)mensagem=d.status==='AGUARDA_RESPOSTA'?'Aguardando sua resposta para continuar esta etapa.':'Execução pausada. '+mensagem
  if(stopped)mensagem='Fila pausada no limite. '+(recusas.length?recusas.join(' e ')+(recusas.length===1?' pediu':' pediram')+' correção.':'Consulte a passagem da coordenação.')
  if(!feito&&!vivo&&!pausa&&d.legado&&d.status!=='RODANDO'&&t.id===d.foco)mensagem='Última etapa registrada. A execução ainda não foi confirmada.'
@@ -6690,11 +6693,12 @@ function trilho(d,t,r){
  const {etapas,idx,chave,pausa,vivo,feito}=r
  const etapasHTML=etapas.map(([k,label,simbolo],i)=>{
    const atual=i===idx&&!feito
-   const terminado=i<idx||feito&&k!=='next'
-   const classe=terminado?'done':atual?(pausa||r.retro?'attention':'at'):'wait'
+   const recusado=k==='destino'&&t.destino?.situacao==='RECUSADA'
+   const terminado=!recusado&&(i<idx||feito&&k!=='next')
+   const classe=recusado?'attention':terminado?'done':atual?(pausa||r.retro?'attention':'at'):'wait'
    const seta=atual&&vivo?' animada':''
-   const desc=terminado?'Etapa anterior':atual?pausa?'Em pausa':'Etapa atual':'Na sequência'
-   const alvo=['pr','ci','merge','smoke','qualificar','next','aceite','fechar'].includes(k)?'delivery':k==='review'?'review':'flow'
+   const desc=recusado?'Sem aceite':terminado?'Etapa anterior':atual?pausa?'Em pausa':'Etapa atual':'Na sequência'
+   const alvo=['pr','ci','merge','smoke','qualificar','destino','next','aceite','fechar'].includes(k)?'delivery':k==='review'?'review':'flow'
    return '<button class="station '+classe+seta+'" data-map="'+alvo+'" data-step="'+k+'" title="'+esc(label+' · '+desc)+'" '+(atual?'aria-current="step" ':'')+'aria-label="'+esc(label+' · '+desc)+'"><span class="step-icon">'+icon(terminado?'ok':simbolo)+'</span><b>'+esc(label)+'</b></button>'
  }).join('')
  return '<section class="card route" aria-label="Fluxo da tarefa"><div class="rail" id="steps">'+etapasHTML+'</div><div class="route-note '+(r.recusas.length||r.retro?'has-problem':'')+'">'+icon(r.recusas.length?'alert':pausa?'time':'next')+'<span>'+esc(r.mensagem)+'</span></div></section>'
@@ -6725,6 +6729,9 @@ function contextoVisual(d,t,r){
  const tokens=Number.isFinite(a?.tokens)&&a?.janela>0?'<div class="tokens">'+a.tokens.toLocaleString('pt-BR')+' / '+a.janela.toLocaleString('pt-BR')+' tokens</div>':''
  return '<section class="card context '+nivel+'" aria-label="Janela de contexto"><div class="ctx-head"><h2 class="row">'+icon('context')+'Janela de contexto</h2>'+(a?.medidaEm?'<time title="Hora da medição">'+hora(a.medidaEm)+'</time>':'')+'</div><div class="ctx-content"><div class="instrument">'+medidor+'<div class="ctx-data"><div><b>'+esc(titulo)+'</b><span>'+esc(nome)+'</span></div><strong class="value">'+(pct==null?'—':percentual(pct))+'</strong></div></div><div class="thresholds"><span><i></i>60% · Handoff</span><span><i></i>65% · Troca</span></div><p class="ctx-hint">'+esc(aviso)+'</p>'+tokens+leitura+'</div>'+escolhas+'</section>'
 }
+function decisaoDestino(alvo){
+ return alvo.situacao==='ACEITA'?'Aceita':alvo.situacao==='RECUSADA'?'Recusada':'Pendente'
+}
 function entregaVisual(d,t,r){
  const e=t.entrega||{}
  const emCurso=saiuDaRevisao(t)
@@ -6736,15 +6743,20 @@ function entregaVisual(d,t,r){
    remoto==='humana'||e.humana?'Revisão humana':remoto==='politica'?'Política da branch':
    pronto?'Etapa anterior':r.pedido||remoto==='fila'?'Consultada':recebido?'Sem resultado':'Aguardando PR'
  const merge=confirmou?'Confirmado':r.pedido?'Solicitado':remoto==='fila'?'Na fila':e.humana||remoto==='humana'?'Aguarda revisão':'Pendente'
- const check=r.feito?'Concluído':r.chave==='smoke'?'Validando':'Pendente'
+ const posMerge=r.feito||!!t.destino
+ const check=posMerge?'Concluído':r.chave==='smoke'?'Validando':'Pendente'
+ const situacao=t.destino?.situacao
+ const verificado=situacao==='VERIFICADA'||situacao==='ACEITA'
+ const prova=verificado?'Verificado':situacao==='DIVERGENTE'?'Divergente':situacao==='INVALIDA'?'Inválido':situacao==='RECUSADA'?'Sem aceite':'Pendente'
  const blocos=r.aceite?[['aceite','Aceite humano',r.feito?'Registrado':'Obrigatório'],['fechar','Conclusão',r.feito?'Concluída':'Pendente']]:
  [...(!r.local?[['pr','Pull request',r.pr?'#'+r.pr:e.incerta?'A confirmar':'Sem registro'],['ci','CI',ci]]:[]),
   ['merge',r.local?'Integração':'Merge',merge],['smoke','Pós-merge',check],
-  ...(r.qualificar?[['qualificar','Dispositivo',r.feito?'Qualificado':'Exige prova']]:[])]
+  ...(r.qualificar?[['qualificar','Dispositivo',r.feito?'Qualificado':'Exige prova']]:[]),
+  ...(t.destino?[['destino','Destino',prova],['aceite','Aceite humano',decisaoDestino(t.destino)]]:[])]
  const passos=blocos.map(([k,n,nota])=>{
    const destaque=r.chave===k&&!r.feito
-   const classe=destaque?(r.pausa||r.retro||e.humana||e.incerta||remoto==='humana'?'pending':'now'):
-     k==='merge'&&confirmou||k==='pr'&&recebido||k==='ci'&&remoto==='liberada'||k==='smoke'&&r.feito||r.aceite&&r.feito||k==='qualificar'&&r.feito?'passed':'after'
+   const classe=destaque?(t.destino||r.pausa||r.retro||e.humana||e.incerta||remoto==='humana'?'pending':'now'):
+     k==='merge'&&confirmou||k==='pr'&&recebido||k==='ci'&&remoto==='liberada'||k==='smoke'&&posMerge||k==='destino'&&verificado||k==='aceite'&&r.feito||r.aceite&&r.feito||k==='qualificar'&&r.feito?'passed':'after'
    return [n,nota,classe]
  })
  const stopped=stoppedCard(d)?.id===t.id
@@ -6759,7 +6771,7 @@ function entregaVisual(d,t,r){
    svg+=ligar(linha,passos[i][2]==='now'&&r.vivo?'live':passos[i-1][2]==='passed'?'ok':'off')
  }
  passos.forEach((p,i)=>{svg+=caixa(x(i),45,w,92,p,true)})
- const alvo=stopped?'Entrega suspensa':r.aceite?'Aceite da sprint':r.feito?'Tarefa concluída':r.qualificar?'Qualificar antes do aceite':r.prox==='Aceite'?'Depois · aceite':'Depois · '+r.prox
+ const alvo=stopped?'Entrega suspensa':t.destino?destinationLabel(t.destino):r.aceite?'Aceite da sprint':r.feito?'Tarefa concluída':r.qualificar?'Qualificar antes do aceite':r.prox==='Aceite'?'Depois · aceite':'Depois · '+r.prox
  svg+='<text x="480" y="180" class="detail">'+esc(alvo)+'</text></svg>'
  return {svg,mobile:compacto(passos),texto:msg,acao:'Ver provas',tab:'prove'}
 }
@@ -7000,13 +7012,35 @@ function v5Detalhe(d,t){
  }
  return html+'</div>'
 }
+function provaDestino(alvo,criterios=[]){
+ const o=alvo.observacao
+ const campo=(nome,valor)=>'<p><b>'+esc(nome)+'</b> <span translate="no">'+esc(valor??'—')+'</span></p>'
+ const resultados=o?.validacoes??[]
+ const itens=Array.from({length:Math.max(criterios.length,resultados.length)},(_,i)=>{
+   const v=resultados[i]
+   const recebido=v?.criterio===criterios[i]?'':campo('Critério informado',v?.criterio)
+   return '<div class="entry">'+campo('Critério previsto',criterios[i])+recebido+
+     campo('Comportamento observado',v?.observado)+campo('Resultado do critério',v?.resultado)+'</div>'
+ })
+ const decisao=decisaoDestino(alvo)
+ return '<div class="card report"><div class="entry"><div class="row"><h2>Verificação no destino</h2><strong>'+esc(destinationLabel(alvo))+'</strong></div>'+
+   campo('Ambiente autorizado',alvo.ambiente)+campo('Ambiente observado',o?.ambiente)+
+   campo('SHA esperado',alvo.shaEsperado)+campo('SHA servido',o?.sha)+
+   campo('SHA-256 esperado do pacote',alvo.pacoteSha256)+campo('SHA-256 observado do pacote',o?.pacoteSha256)+
+   campo('HTTP',o?.http)+campo('Observado em',o?.observadoEm)+campo('Recibo da observação',alvo.recibo)+'</div>'+
+   itens.join('')+
+   '<div class="entry"><p><b>Decisão humana</b> <span>'+decisao+'</span></p>'+
+   (decisao==='Pendente'?'':campo('Decidido em',alvo.decisao?.em))+'</div></div>'
+}
 function detalhe(t){
  if(aba==='plan')return planoDoCartao(t)
  if(estado.perfil)return ''
  if(aba==='code')return diff(t)
  if(estado.legado)return v5Detalhe(estado,t)
  const prova=aba==='prove',xs=prova?t.provas:t.revisoes
- const finais=prova&&estado.validacoesFinais?.length?'<div class="card report"><div class="entry"><h2>Validação integrada · sprint</h2><p>Reservada para a entrega. As provas locais não concluem estes itens.</p>'+estado.validacoesFinais.map(x=>'<p>• '+esc(x)+'</p>').join('')+'</div></div>':''
+ const finais=prova&&t.destino?provaDestino(t.destino,estado.validacoesFinais):
+   prova&&estado.validacoesFinais?.length?'<div class="card report"><div class="entry"><h2>Validação integrada · sprint</h2><p>Reservada para a entrega. As provas locais não concluem estes itens.</p>'+estado.validacoesFinais.map(x=>'<p>• '+esc(x)+'</p>').join('')+'</div></div>':''
+ if(prova&&t.destino&&!xs.length)return finais
  if(!xs.length)return finais+'<div class="card blank">Aguardando '+(prova?'provas desta versão.':'pareceres dos revisores.')+'</div>'
  return finais+'<div class="card">'+xs.map(x=>{
    const bom=['PASS','APROVADO'].includes(x.resultado)
@@ -7388,7 +7422,22 @@ function progressLabel(item) {
     }
     return Object.hasOwn(stageText, stage) ? stageText[stage] : stage.replaceAll('_', ' ');
 }
-const finishedCard = (item) => ['INTEGRADA', 'VERIFICADA_LOCAL'].includes(item.estado);
+const deliveryLabels = {
+    PENDENTE: 'Prova pendente',
+    DIVERGENTE: 'Divergência no destino',
+    VERIFICADA: 'Aguarda aceite humano',
+    RECUSADA: 'Entrega recusada',
+    ACEITA: 'Entrega aceita',
+};
+function destinationLabel(target) {
+    return Object.hasOwn(deliveryLabels, target.situacao)
+        ? deliveryLabels[target.situacao]
+        : 'Prova inválida';
+}
+function finishedCard(item) {
+    return (['INTEGRADA', 'VERIFICADA_LOCAL'].includes(item.estado) &&
+        (!item.destino || item.destino.situacao === 'ACEITA'));
+}
 function boardLane(item, data, completed) {
     if (finishedCard(item))
         return 4;
@@ -7398,7 +7447,7 @@ function boardLane(item, data, completed) {
             (data.doctor?.pedido ||
                 ['BLOQUEADA', 'PAUSA', 'PAUSADA', 'AGUARDA_RESPOSTA', 'INTERVENCAO', 'BLOQUEADO'].includes(data.status))))
         return 3;
-    if (deliveryStages.includes(item.etapa ?? ''))
+    if (item.destino || deliveryStages.includes(item.etapa ?? ''))
         return 5;
     if (['PROVAR', 'REVISAR', 'CONSOLIDAR', 'QUALIFICAR', 'ACEITE', 'RETORNO'].includes(item.etapa ?? ''))
         return 2;
@@ -7465,13 +7514,13 @@ function renderBoard(data, expanded, escapeText) {
         const reportCount = reports.filter((x) => x.recebida ?? true).length;
         const tag = lane === 2 && reports.length
             ? `<span class="verdicts"><span aria-hidden="true">${dots}</span>${reportCount}/4</span>`
-            : item.sha && lane !== 4
+            : item.sha && lane !== 4 && !item.destino
                 ? `<code>${escapeText(item.sha.slice(0, 7))}</code>`
                 : '';
         return `<button data-card="${id}" class="ticket column-${lane}" aria-pressed="${data.atual === item.id}" data-current="${data.foco === item.id}">
      <span class="ticket-ref"><b>${id}</b>${round ? '<span>' + escapeText(round) + '</span>' : ''}${item.previa ? '<span>Prévia</span>' : ''}</span>
      <span class="ticket-title"${data.demo ? '' : ' translate="no"'}>${title}</span>
-     <small>${laneGlyph(lane)}<span>${escapeText(caption)}</span></small>
+     <small>${laneGlyph(lane)}<span>${escapeText(item.destino && lane !== 3 ? destinationLabel(item.destino) : caption)}</span></small>
      ${tag ? '<span class="ticket-extra">' + tag + '</span>' : ''}</button>`;
     }
     const columns = displayOrder.filter((i) => i !== 3 || items[i].length > 0);
@@ -7724,9 +7773,9 @@ async function carregar(force=false){
      if($('connection').textContent==='Leitura interrompida')aviso('')
      const outro=(estado?.perfil&&!novo.perfil)||estado?.atual!==novo.atual
      if(outro){chosenJob='';file=0;papelEscolhido='';abaFixada=false;if(!escolha||mapa!=='deps')mapa=''}
-     const etapa=novo.itens.find(x=>x.id===novo.atual)?.etapa
+     const cartao=novo.itens.find(x=>x.id===novo.atual),etapa=cartao?.etapa
      if(!abaFixada&&!novo.workspace&&!novo.perfil){
-       aba=etapa==='REVISAR'||etapa==='CONSOLIDAR'||etapa==='LIMITE'&&stoppedCard(novo)?.recebidos?'review':portatil||['PROVAR','SMOKE','POS_MERGE','QUALIFICAR','ACEITE'].includes(etapa)?'prove':'code'
+       aba=etapa==='REVISAR'||etapa==='CONSOLIDAR'||etapa==='LIMITE'&&stoppedCard(novo)?.recebidos?'review':portatil||cartao?.destino||['PROVAR','SMOKE','POS_MERGE','QUALIFICAR','ACEITE'].includes(etapa)?'prove':'code'
      }
      estado=novo;ultimo=k;render()
    }
@@ -7829,6 +7878,42 @@ const dashboardEnglish = {
     Prévia: 'Preview',
     'Etapas percorridas': 'Stages traversed',
     Destino: 'Target',
+    'Prova pendente': 'Evidence pending',
+    'Prova de destino pendente': 'Target evidence pending',
+    'Prova de destino divergente': 'Target evidence mismatch',
+    'Destino verificado. Aguarda aceite humano.': 'Target verified. Human acceptance pending.',
+    'Aceite recusado': 'Acceptance declined',
+    'Aceite registrado': 'Acceptance recorded',
+    'Prova inválida. Confira o registro local.': 'Invalid evidence. Review the local record.',
+    'Divergência no destino': 'Target mismatch',
+    'Prova inválida': 'Invalid evidence',
+    'Aguarda aceite humano': 'Awaiting human acceptance',
+    'Entrega recusada': 'Delivery rejected',
+    'Entrega aceita': 'Delivery accepted',
+    'Verificação no destino': 'Target verification',
+    'Ambiente autorizado': 'Authorized environment',
+    'Ambiente observado': 'Observed environment',
+    'SHA esperado': 'Expected SHA',
+    'SHA servido': 'Served SHA',
+    'SHA-256 esperado do pacote': 'Expected package SHA-256',
+    'SHA-256 observado do pacote': 'Observed package SHA-256',
+    'Observado em': 'Observed at',
+    'Recibo da observação': 'Observation receipt',
+    'Decisão humana': 'Human decision',
+    'Decidido em': 'Decided at',
+    'Critério previsto': 'Planned criterion',
+    'Critério informado': 'Reported criterion',
+    'Comportamento observado': 'Observed behavior',
+    'Resultado do critério': 'Criterion result',
+    'Sem aceite': 'Not accepted',
+    'Integração local sem PR remoto.': 'Local integration without a remote PR.',
+    'Commit integrado': 'Merged commit',
+    'Teste após integração': 'Post-integration test',
+    Verificado: 'Verified',
+    Divergente: 'Mismatch',
+    Inválido: 'Invalid',
+    Aceita: 'Accepted',
+    Recusada: 'Rejected',
     'Em espera': 'On hold',
     'Sem cartões': 'No cards',
     Validação: 'Review',

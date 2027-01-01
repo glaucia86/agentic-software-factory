@@ -77,6 +77,7 @@ test('private preview uses an explicit allowlist and starts without the original
     'motor/lib/doctor/themes.mjs',
     'motor/lib/doctor/locale.mjs',
     'motor/fabrica.mjs',
+    'motor/lib/destino.mjs',
     'motor/lib/doctor/assistente.mjs',
     'motor/lib/doctor/guide-view.mjs',
     'motor/lib/doctor/companion.mjs',

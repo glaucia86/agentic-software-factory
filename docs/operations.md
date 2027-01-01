@@ -101,6 +101,32 @@ flowchart TD
 
 Independent reviewers cover verification, code quality, security and clarity. A review belongs to a specific round, base and candidate commit. An independent preview still needs checks on the final base before delivery.
 
+## Verify the deployed candidate
+
+For a native sprint with planned `validacoesFinais`, the last integrated card stays in **Delivery** until the target checks pass and a person accepts that exact receipt. The executor stops at `AGUARDA_ACEITE`. Use a trusted local clone and an independently authorized test environment. The commands below only record evidence. They never open a network connection or deploy, publish or roll back code.
+
+1. Run `factory destino 07 preparar staging PACKAGE_SHA256` with the authorized environment name and the lowercase SHA-256 from the build record. The expected commit comes from the integrated sprint tip. Keep the expected values separate from the service response.
+2. Use your authorized test runner to check the served commit, package and behavior in that environment. Save the observation outside Git. Use the exact criteria in plan order, one `PASS` or `FAIL` and a short observation per check. Replace the example values and record UTC time with milliseconds after preparation. Use `null` for a missing commit or digest. Exclude private links, personal data and credentials.
+
+```json
+{
+  "ambiente": "staging",
+  "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "pacoteSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "http": 200,
+  "observadoEm": "2027-01-01T10:00:00.000Z",
+  "validacoes": [
+    {"criterio": "Pending shows A", "resultado": "PASS", "observado": "Only A was visible"},
+    {"criterio": "All restores both states", "resultado": "PASS", "observado": "A open, B completed"}
+  ]
+}
+```
+
+3. Run `factory destino 07 registrar observation.json`. Compare both full SHAs, digests and results with `factory destino 07` or reopen `factory dashboard 07` and select **Checks**. A non-2xx response, a different version or environment, or a missing or failed check leaves the card open and returns exit code 2. Malformed input returns 1 and leaves the previous record intact.
+4. After review, record a human decision with `factory destino 07 aceitar RECEIPT` or `factory destino 07 recusar RECEIPT`. Use the full receipt printed for the current observation. Only a verified receipt can be accepted. A refusal returns 2. A new preparation or a newer observation reopens the card. A rollback needs fresh evidence.
+
+The local record in `.factory/sprint-07/execucao/destino.json` preserves earlier observations and decisions. A receipt binds the recorded data to the sprint. It cannot authenticate the runner or the reviewer. The original AFK state, retry counts and local test results stay intact. Sprints without deferred checks keep their existing workflow.
+
 ## Read the dashboard
 
 | View | What to check |

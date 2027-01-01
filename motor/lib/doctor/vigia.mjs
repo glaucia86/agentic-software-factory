@@ -1,4 +1,5 @@
 // Relógio independente do modelo. O monitor não mata processos nem concede retomada.
+import {mensagemDestino} from '../destino.mjs'
 const segundos=(quando,agora)=>Number.isFinite(Date.parse(quando))?Math.max(0,Math.floor((agora-Date.parse(quando))/1000)):null
 export function vigia(){
   let marca='',mudou,ausente,anterior='',versao=0
@@ -21,7 +22,8 @@ export function vigia(){
     let pedido=''
     if(r.fase==='INTERVENCAO')pedido=r.mensagem
     else if(lendo&&espera)pedido='O controlador está esperando sua resposta. Veja a pergunta no terminal original.'
-    else if((lendo||r.fase==='CONCLUIDO')&&d?.status==='AGUARDA_ACEITE')pedido='Revise a candidata e registre o aceite humano antes de publicar.'
+    else if((lendo||r.fase==='CONCLUIDO')&&d?.status==='AGUARDA_ACEITE')
+      pedido=t?.destino?(t.destino.situacao==='ACEITA'?'':mensagemDestino(t.destino)):'Revise a candidata e registre o aceite humano antes de publicar.'
     else if(r.fase==='OBSERVAR'&&d?.legado&&d.status==='PAUSADA'&&t?.etapa==='LIMITE')
       pedido=t.excepcional?'Rodada excepcional encerrada. Não repita a construção. Preserve as evidências.':'Limite de rodadas atingido. Consulte a passagem no terminal original.'
     else if(r.fase==='OBSERVAR'&&(pausa||['PAUSADA','BLOQUEADA'].includes(d?.status)))pedido='O executor observado pausou. Confira a passagem e o terminal original.'
