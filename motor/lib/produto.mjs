@@ -192,11 +192,13 @@ function regrasDeAceite(documento){
       .replace(/^\s*(?:[-*+]\s+)?(?:[a-z]*-?\d+[.:)]?\s+)?/,'')
       .replace(/\b(?:sem|without)\b.*$/,'').replace(/[:\s]+/g,' ')
     if(/\b(?:nao|nunca|proibe|proibir|proibid[ao]|vedad[ao]|no (?:automatic|human|manual)|not|never|forbidden|disabled)\b|\?/.test(s))continue
-    const auto=/\b(?:(?:aceite|aprovacao|aceitacao) automatic[oa]|(?:aceitar|aprovar|encerrar) automaticamente|automatic (?:acceptance|approval)|automatically (?:accept|approve|close)|(?:accept|approve|close) automatically)\b/.test(s)
-    const humana=/\b(?:(?:aceite|aprovacao|aceitacao|confirmacao) (?:human[oa]|manual|(?:explicit[oa] )?de uma pessoa)|(?:human|manual) (?:acceptance|approval|confirmation|sign-off))\b/.test(s)
+    const auto=/\b(?:(?:aceite|aprovacao|aceitacao) automatic[oa]|(?:aceitar|aprovar|encerrar) automaticamente|automatic (?:acceptance|approval)|automatically (?:accept|approve|close)|(?:accept|approve|close) automatically)\b/.exec(s)
+    const humana=/\b(?:(?:aceite|aprovacao|aceitacao|confirmacao) (?:human[oa]|manual|(?:explicit[oa] )?de uma pessoa)|(?:human|manual) (?:acceptance|approval|confirmation|sign-off))\b/.exec(s)
     if(!auto&&!humana)continue
+    // O assunto termina antes da expressão reconhecida, inclusive nas formas verbais.
+    const prefixo=s.slice(0,(auto||humana).index)
     const assunto=/\b(?:entrega|encerramento|delivery)\b/.test(s)?'entrega':
-      s.split(/\b(?:exig(?:e|ir)|autorizar?|permit(?:e|ir)|requer|requires?|allows?|aceite|aprovacao|aceitacao|human|manual|automatic)\b/)[0]
+      prefixo.split(/\b(?:exig(?:e|ir)|autorizar?|permit(?:e|ir)|requer|requires?|allows?)\b/)[0]
         .trim().replace(/^(?:[oa]s?|um|uma|the|an) /,'').replace(/[.,—–-]$/,'').trim()
     regras.push({linha:i+1,modo:auto&&humana?'ambíguo':auto?'automatico':'humano',trecho,assunto})
   }

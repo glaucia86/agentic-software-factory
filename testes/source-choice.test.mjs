@@ -124,6 +124,23 @@ test('artigos e pontuação não escondem uma contradição no mesmo assunto em 
   }
 })
 
+test('regras verbais no mesmo assunto exigem escolha antes de enviar ou salvar o plano em PT e EN',async t=>{
+  for(const [human,auto,other] of [
+    ['Orçamento: aprovação humana.','Orçamento: aprovar automaticamente.','Cadastro: aprovar automaticamente.'],
+    ['Orçamento: confirmação humana.','Orçamento: aprovação automática.','Cadastro: aprovação automática.'],
+    ['Budget: human approval.','Budget: approve automatically.','Registration: approve automatically.'],
+    ['Budget: manual sign-off.','Budget: automatically approve.','Registration: automatically approve.'],
+  ]){
+    for(const [s,p] of [[human,auto],[auto,human]]){
+      const {input,cwd}=projeto(t,s,p)
+      await assert.rejects(intake.produzir(input,silencio,opcoes(cwd)),/SPEC.*PRD/)
+      assert.deepEqual(input.trechosAceite,{SPEC:s,PRD:p})
+      assert.equal(existsSync(join(cwd,'.factory')),false)
+    }
+    assert.equal(projeto(t,human,other).input.origem.aceite,undefined)
+  }
+})
+
 test('as mesmas regras para assuntos distintos podem coexistir nas duas fontes em PT e EN',async t=>{
   for(const [human,,other] of casosAceite){
     const {input}=projeto(t,human+'\n'+other,other+'\n'+human)
