@@ -10,7 +10,8 @@ const destination = join(mkdtempSync(join(dist, 'native-')), 'Factory')
 extractPreview(root, destination)
 mkdirSync(join(destination, 'desktop'))
 copyFileSync(join(root, 'Demonstracao.html'), join(destination, 'Demonstracao.html'))
-copyFileSync(join(import.meta.dirname, 'launch.mjs'), join(destination, 'desktop', 'launch.mjs'))
+for (const file of ['launch.mjs', 'host.mjs', 'session.mjs'])
+  copyFileSync(join(import.meta.dirname, file), join(destination, 'desktop', file))
 const win = process.platform === 'win32'
 copyFileSync(binary(), join(destination, 'desktop', win ? 'factory-desktop.exe' : 'factory-desktop'))
 if (win)
@@ -42,6 +43,8 @@ writeFileSync(
     'Abra Factory Desktop para a demonstração. Para abrir um projeto, execute o comando nesta pasta.',
     'node factory.mjs --desktop "/path/to/project"',
     'Windows · WebView2   macOS · WKWebView   Linux · WebKitGTK 4.1',
+    'Linux only · If graphics are slow, try this for one launch. / Se a interface estiver lenta, teste uma vez.',
+    'FACTORY_DESKTOP_RENDERER=software node factory.mjs --desktop --demo',
     'Use /studio or /team inside Factory CLI. Use /atelie ou /equipe na aba Factory CLI.',
   ].join('\n') + '\n',
 )
