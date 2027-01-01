@@ -54,6 +54,9 @@ jobs:
         run: >-
           node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
           testes/plan-base.test.mjs testes/source-choice.test.mjs
+          testes/authoring.test.mjs testes/document-approval.test.mjs testes/approval-journey.test.mjs
+          testes/planning-evidence.test.mjs testes/proof-split.test.mjs
+          testes/changes.test.mjs testes/changes-language.test.mjs testes/r2_changes.test.mjs
 
       - name: Verificar o painel, as preferências e o Fábio
         run: node --test --test-reporter=spec testes/workspace.test.mjs testes/connections.test.mjs testes/mcp.test.mjs testes/studio.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
@@ -80,7 +83,7 @@ jobs:
       - name: Testar ConPTY, preparação, privacidade e diagnóstico de tecnologias com Python e TypeScript
         env:
           FACTORY_TEST_CONPTY: '1'
-        run: node --test --test-reporter=spec testes/experiencia.test.mjs testes/privacy.test.mjs testes/stacks.test.mjs
+        run: node --test --test-reporter=spec testes/experiencia.test.mjs testes/approval-ui.test.mjs testes/privacy.test.mjs testes/stacks.test.mjs
 
       - name: Medir o painel por um minuto com um projeto de teste
         run: npm run --silent measure -- 1

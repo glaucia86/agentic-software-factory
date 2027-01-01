@@ -26,7 +26,7 @@ export function implementation(p,id,tarefas,ondas){
 }
 
 // Uma única fonte. Cartões e roteiro são projeções estáticas do plano da sprint.
-export function materiais(p,id,tarefas,ondas){
+export function materiais(p,id,tarefas,ondas,{prd='',spec='',interview=false}={}){
   const docs={}
   const lista=[]
   for(const t of tarefas){
@@ -39,7 +39,15 @@ export function materiais(p,id,tarefas,ondas){
     lista.push('- ['+t.id+'](tickets/'+t.id+'.md) · '+campo(t.titulo)+' · onda '+onda)
   }
   const fluxo='FLUXO-S'+id+'.md'
+  const sourceLink=/\]\(\s*<?(?:\.\/)?respostas-grill-me\.md(?:#[^\s)>]*)?>?\s*\)/i
+  const notice=!interview&&(sourceLink.test(prd)||sourceLink.test(spec))?[
+    '',
+    '> The linked file `respostas-grill-me.md` is outside this sprint. Check the original document. Get permission before copying a private interview.',
+    '>',
+    '> A referência a `respostas-grill-me.md` está fora desta sprint. Confira o documento de origem. Peça autorização antes de copiar uma entrevista privada.',
+  ]:[]
   docs['LEIA-ME.md']=['# Sprint '+id,'','[Especificação](spec.md) · [Plano](implementation-slices.md) · [Fluxo]('+fluxo+') · [Validação](operacao/validacao.md)',
+    ...notice,
     '','Os cartões são projeções do plano inicial. A fila e os pareceres correntes ficam em execucao. Use o painel para acompanhar a candidata.','','## Cartões','',...lista,''].join('\n')
   docs[fluxo]=['# Fluxo da sprint '+id,'','Base '+campo(p.base)+'. Antes de implementar, confira as dependências e as reservas.',
     '',...ondas.map((ids,i)=>'- Onda '+(i+1)+' · '+ids.join(' e ')),'',

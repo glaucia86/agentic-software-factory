@@ -46,6 +46,9 @@ A abertura com o Fábio entrando na fábrica dura cerca de 2,9 segundos em um te
 | Menu interativo | **N** prepara um projeto novo. **B** permite escolher outro projeto | Cancelar a seleção mantém o projeto atual |
 | Preparação sem entrada | **C** permite escolher uma SPEC local. A cópia fica em `.factory/` | **Enter** antes da seleção volta ao menu |
 | Documento identificado | **G** autoriza o planejamento com o modelo selecionado. Confira o aviso sobre o envio de dados | **Enter** volta sem iniciar o planejamento |
+| Revisão de produto | Confira o rascunho e o SHA-256. Digite **PRD** para aprovar essa versão | **Enter** pausa para edição |
+| Entrevista técnica | Responda uma pergunta por vez. Confira a recomendação e o motivo | **Enter** pausa a entrevista |
+| Revisão técnica | Confira os contratos e provas da versão revisada. Digite **SPEC** para liberar as fatias | **Enter** pausa para edição |
 | Kanban e provas | **A** autoriza a implementação em branches locais e os testes | **Enter** conserva o plano |
 | Pausa após devolução do terminal | Consulte a causa e as opções daquela tela. **H** lê a passagem quando disponível | **Enter** volta ao menu interativo. Para sair pelo menu, pressione **S** e confirme com outro **S** |
 
@@ -58,11 +61,19 @@ A abertura com o Fábio entrando na fábrica dura cerca de 2,9 segundos em um te
 
 Essas regras se aplicam à preparação nativa antes da primeira execução. Uma sprint já iniciada segue as regras de retomada do seu controlador.
 
-O assistente repete uma pergunta se a tecla for inválida. Quando um controlador externo está usando o teclado, valem as teclas dele. **A** diretamente no menu de um projeto novo pode autorizar plano e implementação juntos. Escolha **N** para separar essas decisões.
+**G** permite enviar contexto, documentos e respostas ao provedor escolhido para planejar. Confira [as duas aprovações](fluxo-aprovacao.md) antes de começar. Para retomar uma revisão pendente, pressione **G**. A opção **A** para implementar só aparece quando o plano está pronto. Quando um controlador externo usa o teclado, valem as teclas dele.
+
+### O que mudou desde a última visita?
+
+Na **raiz do clone do projeto**, execute `node /caminho/factory.mjs --changes 01`. Use o lançador da prévia extraída e troque `01` pelo ID de uma sprint com execução local. O comando faz uma consulta em Bash ou PowerShell sem iniciar um modelo ou alterar a fila.
+
+Na primeira visita, o resumo começa pelas decisões pendentes, depois mostra os resultados comprovados e a fila de trabalho. Uma prova local e uma integração verificada têm rótulos diferentes. O resultado exige um teste integrado aprovado na mesma versão. Na visita seguinte, você vê só os itens novos ou alterados. Se nada mudou, o CLI prioriza o cartão pausado ou ativo e, na ausência deles, a última entrega, mesmo quando as tarefas terminaram fora de ordem.
+
+O lançador registra a visita por clone e sprint com hashes em `~/.agentic-factory/visits`. Trocar o idioma mantém a posição. Para uma mudança temporária, defina `FACTORY_LANG` como `en` ou `pt-BR`. Consultar `--help` preserva as novidades.
 
 ## Conexões e privacidade
 
-Em um clone de confiança, pressione **K**. Confira o destino. **S** grava a permissão neste clone e seleciona o provedor. O planejamento ainda exige **G** ou **A**. Em um script, o CLI apenas informa a seleção. Mudanças exigem um terminal interativo.
+Em um clone de confiança, pressione **K**. Confira o destino. **S** grava a permissão neste clone e seleciona o provedor. O planejamento ainda exige **G**. Em um script, o CLI apenas informa a seleção. Mudanças exigem um terminal interativo.
 
 | Tecla | Configuração | Alcance |
 | --- | --- | --- |

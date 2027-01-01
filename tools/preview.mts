@@ -5,12 +5,12 @@ import { unzipSync, zipSync, strToU8 } from 'fflate'
 
 const names = (list: string) => list.trim().split(/\s+/)
 const core =
-  names(`antecipar avisos base codex connections mcp mcp-policy mcp-transport provider-access dashboard demo fluxo github github-binding handoff implementacao
+  names(`antecipar approval avisos base codex connections mcp mcp-policy mcp-transport provider-access dashboard demo fluxo github github-binding handoff implementacao
   inventario-skills jornada laboratorio observacao painel paralelo pedidos perfil-io perfis prevoo privacy
-  studio studio-kit studio-worker produto project-context task-readiness provas regressao revisao-nativa revisores telemetria troca workspace`)
+  studio studio-kit studio-worker subdivisao produto project-context task-readiness provas regressao revisao-nativa revisores telemetria troca workspace`)
 const cli =
-  names(`abertura afk-art afk-view alvo anexo appearance assistente assistido cli companion connections mcp decisao entrada erros estrategia estrutura guide-view incidente index
-  memoria painel politica recuperacao regras reserva revisao sala session setup studio splash terminal terminal-view themes locale vigia visual`)
+  names(`abertura afk-art afk-view alvo anexo appearance aprovacao-ui assistente assistido cli companion connections mcp decisao entrada erros estrategia estrutura guide-view incidente index
+  memoria painel planejar politica recuperacao regras reserva revisao sala session setup studio splash terminal terminal-view themes locale vigia visual`)
 const allowed = [
   'fabrica.mjs',
   'ui/painel.html',
@@ -49,7 +49,10 @@ Use K then M or /mcp to manage optional tools. Type / in Factory CLI for shortcu
 O opens settings. 5 toggles two-line mode, 6 changes colors, 7 emphasis, 8 shell and 9 language.
 S saves and Enter cancels. Fonts and font sizes are controlled by the terminal application.
 N opens guided setup. C copies a specification. G authorizes planning with the selected provider.
-A authorizes local writes and tests. Codex can send project data to your provider. Project code runs
+The provider may receive your documents, answers and project context. Review the draft and its SHA-256.
+Type PRD to approve product requirements. Answer one technical question at a time when needed.
+Type SPEC to approve the technical version before slicing. Enter pauses review. G resumes it.
+After reviewing the cards, A authorizes local writes and tests. Codex can send project data to your provider. Project code runs
 with your account permissions. Keep the dashboard link and project data private. Do not use live sprints.
 
 Português (Brasil)
@@ -61,6 +64,9 @@ Comece por Verificar Windows.cmd. Ele usa um projeto temporário, sem instalar, 
 Abra Agentic Software Factory.cmd e selecione um clone de teste confiável com commit inicial.
 Você também pode arrastar a pasta desse clone para o arquivo .cmd. Isso abre o menu do projeto.
 N abre o preparo guiado. C anexa a especificação. G autoriza planejar com o provedor selecionado.
+O provedor pode receber documentos, respostas e contexto do projeto. Confira o rascunho e o SHA-256.
+Digite PRD para aprovar os requisitos. Responda uma pergunta técnica por vez quando necessário.
+Digite SPEC para aprovar a versão técnica antes das fatias. Enter pausa a revisão. G volta a ela.
 Durante o preparo, use 1 a 4 para consultar resumo, provas, skills e eventos. ? mostra ajuda.
 E consulta a aba sugerida pelo Fábio sem autorizar uma ação. Use 1 para voltar ao resumo.
 K abre as conexões. Comece com processamento local. Para permitir um provedor, configure em K.

@@ -27,6 +27,7 @@ import {exists} from '../perfil-io.mjs'
 import {arquivoV5,LEGADO} from '../../compat/doctor-v5.mjs'
 import {doctor,mostrar,ultimoRecibo} from './index.mjs'
 import {entrada,produzir,escolherAceite} from './entrada.mjs'
+import {revisaoHumana} from './aprovacao-ui.mjs'
 import {podeAnexar,anexar,escolherSpec} from './anexo.mjs'
 import {abertura} from './abertura.mjs'
 import {salaDoProjeto} from './sala.mjs'
@@ -207,7 +208,12 @@ async function menuProjeto(instalado,sala,inicial,appearance){
       }catch(e){console.warn(tela.corpo(texto(e.message)))}
       continue
     }
-    if(novo?.origem.aceite&&!novo.existente&&['N','G','A'].includes(escolha)){
+    if(novo&&!novo.existente&&escolha==='A'){
+      console.warn(tela.corpo('Use G para aprovar o PRD e a SPEC antes de gerar as fatias.'))
+      if(!sala)return
+      continue
+    }
+    if(novo?.origem.aceite&&!novo.existente&&['N','G'].includes(escolha)){
       if(!sala)throw Error(english?'SPEC and PRD · Choose the product rule in the interactive guide.':'SPEC e PRD · Escolha a regra do produto no guia interativo.')
       novo=await escolherAceite(novo,opcao,english)
       if(!novo)continue
@@ -239,7 +245,7 @@ async function menuProjeto(instalado,sala,inicial,appearance){
             const path=await escolherSpec()
             if(path&&!abort.signal.aborted)return anexar(path,r)
           },
-          plan:input=>produzir({...input,studioTicket:novo?.studioTicket,privacyRevision:approved.revision},notify,{soPlano:true,cancelado:()=>abort.signal.aborted}),
+          plan:input=>produzir({...input,studioTicket:novo?.studioTicket,privacyRevision:approved.revision},notify,{...revisaoHumana(),soPlano:true,cancelado:()=>abort.signal.aborted}),
           implement:async input=>{
             ok(projectStore(process.cwd()).read().revision===approved.revision,'Connections changed · Confira K.')
             const current=entrada()
@@ -253,16 +259,26 @@ async function menuProjeto(instalado,sala,inicial,appearance){
       continue
     }
     if(escolha==='G'&&novo){
+      if(!novo.existente){
+        if(!sala)throw Error(tr('Abra um terminal interativo para aprovar os documentos.'))
+        if(!processing){
+          console.warn(tela.corpo('Confira as conexões em K antes de planejar.'))
+          continue
+        }
+      }
       let parar=false
       const cancelar=()=>{parar=true}
       process.on('SIGINT',cancelar)
       try{
         const panel=await sala?.abrir({id:novo.id,fonte:'nativa',web:true,som,auto:true})
         const notify=panel?.atualizar??((stage,message)=>console.log(tela.evento(stage,message)))
-        const p=await produzir(novo,notify,{soPlano:true,cancelado:()=>parar})
+        const p=await produzir(novo,notify,{...revisaoHumana(),soPlano:true,cancelado:()=>parar})
         for(const t of p.tarefas)console.log(tela.corpo([t.id,t.titulo,t.depende.length?tr('após ')+t.depende.join(', '):tr('sem dependências')].join(' · ')))
         console.log(tela.corpo(tr('Cartões em ')+'.factory/sprint-'+novo.id+'/tickets/. '+tr('Implementação ainda não iniciada.')))
-      }catch(e){console.warn(tela.corpo(texto(e.message)))}
+      }catch(e){
+        if(e.codigo==='PAUSA_DOCUMENTO')console.log(tela.corpo('Rascunho preservado. Retome com G para continuar a revisão.'))
+        else console.warn(tela.corpo(texto(e.message)))
+      }
       finally{process.off('SIGINT',cancelar)}
       if(parar&&!sala)return
       continue

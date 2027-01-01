@@ -23,7 +23,7 @@ export async function guideSetup(actions, input) {
     };
     const help = {
         C: 'C seleciona um arquivo Markdown e copia o conteúdo para .factory. Enter volta sem anexar.',
-        G: 'G permite ao Codex planejar os cartões com o documento e o contexto. A implementação aguarda outra decisão. Enter volta sem planejar.',
+        G: 'G autoriza apenas o planejamento. Você aprova o PRD e a SPEC antes de gerar as fatias. Enter volta sem planejar.',
         A: 'A autoriza o Codex, a escrita local e os testes após nova conferência. Enter guarda o plano. Use N para rever os cartões sem planejar de novo.',
     };
     const choose = async (key, prompt, review) => {
@@ -32,7 +32,7 @@ export async function guideSetup(actions, input) {
                 key,
                 destination: actions.destination,
                 codex: actions.codex,
-                help: key === 'G' && actions.destination ? actions.destination : help[key],
+                help: help[key],
                 summary,
                 readiness,
                 source: input?.origem.fonte,
@@ -51,7 +51,13 @@ export async function guideSetup(actions, input) {
         }
     };
     const paused = (error) => {
-        if (!(error instanceof Error && 'codigo' in error && error.codigo === 'PAUSA_MANUAL'))
+        if (!(error instanceof Error && 'codigo' in error))
+            return false;
+        if (error.codigo === 'PAUSA_DOCUMENTO') {
+            update('idle', 'PAUSA', 'Rascunho preservado. Retome com G para continuar a revisão.');
+            return true;
+        }
+        if (error.codigo !== 'PAUSA_MANUAL')
             return false;
         update('paused', 'PAUSA', 'Confirmação suspensa. A pausa manual foi preservada. Quando a pausa terminar, use D e depois N para rever o plano.');
         return true;
@@ -73,22 +79,22 @@ export async function guideSetup(actions, input) {
             throw error;
         }
     }
-    const source = input.origem.tipo;
-    const path = source === 'ENTREVISTA' ? 'Entrevista → PRD → SPEC' : source === 'PRD' ? 'PRD → SPEC' : 'SPEC';
+    const path = input.existente ? 'Plano salvo' : 'PRD → grill-me → SPEC';
     update(input.existente ? 'generating' : 'plan', 'FONTE', '2/4 · ' + path + ' → cartões' + (hasInput ? '' : ' · ' + summary.context));
     report('GUIAS', summary.guides);
     report('PROVAS', summary.checks);
     report('SKILLS', summary.skills);
     report('PRIVACIDADE', input.existente
         ? 'A consulta ao plano salvo é local. Só a implementação autorizada envia contexto ao Codex e executa testes.'
-        : actions.destination ||
-            'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor associado ao seu login. Use dados fictícios e um projeto de confiança. Sem publicação no GitHub.');
+        : 'G pode enviar documentos, respostas e contexto ao provedor escolhido em K. Sem publicação remota.');
     if (!input.existente &&
         !(await choose('G', actions.destination
             ? '  G autoriza o planejamento com o destino exibido · Enter volta > '
             : '  G autoriza o planejamento com Codex · Enter volta > ')))
         return stop();
-    update('generating', 'PLANEJAR', input.existente ? 'Conferindo o plano salvo.' : 'Preparando os cartões em leitura.');
+    update('generating', 'PLANEJAR', input.existente
+        ? 'Conferindo o plano salvo.'
+        : 'Confira o PRD e a SPEC no terminal. As fatias aguardam as duas aprovações.');
     let plan;
     try {
         plan = await actions.plan(input);

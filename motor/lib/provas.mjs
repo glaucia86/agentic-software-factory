@@ -1,4 +1,4 @@
-import {childEnvironment} from './privacy.mjs'
+import {childEnvironment,redact} from './privacy.mjs'
 import fs from 'node:fs'
 import {regressao} from './regressao.mjs'
 import {join,dirname} from 'node:path'
@@ -24,6 +24,18 @@ export function diagnosticar(output){
   const raiz=[...causas,...erros].filter(x=>!/zipfs|ZipFileSystem|closing|close\(/i.test(x)).at(0)
   return {causas,secundarias,erros,errosJava,acessoNegado,zipfs,inconclusivo:zipfs&&!raiz,assinatura:raiz||''}
 }
+// Node's spec and TAP footers only describe the runner. Test names help identify
+// what ran. They never change the exit or acceptance checks below.
+function smokeSummary(stdout){
+  const names=[]
+  for(const line of redact(stdout).split(/\r?\n/)){
+    const name=line.match(/^\s*(?:✔\s+|ok \d+ - )(.+?)\s*$/)?.[1]?.replace(/ \([\d.]+ms\)$/,'')
+    if(!name||/\s+#\s*(?:skip|todo)\b|\.[cm]?[jt]sx?$/i.test(name))continue
+    names.push(name)
+    if(names.length===3)break
+  }
+  return names.join(' · ')||'Behavior not reported by the test runner · Comportamento não informado pelo executor de testes.'
+}
 export function prova(w,tipo,comando,esperado='',red=false){
   const ini=Date.now()
   const r=processo(w,argv(comando),['suite','preparar'].includes(tipo)?1800000:600000,undefined,env())
@@ -34,7 +46,8 @@ export function prova(w,tipo,comando,esperado='',red=false){
   const nenhum=/(?:^|\n)(?:[ℹ#]\s+)?tests 0\s*(?:\n|$)|Ran 0 tests? in |No tests (found|ran)/im.test(saida)
   const passou=!nenhum&&!falhaZip&&(red?r.code!==0&&!invalido&&saida.includes(esperado):r.code===0&&(!esperado||r.out.includes(esperado)))
   const linha=esperado&&saida.split(/\r?\n/).find(l=>l.includes(esperado))
-  const reg={tipo,comando,quando:agora(),ms:Date.now()-ini,resultado:passou?'PASS':'FAIL',codigo:r.code,esperado,observado:texto(linha||saida.trim().split(/\r?\n/).slice(-3).join(' '),320),digest:hash(saida)}
+  const resumo=passou&&!red&&!esperado&&tipo==='smoke'&&comando[0]==='node'&&comando.includes('--test')&&smokeSummary(r.out)
+  const reg={tipo,comando,quando:agora(),ms:Date.now()-ini,resultado:passou?'PASS':'FAIL',codigo:r.code,esperado,observado:texto(linha||resumo||saida.trim().split(/\r?\n/).slice(-3).join(' '),320),digest:hash(saida)}
   if(!passou){
     reg.diagnostico=detalhe
     const msg=nenhum?'Nenhum teste foi executado.':detalhe.acessoNegado?'Acesso negado com zipfs. Confira permissões e diagnósticos de compilação separadamente.':falhaZip?'Falha com zipfs. Verifique os registros e preserve a rodada.':red?(r.code===0?'O teste já passou na base. Verifique se o comportamento já está atendido.':invalido?'Falha de ambiente ou sintaxe no RED.':'Falha diferente da asserção esperada.'):'Resultado diferente do contrato.'

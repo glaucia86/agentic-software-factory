@@ -77,8 +77,9 @@ node factory.mjs --desktop --demo
 
 1. Use um clone Git de teste confiável, com um commit e dados fictícios. Salve `spec.md`, `PRD.md` ou `respostas-grill-me.md` na raiz ou em `docs/`. A Factory começa pelo documento mais avançado disponível.
 2. Rode `node factory.mjs "/caminho/do/clone"`. Escolha **K** para revisar as permissões e **N** para conferir o projeto. Planejar na máquina exige um modelo local configurado. Para execução AFK, configure o Codex CLI compatível com o App Server.
-3. **G** autoriza o planejamento. Confira os testes, dependências e critérios em `.factory/sprint-01/`. **Enter** preserva o plano para depois. **A** autoriza implementação e execução dos testes locais.
-4. Acompanhe a versão candidata no painel. Se algo parar, confira a última prova antes de retomar. Passar no teste local e comprovar a entrega no destino autorizado são marcos diferentes.
+3. **G** autoriza o planejamento com o provedor escolhido. No terminal, revise os cenários de produto e digite **PRD** para aprovar a versão exibida. Responda às dúvidas técnicas, confira a especificação consolidada e digite **SPEC**. A Factory exige [as duas aprovações](docs/fluxo-aprovacao.md) antes de gerar fatias.
+4. Confira os comandos de teste, as dependências e os critérios em `.factory/sprint-01/`. **Enter** preserva o plano para depois. **A** autoriza a implementação e os testes locais.
+5. Acompanhe a versão candidata no painel. Se algo parar, confira a última prova antes de retomar. Passar no teste local e comprovar a entrega no destino autorizado são marcos diferentes.
 
 | Aprenda mais | Guia |
 | --- | --- |

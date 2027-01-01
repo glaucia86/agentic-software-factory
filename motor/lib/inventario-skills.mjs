@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import {join,resolve} from 'node:path'
 import {homedir} from 'node:os'
-const pedidos=['grill-me','write-a-prd','to-prd','to-spec','to-tickets','tdd','find-skills','code-review','code-review-and-quality','clean-code','ponytail','ponytail-review','handoff']
+const pedidos=['grill-me','to-prd','create-specification','to-tickets','tdd','find-skills','code-review','code-review-and-quality','clean-code','ponytail','ponytail-review','handoff']
 function locais(raiz){
  const aparicoes=new Map()
  let incompleta=false

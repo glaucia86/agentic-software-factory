@@ -57,6 +57,7 @@ export function destino(r,id,novo){
   return {fonte:'git'}
 }
 export async function afkAssistido(args,selecionado,novo,delegar,observar=observarDoctor){
+  ok(!novo||novo.existente,'Review the plan first · Revise o plano antes de implementar.')
   const flags=args.filter(x=>x.startsWith('--')),ids=args.filter(x=>!x.startsWith('--'))
   ok(ids.length<=1&&flags.every(x=>['--sem-painel','--sem-abrir','--push','--sem-som'].includes(x)),'Use factory afk [ID] --doctor. Preparo com rede é uma decisão separada.')
   let r=selecionado??await doctor({id:ids[0]})

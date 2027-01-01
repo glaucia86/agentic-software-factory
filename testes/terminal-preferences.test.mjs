@@ -269,7 +269,7 @@ test('Read-only viewer accepts the same keys in both languages without exposing 
 test('Language follows the current selection for new documents, plans, implementation and reviews while literal values stay intact', async (t) => {
   const { Codex } = await import('../motor/lib/codex.mjs')
   const { appearance } = await import('../motor/lib/doctor/visual.mjs')
-  const { documentos } = await import('../motor/lib/produto.mjs')
+  const { redigir } = await import('../motor/lib/produto.mjs')
   const { planejar, construir, revisar, parecer } = await import('../motor/lib/pedidos.mjs')
   const previous = appearance.language
   t.after(() => {
@@ -280,7 +280,17 @@ test('Language follows the current selection for new documents, plans, implement
     t.mock.method(Codex.prototype, name, async () => [])
   t.mock.method(Codex.prototype, 'turno', async (_, request) => {
     prompts.push(request.prompt)
-    return { saida: { markdown: '# SPEC\nConfirmar “duas canecas” no carrinho.', pendencias: [] } }
+    const markdown =
+      prompts.length === 1
+        ? '# PRD\n@AC-001\nScenario: Cart\nGiven “duas canecas”\nWhen I check the cart\nThen both are visible'
+        : [
+            '---\ntitle: Cart\ndate_created: 2026-01-01\n---\n# SPEC\nConfirmar “duas canecas” no carrinho.',
+            ...Array.from(
+              { length: 11 },
+              (_, i) => '## ' + (i + 1) + '. Contract\nAC-001 → REQ-001 → TEST-001',
+            ),
+          ].join('\n\n')
+    return { saida: { markdown, pendencias: [] } }
   })
   const literal = 'duas canecas'
   const task = { id: 'T01', titulo: literal, redGreen: ['node', '--test', 'carrinho.test.mjs'] }
@@ -289,14 +299,12 @@ test('Language follows the current selection for new documents, plans, implement
     appearance.language = lang
     prompts.length = 0
     const source = '# Interview\nTestar “duas canecas” no carrinho.'
-    const result = await documentos(
-      { r: root },
-      { origem: { tipo: 'ENTREVISTA' }, spec: source },
-      () => {},
-      undefined,
-      () => {},
-    )
-    assert.equal(result.extras['respostas-grill-me.md'], source)
+    const context = { r: root }
+    const prd = await redigir(context, 'PRD', source, [])
+    const spec = await redigir(context, 'SPEC', prd.markdown, [])
+    assert.ok(prompts[0].includes(JSON.stringify(source)))
+    assert.ok(prompts[1].includes(JSON.stringify(prd.markdown)))
+    assert.ok(spec.markdown.includes(literal))
     assert.equal(prompts.length, 2)
     prompts.push(
       planejar(source, 'feature'),

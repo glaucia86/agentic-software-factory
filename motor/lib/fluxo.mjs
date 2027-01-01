@@ -1,3 +1,5 @@
+import {conferirAprovacoes} from './approval.mjs'
+import {dividir,pedidoParcial,verificarParte} from './subdivisao.mjs'
 import {projectStore,authorize,authorizeDelivery} from './connections.mjs'
 import {studioContext} from './studio.mjs'
 import {displayValue,checkTextFields,assertSafeDocument} from './privacy.mjs'
@@ -26,6 +28,7 @@ import {mostrarDiff} from './observacao.mjs'
 import {github} from './github.mjs'
 export function planos(c){
   ok(!antigo(c),'Esta sprint usa o kit anterior. Use apenas o painel de compatibilidade enquanto ela estiver ativa.')
+  conferirAprovacoes(c)
   const p=obj(c.plano),tarefas=validar(p)
   return {p,tarefas,spec:hash(ler(c.spec)),plano:hash(ler(c.plano))}
 }
@@ -137,6 +140,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
       fabio.show(f,x)
     }
     if(evento==='inicio'||(evento==='fim'&&x.resultado==='HANDOFF'))fabio.show(f,x)
+    rotulos.subdivisao=appearance.language==='en'?'Working on part':'Executando parte'
     if(Object.hasOwn(rotulos,evento)){
       const hora=new Date(x.em).toLocaleTimeString('pt-BR',{hour12:false})
       const original=evento==='estacao'&&d.info?.startsWith('ISOLAR')?tarefas.find(t=>t.id===x.t)?.titulo:''
@@ -157,6 +161,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
   const parar=()=>{encerrando=true;srv?.interromper();aux?.interromper()}
   function conferir(){
     ok(!parado(),'Pausa solicitada. A etapa permanece salva.')
+    conferirAprovacoes(c)
     ok(hash(ler(c.plano))===plano&&hash(ler(c.spec))===spec,'Alteração do plano ou da SPEC durante o trabalho.')
     if([f.atual,f.previa].some(s=>s&&Date.now()>=s.prazo&&s.etapa!=='SMOKE'))travar('Orçamento de tempo do cartão esgotado.')
   }
@@ -211,20 +216,26 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     ok(!parado(),'Pausa solicitada.')
     return r
   }
-  function passar(s,papel,saida,antes,anterior){
-    const atual=inventario(s.w)
-    s.semAvanco[papel]=atual===antes?(s.semAvanco[papel]||0)+1:0
-    s.inventario=atual
+  function passar(s,papel,saida,anterior,t){
+    // A changed working tree is a recovery constraint, never proof of progress.
+    s.semAvanco[papel]=(s.semAvanco[papel]||0)+1
+    s.inventario=inventario(s.w)
     const msg=texto(saida.proxima||saida.resumo||'Conferir arquivos e continuar a etapa atual.')
     if(papel==='implementador')s.passagem=msg
     else s.parciais[papel]=msg
     registrarTroca(c,f,s,papel,anterior,saida)
     gravar()
     ok(obj(c.estado).versao===f.versao&&ler(c.handoff).includes(s.id),'Handoff sem confirmação de gravação.')
-    if(s.semAvanco[papel]>=2)travar('Duas trocas sem avanço verificável em '+papel+'.')
+    if(s.semAvanco[papel]>=2){
+      conferir()
+      if(papel!=='implementador'||!dividir(f,p,s,t))
+        travar('Duas trocas sem avanço verificável em '+papel+'. Confira os critérios e provas antes de dividir o cartão.')
+      gravar()
+      log('fábrica','subdivisao',{t:s.id,info:'1/2'})
+    }
   }
   async function implementar(t,s){
-    const antes=inventario(s.w)
+    const parte=pedidoParcial(t,s)
     const writer=escritores.get(s.id)??await sessao(s,'implementador',true)
     escritores.set(s.id,writer)
     s.autor=writer.id;s.autores=[...new Set([...(s.autores||[]),writer.id])]
@@ -233,12 +244,12 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
       writer.metodo=escolher(catalogo,'RED')
       log('implementador','metodo',{t:s.id,info:writer.metodo.length?'TDD solicitado no catálogo':'Ciclo RED e GREEN do motor'})
     }
-    const {saida,trocar}=await executarTurno(writer,s,'implementador',construir(t,s,s.etapa),construcao,writer.metodo)
+    const {saida,trocar}=await executarTurno(writer,s,'implementador',construir(parte||t,s,s.etapa,parte&&s.subdivisao.parte),construcao,writer.metodo)
     await servico(s).repouso()
     if(trocar||saida.resultado==='HANDOFF')await liberar(s)
-    if(saida.resultado==='HANDOFF'){passar(s,'implementador',saida,antes,writer.id);return false}
+    if(saida.resultado==='HANDOFF'){passar(s,'implementador',saida,writer.id,t);return false}
     if(saida.resultado!=='OK')travar('Implementação inconclusiva. '+texto(saida.resumo))
-    s.semAvanco.implementador=0;s.resumo=texto(saida.resumo)
+    s.resumo=texto(saida.resumo)
     return true
   }
   async function revisarTudo(t,s){
@@ -262,7 +273,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
         if(resposta.status!=='fulfilled')continue
         const {ctx,papel,saida}=resposta.value
         await srv.soltar(ctx)
-        if(saida.resultado==='HANDOFF'){passar(s,papel,saida,inventario(s.w),ctx.id);continue}
+        if(saida.resultado==='HANDOFF'){passar(s,papel,saida,ctx.id);continue}
         ok(saida.sha===s.sha&&saida.base===s.base&&!s.autores.includes(ctx.id),'Parecer de outra versão ou do autor.')
         ok(['APROVADO','REPROVADO','BLOQUEADA'].includes(saida.resultado)&&Array.isArray(saida.bloqueios),'Parecer incompleto.')
         s.revisoes[papel]={skills:skills[papel].map(v=>v.name),thread:ctx.id,modelo:ctx.modelo,resultado:saida.resultado,nota:saida.nota,base:s.base,sha:s.sha,resumo:texto(saida.resumo),bloqueios:saida.bloqueios.map(x=>texto([x.severidade,x.arquivo,x.linha,x.reproducao,x.correcao].join(' · '),550))}
@@ -342,6 +353,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
       if(s.etapa==='RED'){
         if(s.reproduzir){
           reproduzir(t,s)
+          s.semAvanco.implementador=0
           etapa(s,'CONSTRUIR');return
         }
         confere(w,s,t,true)
@@ -349,13 +361,21 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
         s.red=prova(w,'RED',t.redGreen,t.falha,true)
         ok(d===inventario(w),'O teste alterou o worktree durante o RED.')
         s.digestTeste=hash(fs.readFileSync(checarArquivo(w,t.teste)))
+        s.semAvanco.implementador=0
         etapa(s,'CONSTRUIR')
       }else{
         await liberar(s)
+        conferir()
+        if(!verificarParte(t,s,conferir)){
+          etapa(s,'CONSTRUIR')
+          log('fábrica','subdivisao',{t:s.id,info:'2/2'})
+          return
+        }
         confere(w,s,t,false)
         if(p.antecipar){
           log('testes','evidencia',{t:s.id,info:'Executando critérios locais antes do commit'})
           antecipar(c,t,s,conferir)
+          s.semAvanco.implementador=0
         }
         commit(w,s,t)
         fabio.clear()
@@ -382,6 +402,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
         return r
       })
       salvarProva(reversao(w,s))
+      s.semAvanco.implementador=0
       salvar(join(c.e,s.id,'provas-'+s.sha+'.json'),s.provas)
       log('testes','evidencia',{info:s.provas.length+' provas · '+s.sha.slice(0,8)})
       etapa(s,'REVISAR');return
@@ -400,7 +421,10 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
       }else{
         const b='refs/heads/'+f.destino
         ok(!git(c.r,'worktree','list','--porcelain').split('\n').includes('branch '+b),'A branch de integração local está em uso.')
-        if(baseInterna()===s.base)git(c.r,'update-ref',b,s.sha,s.base)
+        if(baseInterna()===s.base){
+          conferir()
+          git(c.r,'update-ref',b,s.sha,s.base)
+        }
         ok(baseInterna()===s.sha,'A ponta local da sprint mudou.')
         s.integrada=s.sha
       }

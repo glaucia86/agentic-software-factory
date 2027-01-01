@@ -77,8 +77,9 @@ node factory.mjs --desktop --demo
 
 1. Start with a trusted disposable Git clone, one commit and synthetic data. Put `spec.md`, `PRD.md` or `respostas-grill-me.md` in the root or `docs/`. The most advanced available document comes first.
 2. Run `node factory.mjs "/path/to/clone"`. Choose **K** to review processing permissions, then **N** to inspect the project. Local planning requires a configured local model. For AFK execution configure a supported Codex CLI with App Server access.
-3. **G** authorizes planning. Check the test commands, dependencies and acceptance criteria in `.factory/sprint-01/`. Press **Enter** to keep the plan for later. **A** authorizes implementation and local project tests.
-4. Follow the candidate in the dashboard. If a check fails, inspect the last evidence before resuming. A passing local result and a delivery verified at its authorized destination are separate milestones.
+3. **G** allows the selected provider to help plan. In the terminal, review the product scenarios and type **PRD** to approve that version. Answer any technical questions, then review the consolidated specification and type **SPEC**. Factory needs [both approvals](docs/approval-flow.md) before generating slices.
+4. Check the test commands, dependencies and acceptance criteria in `.factory/sprint-01/`. Press **Enter** to keep the plan for later. **A** authorizes implementation and local project tests.
+5. Follow the candidate in the dashboard. If a check fails, inspect the last evidence before resuming. A passing local result and a delivery verified at its authorized destination are separate milestones.
 
 | Learn more | Guide |
 | --- | --- |

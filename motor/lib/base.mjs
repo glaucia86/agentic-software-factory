@@ -180,10 +180,11 @@ export function salvarNovo(c,p,spec,origem,extras={}){
   const report=extras['contexto.json']&&json(extras['contexto.json']).preparacao
   const notes=report?planningNotes(report,tarefas):{}
   for(const [n,v] of Object.entries({...extras,...notes,'spec.md':spec,'implementation-slices.md':md,'dependencias.json':serial(relacoes)})){
-    ok(['spec.md','respostas-grill-me.md','PRD.md','contexto.json','dependencias.json','implementation-slices.md','operacao/contexto.md','operacao/harness.md'].includes(n),'Documento de planejamento inesperado.')
+    ok(['spec.md','respostas-grill-me.md','respostas-grill-me-tech.md','aprovacoes.json','PRD.md','contexto.json','dependencias.json','implementation-slices.md','operacao/contexto.md','operacao/harness.md'].includes(n),'Documento de planejamento inesperado.')
     salvar(join(temp,n),v);arquivos[n]=hash(v)
   }
-  for(const [nome,conteudo] of Object.entries(materiais(p,c.id,tarefas,relacoes.ondas)))salvar(join(temp,nome),conteudo)
+  const sources={prd:extras['PRD.md'],spec,interview:Object.hasOwn(extras,'respostas-grill-me.md')}
+  for(const [nome,conteudo] of Object.entries(materiais(p,c.id,tarefas,relacoes.ondas,sources)))salvar(join(temp,nome),conteudo)
   salvar(join(temp,'implementation.md'),md)
   if(origem)salvar(join(temp,'origem.json'),{...origem,arquivos,plano:hash(serial(p)),md:hash(md)})
   salvar(join(temp,'execucao','LEIA-ME.txt'),'Estado privado desta sprint. Use o comando painel para observar.\n')

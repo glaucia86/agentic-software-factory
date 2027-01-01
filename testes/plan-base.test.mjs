@@ -193,7 +193,10 @@ test('A paused saved plan takes priority over an incompatible branch before the 
     cwd,
     soPlano: true,
     planejador: () => ({ ...plan, base: 'ensaio' }),
-    documento: assert.fail,
+    documento: () => ({ markdown: prd, pendencias: [] }),
+    pergunta: () => ({ pergunta: '', recomendacao: '', motivo: '' }),
+    aprovar: () => true,
+    entrevistar: assert.fail,
     iniciar: assert.fail,
   })
   const execution = join(cwd, '.factory', 'sprint-01', 'execucao')

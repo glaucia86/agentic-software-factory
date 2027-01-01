@@ -53,10 +53,10 @@ for (const example of cases)
     git(root, 'add', '--', example.name, example.manifest)
     git(root, 'commit', '-qm', 'Test fixture')
     const base = git(root, 'rev-parse', 'HEAD')
-    writeFileSync(
-      join(root, 'spec.md'),
-      '# ' + example.architecture + '\nVerify the reference and reject unknown input.',
-    )
+    const spec = '# ' + example.architecture + '\nVerify the reference and reject unknown input.'
+    writeFileSync(join(root, 'spec.md'), spec)
+    const prd =
+      '# Lookup\n@AC-001\nScenario: Verify\nGiven a known reference\nWhen queried\nThen return only the known reference'
     const proof = {
       comando: example.command,
       criterio: 'Returns only the known reference',
@@ -65,6 +65,7 @@ for (const example of cases)
     const task = {
       ...plan.tarefas[0],
       titulo: 'Only known references',
+      referencia: 'AC-001 · Returns only the known reference',
       teste: example.test,
       arquivos: [example.name],
       redGreen: example.command,
@@ -115,9 +116,38 @@ for (const example of cases)
         }
       },
     })
+    const decisions = []
+    const preview = await processInput(getInput(root), () => {}, {
+      cwd: root,
+      soPlano: true,
+      documento: (_, phase, source) => {
+        assert.equal(phase, 'PRD')
+        assert.equal(source.spec, spec)
+        return { markdown: prd, pendencias: [] }
+      },
+      aprovar: ({ fase, markdown }) => {
+        assert.equal(markdown, fase === 'PRD' ? prd : spec)
+        decisions.push(fase)
+        return true
+      },
+      pergunta: (_, input) => {
+        assert.equal(input.prd, prd)
+        assert.equal(input.spec, spec)
+        decisions.push('interview')
+        return { pergunta: '', recomendacao: '', motivo: '' }
+      },
+      entrevistar: assert.fail,
+      planejador: () => {
+        assert.deepEqual(decisions, ['PRD', 'interview', 'SPEC'])
+        return plan
+      },
+      iniciar: assert.fail,
+    })
+    assert.equal(preview.tarefas.length, 1)
+    assert.deepEqual(stages, [])
     const result = await processInput(getInput(root), () => {}, {
       cwd: root,
-      planejador: () => plan,
+      planejador: assert.fail,
       iniciar: (context, options) => run(context, { ...options, simulacao: true, fabrica: factory }),
     })
     assert.equal(result.status, 'AGUARDA_ACEITE')

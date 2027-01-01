@@ -28,12 +28,15 @@ At startup [Fábio](identity.md) walks into the factory. The full opening lasts 
 | Project menu | **N** starts guided preparation. **B** selects another project | Cancel selection to keep the current project |
 | Missing document | **C** selects a local SPEC and saves a copy in `.factory/` | **Enter** before selecting returns to the menu |
 | Document found | **G** authorizes planning with the chosen model after the data notice | **Enter** returns without planning |
+| Product review | Check the draft and its SHA-256. Type **PRD** to approve this version | **Enter** pauses for editing |
+| Technical interview | Answer one question at a time. Check the recommendation and its reasoning | **Enter** pauses the interview |
+| Technical review | Check the revised contracts and evidence. Type **SPEC** to allow slicing | **Enter** pauses for editing |
 | Board and checks | **A** authorizes implementation on local branches and tests | **Enter** preserves the plan |
 | Paused after control returns | Inspect the cause. **H** reads the handoff when available | **Enter** returns to the interactive menu. **S** then **S** confirms exit |
 
 During guided preparation, **1** shows the summary or cards, **2** the planned checks, **3** the skills and **4** the events. The arrow keys change tabs and pages. **E** follows Fábio's suggestion. **?** shows help. These navigation keys leave authorization unchanged. Use `FACTORY_VIEW=log` for continuous text output.
 
-Read the current prompt. The direct **A** shortcut on a new project can include planning. An external controller may have its own keyboard actions.
+**G** allows the selected provider to receive project context, documents and answers for planning. Review the [two approval steps](approval-flow.md) before starting. To resume an unfinished review, press **G**. **A** becomes available for implementation only after a plan is ready. An external controller may have its own keyboard actions.
 
 ### Returning to a planning decision
 
@@ -42,9 +45,17 @@ Read the current prompt. The direct **A** shortcut on a new project can include 
 - A replacement plan requires a fresh review even with identical source and base. A missing plan cannot turn an old implementation choice into a new planning request.
 - If a plan requires manual inspection, use **G** to view its cards. Check the scope, preparation and commands in the saved plan before proceeding. The automatic implementation option stays unavailable while review is required.
 
+### What changed while you were away?
+
+Run `node /path/to/factory.mjs --changes 01` from the **root of your project clone**. Use the launcher from the extracted preview and replace `01` with a sprint ID that already has a local run. The command reads that sprint once. You can use it in Bash or PowerShell without starting a model or changing the queue.
+
+The first visit lists pending decisions, verified results and work still in the queue. A local check and a verified integration have distinct labels. A result needs a passing smoke test tied to the same revision. On your next visit you see new or changed items only. If nothing changed, the CLI points to the paused or active card first, then the latest delivery, even if tasks finished out of order.
+
+The launcher remembers visits per clone and sprint using hashes in `~/.agentic-factory/visits`. Changing the language keeps your place. Set `FACTORY_LANG` to `en` or `pt-BR` for a temporary override. Opening `--help` keeps unread changes available.
+
 ## Connections and privacy
 
-Use **K** on a trusted clone. Verify each destination first. **S** saves the grant for this checkout and selects the provider. Planning still needs **G** or **A**. The CLI can show the effective selection in a script, but changes require an interactive terminal.
+Use **K** on a trusted clone. Verify each destination first. **S** saves the grant for this checkout and selects the provider. Planning still needs **G**. The CLI can show the effective selection in a script, but changes require an interactive terminal.
 
 | Key | What you set up | Limits |
 | --- | --- | --- |

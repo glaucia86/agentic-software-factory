@@ -2,9 +2,9 @@
 import fs from 'node:fs'
 import {join,resolve} from 'node:path'
 import {homedir} from 'node:os'
-import {contexto,ler,obj,ok,antigo,exclusivo,agora,git,run,salvar,salvarNovo,texto,ref} from './lib/base.mjs'
+import {contexto,ler,obj,ok,antigo,exclusivo,agora,git,run,salvar,texto,ref} from './lib/base.mjs'
 import {Codex} from './lib/codex.mjs'
-import {plano,planejar,construcao} from './lib/pedidos.mjs'
+import {construcao} from './lib/pedidos.mjs'
 import {executar,planos} from './lib/fluxo.mjs'
 import {painel,relatorio} from './lib/painel.mjs'
 import {executarPerfil,painelPerfil} from './lib/perfis.mjs'
@@ -49,7 +49,7 @@ const englishHelp=[
  'factory doctor --env                        Show tool versions and detected guides',
  'factory workspace [--painel]                Map dependencies between clones',
  'factory testar-codex                        Run two real read-only turns',
- 'factory planejar 07 ./spec.md               Plan cards with Codex',
+ 'factory planejar 07 ./spec.md               Review PRD and SPEC before planning cards',
  'factory importar 07 ./spec.md ./plano.json  Import an existing local plan',
  'factory conferir 07                         Review the plan before execution',
  'factory iniciar 07                          Run on local branches only',
@@ -95,7 +95,7 @@ const uso=[
  'factory afk [ID] --doctor                  Ativar recuperação no fluxo AFK',
  'factory doctor --env                       Versões de ferramentas e guias detectados',
  'fabrica testar-codex                       Dois turnos reais somente leitura',
- 'fabrica planejar 07 ./spec.md              Decompor a especificação com o Codex',
+ 'fabrica planejar 07 ./spec.md              Revisar PRD e SPEC antes de fatiar',
  'fabrica importar 07 ./spec.md ./plano.json Usar plano local já elaborado',
  'fabrica conferir 07                        Inspecionar o plano antes de executar',
  'fabrica iniciar 07                         Executar somente em branches locais',
@@ -226,7 +226,7 @@ async function principal(){
       }catch{console.log(bin+' · '+tr('indisponível'))}
     }
     const dirs=[join(c.r,'.agents','skills'),join(homedir(),'.agents','skills'),join(process.env.CODEX_HOME||join(homedir(),'.codex'),'skills')]
-    for(const nome of ['find-skills','grill-me','write-a-prd','to-prd','handoff','to-spec','to-tickets','implement','tdd','code-review','code-review-and-quality','clean-code','ponytail']){
+    for(const nome of ['find-skills','grill-me','write-a-prd','to-prd','handoff','create-specification','to-spec','to-tickets','implement','tdd','code-review','code-review-and-quality','clean-code','ponytail']){
       const x=dirs.map(d=>join(d,nome,'SKILL.md')).find(f=>fs.existsSync(f))
       console.log(nome+' · '+tr(x?'arquivo localizado':'não localizado nos caminhos diretos'))
     }
@@ -278,16 +278,9 @@ async function principal(){
     if(['planejar','importar'].includes(modo)){
       ok(!fs.existsSync(c.dir),'Essa sprint já existe. Nada foi substituído.')
       ok(args.length===(modo==='importar'?2:1),'Confira caminhos da SPEC e do plano em fabrica ajuda.')
-      const spec=ler(resolve(args[0]))
-      ok(spec.trim().length>20&&spec.length<=72000,'Forneça uma SPEC em Markdown com até 72 mil caracteres. Separe anexos longos.')
-      let planoGerado
-      if(modo==='importar')planoGerado=obj(resolve(args[1]))
-      else {
-        const {consulta}=await import('./lib/produto.mjs')
-        planoGerado=await consulta(c,'SLICES',planejar(spec,git(c.r,'branch','--show-current')),plano,[])
-        planoGerado.antecipar=true
-      }
-      salvarNovo(c,planoGerado,spec);conferir(c);return
+      const {planejarArquivo}=await import('./lib/doctor/planejar.mjs')
+      if(await planejarArquivo(c,args,modo==='importar',proprias))conferir(c)
+      return
     }
     const opt=new Set(args.filter(a=>['--sem-painel','--sem-abrir','--push'].includes(a)))
     args=args.filter(a=>!opt.has(a))

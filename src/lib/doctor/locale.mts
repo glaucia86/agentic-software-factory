@@ -2,17 +2,28 @@ import type { Language } from './appearance.mjs'
 // Only render UI labels and Factory-generated summaries. Source documents, titles, paths and protocol values stay intact.
 const english: Record<string, string> = {
   'Conexões e privacidade': 'Connections & privacy',
-  'Gerar o plano com o destino abaixo?': 'Generate the plan with the destination below?',
-  'Entrada, documentos derivados e resumo do projeto. Sem publicação no GitHub.':
-    'Input, derived documents and project summary. No GitHub publishing.',
+  'Planejar com o provedor abaixo?': 'Plan with this provider?',
+  'O provedor pode receber documentos, respostas e contexto. Sem publicação no GitHub.':
+    'The provider may receive documents, answers and project context. Nothing will be published to GitHub.',
   'G autoriza o planejamento com o destino exibido · Enter volta >':
     'G authorizes planning with the displayed destination · Enter goes back >',
   'Plano salvo. Use K para autorizar o Codex para AFK.': 'Plan saved. Use K to allow Codex for AFK.',
   'Gerando fatias da SPEC em modo de leitura.': 'Slicing the SPEC in read-only mode.',
-  'G e A podem enviar documentos e contexto ao provedor escolhido em K. A também autoriza o Codex para escrita e testes locais. Sem publicação remota.':
-    'G and A can send documents and context to the provider selected in K. A also allows Codex to write and test locally. No remote publishing.',
-  'O provedor selecionado planeja as fatias em .factory/sprint-01/.':
-    'The selected provider plans slices in .factory/sprint-01/.',
+  'G pode enviar documentos, respostas e contexto ao provedor escolhido em K. Sem publicação remota.':
+    'G can send documents, answers and context to the provider selected in K. No remote publishing.',
+  'Você aprova o PRD, responde à entrevista técnica e aprova a SPEC antes das fatias. A implementação exige outra decisão.':
+    'Approve the PRD, answer the technical interview and approve the SPEC before slicing. Implementation requires a separate decision.',
+  'Use G para aprovar o PRD e a SPEC antes de gerar as fatias.':
+    'Use G to review and approve the PRD and SPEC before slicing.',
+  'Abra um terminal interativo para aprovar os documentos.':
+    'Open an interactive terminal to approve the documents.',
+  'Confira as conexões em K antes de planejar.': 'Check connections in K before planning.',
+  'Rascunho preservado. Retome com G para continuar a revisão.':
+    'Draft saved. Press G to resume your review.',
+  'G autoriza apenas o planejamento. Você aprova o PRD e a SPEC antes de gerar as fatias. Enter volta sem planejar.':
+    'G allows planning only. Approve the PRD and SPEC before slicing. Enter goes back without planning.',
+  'Confira o PRD e a SPEC no terminal. As fatias aguardam as duas aprovações.':
+    'Check the PRD and SPEC in the terminal. Slicing requires both approvals.',
   'Troca de sessão': 'Session handoff',
   Entrega: 'Delivery',
   'Preparando passagem': 'Preparing handoff',
@@ -33,10 +44,10 @@ const english: Record<string, string> = {
   'A Factory copia o Markdown para .factory/spec.md. O original fica intacto.':
     'Factory copies the Markdown file to .factory/spec.md and leaves the original intact.',
   'Gerar o plano com o Codex?': 'Generate the plan with Codex?',
-  'Gerar plano': 'Create plan',
+  Planejar: 'Plan',
   volta: 'back',
-  'O Codex pode enviar o documento, contexto e trechos do projeto ao provedor do seu login. Use dados fictícios em um projeto de confiança. Sem publicação no GitHub.':
-    'Codex may send the document, context and project snippets to your provider. Use sample data in a trusted project. Nothing will be published to GitHub.',
+  'O Codex pode enviar documentos, respostas e contexto do projeto ao provedor do seu login. Sem publicação no GitHub.':
+    'Codex may send documents, answers and project context to your provider. Nothing will be published to GitHub.',
   'Iniciar a implementação?': 'Start implementation?',
   Implementar: 'Implement',
   'mantém o plano': 'keep the plan',
@@ -82,13 +93,12 @@ const english: Record<string, string> = {
   'Selecionar um Markdown': 'Choose a Markdown file',
   'Copiar para .factory': 'Copy to .factory',
   'Revisar o contexto': 'Review context',
-  'Entrevista → PRD → SPEC': 'Interview → PRD → SPEC',
-  'Ler a SPEC': 'Read the SPEC',
-  'Definir cartões e provas': 'Define cards and checks',
-  'Pedir sua revisão': 'Request your review',
+  'Aprovar o PRD': 'Approve the PRD',
+  'Entrevista técnica': 'Technical interview',
+  'Revisar e aprovar a SPEC': 'Request your review of SPEC',
   'NO PROJETO': 'IN THIS PROJECT',
   'AO PRESSIONAR': 'WHEN YOU PRESS',
-  'Somente planejamento': 'Planning only',
+  'Somente planejamento · PRD e SPEC exigem aprovação': 'Planning only · PRD and SPEC need approval',
   'Escrita local e testes': 'Local changes and tests',
   'Cópia local': 'Local copy',
   'Risco alto em': 'High risk on',
@@ -218,7 +228,7 @@ const english: Record<string, string> = {
   'Atalhos diretos': 'Shortcuts',
   'Contexto → Plano → Revisão → Execução': 'Context → Plan → Review → Run',
   'Consultar os cartões salvos': 'View saved cards',
-  'Gerar apenas o plano e os cartões': 'Create plan and cards only',
+  'Gerar apenas o plano ou retomar a revisão': 'Create plan only or resume review',
   'Abrir painel e implementar em branches locais': 'Open dashboard and implement on local branches',
   'A confere o plano salvo antes de implementar.': 'A rechecks the saved plan before implementation.',
   'O Codex planeja as fatias em .factory/sprint-01/.': 'Codex plans slices in .factory/sprint-01/.',
