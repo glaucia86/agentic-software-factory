@@ -1,3 +1,4 @@
+import {studioWorker} from './studio-worker.mjs'
 import {createMcpManager} from './mcp.mjs'
 import {projectStore,changeAccess,viewPolicy} from './connections.mjs'
 import {removeAccessKey} from './provider-access.mjs'
@@ -15,11 +16,12 @@ const csp="default-src 'none'; connect-src 'self'; frame-ancestors 'none'; form-
 export function previa(frames){
   return modelo.replace('/*GRAVACAO*/null',()=>JSON.stringify(frames,displayValue).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'))
 }
-export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefined,mcpOptions){
+export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefined,mcpOptions,studioPath=typeof privacy==='string'?privacy:c?.studioRoot){
   let store
   try{store=typeof privacy==='string'?projectStore(privacy):privacy}catch{ /* no project, no control */ }
   const segredo=randomBytes(28).toString('hex')
   const mcp=store&&createMcpManager(store,mcpOptions)
+  let studio
   let host,encerrando=false,leituraFinal
   const server=http.createServer(async (req,res)=>{
     const json=(status,obj)=>{
@@ -33,6 +35,25 @@ export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefi
     res.setHeader('Cross-Origin-Resource-Policy','same-origin')
     const origin='http://'+host
     if(req.headers.host!==host||(req.headers.origin&&req.headers.origin!==origin))return json(403,{})
+    if(req.url==='/studio'){
+      if(req.headers['x-fabrica']!==segredo||encerrando)return json(403,{})
+      if(!studioPath)return json(404,{})
+      try{
+        studio??=typeof studioPath==='string'?studioWorker(studioPath):studioPath
+        if(req.method==='GET')return json(200,await studio.view())
+        if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return json(403,{})
+        const size=Number(req.headers['content-length'])
+        if(!Number.isInteger(size)||size<2||size>12288)return json(413,{})
+        const chunks=[]
+        for await(const chunk of req)chunks.push(chunk)
+        if(encerrando)return json(403,{})
+        const reply=await studio.request(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+        return json(200,reply)
+      }catch(e){
+        const code=/^STUDIO_(STALE|ROOT|FILE|LIMIT|BUSY|PROVIDER|QUEUED|EXISTS|LOCAL_FIRST|EXPIRED|INPUT)$/.test(e?.message)?e.message:'STUDIO_UNAVAILABLE'
+        return json(['STUDIO_STALE','STUDIO_ROOT'].includes(code)?409:400,{code})
+      }
+    }
     const mcpRoute=req.url==='/connections/mcp'
     if(req.url==='/connections'||mcpRoute){
       if(req.headers['x-fabrica']!==segredo||encerrando)return json(403,{})
@@ -96,7 +117,7 @@ export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefi
   server.requestTimeout=5000
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)})
   host='127.0.0.1:'+server.address().port
-  return {url:'http://'+host+'/#'+segredo,finalizar:()=>{encerrando=true;mcp?.close()},fechar:()=>new Promise(resolve=>{encerrando=true;mcp?.close();server.close(resolve);server.closeAllConnections()})}
+  return {url:'http://'+host+'/#'+segredo,finalizar:()=>{encerrando=true;mcp?.close();studio?.close()},fechar:()=>new Promise(resolve=>{encerrando=true;mcp?.close();studio?.close();server.close(resolve);server.closeAllConnections()})}
 }
 export function abrir(url){
   if(process.env.FACTORY_BROWSER==='0')return

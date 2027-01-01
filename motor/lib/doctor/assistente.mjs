@@ -1,3 +1,5 @@
+import {nextStudio} from '../studio.mjs'
+import {studioMenu} from './studio.mjs'
 import {connectionMenu,processingLabel} from './connections.mjs'
 import {projectStore} from '../connections.mjs'
 import {getLauncher} from './installation.mjs'
@@ -153,14 +155,22 @@ async function menuProjeto(instalado,sala,inicial,appearance){
       try{
         const policy=projectStore(process.cwd()).read()
         processing=processingLabel(policy,appearance.language==='en')
-        if(novo)novo.privacyRevision=policy.revision
+        if(novo){
+          novo.privacyRevision=policy.revision
+          const queued=!novo.existente?nextStudio(process.cwd()):null
+          novo.studioTicket=queued?.ticket||''
+          if(novo.studioTicket){
+            const hint=appearance.language==='en'?'Studio rule included · /studio to review':'Regra do Ateliê incluída · /atelie para revisar'
+            processing+=' · '+hint+' · '+queued.rule+' · '+queued.proof
+          }
+        }
         console.log(tela.corpo('  K · '+processing))
       }catch{console.warn('K · Privacy unavailable · Privacidade indisponível')}
     }
     console.log(tela.menu(r,{novo,anexo,afk,automatica,recuperar,painel,temPasso,instalado,recibo,som,persistente:!!sala,link:!!sala?.url}))
     const showConnections=!temPasso&&r.tipo!=='v5'
     const english=appearance.language==='en'
-    const shortcuts={...showConnections?{'/mcp':'MCP','/connections':'K'}:{},...sala?{'/fabio':'O'}:{},'/history':'I','/status':'D'}
+    const shortcuts={...showConnections?{'/studio':'STUDIO','/atelie':'STUDIO','/team':'TEAM','/equipe':'TEAM','/mcp':'MCP','/connections':'K'}:{},...sala?{'/fabio':'O'}:{},'/history':'I','/status':'D'}
     console.log(tela.corpo(english?'  / · Commands':'  / · Comandos'))
     let escolha=await opcao(undefined,false,true)
     if(escolha.startsWith('/')){
@@ -174,6 +184,10 @@ async function menuProjeto(instalado,sala,inicial,appearance){
     if(!escolha||escolha==='S'){
       if(!sala)return
       if(escolha==='S'&&await confirmExit(prompt=>opcao(tr(prompt))))return 'exit'
+      continue
+    }
+    if(showConnections&&['STUDIO','TEAM'].includes(escolha)){
+      await studioMenu(process.cwd(),{team:escolha==='TEAM'})
       continue
     }
     if((escolha==='K'||escolha==='MCP')&&showConnections){
@@ -211,14 +225,14 @@ async function menuProjeto(instalado,sala,inicial,appearance){
         const selection=approved.providers.find(x=>x.id===approved.selected)
         const label=processingLabel(approved,appearance.language==='en')
         await guideSetup({
-          destination:label,canRun:selection?.scope==='both',codex:selection?.id==='codex',
+          destination:novo?.studioTicket?label+' · Studio':label,canRun:selection?.scope==='both',codex:selection?.id==='codex',
           ask:prompt=>opcao(tela.decisao(prompt)),notify,...guide,
           inspect:spec=>preparationReport(inspectProject(process.cwd(),recomendar(process.cwd()),spec),inventory),
           attach:async()=>{
             const path=await escolherSpec()
             if(path&&!abort.signal.aborted)return anexar(path,r)
           },
-          plan:input=>produzir({...input,privacyRevision:approved.revision},notify,{soPlano:true,cancelado:()=>abort.signal.aborted}),
+          plan:input=>produzir({...input,studioTicket:novo?.studioTicket,privacyRevision:approved.revision},notify,{soPlano:true,cancelado:()=>abort.signal.aborted}),
           implement:async input=>{
             ok(projectStore(process.cwd()).read().revision===approved.revision,'Connections changed · Confira K.')
             const current=entrada()

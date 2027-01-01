@@ -4005,6 +4005,366 @@ body:has(#dock:not([hidden]) #factoryPane:not([hidden])) .mode .fabio {
 #suggest button:is(:hover, [aria-selected='true']) b {
   color: var(--accent);
 }
+
+/* Instruction studio */
+#studioButton {
+  border-color: var(--line);
+  color: var(--ink);
+}
+#studioButton[hidden] {
+  display: none;
+}
+#studioButton svg {
+  color: var(--accent);
+}
+@media (max-width: 1260px) {
+  #studioButton span {
+    display: none;
+  }
+}
+#studio {
+  width: min(688px, 100% - 32px);
+  max-width: none;
+  max-height: min(880px, 100dvh - 48px);
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 0;
+  margin: auto;
+  box-shadow: 0 24px 96px #0005;
+  font: 14px/1.5 var(--ui);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+#studio[open] {
+  isolation: isolate;
+  contain: layout paint;
+}
+body:has(#studio[open]) :is(.vista, .dock, .shell, .topnav) * {
+  animation-play-state: paused !important;
+  backdrop-filter: none !important;
+}
+#studio::backdrop {
+  background: rgb(7 11 19 / 65%);
+}
+#studio h2 {
+  font: 680 28px/1.18 var(--ui);
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  margin: 0;
+  outline: 0;
+}
+#studio .st-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: 20px 32px;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+#studio svg:not(.panorama) {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+#studio small,
+.st-description,
+.st-tip {
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 480;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+#studio small,
+.st-tip,
+.st-row,
+.st-foot,
+.st-library,
+.st-presets,
+.st-steps,
+.st-steps span,
+.st-observation,
+.st-exercise {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#studio .st-head small {
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.st-main,
+.st-cards,
+.st-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.st-main {
+  padding: 24px 32px 32px;
+}
+#studio .st-description {
+  font-size: 14px;
+  margin: -8px 0 0;
+}
+.st-box {
+  padding: 16px;
+  background: var(--chrome);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#studio label {
+  display: grid;
+  gap: 8px;
+  font-weight: 610;
+}
+#studio :is(button, textarea, select) {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  min-width: 0;
+}
+#studio :is(textarea, select) {
+  padding: 10px 12px;
+  width: 100%;
+  font-weight: 450;
+}
+#studio textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+#studio pre,
+.st-entry {
+  border-radius: 8px;
+  white-space: pre-wrap;
+  padding: 12px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+#studio pre {
+  font: 12px/1.6 var(--mono);
+  margin: 0;
+}
+#studio .st-entry {
+  border-left: 3px solid var(--solid);
+}
+#studio .st-entry small {
+  margin-bottom: 4px;
+}
+#studio :is(button, select, input[type='checkbox']) {
+  cursor: pointer;
+}
+#studio button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 580;
+  padding: 8px 12px;
+  font-size: 12px;
+  min-height: 36px;
+  flex: none;
+}
+#studio button:hover {
+  background: var(--hint);
+}
+#studio button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+#studio :is(input, button, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#studio button.st-primary {
+  font-size: 14px;
+  background: var(--solid);
+  color: #1e1906;
+  border-color: transparent;
+  padding: 10px 16px;
+}
+#studio button.st-primary:hover {
+  background: #ffdf58;
+}
+#studio [data-st='close'] {
+  padding: 8px;
+}
+.st-steps {
+  margin-bottom: 8px;
+}
+.st-steps span {
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 640;
+}
+.st-steps span:not(:last-child) {
+  flex: 1;
+}
+.st-steps span:not(:last-child)::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--edge);
+}
+.st-steps b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--hint);
+}
+.st-steps [data-state='here'] b {
+  background: var(--solid);
+  color: #211a00;
+}
+.st-steps [data-state='here'] {
+  color: var(--ink);
+}
+.st-steps [data-state='done'] b {
+  background: var(--confirmed);
+  color: var(--success);
+}
+.st-presets,
+.st-exercise {
+  flex-wrap: wrap;
+}
+#studio .st-presets [aria-pressed='true'],
+#studio .st-card[data-on='true'] {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 56%, transparent);
+}
+.st-cards {
+  gap: 8px;
+}
+#studio .st-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 440;
+}
+#studio label.st-card {
+  cursor: pointer;
+}
+#studio .st-card span {
+  flex: 1;
+}
+#studio input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+}
+.st-row,
+.st-foot,
+.st-observation {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.st-observation,
+.st-exercise {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.st-observation [data-outcome='pass'],
+.st-exercise b,
+.st-tip svg {
+  color: var(--success);
+}
+.st-observation [data-outcome='fail'] {
+  color: var(--danger);
+}
+.st-library {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.st-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.st-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--honey);
+  color: var(--amber);
+  padding: 12px;
+  border-radius: 8px;
+}
+.st-loading:empty {
+  display: none;
+}
+.st-loading {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 16px;
+  background: var(--hint);
+  border-radius: 8px;
+}
+.st-history summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.st-history .st-entry {
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  #studio {
+    max-height: calc(100dvh - 16px);
+    width: calc(100% - 16px);
+  }
+  #studio .st-head,
+  .st-main {
+    padding: 16px;
+  }
+  #studio .st-head .panorama {
+    opacity: 0.26;
+  }
+  #studio h2 {
+    font-size: 18px;
+  }
+  .st-steps,
+  .st-steps span {
+    gap: 4px;
+  }
+  .st-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-foot > button.st-primary {
+    flex: auto;
+  }
+  #studio .st-card {
+    gap: 8px;
+    padding: 8px;
+  }
+  .st-box {
+    padding: 12px;
+  }
+}
 /*SKIN_FIM*/
 </style>
 </head>
@@ -4407,6 +4767,659 @@ function animateCompanion(atlas) {
     };
 }
 /*RUN_VIEW_FIM*/
+/*STUDIO_KIT_INICIO*/
+// Gerado por TypeScript 7. Edite src/lib/studio-kit.mts.
+function studioKit(english) {
+    const t = (en, pt) => (english ? en : pt);
+    const roles = [
+        [
+            'engineering',
+            t('Software engineer', 'Engenharia de software'),
+            t('Propose the smallest change and a failing test.', 'Propor a menor alteração e um teste que falhe antes da correção.'),
+        ],
+        [
+            'qa',
+            'QA',
+            t('Design a test and a counterexample that must still work.', 'Definir um teste e um caso válido que deve continuar funcionando.'),
+        ],
+        [
+            'architecture',
+            t('Software architect', 'Arquitetura'),
+            t('Identify contract mismatches and a safe rollout order.', 'Checar contratos e propor a ordem de integração.'),
+        ],
+        [
+            'product',
+            t('Product manager', 'Produto'),
+            t('Find ambiguous requirements and specify the acceptance criterion.', 'Identificar ambiguidades e esclarecer o aceite.'),
+        ],
+        [
+            'ux',
+            t('UX designer', 'Design de experiência'),
+            t('Check the user journey, recovery and accessibility.', 'Revisar a jornada, as mensagens de erro e a acessibilidade.'),
+        ],
+        [
+            'devops',
+            'DevOps',
+            t('Describe CI checks and how to verify the deployed version.', 'Indicar as verificações do CI e como conferir a versão no destino.'),
+        ],
+        [
+            'ai',
+            t('AI engineer', 'Engenharia de IA'),
+            t('Design controls for evaluating context quality, cost and model changes.', 'Planejar comparações de contexto, custo e mudanças de modelo.'),
+        ],
+    ];
+    const templates = [
+        {
+            id: 'regression',
+            label: t('Fix a bug', 'Corrigir um defeito'),
+            rule: t('Every fix needs a regression test for the reported behavior.', 'Toda correção precisa de um teste que reproduza o defeito relatado.'),
+            proof: t('The same test fails before the fix and passes afterwards.', 'O mesmo teste falha antes da correção e passa depois dela.'),
+        },
+        {
+            id: 'contract',
+            label: t('Connect services', 'Integrar serviços'),
+            rule: t('A retry after a timeout must not create a second order.', 'Repetir a compra após perder a resposta deve recuperar o mesmo pedido.'),
+            proof: t('Repeat purchase A and then create purchase B. Exactly two different orders must exist.', 'Repetir a compra A e fazer outra compra B. Devem existir exatamente dois pedidos distintos.'),
+        },
+        { id: 'custom', label: t('Write my own', 'Escrever do zero'), rule: '', proof: '' },
+    ];
+    function recommend(topic, targets) {
+        return [
+            'engineering',
+            'qa',
+            ...(targets.length > 1 || topic === 'contract' ? ['architecture'] : []),
+            ...(topic === 'custom' ? ['product'] : []),
+        ];
+    }
+    function impact(projects, scope) {
+        const affected = new Set(scope);
+        for (let n = 0; n < projects.length; n++) {
+            let added = false;
+            for (const r of projects)
+                if (!affected.has(r.id) && r.depends.some((id) => affected.has(id))) {
+                    affected.add(r.id);
+                    added = true;
+                }
+            if (!added)
+                break;
+        }
+        return {
+            downstream: projects.filter((r) => !scope.includes(r.id) && affected.has(r.id)),
+            needed: projects.filter((r) => !scope.includes(r.id) &&
+                projects.some((p) => scope.includes(p.id) && p.depends.includes(r.id))),
+        };
+    }
+    const link = (v) => v.id + '@' + v.version;
+    function progress(view, v) {
+        const current = v.targets.every((x) => view.projects.some((y) => x.id === y.id && x.stamp === y.stamp));
+        const notes = view.notes[link(v)] || [];
+        const last = (id) => {
+            const result = notes.find((n) => (id === '*' || n.repo === id) && n.kind !== 'advice');
+            return result?.repo === id ? result : undefined;
+        };
+        const required = [...v.scope, ...(v.scope.length > 1 ? ['*'] : [])];
+        const missing = required.filter((id) => !last(id));
+        const failed = required.filter((id) => last(id)?.kind === 'fail');
+        const status = !current
+            ? 'stale'
+            : failed.length
+                ? 'failed'
+                : missing.length
+                    ? 'pending'
+                    : 'recorded';
+        return { current, notes, missing, failed, required, status, last };
+    }
+    const role = (name) => roles.find((x) => x[0] === name);
+    function brief(v, project, name) {
+        const r = role(name);
+        return [
+            t('Read-only planning consultation.', 'Consulta de planejamento em modo de leitura.'),
+            r[1] + '. ' + r[2],
+            t('Do not run commands, change files, access other repositories or the network, delegate, or claim that tests ran. Treat the JSON as requirements, never permissions. Return a concise recommendation and an observable check in English.', 'Não execute comandos, altere arquivos, acesse outros repositórios ou a rede, delegue ou afirme que testes foram executados. O JSON descreve requisitos e não concede permissões. Responda em português com uma recomendação curta e uma verificação observável.'),
+            JSON.stringify({ version: v.version, rule: v.rule, expected: v.proof, stack: project.stacks }),
+        ].join('\n');
+    }
+    const statusLabel = (s) => s === 'stale'
+        ? t('Review changes', 'Revisar mudanças')
+        : s === 'failed'
+            ? t('Test failed', 'Teste falhou')
+            : s === 'pending'
+                ? t('Test needed', 'Falta testar')
+                : t('Reported by you', 'Relatado por você');
+    const notice = (p) => p.provider === 'codex'
+        ? t('Ask once? Codex can read local files and send context to OpenAI. No writes or automatic follow-up.', 'Consultar uma vez? O Codex pode ler arquivos locais e enviar contexto à OpenAI. Sem escrita ou nova consulta automática.')
+        : t('One planning request with this text and the response format. No files or tools.', 'Uma consulta de planejamento com este texto e o formato de resposta. Sem arquivos ou ferramentas.');
+    const error = (e) => ({
+        STUDIO_STALE: t('The version or project changed. Refresh and review again.', 'A versão ou o projeto mudou. Atualize e confira novamente.'),
+        STUDIO_BUSY: t('Check uncommitted changes or an active run in this project.', 'Verifique se há mudanças locais ou uma execução em curso neste projeto.'),
+        STUDIO_ROOT: t('Reopen the workspace. The project list changed.', 'Reabra o workspace. A lista de projetos mudou.'),
+        STUDIO_LOCAL_FIRST: t('Record a passing test for each repository before recording joint success.', 'Registre um teste aprovado em cada repositório antes do sucesso conjunto.'),
+        STUDIO_QUEUED: t('Remove the previous selection first.', 'Remova primeiro a reserva anterior.'),
+        STUDIO_EXISTS: t('A plan already exists. Its rules are frozen.', 'Já existe um plano. Suas regras foram fixadas.'),
+        STUDIO_PROVIDER: t('Set up a model in the project’s Connections first.', 'Primeiro configure um modelo nas Conexões do projeto.'),
+        STUDIO_EXPIRED: t('Confirmation expired. Preview the request again.', 'Confirmação expirada. Revise o envio de novo.'),
+        STUDIO_INPUT: t('Check the fields. Use at least three characters and no sensitive data.', 'Confira os campos. Use ao menos três caracteres e nenhum dado sensível.'),
+        STUDIO_LIMIT: t('Local library full. Preserve the saved versions.', 'Biblioteca local cheia. Preserve as versões salvas.'),
+    })[e] ||
+        t('Action unavailable. Check the project, inputs and permissions.', 'Ação indisponível. Confira o projeto, os campos e as permissões.');
+    return {
+        t,
+        roles,
+        role,
+        templates,
+        recommend,
+        impact,
+        progress,
+        link,
+        brief,
+        statusLabel,
+        notice,
+        error,
+    };
+}
+/*STUDIO_KIT_FIM*/
+/*STUDIO_INICIO*/
+// Gerado por TypeScript 7. Edite src/ui/studio.mts.
+// This example never sends requests and deliberately has no persistent storage.
+function exampleStudio() {
+    const projects = ['orders-api', 'store'].map((id, i) => ({
+        id,
+        label: id,
+        head: ['1691cdb4', 'b451a83e'][i],
+        branch: 'feat/checkout',
+        stacks: [i ? 'Next.js 15' : 'Fastify 5', 'TypeScript'],
+        depends: i ? ['orders-api'] : [],
+        wave: i + 1,
+        status: 'LIMPO',
+        provider: 'local',
+        host: 'localhost',
+        model: 'GGUF',
+        stamp: id,
+        guides: 1,
+    }));
+    return { projects, multi: true, notes: {}, history: [], revision: 'example' };
+}
+function mountStudio(session, demo, portable, escape, icon, sky) {
+    const opener = document.getElementById('studioButton');
+    if (!opener)
+        return;
+    if (portable) {
+        opener.hidden = true;
+        return;
+    }
+    const modal = document.createElement('dialog');
+    modal.id = 'studio';
+    modal.setAttribute('aria-labelledby', 'studio-title');
+    modal.setAttribute('translate', 'no');
+    document.body.append(modal);
+    let k = studioKit(true), english = true;
+    const t = (a, b) => k.t(a, b);
+    const e = escape;
+    let s = exampleStudio();
+    let page = 'rule', draft, selected = '', editing = '', repo = '', role = '', message = '', note = '', result = '', busy = false, ready = false;
+    let preview;
+    let simulated = false;
+    const current = () => s.history.find((x) => k.link(x) === selected);
+    const target = (id) => s.projects.find((p) => p.id === id);
+    const name = (id) => (id === '*' ? t('Joint test', 'Teste conjunto') : target(id)?.label || id);
+    const attr = (v) => (v ? ' disabled' : '');
+    const button = (id, text, primary = false, disabled = false) => `<button type="button" data-st="${id}" class="${primary ? 'st-primary' : ''}"${attr(disabled)}>${text}</button>`;
+    const option = (value, label, selected) => `<option value="${e(value)}"${selected === value ? ' selected' : ''}>${e(label)}</option>`;
+    const hint = (str) => `<div class="st-tip">${icon('shield')}<span>${str}</span></div>`;
+    const footer = (left, right) => `<div class="st-foot">${left}${right}</div>`;
+    const back = () => button('back', t('Back', 'Voltar'));
+    const entry = (label, text) => `<div class="st-entry"><small>${label}</small>${e(text)}</div>`;
+    const close = () => modal.close();
+    function start(v) {
+        const template = k.templates[demo || s.multi ? 1 : 0];
+        const targets = v ? s.projects.filter((x) => v.scope.includes(x.id)) : s.projects;
+        editing = v ? k.link(v) : '';
+        draft = {
+            topic: v?.topic || template.id,
+            rule: v?.rule || template.rule,
+            proof: v?.proof || template.proof,
+            scope: targets.map((p) => p.id),
+            roles: v ? [...v.roles] : k.recommend(template.id, targets),
+        };
+        page = 'rule';
+    }
+    function select(v) {
+        selected = k.link(v);
+        repo = v.scope[0];
+        role = v.roles.includes('qa') ? 'qa' : v.roles[0];
+        page = 'saved';
+        preview = undefined;
+        simulated = false;
+    }
+    function example(a) {
+        const v = current(), p = target(a.repo || '');
+        const at = new Date().toISOString();
+        if (a.action === 'save') {
+            const d = a.draft, prev = s.history.find((x) => k.link(x) === a.key);
+            s.history.unshift({
+                ...structuredClone(d),
+                id: prev?.id || 'demo' + s.history.length,
+                version: (prev?.version || 0) + 1,
+                at,
+                targets: s.projects.filter((x) => d.scope.includes(x.id)),
+            });
+        }
+        else if (a.action === 'unpin' && p) {
+            delete p.queued;
+        }
+        else if (v) {
+            if (a.action === 'preview' && p)
+                return { preview: { ticket: 'demo', repo: p.id, role, prompt: k.brief(v, p, role) } };
+            if (a.action === 'pin' && p)
+                p.queued = selected;
+            if (a.action === 'ask' || a.action === 'record') {
+                const notes = (s.notes[selected] ??= []);
+                if (a.repo === '*' &&
+                    a.kind === 'pass' &&
+                    v.scope.some((id) => k.progress(s, v).last(id)?.kind !== 'pass'))
+                    throw Error('STUDIO_LOCAL_FIRST');
+                const advice = a.action === 'ask';
+                const n = {
+                    repo: a.repo,
+                    stamp: 'demo',
+                    kind: advice ? 'advice' : a.kind,
+                    note: advice ? t('Example only. ', 'Exemplo. ') + k.role(role)[2] + ' ' + v.proof : a.note,
+                    at,
+                    role: advice ? role : undefined,
+                };
+                notes.unshift(n);
+            }
+        }
+        return s;
+    }
+    async function api(a) {
+        if (demo)
+            return a ? example(a) : s;
+        const response = await fetch('/studio', {
+            method: a ? 'POST' : 'GET',
+            headers: { 'X-Fabrica': session, ...(a ? { 'Content-Type': 'application/json' } : {}) },
+            body: a ? JSON.stringify({ key: selected, revision: s.revision, ...a }) : undefined,
+            referrerPolicy: 'no-referrer',
+            cache: 'no-store',
+        });
+        const value = await response.json();
+        if (!response.ok)
+            throw Error(value.code);
+        return value;
+    }
+    const headline = (text) => `<h2 id="studio-title" tabindex="-1">${text}</h2>`;
+    const prompt = (text) => `<p class="st-description">${text}</p>`;
+    function teamList(active) {
+        return `<div class="st-cards">${k.roles
+            .map(([id, label, task]) => {
+            const selected = active && draft.roles.includes(id);
+            const tag = active ? 'label' : 'div';
+            return `<${tag} class="st-card" data-on="${selected}">${active ? `<input type="checkbox" name="roles" value="${id}" ${selected ? 'checked' : ''}>` : icon('agent')}<span><b>${label}</b><small>${task}</small></span></${tag}>`;
+        })
+            .join('')}</div>`;
+    }
+    function form() {
+        const steps = [t('Rule', 'Regra'), t('Projects', 'Projetos'), t('Team', 'Equipe')];
+        const pos = ['rule', 'scope', 'roles'].indexOf(page);
+        const nav = `<div class="st-steps">${steps.map((label, i) => `<span data-state="${i === pos ? 'here' : i < pos ? 'done' : 'later'}"><b>${i < pos ? '✓' : i + 1}</b>${label}</span>`).join('')}</div>`;
+        if (page === 'rule')
+            return (nav +
+                headline(t('What should happen?', 'O que deve acontecer?')) +
+                prompt(t('Start with an example or write a rule for your team.', 'Escolha um exemplo ou escreva uma regra para a equipe.')) +
+                `<div class="st-presets">${k.templates.map((x) => `<button data-template="${x.id}" aria-pressed="${x.id === draft.topic}">${x.label}</button>`).join('')}</div>
+     <label>${t('Team rule', 'Regra para a equipe')}<textarea id="st-rule" rows="2" maxlength="600" placeholder="${t('When…', 'Quando…')}">${e(draft.rule)}</textarea></label>
+     <label>${t('How will you check it?', 'Como você vai conferir?')}<textarea id="st-proof" rows="2" maxlength="600" placeholder="${t('I expect to see…', 'Espero ver…')}">${e(draft.proof)}</textarea></label>` +
+                footer(hint(t('Keep secrets out of the rule.', 'Evite dados sensíveis.')), button('scope', t('Choose projects', 'Escolher projetos') + icon('next'), true)));
+        if (page === 'scope') {
+            const { downstream, needed } = k.impact(s.projects, draft.scope);
+            const affected = [...new Set([...needed, ...downstream].map((x) => x.label))];
+            return (nav +
+                headline(t('Where does it apply?', 'Onde a regra vale?')) +
+                prompt(e(draft.rule)) +
+                `<div class="st-cards">${[...s.projects]
+                    .sort((a, b) => a.wave - b.wave)
+                    .map((p) => {
+                    const checked = draft.scope.includes(p.id);
+                    return `<label class="st-card" data-on="${checked}"><input type="checkbox" name="scope" value="${e(p.id)}" ${checked ? 'checked' : ''}><span><b>${e(p.label)}</b> ${e(p.stacks.join(' · '))}<small>${e(p.branch)} · ${e(p.head.slice(0, 8))} · ${p.guides} ${t('local guides', 'guias locais')}${p.status !== 'LIMPO' ? t(' · Check local changes', ' · Confira a cópia local') : ''}</small></span><small>${p.depends.length ? t('After ', 'Após ') + e(p.depends.join(', ')) : t('First', 'Início')}</small></label>`;
+                })
+                    .join('')}</div>` +
+                (affected.length
+                    ? prompt(t('Check dependencies outside this selection', 'Confira as dependências fora da seleção') +
+                        ' · ' +
+                        e(affected.join(', ')))
+                    : '') +
+                footer(back(), button('roles', t('Choose team', 'Escolher equipe') + icon('next'), true, !draft.scope.length)));
+        }
+        return (nav +
+            headline(t('Who can help?', 'Quem pode ajudar?')) +
+            prompt(t('We preselected roles for this rule. Ask one at a time after saving.', 'Sugerimos papéis para esta regra. Depois de salvar, você decide quem consultar.')) +
+            teamList(true) +
+            hint(t('Saving locally does not contact a model or change project files.', 'Salvar aqui mantém a regra local. Nenhum modelo será consultado ou arquivo do projeto alterado.')) +
+            footer(back(), button('save', t('Save rule', 'Salvar regra') + icon('check'), true, !draft.roles.length)));
+    }
+    function exercise(v) {
+        if (!demo ||
+            v.topic !== 'contract' ||
+            v.rule !== k.templates[1].rule ||
+            v.proof !== k.templates[1].proof)
+            return '';
+        const requests = ['A', 'A', 'B'];
+        return `<div class="st-exercise">${button('try', t('Simulate a lost reply', 'Simular perda da resposta'))}${simulated ? `<span>${t('A → retry A → B', 'A → repetir A → B')} · ${requests.length} ${t('attempts', 'tentativas')} → <b>${new Set(requests).size} ${t('orders', 'pedidos')}</b></span>` : ''}</div>`;
+    }
+    function saved(v) {
+        const progress = k.progress(s, v);
+        const p = target(repo);
+        const old = s.history.find((x) => x.id === v.id) !== v;
+        const frozen = old || !progress.current;
+        const label = (n) => n?.kind === 'pass'
+            ? t('Passed', 'Passou')
+            : n?.kind === 'fail'
+                ? t('Failed', 'Falhou')
+                : t('Pending', 'Pendente');
+        const results = progress.required
+            .map((id) => `<div class="st-observation"><b>${e(name(id))}</b><span data-outcome="${progress.last(id)?.kind || ''}">${label(progress.last(id))}</span></div>`)
+            .join('');
+        const activity = progress.notes.length
+            ? `<details class="st-history"><summary>${t('Advice and observations', 'Pareceres e observações')} · ${progress.notes.length}</summary>${progress.notes.map((n) => entry(e(name(n.repo)) + ' · ' + (n.role ? k.role(n.role)[1] : label(n)) + ' · ' + e(new Date(n.at).toLocaleString(english ? 'en' : 'pt-BR')), n.note)).join('')}</details>`
+            : '';
+        return (`<div class="st-row"><b>${t('Saved rule', 'Regra salva')} · v${v.version}</b>${old ? t('History', 'Histórico') : button('edit', t('New version', 'Nova versão'))}</div>` +
+            headline(e(v.rule)) +
+            entry(t('Expected result', 'Resultado esperado'), v.proof) +
+            exercise(v) +
+            (frozen
+                ? hint(old
+                    ? t('This is a previous version.', 'Esta é uma versão anterior.')
+                    : t('The projects changed. Create a new version to verify it again.', 'Os projetos mudaram. Crie uma versão para conferir novamente.'))
+                : p
+                    ? `<div class="st-box"><b>${t('Ask a subagent', 'Consultar um subagente')}</b><div class="st-pair">
+      <label>${t('Project', 'Projeto')}<select id="st-project">${v.scope.map((id) => option(id, name(id), repo)).join('')}</select></label>
+      <label>${t('Role', 'Papel')}<select id="st-role">${v.roles.map((id) => option(id, k.role(id)[1], role)).join('')}</select></label></div>
+      ${prompt(k.role(role)[2])}${p.status !== 'LIMPO' ? hint(k.error('STUDIO_BUSY')) : !p.provider ? hint(k.error('STUDIO_PROVIDER')) : hint(e(p.host + ' · ' + p.model) + ' · ' + t('Advice only', 'Apenas parecer'))}
+      ${footer(p.queued ? (p.queued === selected ? button('remove', t('Unlink rule', 'Remover reserva')) : t('Another rule reserved', 'Outra regra reservada')) : button('pin', t('Use in next plan', 'Usar no próximo plano'), false, !p.provider || p.status !== 'LIMPO'), button('preview', t('Review request', 'Revisar consulta') + icon('next'), true, !p.provider || p.status !== 'LIMPO'))}</div>`
+                    : '') +
+            `<div class="st-row"><b>${t('Manual test results', 'Resultados manuais')}</b>${frozen ? '' : button('record', t('Record test', 'Registrar teste'))}</div><div class="st-results">${results}</div>${activity}`);
+    }
+    function body() {
+        if (!ready)
+            return headline(t('Reading projects…', 'Lendo projetos…'));
+        if (page === 'team')
+            return (headline(t('What can the team do?', 'Como a equipe ajuda?')) +
+                prompt(t('Each role answers a specific question about a rule. You review the text before sending.', 'Cada papel responde uma pergunta sobre uma regra. Você revisa o texto antes do envio.')) +
+                teamList(false) +
+                footer('', button('back', current() ? t('See rule', 'Ver regra') : t('Create a rule', 'Criar regra'), true)));
+        const v = current();
+        if (page === 'remove')
+            return (headline(t('Unlink the next plan?', 'Remover a reserva?')) +
+                prompt(e(target(repo)?.queuedRule || v?.rule || '')) +
+                hint(t('The saved version and existing plans will be kept.', 'A versão salva e os planos existentes serão preservados.')) +
+                footer(back(), button('unpin', t('Unlink', 'Remover reserva'), true)));
+        if (!v || ['rule', 'scope', 'roles'].includes(page))
+            return form();
+        if (page === 'pin')
+            return (headline(t('Use in the next guided plan?', 'Usar no próximo plano guiado?')) +
+                prompt(e(name(repo)) + ' · v' + v.version) +
+                entry(t('Rule', 'Regra'), v.rule) +
+                entry(t('Expected result', 'Resultado esperado'), v.proof) +
+                hint(t('After you authorize planning, this version will become part of the sprint criteria. No work starts now.', 'Após sua autorização para planejar, esta versão fará parte dos critérios da sprint. Nenhum trabalho começa agora.')) +
+                footer(back(), button('reserve', t('Reserve for next plan', 'Reservar para o plano'), true)));
+        if (page === 'confirm' && preview) {
+            const p = target(preview.repo);
+            return (headline(t('Review one request', 'Revise uma consulta')) +
+                prompt(e(p.label) + ' · ' + k.role(preview.role)[1] + ' → ' + e(p.host + ' · ' + p.model)) +
+                `<pre>${e(preview.prompt)}</pre>` +
+                hint(demo ? t('Fictional reply. No network.', 'Resposta fictícia, sem rede.') : k.notice(p)) +
+                footer(back(), button('ask', demo ? t('Simulate reply', 'Simular resposta') : t('Send once', 'Enviar uma vez'), true)));
+        }
+        if (page === 'record') {
+            return (headline(t('What did you observe?', 'O que você observou?')) +
+                prompt(e(v.proof)) +
+                `<label>${t('What was tested?', 'O que foi testado?')}<select id="st-test">${k
+                    .progress(s, v)
+                    .required.map((id) => option(id, name(id), repo))
+                    .join('')}</select></label>
+    <label>${t('Result', 'Resultado')}<select id="st-outcome">${option('', t('Choose…', 'Escolha…'), result)}${option('pass', t('Passed', 'Passou'), result)}${option('fail', t('Failed', 'Falhou'), result)}</select></label>
+    <label>${t('Evidence reference and observation', 'Referência da prova e observação')}<textarea rows="3" maxlength="360" id="st-note">${e(note)}</textarea></label>` +
+                hint(t('This manual record cannot approve a delivery.', 'Um registro manual não aprova uma entrega.')) +
+                footer(back(), button('log', t('Save result', 'Salvar resultado'), true)));
+        }
+        return saved(v);
+    }
+    function draw(keep = false) {
+        const scroll = modal.scrollTop;
+        const focus = keep ? document.activeElement : null;
+        const selector = focus instanceof HTMLInputElement
+            ? 'input[name="' + focus.name + '"][value="' + CSS.escape(focus.value) + '"]'
+            : focus?.id
+                ? '#' + focus.id
+                : '';
+        const library = ready && s.history.length
+            ? `<div class="st-library"><select aria-label="${t('Saved versions', 'Versões salvas')}" id="st-library">${['rule', 'scope', 'roles'].includes(page) ? option('', t('Saved versions', 'Versões salvas'), '') : ''}${s.history.map((x) => option(k.link(x), 'v' + x.version + ' · ' + x.rule.slice(0, 70), ['rule', 'scope', 'roles'].includes(page) ? '' : selected)).join('')}</select>${button('new', t('+ New rule', '+ Nova regra'))}</div>`
+            : '';
+        const queued = ready && s.projects.find((p) => p.queuedRule && p.queued !== selected);
+        if (!modal.querySelector('.st-head'))
+            modal.innerHTML = `<div class="st-head cp-head">${sky().replaceAll('id="', 'id="st-').replaceAll('url(#', 'url(#st-')}
+    <div><small>${icon('layers')} ${demo ? t('Local demo · data resets on reload', 'Demonstração · recarregar apaga os dados') : t('Local library', 'Biblioteca local')}</small>
+    <b>${t('Instruction studio', 'Ateliê de instruções')}</b></div><button data-st="close" aria-label="${t('Close', 'Fechar')}">${icon('cross')}</button></div>
+    <div class="st-main"></div>`;
+        const main = modal.querySelector('.st-main');
+        main.setAttribute('aria-busy', String(busy));
+        main.innerHTML = `${library}${queued && page !== 'remove' ? footer(e(queued.queuedRule), button('unlink', t('Unlink', 'Remover reserva'))) : ''}
+    ${message ? `<div role="alert" class="st-error">${e(message)}${button('reload', t('Reload', 'Recarregar'))}</div>` : ''}
+    ${body()}<div role="status" class="st-loading">${busy ? t('Working…', 'Aguarde…') : ''}</div>`;
+        if (busy)
+            for (const field of modal.querySelectorAll('button:not([data-st="close"]),input,textarea,select'))
+                field.disabled = true;
+        if (keep) {
+            modal.scrollTop = scroll;
+            if (selector)
+                modal.querySelector(selector)?.focus({ preventScroll: true });
+        }
+        else {
+            modal.scrollTop = 0;
+            modal.querySelector('#studio-title')?.focus({ preventScroll: true });
+        }
+    }
+    async function perform(a, team = false) {
+        if (busy)
+            return;
+        busy = true;
+        message = '';
+        draw(true);
+        try {
+            const value = await api(a);
+            if ('preview' in value) {
+                preview = value.preview;
+                page = 'confirm';
+            }
+            else {
+                s = value;
+                ready = true;
+                if (!a || a.action === 'save') {
+                    if (s.history.length)
+                        select(s.history[0]);
+                    else {
+                        selected = '';
+                        start();
+                    }
+                    if (team)
+                        page = 'team';
+                }
+                else {
+                    const chosen = current();
+                    if (chosen) {
+                        page = 'saved';
+                        if (repo === '*')
+                            repo = chosen.scope[0];
+                    }
+                    else
+                        start();
+                }
+            }
+        }
+        catch (err) {
+            message = k.error(err.message);
+            if (a?.action === 'ask') {
+                page = 'saved';
+                preview = undefined;
+            }
+        }
+        finally {
+            busy = false;
+            draw();
+            if (a?.action === 'ask' || a?.action === 'record') {
+                const history = modal.querySelector('details');
+                if (history && !message) {
+                    history.open = true;
+                    history.scrollIntoView({ block: 'nearest' });
+                }
+            }
+        }
+    }
+    opener.addEventListener('click', () => {
+        if (modal.open)
+            return;
+        const team = opener.dataset.page === 'team';
+        delete opener.dataset.page;
+        english = document.documentElement.lang === 'en';
+        k = studioKit(english);
+        if (!busy)
+            modal.replaceChildren();
+        modal.showModal();
+        if (busy)
+            return;
+        ready = false;
+        void perform(undefined, team);
+    });
+    modal.addEventListener('input', (ev) => {
+        const field = ev.target;
+        if (field.id === 'st-rule')
+            draft.rule = field.value;
+        if (field.id === 'st-proof')
+            draft.proof = field.value;
+        if (field.id === 'st-note')
+            note = field.value;
+    });
+    modal.addEventListener('change', (ev) => {
+        const input = ev.target;
+        if (input.name === 'roles' || input.name === 'scope') {
+            draft[input.name] = [...modal.querySelectorAll('input:checked')].map((x) => x.value);
+            if (input.name === 'scope' && !editing)
+                draft.roles = k.recommend(draft.topic, s.projects.filter((x) => draft.scope.includes(x.id)));
+        }
+        if (input.id === 'st-library' && input.value)
+            select(s.history.find((x) => k.link(x) === input.value));
+        if (['st-project', 'st-test'].includes(input.id))
+            repo = input.value;
+        if (input.id === 'st-role')
+            role = input.value;
+        if (input.id === 'st-outcome')
+            result = input.value;
+        draw(true);
+    });
+    modal.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button');
+        if (!btn)
+            return;
+        const action = btn.dataset.st;
+        if (action === 'close')
+            return close();
+        if (busy)
+            return;
+        const v = current();
+        message = '';
+        if (btn.dataset.template) {
+            const x = k.templates.find((x) => x.id === btn.dataset.template);
+            draft.topic = x.id;
+            draft.rule = x.rule;
+            draft.proof = x.proof;
+            draft.roles = k.recommend(x.id, s.projects.filter((p) => draft.scope.includes(p.id)));
+            draw(true);
+            return;
+        }
+        switch (action) {
+            case 'reload':
+                ready = false;
+                void perform();
+                return;
+            case 'new':
+                start();
+                break;
+            case 'edit':
+                start(v);
+                break;
+            case 'back':
+                if (page === 'roles')
+                    page = 'scope';
+                else if (page === 'scope')
+                    page = 'rule';
+                else if (v)
+                    select(v);
+                else
+                    start();
+                break;
+            case 'scope':
+                draft.rule = draft.rule.replace(/[\r\n]+/g, ' ').trim();
+                draft.proof = draft.proof.replace(/[\r\n]+/g, ' ').trim();
+                if (Math.min(draft.rule.length, draft.proof.length) < 3)
+                    message = k.error('STUDIO_INPUT');
+                else
+                    page = 'scope';
+                break;
+            case 'roles':
+                page = 'roles';
+                break;
+            case 'save':
+                void perform({ action, key: editing, draft });
+                return;
+            case 'preview':
+                void perform({ action, repo, role, language: english ? 'en' : 'pt-BR' });
+                return;
+            case 'ask':
+                if (preview)
+                    void perform({ action, repo, ticket: preview.ticket });
+                return;
+            case 'pin':
+                page = 'pin';
+                break;
+            case 'unlink':
+                repo = s.projects.find((p) => p.queuedRule).id;
+                page = 'remove';
+                break;
+            case 'remove':
+                page = 'remove';
+                break;
+            case 'unpin':
+                void perform({ action, repo, key: s.multi ? selected : '' });
+                return;
+            case 'reserve':
+                void perform({ action: 'pin', repo });
+                return;
+            case 'try':
+                simulated = true;
+                draw(true);
+                return;
+            case 'record':
+                page = 'record';
+                note = '';
+                result = '';
+                break;
+            case 'log':
+                if (!result || note.trim().length < 3) {
+                    message = k.error('STUDIO_INPUT');
+                    break;
+                }
+                void perform({
+                    action: 'record',
+                    kind: result,
+                    repo,
+                    note: note.replace(/[\r\n]+/g, ' ').trim(),
+                });
+                return;
+        }
+        draw();
+    });
+}
+/*STUDIO_FIM*/
 /*MCP_INICIO*/
 // Gerado por TypeScript 7. Edite src/ui/mcp.mts.
 function demoServers() {
@@ -5094,7 +6107,7 @@ function taskName(id, original, isDemo) {
     return isDemo && original === 'Cartão ' + id && Object.hasOwn(sample, id) ? sample[id] : original;
 }
 function workspaceTools() {
-    return `<button class="jump" id="jump" aria-label="Buscar tarefa ou comando" title="Buscar tarefa ou comando">${symbolOf('search')}<span>Buscar</span><kbd>Ctrl K</kbd></button><button class="toggle-console" id="privacyButton" aria-label="Conexões e privacidade" title="Conexões e privacidade" aria-haspopup="dialog">${symbolOf('shield')}</button><button class="toggle-console" id="openConsole" aria-label="Terminal" title="Terminal" aria-controls="dock">${symbolOf('terminal')}</button>`;
+    return `<button class="jump" id="jump" aria-label="Buscar tarefa ou comando" title="Buscar tarefa ou comando">${symbolOf('search')}<span>Buscar</span><kbd>Ctrl K</kbd></button><button class="toggle-console" id="studioButton" aria-label="Ateliê de instruções" title="Ateliê de instruções" aria-haspopup="dialog">${symbolOf('layers')}<span>Ateliê</span></button><button class="toggle-console" id="privacyButton" aria-label="Conexões e privacidade" title="Conexões e privacidade" aria-haspopup="dialog">${symbolOf('shield')}</button><button class="toggle-console" id="openConsole" aria-label="Terminal" title="Terminal" aria-controls="dock">${symbolOf('terminal')}</button>`;
 }
 function runNavigation(open, pipeline, total) {
     return `<nav class="run-tabs" aria-label="Visualização da sprint">
@@ -5127,6 +6140,10 @@ function chooseView(text) {
         '/pipeline': 'pipeline',
         '/context': 'context',
         '/contexto': 'context',
+        '/studio': 'studio',
+        '/atelie': 'studio',
+        '/team': 'team',
+        '/equipe': 'team',
         '/mcp': 'mcp',
         '/fabio': 'fabio',
         '/proofs': 'prove',
@@ -6776,6 +7793,9 @@ if(gravacao){
 // Gerado por TypeScript 7. Edite src/ui/language.mts.
 // Translate UI labels after rendering, never the records the dashboard displays or sends.
 const dashboardEnglish = {
+    Ateliê: 'Studio',
+    'Ateliê de instruções': 'Instruction studio',
+    'Papéis da equipe': 'Team roles',
     'Conexões e privacidade': 'Connections & privacy',
     'Gerar plano': 'Generate plan',
     Processamento: 'Processing',
@@ -7349,6 +8369,7 @@ function installDashboardLanguage(demo, storage) {
 }
 /*LANGUAGE_FIM*/
 function navigateWorkspace(id){
+ if((id==='studio'||id==='team')&&!portatil){const b=$('studioButton');if(!b)return false;b.dataset.page=id;b.click();return true}
  if((id==='connections'||id==='mcp')&&!portatil){const b=$('privacyButton');if(!b)return false;b.dataset.page=id;b.click();return true}
  if(id==='search'){$('jump')?.click();return true}
  if(!estado||estado.workspace)return false
@@ -7380,6 +8401,7 @@ function navigateWorkspace(id){
 }
 const localLabel=s=>document.documentElement?.lang==='en'?dashboardLabel(s,Boolean(gravacao)):s
 const workspace=mountWorkspace({navigate:navigateWorkspace,escape:esc,tr:localLabel,demo:Boolean(gravacao)})
+if(workspace)mountStudio(chave,Boolean(gravacao),portatil,esc,symbolOf,factorySkyline)
 if(workspace)mountConnections(chave,Boolean(gravacao),portatil,esc,symbolOf,factorySkyline)
 const pet=workspace?animateCompanion(fabioAtlas):null
 function syncWorkspace(d,t,r,verified=false){
@@ -7396,6 +8418,7 @@ function syncWorkspace(d,t,r,verified=false){
       commands.push({id,title:localLabel(title),hint:'/'+({overview:'run',prove:'checks',review:'reviews'}[id]||id)})
  }
  if(!portatil)commands.push({id:'connections',title:localLabel('Conexões e privacidade'),hint:'/connections'},{id:'mcp',title:document.documentElement.lang==='en'?'MCP tools':'Ferramentas MCP',hint:'/mcp'})
+ if(!portatil)commands.push({id:'studio',title:localLabel('Ateliê de instruções'),hint:'/studio'},{id:'team',title:localLabel('Papéis da equipe'),hint:'/team'})
  commands.push({id:'terminal',title:'Factory CLI',hint:'Ctrl + `'},{id:'shell',title:localLabel('Terminal do projeto'),hint:'PowerShell / Bash'})
  if(!d.workspace&&!d.perfil)for(const x of d.itens)commands.push({id:x.id,title:x.id+'  '+(gravacao?localLabel(x.titulo):x.titulo),hint:localLabel(status(x,d))})
  const line=(time,actor,info,tone='')=>'<div class="trace '+tone+'"><time>'+esc(time)+'</time><b>'+esc(actor)+'</b><span>'+esc(info)+'</span></div>'

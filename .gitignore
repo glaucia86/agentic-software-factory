@@ -28,3 +28,5 @@ coverage/
 *.mobileprovision
 *.sqlite-wal
 *.sqlite-shm
+/desktop/target/
+/desktop/gen/

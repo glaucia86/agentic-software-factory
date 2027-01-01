@@ -140,15 +140,21 @@ function validate(p: Policy) {
   }
   return p
 }
-export function projectStore(root: string, home = homedir()) {
+export function projectStore(root: string, home = homedir(), workspace = false) {
   const project = fs.realpathSync.native(root)
-  const git = join(project, '.git')
+  // A multi-repository Studio owns a local library, never a provider grant.
+  const git = workspace ? project : join(project, '.git')
   const normalize = (f: string) => fs.realpathSync.native(f)
   function identify() {
     const marker = fs.lstatSync(git, { bigint: true })
     requireAccess((marker.isFile() || marker.isDirectory()) && key(normalize(root)) === key(project))
     return digest(
-      JSON.stringify([key(project), String(marker.dev), String(marker.ino), String(marker.birthtimeNs)]),
+      JSON.stringify([
+        workspace ? 'workspace:' + key(project) : key(project),
+        String(marker.dev),
+        String(marker.ino),
+        String(marker.birthtimeNs),
+      ]),
     )
   }
   const id = identify()

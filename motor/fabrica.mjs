@@ -27,6 +27,7 @@ const englishHelp=[
  'Command names and flags are the same in English and Portuguese.',
  '',
  'factory assistente [project]                Open the project menu',
+ 'factory --studio / --team                   Instruction studio and role agents',
  'factory --connections                       Project connections and privacy (K)',
  'factory demo                                Try an isolated demo without a provider',
  'factory laboratorio [--bloqueio]            Run a temporary store without Codex or an external network',
@@ -65,6 +66,7 @@ const englishHelp=[
 ].join('\n')
 const uso=[
  'AI Soft Factory   /   0.4.1   /   Codex + Git',
+ 'fabrica --studio / --team                 Ateliê de instruções e agentes por papel',
  'fabrica --connections                     Conexões e privacidade do projeto (K)',
  'fabrica laboratorio [--bloqueio]          Loja temporária, sem Codex ou rede externa',
  'fabrica ondas 07                          Ver ordem das tarefas independentes',
@@ -135,6 +137,11 @@ async function principal(){
   ok(Number(process.versions.node.split('.')[0])>=24,'Use Node.js 24 ou superior.')
   if(!modo||['ajuda','--help','-h'].includes(modo)){console.log(appearance.language==='en'?englishHelp:uso.replaceAll('fabrica ','fabrica-lab '));return}
   if(modo==='--version'){console.log('0.4.1');return}
+  if(['--studio','--team','studio','atelie','team'].includes(modo)){
+    ok(!id,'factory --studio | factory --team')
+    const {studioMenu}=await import('./lib/doctor/studio.mjs')
+    return studioMenu(process.cwd(),{team:modo.endsWith('team')})
+  }
   if(modo==='--connections'||modo==='connections'||modo==='conexoes'){
     const {root}=await import('./lib/base.mjs')
     const {connectionMenu}=await import('./lib/doctor/connections.mjs')

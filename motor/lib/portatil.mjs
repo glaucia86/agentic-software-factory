@@ -10,6 +10,7 @@ export function gerarHTML(pacote){
  const down=pacote?'<a class="btn down" download="ai-soft-factory-local-0.4.1.tgz" href="data:application/gzip;base64,'+pacote.toString('base64')+'">Salvar pacote .tgz</a>':''
  // The offline observer only keeps preferences in memory.
  const pagina=ui.replace('/*PORTATIL*/false','true')
+    .replace(/\/\*STUDIO_KIT_INICIO\*\/[\s\S]*?\/\*STUDIO_FIM\*\//,'function mountStudio(){document.getElementById("studioButton")?.setAttribute("hidden","")}')
     .replace(/\/\*CONNECTIONS_INICIO\*\/[\s\S]*?\/\*CONNECTIONS_FIM\*\//,'function mountConnections(){document.getElementById("privacyButton")?.setAttribute("hidden","")}')
     .replace(/\/\*PREFERENCES\*\/.*?\/\*END_PREFERENCES\*\//g,'')
     .replace('<title>Factory · Painel local</title>','<title>Lubbli · Sprint 06 · Observador V5</title>')

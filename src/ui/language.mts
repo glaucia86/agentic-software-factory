@@ -1,5 +1,8 @@
 // Translate UI labels after rendering, never the records the dashboard displays or sends.
 const dashboardEnglish: Record<string, string> = {
+  Ateliê: 'Studio',
+  'Ateliê de instruções': 'Instruction studio',
+  'Papéis da equipe': 'Team roles',
   'Conexões e privacidade': 'Connections & privacy',
   'Gerar plano': 'Generate plan',
   Processamento: 'Processing',

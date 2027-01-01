@@ -3,11 +3,11 @@
 set -eu
 root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 if (( $# > 1 )); then
-  printf '%s\n' 'bash factory.sh [project | --demo | --connections | --version | --help]' >&2
+  printf '%s\n' 'bash factory.sh [project | --demo | --connections | --studio | --team | --version | --help]' >&2
   exit 2
 fi
 case "${1-}" in
-  --version|--help|--connections) set -- "$1" ;;
+  --version|--help|--connections|--studio|--team) set -- "$1" ;;
   --demo) set -- demo ;;
   '') set -- assistente ;;
   *) set -- assistente "$1" ;;

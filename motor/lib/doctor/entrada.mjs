@@ -1,3 +1,4 @@
+import {forPlan,useNext} from '../studio.mjs'
 import {inspectProject,describeContext,inspectTaskGuides} from '../project-context.mjs'
 import {assertSafeDocument} from '../privacy.mjs'
 import {readdirSync,lstatSync} from 'node:fs'
@@ -80,6 +81,7 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
     }
     const novo=confirmar(),{origem,existente}=novo
     if(!existente){
+      c.studio=forPlan(c,inicio.studioTicket)
       criarRaiz(c)
       confirmar()
       const {spec,extras,registro}=await documentos(c,novo,emitir,documento,confirmar)
@@ -87,11 +89,13 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
       assertSafeDocument(spec)
       const fontes=recomendar(c.r),preparacao=inspectProject(c.r,fontes,spec)
       const plano={...await planejador(c,spec,origem.branch,registro,preparacao),antecipar:true}
+      delete plano.studio
+      if(c.studio)plano.studio=c.studio
       ok(plano?.tarefas?.length,'O planejador não encontrou um fluxo verificável. Confira os critérios de aceite e como rodar os testes na SPEC.')
       validar(plano)
       confirmar()
       extras['contexto.json']=JSON.stringify({fontes,preparacao,etapas:registro},null,2)+'\n'
-      salvarNovo(c,plano,spec,origem,extras)
+      useNext(c,inicio.studioTicket,()=>salvarNovo(c,plano,spec,origem,extras))
     }
     const receipt=str(local(c.dir,'origem.json')),meta=JSON.parse(receipt)
     if(!existente)expected=hash(receipt)

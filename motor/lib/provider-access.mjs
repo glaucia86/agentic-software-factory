@@ -213,7 +213,7 @@ async function onDevice(v, input, signal) {
     proc.child.stdin?.on('error', () => { }).end(input);
     return (await proc).stdout;
 }
-export async function planWithProvider(store, revision, prompt, schema, send = fetch) {
+export async function planWithProvider(store, revision, prompt, schema, send = fetch, abort) {
     const check = () => {
         const policy = store.read();
         requireAccess(policy.revision === revision, 'Connections changed · Confira as conexões antes de retomar.');
@@ -237,8 +237,13 @@ export async function planWithProvider(store, revision, prompt, schema, send = f
             controller.abort();
         }
     }, 500);
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(900000)]);
+    const signal = AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(900000),
+        ...(abort ? [abort] : []),
+    ]);
     try {
+        signal.throwIfAborted();
         store.record(revision, 'plan', Buffer.byteLength(content));
         check();
         let text;

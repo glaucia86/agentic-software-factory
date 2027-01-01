@@ -17,7 +17,13 @@ try{
  for(const arq of fs.readdirSync(dest,{recursive:true}).filter(n=>n.endsWith('.mjs'))){
    const src='src/'+arq.replaceAll('\\','/').replace(/\.mjs$/,'.mts')
    const s='// Gerado por TypeScript 7. Edite '+src+'.\n'+ler(join(dest,arq))
-   const section={'ui/mcp.mjs':'MCP','ui/connections.mjs':'CONNECTIONS','ui/run-view.mjs':'RUN_VIEW','ui/workspace.mjs':'WORKSPACE','ui/language.mjs':'LANGUAGE','ui/kanban.mjs':'KANBAN','ui/activity.mjs':'ACTIVITY','ui/preparation.mjs':'PREPARATION'}[arq.replaceAll('\\','/')]
+   const section={'ui/studio.mjs':'STUDIO','ui/mcp.mjs':'MCP','ui/connections.mjs':'CONNECTIONS','ui/run-view.mjs':'RUN_VIEW','ui/workspace.mjs':'WORKSPACE','ui/language.mjs':'LANGUAGE','ui/kanban.mjs':'KANBAN','ui/activity.mjs':'ACTIVITY','ui/preparation.mjs':'PREPARATION'}[arq.replaceAll('\\','/')]
+   if(arq.replaceAll('\\','/')==='lib/studio-kit.mjs'){
+     const p=join(root,'motor/ui/painel.html'),page=ler(p)
+     const pattern=/\/\*STUDIO_KIT_INICIO\*\/[\s\S]*?\/\*STUDIO_KIT_FIM\*\//
+     if(!pattern.test(page))throw Error('Studio kit missing')
+     gravar(p,page.replace(pattern,()=>'/*STUDIO_KIT_INICIO*/\n'+s.replace(/^export /gm,'')+'/*STUDIO_KIT_FIM*/'))
+   }
    if(section){
      const p=join(root,'motor/ui/painel.html'),pagina=ler(p)
      const start='/*'+section+'_INICIO*/',end='/*'+section+'_FIM*/'

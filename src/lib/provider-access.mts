@@ -233,6 +233,7 @@ export async function planWithProvider(
   prompt: string,
   schema: object,
   send = fetch,
+  abort?: AbortSignal,
 ) {
   const check = () => {
     const policy = store.read()
@@ -263,8 +264,13 @@ export async function planWithProvider(
       controller.abort()
     }
   }, 500)
-  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(900000)])
+  const signal = AbortSignal.any([
+    controller.signal,
+    AbortSignal.timeout(900000),
+    ...(abort ? [abort] : []),
+  ])
   try {
+    signal.throwIfAborted()
     store.record(revision, 'plan', Buffer.byteLength(content))
     check()
     let text: string

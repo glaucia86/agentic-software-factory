@@ -78,11 +78,11 @@ export async function abrirWorkspace(dir,web=true,waitForMenu){
     return visao(atual,escolha)
   }
   if(waitForMenu){
-    const panel=await servir({},read)
+    const panel=await servir({studioRoot:dir},read)
     try{abrir(panel.url);await waitForMenu(panel.url)}
     finally{await panel.fechar()}
     return
   }
-  await painelWeb({},true,read)
+  await painelWeb({studioRoot:dir},true,read)
   console.log('Ctrl+C fecha a leitura. Nenhum executor foi iniciado.')
 }

@@ -6,6 +6,7 @@ export function implementation(p,id,tarefas,ondas){
   const out=['# Plano de implementação · '+id,'','Base Git **'+campo(p.base)+'** · '+tarefas.length+' fatia(s) selecionada(s).',
     '','Este plano descreve a intenção inicial. O painel mostra o estado de execução, as provas e os pareceres.','','## Ordem de execução','']
   for(const [i,ids] of ondas.entries())out.push('- Onda '+(i+1)+' · '+ids.join(' e ')+(ids.length>1?' em paralelo, com integração na ordem indicada.':''))
+  if(p.studio)out.push('','## Studio · v'+Number(p.studio.version),'',campo(p.studio.rule),'','- [ ] '+campo(p.studio.proof))
   if(p.antecipar)out.push('','## Antes de cada commit','','Rode o teste congelado e os critérios locais. Cada reprovação em revisão requer uma nova regressão que falhe na versão recusada. Repita as provas no SHA candidato.')
   if(p.validacoesFinais?.length)out.push('','## Validações no ambiente integrado','','Pendentes até a confirmação no ambiente indicado.',...p.validacoesFinais.map(x=>'- [ ] '+campo(x)))
   for(const t of tarefas){

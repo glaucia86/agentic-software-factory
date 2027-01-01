@@ -7,10 +7,10 @@ const names = (list: string) => list.trim().split(/\s+/)
 const core =
   names(`antecipar avisos base codex connections mcp mcp-policy mcp-transport provider-access dashboard demo fluxo github github-binding handoff implementacao
   inventario-skills jornada laboratorio observacao painel paralelo pedidos perfil-io perfis prevoo privacy
-  produto project-context task-readiness provas regressao revisao-nativa revisores telemetria troca workspace`)
+  studio studio-kit studio-worker produto project-context task-readiness provas regressao revisao-nativa revisores telemetria troca workspace`)
 const cli =
   names(`abertura afk-art afk-view alvo anexo appearance assistente assistido cli companion connections mcp decisao entrada erros estrategia estrutura guide-view incidente index
-  memoria painel politica recuperacao regras reserva revisao sala session setup splash terminal terminal-view themes locale vigia visual`)
+  memoria painel politica recuperacao regras reserva revisao sala session setup studio splash terminal terminal-view themes locale vigia visual`)
 const allowed = [
   'fabrica.mjs',
   'ui/painel.html',

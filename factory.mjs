@@ -71,11 +71,28 @@ async function choose(available) {
 }
 async function main() {
   const args = process.argv.slice(2)
+  if (args[0] === '--desktop') {
+    if (args.length > 2) return 2
+    if (!existsSync(join(root, 'desktop', 'launch.mjs'))) {
+      console.error(say('Use the optional desktop package.', 'Use o pacote desktop opcional.'))
+      return 1
+    }
+    try {
+      const { launch } = await import('./desktop/launch.mjs')
+      await launch(args[1])
+      return 0
+    } catch (err) {
+      console.error(err.message)
+      return 1
+    }
+  }
   const forced = args[0] === '--shell'
   const tty = process.stdin.isTTY && process.stdout.isTTY
   let shell = forced ? args.splice(0, 2)[1] : tty ? options.shell : 'current'
   if (!['pwsh', 'bash', 'current', 'ask'].includes(shell) || args.length > 1) {
-    console.error('node factory.mjs [--shell pwsh|bash|current] [project | --demo | --connections | --version | --help]')
+    console.error(
+      'node factory.mjs [--shell pwsh|bash|current] [project | --demo | --connections | --studio | --team | --version | --help]',
+    )
     return 2
   }
   if (!args[0]) args.length = 0
@@ -92,7 +109,7 @@ async function main() {
   const mode =
     args[0] === '--demo'
       ? ['demo']
-      : ['--version', '--help', '--connections'].includes(args[0])
+      : ['--version', '--help', '--connections', '--studio', '--team'].includes(args[0])
         ? args
         : ['assistente', ...args]
   const child = selected

@@ -121,7 +121,7 @@ export function taskName(id: string, original: string, isDemo: boolean) {
 }
 
 export function workspaceTools() {
-  return `<button class="jump" id="jump" aria-label="Buscar tarefa ou comando" title="Buscar tarefa ou comando">${symbolOf('search')}<span>Buscar</span><kbd>Ctrl K</kbd></button><button class="toggle-console" id="privacyButton" aria-label="Conexões e privacidade" title="Conexões e privacidade" aria-haspopup="dialog">${symbolOf('shield')}</button><button class="toggle-console" id="openConsole" aria-label="Terminal" title="Terminal" aria-controls="dock">${symbolOf('terminal')}</button>`
+  return `<button class="jump" id="jump" aria-label="Buscar tarefa ou comando" title="Buscar tarefa ou comando">${symbolOf('search')}<span>Buscar</span><kbd>Ctrl K</kbd></button><button class="toggle-console" id="studioButton" aria-label="Ateliê de instruções" title="Ateliê de instruções" aria-haspopup="dialog">${symbolOf('layers')}<span>Ateliê</span></button><button class="toggle-console" id="privacyButton" aria-label="Conexões e privacidade" title="Conexões e privacidade" aria-haspopup="dialog">${symbolOf('shield')}</button><button class="toggle-console" id="openConsole" aria-label="Terminal" title="Terminal" aria-controls="dock">${symbolOf('terminal')}</button>`
 }
 export function runNavigation(open: boolean, pipeline: boolean, total: number) {
   return `<nav class="run-tabs" aria-label="Visualização da sprint">
@@ -156,6 +156,10 @@ export function chooseView(text: string) {
     '/pipeline': 'pipeline',
     '/context': 'context',
     '/contexto': 'context',
+    '/studio': 'studio',
+    '/atelie': 'studio',
+    '/team': 'team',
+    '/equipe': 'team',
     '/mcp': 'mcp',
     '/fabio': 'fabio',
     '/proofs': 'prove',

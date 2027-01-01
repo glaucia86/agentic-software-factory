@@ -22,6 +22,8 @@
 
 A **Agentic Software Factory** transforma uma especificação em tarefas verificáveis. A ferramenta isola as mudanças em worktrees do Git e registra qual versão do código passou por cada teste e revisão. O **Doctor** é o componente que verifica o ambiente, diagnostica pausas e recupera a fila quando há uma regra segura.
 
+[Ateliê de instruções, agentes por papel e desktop opcional](docs/studio-desktop.md#atelie)
+
 > [!TIP]
 > **[Veja a CLI em movimento, as telas e o que falta na 0.4.1](docs/previa-0.4.1.md)** diretamente no GitHub. A prévia fica nesta branch. A instalação estável da 0.4.0 continua abrindo a versão que recebeu pelo canal de releases.
 >

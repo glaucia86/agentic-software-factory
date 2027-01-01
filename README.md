@@ -12,7 +12,7 @@
 
 Agentic Software Factory plans vertical slices, separates changes into Git worktrees, and connects each result to its code version, tests, and reviews. By default, the native queue works on local branches. A verified card and a human's acceptance of the final candidate are separate steps.
 
-[Data handling](SECURITY.md) · [Engineering](docs/engineering.md) · [Brand and motion](docs/identity.md) · [Preview scope](docs/preview-0.4.1.md)
+[Instruction studio, role agents and optional desktop](docs/studio-desktop.md) · [Data handling](SECURITY.md) · [Engineering](docs/engineering.md) · [Brand and motion](docs/identity.md) · [Preview scope](docs/preview-0.4.1.md)
 
 ## Try it offline
 

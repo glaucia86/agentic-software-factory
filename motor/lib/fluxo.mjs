@@ -1,4 +1,5 @@
 import {projectStore,authorize,authorizeDelivery} from './connections.mjs'
+import {studioContext} from './studio.mjs'
 import {displayValue,checkTextFields,assertSafeDocument} from './privacy.mjs'
 import {regressao} from './regressao.mjs'
 import {tela,appearance} from './doctor/visual.mjs'
@@ -206,7 +207,7 @@ export async function executar(c,{repo=null,retomar=false,fabrica,simulacao=fals
     conferir()
     if(++f.turnos>850)travar('Orçamento de turnos esgotado.')
     gravar()
-    const r=await servico(s).turno(ctx,{cwd:s.w,papel,prompt,schema,skills,minutos:Math.min(30,(s.prazo-Date.now())/60000)})
+    const r=await servico(s).turno(ctx,{cwd:s.w,papel,prompt:studioContext(p.studio)+prompt,schema,skills,minutos:Math.min(30,(s.prazo-Date.now())/60000)})
     ok(!parado(),'Pausa solicitada.')
     return r
   }

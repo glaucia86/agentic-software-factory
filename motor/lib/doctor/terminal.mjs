@@ -45,9 +45,12 @@ export async function aguardarPainel({fonte,raiz,url,ler=opcao,escrever=console.
   const v5=fonte==='v5'
   const link=linkPainel(url)
   for(;;){
-    const tecla=await ler('\n'+tela.tecla(tela.corpo([tr('Painel aberto'),v5&&tr('H consulta a passagem'),link&&tr('L mostra o link'),tr('Enter ou S volta ao menu')].filter(Boolean).join(' · ')))+' > ')
+    const tecla=await ler('\n'+tela.tecla(tela.corpo([tr('Painel aberto'),fonte==='workspace'&&(language==='en'?'I · Instruction studio':'I · Ateliê de instruções'),v5&&tr('H consulta a passagem'),link&&tr('L mostra o link'),tr('Enter ou S volta ao menu')].filter(Boolean).join(' · ')))+' > ')
     if(!tecla||tecla==='S')return
-    if(tecla==='H'&&v5)mostrarPassagem(raiz,escrever,language)
+    if(tecla==='I'&&fonte==='workspace'){
+      const {studioMenu}=await import('./studio.mjs')
+      await studioMenu(raiz,{language})
+    }else if(tecla==='H'&&v5)mostrarPassagem(raiz,escrever,language)
     else if(tecla==='L'&&link)escrever(tr('Link privado do painel local')+'\n'+url)
     else escrever(tr('Somente leitura. ')+(v5?tr('Use H para consultar. '):'')+tr('Enter volta ao menu.'))
   }
