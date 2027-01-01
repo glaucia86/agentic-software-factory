@@ -6,6 +6,8 @@ Use this guide for PRs targeting `feat/doctor-windows-041` in the private Factor
 
 ## Before submitting a PR
 
+Start with an open issue in this repository, even for drafts. Check its scope and acceptance criteria before creating the PR. Include `Refs #N` in the body. Use the [contribution guide](../CONTRIBUTING.md) for the SemVer decision and bilingual documentation. Keep partial work linked and the issue open until acceptance is verified.
+
 In a clean checkout of the exact commit, install the development dependencies as described in Contributing. Run the checks there, including the context check.
 
 ```sh

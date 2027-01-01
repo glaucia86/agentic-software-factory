@@ -6,6 +6,8 @@ Use este guia para PRs destinadas a `feat/doctor-windows-041` no repositório pr
 
 ## Antes de enviar uma PR
 
+Comece com uma issue aberta neste repositório, inclusive para rascunhos. Confira escopo e critérios de aceite antes de criar a PR. Inclua `Refs #N` na descrição. Use o [guia de contribuição](../CONTRIBUTING.pt-BR.md) para classificar o impacto SemVer e atualizar a documentação bilíngue. Mantenha a issue aberta enquanto faltar comprovar algum critério.
+
 Em uma cópia limpa do commit exato, instale as dependências de desenvolvimento conforme o guia de contribuição. Execute as verificações nessa cópia, incluindo a de contexto.
 
 ```sh

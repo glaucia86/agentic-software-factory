@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Português do Brasil** · [Releases](https://github.com/glaucia86/agentic-software-factory/releases) · [Tags](https://github.com/glaucia86/agentic-software-factory/tags) · [Atividade](https://github.com/glaucia86/agentic-software-factory/activity)
 
+## Ainda não publicado
+
+### Alterações
+
+- Toda PR, inclusive em rascunho, começa com uma issue aberta. Quem contribui informa um impacto SemVer e confere os dois históricos e os guias afetados. Veja [como contribuir](CONTRIBUTING.pt-BR.md).
+
 ## Prévia privada 0.4.1
 
 Esta lista acompanha a [branch de prévia](https://github.com/glaucia86/agentic-software-factory/commits/feat/doctor-windows-041). Para conferir uma versão `v0.4.1-preview.N` específica, consulte o commit e as notas em [Releases](https://github.com/glaucia86/agentic-software-factory/releases). O [canal de atualizações](docs/atualizacoes.md) permanece na versão estável.
@@ -26,4 +32,4 @@ Release privada com instalação local, canal privado de atualizações e guia i
 
 ---
 
-Ao fazer mudanças perceptíveis para quem usa a ferramenta, registre o efeito aqui e em inglês. Quando uma versão estável for aprovada e publicada, acrescente o link da release e a data em UTC. Siga a [lista de verificação](docs/releases.pt-BR.md).
+Registre toda atualização aqui e em inglês. Quando uma versão estável for aprovada e publicada, acrescente o link da release e a data em UTC. Siga a [lista de verificação](docs/releases.pt-BR.md).

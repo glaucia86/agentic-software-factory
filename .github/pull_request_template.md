@@ -1,3 +1,13 @@
+<!-- Before opening even a draft, verify an existing open issue in this repository.
+     Replace N with its number. Keep partial work linked until acceptance is verified.
+     Antes de abrir até um rascunho, confirme uma issue aberta neste repositório. Troque N pelo número. -->
+Refs #N
+
+<!-- Choose one matching label. Use semver:breaking for incompatible changes in 0.x.
+     Escolha uma classificação. Use semver:breaking para mudanças incompatíveis em 0.x.
+     semver:none | semver:patch | semver:minor | semver:breaking | semver:major -->
+SemVer:
+
 ## User impact
 
 Describe the problem, expected behavior and scope of this change.
@@ -8,7 +18,10 @@ Describe the problem, expected behavior and scope of this change.
 - [ ] Listed commands, results, platforms and any skipped checks
 - [ ] Checked English, Portuguese and keyboard access for visible changes
 - [ ] Checked generated files and reviewed what the package includes
-- [ ] Updated both changelogs for user-visible changes or explained why this does not apply
+- [ ] Verified the linked issue predates the PR and mapped its acceptance criteria to evidence
+- [ ] Updated CHANGELOG.md and CHANGELOG.pt-BR.md
+- [ ] Updated affected site guides, commands and demos in both languages or explained why the steps stay the same
+- [ ] Ran `npm run check:context` and `node site/check.mjs` on the proposed commit
 
 ## Data and rollout
 

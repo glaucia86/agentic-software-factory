@@ -573,6 +573,13 @@ export function chapters(pt) {
           'code:node factory.mjs --shell current --version',
         ],
         [
+          t('Propose a change', 'Proponha uma mudança'),
+          t(
+            'Find an open issue in the private repository or create one with the expected result and a way to check it. Before opening even a draft PR, reference that issue with Refs #N, choose one SemVer impact and update both changelogs and the affected guides. Use the actual issue number in place of N.',
+            'Localize uma issue aberta no repositório privado ou crie uma com o resultado esperado e uma forma de verificá-lo. Antes de abrir uma PR, mesmo em rascunho, inclua Refs #N com o número da issue, escolha um impacto SemVer e atualize os dois históricos e os guias afetados.',
+          ),
+        ],
+        [
           t('Get help privately', 'Peça ajuda em privado'),
           t(
             'Send the maintainer your version, operating system and a short reproduction with fictional data. Omit session links and credentials. For possible data exposure, follow SECURITY.md. For a conduct concern involving the maintainer, contact another uninvolved owner or an independent reporting channel.',

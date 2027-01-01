@@ -2,6 +2,12 @@
 
 **English** · [Português do Brasil](CHANGELOG.pt-BR.md) · [Releases](https://github.com/glaucia86/agentic-software-factory/releases) · [Tags](https://github.com/glaucia86/agentic-software-factory/tags) · [Activity](https://github.com/glaucia86/agentic-software-factory/activity)
 
+## Unreleased
+
+### Changed
+
+- Contributors now start every PR, including drafts, with an open issue, declare one SemVer impact and check both changelogs and affected guides. See [how to contribute](CONTRIBUTING.md).
+
 ## 0.4.1 private preview
 
 This list tracks the [preview branch](https://github.com/glaucia86/agentic-software-factory/commits/feat/doctor-windows-041). For a specific `v0.4.1-preview.N` build, check the commit and notes under [Releases](https://github.com/glaucia86/agentic-software-factory/releases). The [update channel](docs/updates.md) stays on the stable release.
@@ -26,4 +32,4 @@ Private release with a local installation path, the private update channel and t
 
 ---
 
-Maintainers should record user-visible changes here and in Portuguese as part of each change. When a stable release is approved and published, add its link and UTC date. Follow the [release checklist](docs/releases.md).
+Record every update here and in Portuguese as part of each change. When a stable release is approved and published, add its link and UTC date. Follow the [release checklist](docs/releases.md).
