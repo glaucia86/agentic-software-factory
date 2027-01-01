@@ -1,7 +1,59 @@
 // Gerado por TypeScript 7. Edite src/lib/project-context.mts.
-import { lstatSync, readFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { taskCheck } from './task-readiness.mjs';
+// Bounded, shared by the stack and test probes. Never enumerate the checkout.
+const components = [
+    'mobile',
+    'web',
+    'backend',
+    'frontend',
+    'android',
+    'ios',
+    'api',
+    'server',
+    'desktop',
+    'motor',
+];
+const testNames = ['tests', 'test', '__tests__', 'spec', 'testes'];
+export function projectFolders(root) {
+    if (!lstatSync(root, { throwIfNoEntry: false })?.isDirectory())
+        return [];
+    return [
+        '',
+        ...components.filter((name) => lstatSync(join(root, name), { throwIfNoEntry: false })?.isDirectory()),
+    ];
+}
+// Only expose the presence of scripts.test. Do not retain command strings or
+// invoke package managers. Limit the actual read, even if the file grows.
+function declaresTest(path) {
+    const limit = 65536;
+    try {
+        const meta = lstatSync(path, { throwIfNoEntry: false });
+        if (!meta?.isFile() || meta.nlink !== 1 || meta.size > limit)
+            return false;
+        const fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+        try {
+            const opened = fstatSync(fd);
+            if (!opened.isFile() ||
+                opened.dev !== meta.dev ||
+                opened.ino !== meta.ino ||
+                opened.size !== meta.size)
+                return false;
+            const bytes = Buffer.alloc(meta.size);
+            if (readSync(fd, bytes, 0, meta.size, 0) !== meta.size)
+                return false;
+            const script = JSON.parse(bytes.toString('utf8'))?.scripts?.test;
+            return typeof script === 'string' && script.trim().length > 0;
+        }
+        finally {
+            closeSync(fd);
+        }
+    }
+    catch {
+        return false;
+    }
+}
 function inspectLinks(root, file, text) {
     const counts = { links: 0, verified: 0, missing: 0, unchecked: 0 };
     let fence = '';
@@ -74,7 +126,8 @@ function linkSummary(guide) {
         .join(', ');
 }
 export function inspectProject(root, sources, input = '') {
-    const kind = (name) => lstatSync(join(root, name), { throwIfNoEntry: false });
+    const folders = projectFolders(root);
+    const kind = (name) => folders.length ? lstatSync(join(root, name), { throwIfNoEntry: false }) : undefined;
     const directory = (name) => kind(name)?.isDirectory() === true;
     const file = (name) => kind(name)?.isFile() === true;
     const stacks = [...new Set(sources.map((source) => source.stack))];
@@ -105,15 +158,35 @@ export function inspectProject(root, sources, input = '') {
     const ci = (directory('.github') && directory('.github/workflows')) ||
         file('.gitlab-ci.yml') ||
         file('azure-pipelines.yml');
-    const tests = ['tests', 'test', '__tests__', 'spec'].some(directory);
-    return { stacks, guias, indicios, ci, tests };
+    const testFolders = [];
+    const testScripts = [];
+    for (const folder of folders) {
+        const prefix = folder ? folder + '/' : '';
+        for (const name of testNames) {
+            if (directory(prefix + name))
+                testFolders.push(prefix + name);
+        }
+        const manifest = prefix + 'package.json';
+        if (declaresTest(join(root, manifest)))
+            testScripts.push(manifest);
+    }
+    const tests = testFolders.length > 0 || testScripts.length > 0;
+    const manifests = sources.flatMap((source) => (source.arquivo ? [source.arquivo] : []));
+    return { stacks, guias, indicios, ci, tests, testFolders, testScripts, manifests };
+}
+function onlyTestScript(report) {
+    return !report.testFolders?.length && Boolean(report.testScripts?.length);
 }
 export function describeContext(report) {
     return [
-        report.stacks.join(', ') || 'Stack a confirmar',
+        report.stacks.join(' · ') || 'Stack a confirmar',
         report.guias.length + (report.guias.length === 1 ? ' guia' : ' guias'),
         report.ci ? 'CI detectado' : 'CI a confirmar',
-        report.tests ? 'pasta de testes detectada' : 'testes a localizar',
+        !report.tests
+            ? 'testes a localizar'
+            : onlyTestScript(report)
+                ? 'script de teste declarado'
+                : 'pasta de testes detectada',
         ...report.indicios,
     ].join(' · ');
 }
@@ -128,7 +201,11 @@ export function planningNotes(report, tasks) {
         report.guias.length
             ? ''
             : 'Sem guia na raiz. Documente comandos, limites e links curtos em AGENTS.md.',
-        'A detecção usa nomes de arquivos e contagens. Confirme aplicabilidade, permissões e comandos.',
+        'Busca limitada à raiz e a um nível de componentes conhecidos. Confirme outros caminhos, permissões e comandos.',
+        'Pastas de testes · ' + (report.testFolders?.join(', ') || 'a confirmar'),
+        'Manifestos · ' + (report.manifests?.join(', ') || 'a confirmar'),
+        'scripts.test · ' + (report.testScripts?.join(', ') || 'a confirmar'),
+        'Para identificar scripts, o Doctor consulta apenas package.json regular de até 64 KiB. Nenhum script foi executado.',
         'Confira to-tickets na fase de planejamento e tdd na implementação. Nenhuma instalação automática.',
         '',
     ];
@@ -210,6 +287,7 @@ export function preparationReport(report, inventory) {
         report.tests
             ? 'Verifique o comportamento esperado em cada tarefa.'
             : 'Localize o comando de teste de cada tarefa.',
+        report.testScripts?.length ? 'Confira o script de teste declarado antes de executá-lo.' : '',
         report.ci ? 'Valide os checks obrigatórios.' : 'Confirme como validar a integração.',
         report.indicios.includes('RAG')
             ? 'RAG · teste as fontes, a ausência de evidência e o isolamento entre usuários.'
@@ -227,6 +305,7 @@ export function preparationReport(report, inventory) {
             signals: report.indicios,
             ci: report.ci,
             tests: report.tests,
+            scriptOnly: onlyTestScript(report),
             guide: !root
                 ? 'Sem AGENTS.md na raiz'
                 : root.extenso

@@ -26,7 +26,7 @@ import {ok,texto} from '../base.mjs'
 import {exists} from '../perfil-io.mjs'
 import {arquivoV5,LEGADO} from '../../compat/doctor-v5.mjs'
 import {doctor,mostrar,ultimoRecibo} from './index.mjs'
-import {entrada,produzir} from './entrada.mjs'
+import {entrada,produzir,escolherAceite} from './entrada.mjs'
 import {podeAnexar,anexar,escolherSpec} from './anexo.mjs'
 import {abertura} from './abertura.mjs'
 import {salaDoProjeto} from './sala.mjs'
@@ -206,6 +206,13 @@ async function menuProjeto(instalado,sala,inicial,appearance){
         }
       }catch(e){console.warn(tela.corpo(texto(e.message)))}
       continue
+    }
+    if(novo?.origem.aceite&&!novo.existente&&['N','G','A'].includes(escolha)){
+      if(!sala)throw Error(english?'SPEC and PRD · Choose the product rule in the interactive guide.':'SPEC e PRD · Escolha a regra do produto no guia interativo.')
+      novo=await escolherAceite(novo,opcao,english)
+      if(!novo)continue
+      // A escolha nunca reaproveita o atalho anterior como autorização.
+      escolha='N'
     }
     if(escolha==='N'&&sala&&(novo||anexo)){
       const abort=new AbortController()

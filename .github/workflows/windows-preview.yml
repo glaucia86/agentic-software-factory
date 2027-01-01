@@ -50,8 +50,10 @@ jobs:
       - name: Conferir manifesto do motor
         run: node canal/preparar.mjs --conferir
 
-      - name: Testar atalhos, lançadores e diagnóstico em pastas temporárias
-        run: node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
+      - name: Testar atalhos, lançadores, diagnóstico da branch e escolha de fonte
+        run: >-
+          node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
+          testes/plan-base.test.mjs testes/source-choice.test.mjs
 
       - name: Verificar o painel, as preferências e o Fábio
         run: node --test --test-reporter=spec testes/workspace.test.mjs testes/connections.test.mjs testes/mcp.test.mjs testes/studio.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
@@ -75,7 +77,7 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all:
           --no-deps --require-hashes -r testes/requirements-conpty.txt
 
-      - name: Testar teclado no ConPTY, preparação, privacidade e exemplos em Python e TypeScript
+      - name: Testar ConPTY, preparação, privacidade e diagnóstico de tecnologias com Python e TypeScript
         env:
           FACTORY_TEST_CONPTY: '1'
         run: node --test --test-reporter=spec testes/experiencia.test.mjs testes/privacy.test.mjs testes/stacks.test.mjs

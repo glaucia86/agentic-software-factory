@@ -204,10 +204,20 @@ export function renderChoice(choice, project, events, tab = 1, page = 0, output 
         const data = summary.detected;
         const n = split ? Math.floor(w * 0.56) : w;
         const facts = [
-            ...field('Tecnologia', [data.stack, ...data.signals].join(' · '), n),
+            ...field('Tecnologia', [
+                data.stack
+                    .split(', ')
+                    .map((name) => tr(name))
+                    .join(', '),
+                ...data.signals,
+            ].join(' · '), n),
             ...field('Documento', choice.source || choice.kind || tr('Escolha um arquivo .md'), n),
             ...field('Guias', info(data.guide), n),
-            ...field('Testes', data.tests ? tr('Pasta detectada') : tr('A localizar'), n),
+            ...field('Testes', data.scriptOnly
+                ? tr('Script declarado')
+                : data.tests
+                    ? tr('Pasta detectada')
+                    : tr('A localizar'), n),
             ...field('Integração', data.ci ? tr('CI detectado') : tr('CI a confirmar'), n).map((s) => s.replace(tr('CI a confirmar'), accent(tr('CI a confirmar')))),
         ];
         const path = key === 'C'

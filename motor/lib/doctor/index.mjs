@@ -1,4 +1,4 @@
-import {tela} from './visual.mjs'
+import {tela,appearance} from './visual.mjs'
 import {decisao} from './politica.mjs'
 import {estrategia} from './estrategia.mjs'
 import fs from 'node:fs'
@@ -6,7 +6,7 @@ import {join,dirname,basename} from 'node:path'
 import {homedir} from 'node:os'
 import {randomUUID} from 'node:crypto'
 import {setTimeout as espera} from 'node:timers/promises'
-import {texto} from '../base.mjs'
+import {texto,conferirBasePlanejamento} from '../base.mjs'
 import {abs,exists,local,str,hash,read,json,encode,newFile,mkdir,git,gitBytes,now,same} from '../perfil-io.mjs'
 import {contextoDoctor} from './alvo.mjs'
 import {catalogar,grupo,planoPara} from './regras.mjs'
@@ -36,11 +36,15 @@ export function verificarHistorico(dir,restaurar){
       exigir(false,'INCOMPLETO','A operação '+id+' foi interrompida.','Revise o recibo e use doctor --restore '+id+' antes de prosseguir.')
   }
 }
-function snapshot(cwd,id,locks,restaurar){
+function snapshot(cwd,id,locks,restaurar,examinarBase=false){
   const b=contextoDoctor(cwd,id,locks), {a,c}=b
   const dir=privado(c)
   verificarHistorico(dir,restaurar)
   const linhasGit=linhas(a.wt), index=indice(a.wt)
+  // Preserve o diagnóstico de trabalho local, caches e filas com executor próprio.
+  if(examinarBase&&a.tipo==='git'&&!a.perfilHash&&
+    linhasGit.every(x=>/^\?\? (?:(?:docs|\.factory)\/)?(?:spec|prd|respostas-grill-me)\.md$/i.test(x)))
+    conferirBasePlanejamento(a.branch,appearance.language)
   const itens=planoPara(a.wt,linhasGit,index)
   const plano=hash(JSON.stringify([b.selo,itens]))
   return {...b,dir,index,itens,plano,linhasGit}
@@ -64,6 +68,7 @@ function bloquear(e){
     e.code==='EXDEV'?'A área privada e o projeto precisam estar no mesmo volume para mover sem cópia.':
     e.acao||'Confira o projeto e os arquivos locais. A execução continua parada.'
   return {status:'BLOQUEADO',codigo:e.codigo||e.code||'INSPECAO',motivo:texto(e.message,450),proxima:texto(proxima,500),
+    ...(e.codigo==='BASE_INCOMPATIVEL'?{motivo:e.motivo,branch:e.branch,retomavel:false}:{}),
     ...(e.codigo==='LIMITE_V5'?{tipo:'v5',sprint:e.sprint,tarefa:e.tarefa,etapa:'LIMITE',rodada:e.rodada,retomavel:false}:{}),
     recibo:e.recibo}
 }
@@ -185,7 +190,7 @@ export async function doctor(op={}){
 }
 async function diagnosticar({cwd=process.cwd(),id,fix=false,restore,esperado,confirmacaoPausa}={}){
   try{
-    const s=snapshot(cwd,id,undefined,restore)
+    const s=snapshot(cwd,id,undefined,restore,!fix&&!restore)
     if(esperado)mudou(esperado===s.plano)
     if(restore)return await reservado(s,locks=>{
       const atual=snapshot(cwd,id,locks,restore)

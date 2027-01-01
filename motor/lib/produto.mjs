@@ -1,3 +1,4 @@
+import {projectFolders} from './project-context.mjs'
 import {studioContext} from './studio.mjs'
 import {takeRead} from './mcp.mjs'
 import {projectStore} from './connections.mjs'
@@ -23,11 +24,9 @@ export function recomendar(raiz){
     ['Cargo.toml','Rust','rust testing'],['pom.xml','Java','junit'],['build.gradle','Gradle','gradle testing'],
     ['build.gradle.kts','Gradle Kotlin','gradle kotlin testing'],['global.json','.NET','dotnet testing'],['Gemfile','Ruby','rspec'],
     ['composer.json','PHP','phpunit'],['pubspec.yaml','Dart','flutter testing'],['Package.swift','Swift','swift testing']]
-  const pastas=['','mobile','web','backend','frontend','android','ios','api','server']
   const achados=[]
-  for(const parte of pastas){
+  for(const parte of projectFolders(raiz)){
     const dir=join(raiz,parte)
-    if(!lstatSync(dir,{throwIfNoEntry:false})?.isDirectory())continue
     for(const [arq,stack,busca] of mapa)if(lstatSync(join(dir,arq),{throwIfNoEntry:false})?.isFile())
       achados.push({arquivo:(parte?parte+'/':'')+arq,stack,busca})
   }
@@ -66,10 +65,48 @@ async function redigir(c,fase,origem,registro){
     'Crie uma SPEC técnica a partir do PRD. Relacione IDs dos requisitos a comportamentos observáveis, contratos, condições de falha, fronteiras de teste, requisitos de privacidade, compatibilidade, dependências e reversão. Descreva o caminho público, prontidão, interação, evidência e limpeza quando aplicáveis. Inclua critérios positivos e negativos com IDs únicos.'
   return consulta(c,fase,responseLanguage(appearance.language)+'\n'+metodo+' Consulte as convenções e decisões existentes. Devolva markdown e pendencias. Dúvidas que alteram o comportamento, autorização ou escopo devem aparecer em pendencias. Não inclua comandos executáveis.\nDocumento de entrada\n'+origem,documento,registro)
 }
+// Só comparamos regras explícitas de aceite em uma linha. O trecho mostrado
+// ao operador é também a unidade de substituição na cópia de planejamento.
+function regrasDeAceite(documento){
+  const regras=[]
+  for(const [i,trecho] of documento.split(/\r?\n/).entries()){
+    const s=trecho.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+      .replace(/^\s*(?:[-*+]\s+)?(?:[a-z]*-?\d+[.:)]?\s+)?/,'')
+      .replace(/\b(?:sem|without)\b.*$/,'').replace(/[:\s]+/g,' ')
+    if(/\b(?:nao|nunca|proibe|proibir|proibid[ao]|vedad[ao]|no (?:automatic|human|manual)|not|never|forbidden|disabled)\b|\?/.test(s))continue
+    const auto=/\b(?:(?:aceite|aprovacao|aceitacao) automatic[oa]|(?:aceitar|aprovar|encerrar) automaticamente|automatic (?:acceptance|approval)|automatically (?:accept|approve|close)|(?:accept|approve|close) automatically)\b/.test(s)
+    const humana=/\b(?:(?:aceite|aprovacao|aceitacao|confirmacao) (?:human[oa]|manual|(?:explicit[oa] )?de uma pessoa)|(?:human|manual) (?:acceptance|approval|confirmation|sign-off))\b/.test(s)
+    if(!auto&&!humana)continue
+    const assunto=/\b(?:entrega|encerramento|delivery)\b/.test(s)?'entrega':
+      s.split(/\b(?:exig(?:e|ir)|autorizar?|permit(?:e|ir)|requer|requires?|allows?|aceite|aprovacao|aceitacao|human|manual|automatic)\b/)[0].trim()
+    regras.push({linha:i+1,modo:auto&&humana?'ambíguo':auto?'automatico':'humano',trecho,assunto})
+  }
+  return regras
+}
+export function compararAceite(spec,prd){
+  const a=regrasDeAceite(spec),b=regrasDeAceite(prd)
+  if(!a.length||!b.length||new Set([...a,...b].map(r=>r.modo)).size===1)return
+  const [s]=a,[p]=b
+  if(a.length===1&&b.length===1&&s.assunto&&p.assunto&&s.assunto!==p.assunto)return
+  ok(a.length===1&&b.length===1&&[s,p].every(r=>r.modo!=='ambíguo'&&texto(r.trecho,240)===r.trecho),
+    'SPEC e PRD · Revise localmente as regras de aceite antes de planejar. Use uma regra clara por documento.')
+  return {SPEC:s,PRD:p}
+}
+export function specParaPlano(inicio){
+  const {origem,spec,escolhaAceite}=inicio
+  if(!origem.aceite)return spec
+  ok(['SPEC','PRD'].includes(escolhaAceite),'SPEC e PRD · Escolha a regra de aceite no guia antes de planejar.')
+  if(escolhaAceite==='SPEC')return spec
+  const linhas=spec.split('\n'),i=origem.aceite.SPEC.linha-1
+  linhas[i]=inicio.trechosAceite.PRD+(linhas[i].endsWith('\r')?'\r':'')
+  const copia=linhas.join('\n')
+  ok(copia.trim().length>20&&copia.length<=72000,'Revise o tamanho da SPEC com a regra selecionada.')
+  return copia
+}
 export async function documentos(c,inicio,emitir,gerar=redigir,confirmar){
   const {origem,spec:entrada}=inicio
   const extras={},registro=[]
-  let spec=entrada
+  let spec=specParaPlano(inicio)
   const fases=origem.tipo==='ENTREVISTA'?['PRD','SPEC']:origem.tipo==='PRD'?['SPEC']:[]
   if(origem.tipo==='ENTREVISTA')extras['respostas-grill-me.md']=entrada
   if(origem.tipo==='PRD')extras['PRD.md']=entrada
