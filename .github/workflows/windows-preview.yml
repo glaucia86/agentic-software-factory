@@ -122,7 +122,15 @@ jobs:
         run: node --test --test-reporter=spec testes/proof-split.test.mjs
 
   regression:
-    name: Regressão em Linux · Node 24
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: package
+            name: Regressão em Linux · Node 24
+          - suite: engine
+            name: Motor em Linux · Node 24
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -130,10 +138,12 @@ jobs:
       - *node
       - *install
       - name: Check progressive disclosure
+        if: matrix.suite == 'package'
         run: npm run check:context
-      - name: Verificar o pacote e o motor com projetos temporários
-        run: npm test
+      - name: Test ${{ matrix.suite }} with temporary projects
+        run: npm run test:${{ matrix.suite }}
       - name: Check both languages and local links in the offline handbook
+        if: matrix.suite == 'package'
         run: node site/check.mjs
 
   desktop:

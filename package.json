@@ -7,7 +7,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "npm run format:check && npm run typecheck && npm run build:check && node --test testes/*.test.mjs && npm --prefix motor test",
+    "test": "npm run test:package && npm run test:engine",
+    "test:package": "npm run format:check && npm run typecheck && npm run build:check && node --test testes/*.test.mjs",
+    "test:engine": "npm --prefix motor test",
     "check:context": "node tools/check-context.mjs && node --test testes/context-budget.test.mjs testes/context-behavior.test.mjs",
     "test:canal": "node --test testes/*.test.mjs",
     "preparar": "npm run build && node canal/preparar.mjs",
