@@ -151,7 +151,8 @@ nav a,
   letter-spacing: 0;
 }
 #open {
-  width: clamp(208px, 24vw, 360px);
+  width: clamp(249px, 24vw, 360px);
+  white-space: nowrap;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -173,6 +174,8 @@ kbd {
   font-weight: 640;
 }
 #theme {
+  display: grid;
+  place-items: center;
   font-size: 24px;
   line-height: 1;
   padding: 6px;

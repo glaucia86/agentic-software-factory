@@ -3,7 +3,7 @@ export function chapters(pt) {
   const t = (en, br) => (pt ? br : en)
   return [
     [
-      'index',
+      'docs',
       'overview',
       t('Overview', 'Visão geral'),
       t('A first look at Factory', 'Conheça a Factory'),
@@ -42,22 +42,22 @@ export function chapters(pt) {
       t('Install and launch', 'Instalação'),
       t('Open your first project', 'Abra seu primeiro projeto'),
       t(
-        'You can explore a demo, run the CLI or open the same dashboard in a Tauri window.',
-        'Você pode explorar uma demonstração, usar o CLI ou abrir o mesmo painel em uma janela Tauri.',
+        'Try the interactive demo on the home page without signing in. For the CLI alone, extract the preview branch archive. The desktop package includes the CLI and a Tauri window.',
+        'Explore a demonstração na página inicial sem fazer login. Para usar só o CLI, extraia o ZIP da branch de prévia. O pacote desktop reúne o CLI e uma janela Tauri.',
       ),
       [
         [
           t('Choose a build', 'Escolha o pacote'),
           t(
-            'This preview is private. Sign in to the authorized repository, open Actions and choose a successful preview run. Download the artifact for your platform within seven days. Extract the ZIP and its tar.gz outside any project. Open the Factory folder. The archives are unsigned. Follow your organization’s installation policy.',
-            'A prévia é privada. Entre no repositório autorizado, abra Actions e escolha uma execução bem-sucedida da prévia. Baixe o artefato do seu sistema em até sete dias. Extraia o ZIP e o tar.gz fora dos projetos. Abra a pasta Factory. Os arquivos não têm assinatura. Siga a política de instalação da sua organização.',
+            'In GitHub Actions, filter by branch feat/doctor-windows-041 and event push. Open a successful preview run. Under Artifacts, download your platform’s ZIP within seven days. In a folder outside your projects, extract the ZIP, then the enclosed tar.gz. Open the Factory folder. These builds are unsigned. Follow your organization’s installation policy.',
+            'No GitHub Actions, filtre pela branch feat/doctor-windows-041 e pelo evento push. Abra uma execução bem-sucedida da prévia. Em Artifacts, no fim do resumo, baixe o ZIP do seu sistema em até sete dias. Fora dos projetos, extraia o ZIP e depois o tar.gz que veio dentro dele. Abra a pasta Factory. Os pacotes não têm assinatura. Siga a política de instalação da sua organização.',
           ),
         ],
         [
           t('Check prerequisites', 'Confira os requisitos'),
           t(
-            'The offline Demonstracao.html only needs a browser. The CLI and desktop require Git and Node.js 24 or newer with SQLite. Run these checks from the extracted Factory folder. Expect version 0.4.1. Both demos work without signing in. To use Codex, sign in through its compatible CLI first.',
-            'O arquivo offline Demonstracao.html só precisa do navegador. O CLI e o desktop requerem Git e Node.js 24 ou superior com SQLite. Faça as verificações na pasta Factory extraída. Confira se a versão da Factory é 0.4.1. As duas demonstrações funcionam sem login. Para usar o Codex, entre primeiro pelo CLI compatível do Codex.',
+            'Install Git and Node.js 24 or newer with SQLite. Run these checks in the folder containing factory.mjs. This preview reports 0.4.1. The demos need no model account. For implementation, sign in through a compatible Codex CLI with App Server support.',
+            'Instale Git e Node.js 24 ou superior com SQLite. Rode os comandos na pasta que contém factory.mjs. Esta prévia mostra a versão 0.4.1. As demonstrações dispensam uma conta de IA. Para implementar, entre pelo Codex CLI com suporte ao App Server.',
           ),
           'code:node --version\ngit --version\nnode factory.mjs --version',
         ],
@@ -78,8 +78,8 @@ export function chapters(pt) {
         [
           'Linux x64',
           t(
-            'Choose Factory-Linux-X64 on a compatible distribution. The CI build targets Ubuntu 24.04 with GTK 3 and WebKitGTK 4.1. On a server without a graphical session, use the CLI.',
-            'Escolha Factory-Linux-X64 em uma distribuição compatível. O CI usa Ubuntu 24.04 com GTK 3 e WebKitGTK 4.1. Em servidores sem interface gráfica, use o CLI.',
+            'Choose Factory-Linux-X64 on a compatible distribution. The build runs on Ubuntu 24.04. The desktop needs GTK 3 and WebKitGTK 4.1 (libwebkit2gtk-4.1-0 on Ubuntu). Without a graphical session, use the CLI.',
+            'Escolha Factory-Linux-X64 em uma distribuição compatível. O pacote é gerado no Ubuntu 24.04. O desktop requer GTK 3 e WebKitGTK 4.1 (libwebkit2gtk-4.1-0 no Ubuntu). Sem interface gráfica, use o CLI.',
           ),
         ],
         [
@@ -113,15 +113,15 @@ export function chapters(pt) {
         [
           t('Choose a starting point', 'Escolha uma entrada'),
           t(
-            'Start with a trusted clone and a first commit. Place the most complete available document at the root or under docs/. The guided planner looks for spec.md, then PRD.md, then respostas-grill-me.md. Resolve duplicate sources and conflicting requirements before continuing.',
-            'Comece com um clone confiável e um commit inicial. Coloque o documento mais completo na raiz ou em docs/. O planejador busca spec.md, depois PRD.md e por último respostas-grill-me.md. Resolva duplicações e conflitos antes de prosseguir.',
+            'Use a disposable, trusted clone with a named branch, a first commit and sample data. Place your document at the root or under docs/. Factory prefers spec.md, then PRD.md, then respostas-grill-me.md. Compare overlapping requirements yourself. If the PRD requires approval and the spec allows automatic delivery, resolve that difference before planning.',
+            'Use um clone de teste confiável com uma branch, um commit inicial e dados fictícios. Coloque o documento na raiz ou em docs/. A Factory prioriza spec.md, depois PRD.md e por último respostas-grill-me.md. Compare os requisitos em comum. Se o PRD exigir aceite e a spec permitir entrega automática, resolva a divergência antes de planejar.',
           ),
         ],
         [
           t('Inspect the project', 'Confira o projeto'),
           t(
-            'Run the CLI with the clone path. K opens connections. N inspects stack hints, tests, guides, skills and CI. A detected skill may need enabling in the provider. Choose C to copy a document when needed.',
-            'Inicie o CLI com o caminho do clone. K abre as conexões. N confere tecnologias, testes, guias, skills e CI. Uma skill detectada pode precisar de ativação no provedor. Use C para copiar um documento quando necessário.',
+            'From the Factory folder, replace the quoted path with the root of your test clone. Press K for connections and N to inspect the project. Compare detected tests, skills and CI with your actual setup. If you have a specification elsewhere, C can copy it to .factory/spec.md when offered.',
+            'Na pasta da Factory, substitua o caminho entre aspas pela raiz do clone de teste. Pressione K para conexões e N para inspecionar o projeto. Confira se os testes, skills e CI encontrados correspondem ao projeto. Se a especificação estiver em outra pasta, use C quando disponível para copiá-la para .factory/spec.md.',
           ),
           'code:node factory.mjs "/path/to/project"',
         ],
@@ -255,8 +255,8 @@ export function chapters(pt) {
         [
           t('Confirm delivery', 'Comprove a entrega'),
           t(
-            'A locally verified card may still need human acceptance. For an authorized remote destination, review required CI checks, merge permissions and post-integration behavior. If the destination cannot be checked, keep the delivery open.',
-            'Um cartão verificado localmente pode precisar de aceite humano. Em um destino remoto autorizado, confira CI obrigatório, permissão de merge e comportamento após a integração. Se o destino não puder ser verificado, mantenha a entrega em aberto.',
+            'VERIFICADA_LOCAL means the integrated local check passed. AGUARDA_ACEITE means a person must review the candidate. Match the revision to its evidence. For remote delivery, also check CI, merge authorization and behavior at the approved destination before closing the work.',
+            'VERIFICADA_LOCAL indica que o teste da versão integrada passou localmente. AGUARDA_ACEITE pede a revisão da candidata por uma pessoa. Confira se a versão corresponde à prova. Para uma entrega remota, confira também o CI, a autorização de merge e o comportamento no destino aprovado antes de encerrar.',
           ),
         ],
       ],
@@ -314,8 +314,8 @@ export function chapters(pt) {
         [
           t('When a card stops', 'Se um cartão parar'),
           t(
-            'Inspect the reason, candidate and remaining attempts. Keep handoffs, worktrees and evidence intact. Use the existing CLI to inspect the queue. Resolve the requested decision before resuming. If the attempt limit is exhausted, investigate the cause first.',
-            'Confira motivo, candidata e tentativas restantes. Preserve handoffs, worktrees e provas. Use o CLI existente para conferir a fila. Resolva a decisão pedida antes de retomar. Se o limite de tentativas acabou, investigue a causa primeiro.',
+            'In the original terminal, use D to inspect the project and P to follow the queue when available. Check I for recovery history and H for a handoff if offered. Preserve worktrees and evidence. Investigate an exhausted attempt limit before taking further action.',
+            'No terminal original, use D para conferir o projeto e P para acompanhar a fila quando disponível. Consulte o histórico de recuperação com I e a passagem com H quando oferecida. Preserve as cópias de trabalho e as provas. Se o limite de tentativas acabou, investigue a causa antes de prosseguir.',
           ),
         ],
         [
@@ -323,6 +323,135 @@ export function chapters(pt) {
           t(
             'A stale view can show the last known state. Check the original process and reopen the panel from that terminal. Do not start another writer. Closing a standalone window ends that dashboard session. Independent AFK work can continue.',
             'Uma tela desatualizada pode mostrar o último estado conhecido. Verifique o processo original e reabra o painel pelo terminal. Evite iniciar outro executor. Fechar a janela avulsa encerra a sessão do painel. Trabalhos AFK independentes podem continuar.',
+          ),
+        ],
+      ],
+    ],
+    [
+      'commands',
+      'code',
+      t('Commands', 'Comandos'),
+      t('Where to run each command', 'Onde usar cada comando'),
+      t(
+        'Run node commands in your system terminal. Use single keys in the project menu. In the dashboard, select the Factory CLI tab and type / to see available shortcuts.',
+        'Execute comandos node no terminal do sistema. No menu do projeto, use as teclas indicadas. No painel, abra a aba Factory CLI e digite / para ver os atalhos disponíveis.',
+      ),
+      [
+        [
+          t('Check the launcher', 'Confira o iniciador'),
+          t(
+            'In the extracted folder, check the version without choosing a shell. Replace --version with --help to see the built-in help.',
+            'Na pasta extraída, confira a versão sem passar pela escolha de shell. Troque --version por --help para consultar a ajuda integrada.',
+          ),
+          'code:node factory.mjs --shell current --version',
+        ],
+        [
+          t('Choose a shell for one run', 'Escolha o shell de uma sessão'),
+          t(
+            'Use bash for Bash or Git Bash and pwsh for PowerShell. The example runs the isolated demo. Replace --demo with a quoted project path to open the project menu in the same shell.',
+            'Use bash para Bash ou Git Bash e pwsh para PowerShell. O exemplo inicia a demonstração isolada. Troque --demo pelo caminho do projeto entre aspas para abrir o menu nesse shell.',
+          ),
+          'code:node factory.mjs --shell bash --demo',
+        ],
+        [
+          t('Inspect a clone’s permissions', 'Confira as permissões do clone'),
+          t(
+            'Start in the root of the clone you want to inspect. Replace the quoted path with the full path to factory.mjs. This opens the same connections menu as K. Review the selected provider, purpose and GitHub destination before confirming anything.',
+            'Comece na raiz do clone que deseja conferir. Substitua o caminho entre aspas pelo caminho completo até factory.mjs. O comando abre o mesmo menu de conexões da tecla K. Confira provedor, finalidade e destino do GitHub antes de confirmar.',
+          ),
+          'code:node "/path/to/Factory/factory.mjs" --connections',
+        ],
+        [
+          t('Explore roles and rules', 'Conheça os papéis e as regras'),
+          t(
+            'From the clone or workspace root, point to the extracted launcher. Use --team to inspect the seven roles or --studio to work on a rule. Viewing a role does not start a model request.',
+            'Na raiz do clone ou workspace, indique o caminho do iniciador extraído. Use --team para conhecer os sete papéis ou --studio para trabalhar em uma regra. Consultar a lista de papéis não aciona um modelo.',
+          ),
+          'code:node "/path/to/Factory/factory.mjs" --team',
+        ],
+        [
+          t('Follow a card in the dashboard', 'Acompanhe um cartão no painel'),
+          t(
+            'In Factory CLI, open /kanban and choose an existing card. Try /task T01 if T01 is present. Use /pipeline for the stage, /code for changes, /checks for evidence and /reviews for feedback. Return to the overview with /status.',
+            'Na aba Factory CLI, abra /kanban e escolha um cartão existente. Experimente /tarefa T01 se T01 estiver na fila. Use /pipeline para ver a etapa, /codigo para as mudanças, /provas para as evidências e /revisoes para os pareceres. Volte à visão geral com /status.',
+          ),
+        ],
+        [
+          t('Open dashboard tools', 'Abra as ferramentas do painel'),
+          t(
+            'Use /context to inspect the session, /studio for rules, /team for roles, /connections for permissions and /mcp for approved tools. Type /help for the available list. The Project terminal tab lets you copy a command to run on your computer.',
+            'Use /contexto para conferir a sessão, /atelie para regras, /equipe para papéis, /conexoes para permissões e /mcp para ferramentas autorizadas. Digite /ajuda para ver a lista disponível. A aba Terminal do projeto permite copiar um comando para executar no computador.',
+          ),
+        ],
+        [
+          t('Save CLI preferences', 'Salve preferências do CLI'),
+          t(
+            'In the native project menu press O, then 6 for colors, 8 for the preferred shell or 9 for language. Save with S or cancel with Enter. To show or hide Fábio in the dashboard, type /fabio in its Factory CLI tab.',
+            'No menu do projeto no terminal, pressione O e depois 6 para cores, 8 para o shell preferido ou 9 para o idioma. Salve com S ou cancele com Enter. Para mostrar ou ocultar o Fábio no painel, digite /fabio na aba Factory CLI.',
+          ),
+        ],
+      ],
+    ],
+    [
+      'help',
+      'tool',
+      t('Troubleshooting', 'Solução de problemas'),
+      t('Find what stopped working', 'Identifique o que parou'),
+      t(
+        'Start with the symptom you see. Keep the original terminal open during a live run. Preserve the .factory folder, worktrees and any pending decisions.',
+        'Comece pelo sintoma que você encontrou. Durante uma execução, mantenha o terminal original aberto. Preserve a pasta .factory, as cópias de trabalho e as decisões pendentes.',
+      ),
+      [
+        [
+          t('No download in Actions', 'Não encontro o pacote no Actions'),
+          t(
+            'Confirm you have repository access. Pull request checks do not provide portable downloads. Filter by event push and branch feat/doctor-windows-041, then look for a successful run from the past seven days. If all artifacts expired, use the CLI from the branch archive.',
+            'Confira se você tem acesso ao repositório. As verificações de pull requests não oferecem pacotes portáteis. Filtre pelo evento push e pela branch feat/doctor-windows-041. Procure uma execução bem-sucedida dos últimos sete dias. Se os artefatos expiraram, use o CLI do ZIP da branch.',
+          ),
+        ],
+        [
+          t('The CLI works but the window does not open', 'O CLI funciona, mas a janela não abre'),
+          t(
+            'Check that the desktop package matches your operating system and processor. Extract both archive layers. Keep the desktop folder next to factory.mjs. Check WebView2 on Windows and WebKitGTK on Linux. Try the desktop demo before opening a project.',
+            'Confira se o pacote desktop corresponde ao sistema e ao processador. Extraia o ZIP e o tar.gz. Mantenha a pasta desktop ao lado de factory.mjs. Confira o WebView2 no Windows e o WebKitGTK no Linux. Teste a demonstração desktop antes de abrir um projeto.',
+          ),
+          'code:node factory.mjs --desktop --demo',
+        ],
+        [
+          t('PowerShell cannot run the launcher', 'O PowerShell não executa o iniciador'),
+          t(
+            'If local policy restricts scripts, leave the policy in place. In the folder containing factory.mjs, use Node directly to open the project picker in your current terminal.',
+            'Se a política local restringir scripts, preserve essa configuração. Na pasta que contém factory.mjs, use o Node diretamente para abrir a seleção de projetos no terminal atual.',
+          ),
+          'code:node factory.mjs --shell current',
+        ],
+        [
+          t('The planner rejects the base branch', 'O planejador recusa a branch de origem'),
+          t(
+            'Run the checks below in the test clone. Expect a branch name and a commit ID. This preview rejects plan bases starting with feat/, factory-local/ or sprint/. Use a separate test clone on a compatible branch such as pilot. Keep the original checkout intact.',
+            'Rode os comandos abaixo no clone de teste. Confira se aparecem o nome da branch e o identificador do commit. Esta prévia recusa como origem do plano nomes que começam com feat/, factory-local/ ou sprint/. Use um clone de teste separado em uma branch compatível, como piloto. Preserve a cópia original.',
+          ),
+          'code:git branch --show-current\ngit rev-parse --verify HEAD',
+        ],
+        [
+          t('Factory finds two specifications', 'A Factory encontra duas especificações'),
+          t(
+            'Check the clone root, docs/ and .factory/ for copies of spec.md. A document attached with C may already be in .factory/spec.md. Preserve both originals and prepare a clean test clone with one authoritative copy. Check PRD.md and respostas-grill-me.md for duplicates too.',
+            'Procure cópias de spec.md na raiz do clone, em docs/ e em .factory/. Um documento anexado com C pode estar em .factory/spec.md. Preserve os originais e prepare um clone de teste limpo com uma única cópia de referência. Confira também se há duplicatas de PRD.md e respostas-grill-me.md.',
+          ),
+        ],
+        [
+          t('A plan was saved but work did not start', 'O plano foi salvo, mas a execução não começou'),
+          t(
+            'G authorizes planning. Check the proposed commands and whether manual review is required. In K, check whether Codex has permission for AFK execution in this clone. Only use A when the prompt explicitly offers implementation and you intend to allow local writes and tests.',
+            'G autoriza o planejamento. Confira os comandos propostos e se há exigência de revisão manual. Em K, verifique se o Codex tem permissão de execução AFK neste clone. Use A apenas quando a tela oferecer a implementação e você quiser autorizar escrita e testes locais.',
+          ),
+        ],
+        [
+          t('Report a problem privately', 'Relate um problema em privado'),
+          t(
+            'Share the Factory version, operating system, last completed step and a small example with fictional data through an approved private channel. Omit local session links, full paths, credentials and customer data. For suspected exposure, stop sharing the affected material and follow SECURITY.md.',
+            'Informe a versão da Factory, o sistema, a última etapa concluída e um exemplo pequeno com dados fictícios por um canal privado autorizado. Omita links de sessão, caminhos completos, credenciais e dados de clientes. Em caso de suspeita de exposição, interrompa o compartilhamento do material e siga SECURITY.pt-BR.md.',
           ),
         ],
       ],

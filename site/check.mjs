@@ -1,4 +1,6 @@
 import './build.mjs'
+import { createHash } from 'node:crypto'
+import { chapters } from './chapters.mjs'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,16 +12,73 @@ const pages = new Map(
     .filter((name) => name.endsWith('.html'))
     .map((name) => [name, readFileSync(join(root, name), 'utf8')]),
 )
-assert.equal(pages.size, 16)
+const guides = chapters(false).map(([key]) => key)
+assert.deepEqual(
+  guides,
+  chapters(true).map(([key]) => key),
+)
+assert.equal(pages.size, (guides.length + 2) * 2)
+for (const file of ['factory-dusk.webp', 'assembly.webp', 'fabio.svg', 'walk.svg', 'ATTRIBUTION.md'])
+  assert.ok(files.has(file), file)
 let checked = 0
 for (const [name, html] of pages) {
   const pt = name.endsWith('.pt-BR.html')
   const other = pt ? name.replace('.pt-BR.html', '.html') : name.replace('.html', '.pt-BR.html')
   assert.ok(html.includes(`<html lang="${pt ? 'pt-BR' : 'en'}"`), name)
+  assert.ok(html.includes("connect-src 'none'"), name)
+  assert.ok(html.includes("default-src 'none'"), name)
+  if (name.startsWith('demo.')) {
+    const scenes = JSON.parse(html.match(/^const gravacao=(\[.+\])$/m)[1])
+    assert.ok(scenes.length && scenes.every((scene) => scene.dados.simulacao === true))
+    assert.doesNotMatch(html, /localStorage|sessionStorage|unsafe-inline/)
+    for (const tag of ['script', 'style']) {
+      const [source, ...extra] = html.split('<' + tag + '>').slice(1)
+      assert.equal(extra.length, 0)
+      const hash = createHash('sha256')
+        .update(source.split('</' + tag + '>')[0])
+        .digest('base64')
+      assert.ok(html.includes(tag + "-src 'sha256-" + hash + "'"), name)
+    }
+    continue
+  }
+  if (name.startsWith('index.')) {
+    assert.match(html, /<iframe [^>]*sandbox="allow-scripts"[^>]*>/)
+    assert.ok(html.includes('src="' + (pt ? 'demo.pt-BR.html' : 'demo.html') + '"'))
+    assert.ok(html.includes("frame-src 'self'"))
+    for (const section of ['demo', 'install', 'workflow', 'tools'])
+      assert.ok(html.includes(`href="#${section}"`), section)
+    for (const [attribute, count] of [
+      ['os', 3],
+      ['step', 3],
+      ['stop', 4],
+      ['tool', 7],
+    ]) {
+      const indices = Array.from(html.matchAll(new RegExp(`data-${attribute}="(\\d+)"`, 'g')), (m) =>
+        Number(m[1]),
+      )
+      assert.deepEqual(
+        indices,
+        Array.from({ length: count }, (_, i) => i),
+        attribute,
+      )
+    }
+    assert.ok(html.includes('id="motion"'))
+    for (const name of [
+      'Windows',
+      'macOS',
+      'Linux',
+      'Codex',
+      'Claude Code',
+      'OpenCode',
+      'GitHub Copilot',
+      'Devin',
+      'Antigravity',
+    ])
+      assert.ok(html.includes(name), name)
+  } else assert.ok(!html.includes('<iframe'))
   assert.equal(html.match(/<h1>/g)?.length, 1, name)
   assert.match(html, /<title>[^<]+<\/title>/)
-  assert.ok(html.includes(`class="switch" href="${other}"`), name)
-  assert.ok(html.includes("connect-src 'none'"))
+  assert.ok(html.includes(`class="switch" href="${other}"`) && pages.has(other), name)
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), (m) => m[1])
   assert.equal(new Set(ids).size, ids.length, 'Duplicate id in ' + name)
   for (const [, target] of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
@@ -28,9 +87,9 @@ for (const [name, html] of pages) {
     if (hash) assert.ok(pages.get(file || name)?.includes(`id="${hash}"`), name + ' → ' + target)
     checked++
   }
-  for (const chapter of pages.keys()) {
-    if (chapter.endsWith('.pt-BR.html') === pt)
-      assert.ok(html.includes(`href="${chapter}"`), name + ' → ' + chapter)
+  for (const key of ['index', ...guides]) {
+    const chapter = key + (pt ? '.pt-BR.html' : '.html')
+    assert.ok(html.includes(`href="${chapter}"`), name + ' → ' + chapter)
   }
 }
 console.log(`${checked} local references checked across ${pages.size} pages.`)

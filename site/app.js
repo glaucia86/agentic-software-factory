@@ -92,3 +92,32 @@ const highlight = () => {
 }
 addEventListener('scroll', highlight, { passive: true })
 highlight()
+
+const menu = $('menu')
+const navigation = $(menu.getAttribute('aria-controls'))
+document.addEventListener('click', (event) => {
+  if (!menu.contains(event.target) && (!navigation.contains(event.target) || event.target.closest('a')))
+    menu.setAttribute('aria-expanded', 'false')
+})
+const stage = $('demo')
+const expand = $('expand')
+if (stage && document.fullscreenEnabled) {
+  const pt = document.documentElement.lang === 'pt-BR'
+  const original = expand.innerHTML
+  const label = expand.getAttribute('aria-label')
+  expand.onclick = async (event) => {
+    event.preventDefault()
+    if (document.fullscreenElement) return document.exitFullscreen()
+    try {
+      await stage.requestFullscreen()
+    } catch {
+      location.href = expand.href
+    }
+  }
+  document.addEventListener('fullscreenchange', () => {
+    const expanded = document.fullscreenElement === stage
+    const exit = pt ? 'Sair da tela cheia' : 'Exit full screen'
+    expand.innerHTML = expanded ? exit : original
+    expand.setAttribute('aria-label', expanded ? exit : label)
+  })
+}
