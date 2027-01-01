@@ -30,6 +30,8 @@ export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefi
     }
     res.setHeader('Content-Security-Policy',csp)
     res.setHeader('X-Content-Type-Options','nosniff')
+    res.setHeader('X-Frame-Options','DENY')
+    res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), display-capture=(), usb=(), payment=()')
     res.setHeader('Referrer-Policy','no-referrer')
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Cross-Origin-Resource-Policy','same-origin')

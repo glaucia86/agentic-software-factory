@@ -1,12 +1,24 @@
 // Gerado por TypeScript 7. Edite src/lib/privacy.mts.
 import { stripVTControlCharacters } from 'node:util';
 // Display and document intake share the same set of recognizable credential fields.
-const sensitiveName = String.raw `(?:authorization|cookie|(?:gh|github|npm|fabrica_ntfy)[_-]token|(?:openai|anthropic)[_-]api[_-]key|database[_-]url|session[_-]?id|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|password|secret|senha|api[_ -]?key)`;
+const serviceFields = String.raw `(?:proxy[_-]?authorization|set[_-]?cookie|x[_-]?api[_-]?key|private[_-]?key|account[_-]?key|shared[_-]?access[_-]?(?:signature|key)|aws[_-](?:secret[_-]access[_-]key|session[_-]token)|x[_-](?:amz|goog)[_-]signature)`;
+const sensitiveName = String.raw `(?:${serviceFields}|authorization|cookie|(?:gh|github|npm|fabrica_ntfy)[_-]token|(?:openai|anthropic)[_-]api[_-]key|database[_-]url|session[_-]?id|access[_-]?token|refresh[_-]?token|client[_-]?secret|token|password|secret|senha|api[_ -]?key)`;
 const sensitiveKey = new RegExp('^' + sensitiveName + '$', 'i');
 const assignment = new RegExp('\\b' +
     sensitiveName +
     String.raw `["']?\s*[=:]\s*(?:"[^"\r\n]+"|'[^'\r\n]+'|(?:bearer\s+|basic\s+)?[^\s,;}]+)`, 'i');
+// An object name or query parameter may itself identify a customer. Remove the entire URL.
+const webLink = /\bhttps?:\/\/[^\s<>"']+/gi;
+const signedQuery = /[?&](?:sig|signature|x-(?:amz|goog)-signature|access_token|token|api[_-]?key)=[^&#\s]/i;
+function containsPrivateLink(text) {
+    for (const [link] of text.matchAll(webLink))
+        if (signedQuery.test(link))
+            return true;
+    return false;
+}
 const patterns = [
+    // Cookies and authorization headers can carry several values separated by spaces or semicolons.
+    /\b(?:(?:set-)?cookie|(?:proxy-)?authorization)[\t ]*:[\t ]*[^\r\n]+/i,
     assignment,
     /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|$)/,
     /\b(?:https?|postgres(?:ql)?|mongodb(?:\+srv)?|mysql|redis):\/\/[^\s/]+@[^\s]+/i,
@@ -19,7 +31,7 @@ const displayPatterns = [
     /\b(?:token|password|secret|senha|api[_ -]?key)\s+[^\s,]{5,}/i,
 ].map((pattern) => new RegExp(pattern.source, pattern.flags + 'g'));
 export function redact(value) {
-    let text = stripVTControlCharacters(value);
+    let text = stripVTControlCharacters(value).replace(webLink, (link) => signedQuery.test(link) ? '[omitido]' : link);
     for (const pattern of displayPatterns)
         text = text.replace(pattern, '[omitido]');
     return text
@@ -27,12 +39,13 @@ export function redact(value) {
         .replace(/([a-z]:[\\/]users[\\/]|\/(?:home|users)\/)[^\\/\s]+/gi, '$1[usuario]');
 }
 export function displayValue(key, value) {
-    if (sensitiveKey.test(key))
+    if (sensitiveKey.test(stripVTControlCharacters(key).trim()))
         return '[omitido]';
     return typeof value === 'string' ? redact(value) : value;
 }
 export function assertSafeDocument(text) {
-    if (patterns.some((pattern) => pattern.test(text)))
+    const clean = stripVTControlCharacters(text);
+    if (containsPrivateLink(clean) || patterns.some((pattern) => pattern.test(clean)))
         throw Error('Possível credencial ou link privado na entrada. Use exemplos fictícios ou referências sem valor. Revise localmente antes de continuar.');
 }
 export function checkTextFields(value) {
@@ -40,7 +53,7 @@ export function checkTextFields(value) {
         assertSafeDocument(value);
     else if (value && typeof value === 'object')
         for (const [key, field] of Object.entries(value)) {
-            if (sensitiveKey.test(key))
+            if (sensitiveKey.test(stripVTControlCharacters(key).trim()))
                 throw Error('Campo de credencial recusado. Revise o documento localmente.');
             checkTextFields(field);
         }

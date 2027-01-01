@@ -255,3 +255,15 @@ test(
     assert.equal(b.healthy, true)
   },
 )
+
+test('Studio · a private link cannot enter history or a role consultation through a draft', async (t) => {
+  const { studio, send, requests } = setup(t)
+  const before = studio.view()
+  const rule = 'Use https://files.example.invalid/project?version=2&sig=sampleValue for the report.'
+  await assert.rejects(
+    send(before, 'save', { draft: { ...draft, rule } }),
+    (error) => !error.message.includes('sampleValue'),
+  )
+  assert.equal(studio.view().history.length, 0)
+  assert.equal(requests.length, 0)
+})

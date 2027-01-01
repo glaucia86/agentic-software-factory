@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { assertSafeDocument, displayValue, childEnvironment, redact } from '../motor/lib/privacy.mjs'
+import {
+  assertSafeDocument,
+  checkTextFields,
+  displayValue,
+  childEnvironment,
+  redact,
+} from '../motor/lib/privacy.mjs'
 import { bindGitHub } from '../motor/lib/github-binding.mjs'
 import { servir } from '../motor/lib/dashboard.mjs'
 import { anexar } from '../motor/lib/doctor/anexo.mjs'
@@ -67,6 +73,14 @@ test('the dashboard does not repeat private fields in an authenticated response'
   const url = new URL(server.url)
   const res = await fetch(url.origin + '/dados', { headers: { 'X-Fabrica': url.hash.slice(1) } })
   assert.equal(res.status, 200)
+  assert.equal(res.headers.get('x-frame-options'), 'DENY')
+  for (const permission of ['camera', 'microphone', 'geolocation', 'display-capture', 'usb', 'payment'])
+    assert.ok(
+      res.headers
+        .get('permissions-policy')
+        ?.split(', ')
+        .includes(permission + '=()'),
+    )
   const out = await res.text()
   assert.match(out, /LOCAL/)
   assert.ok(!out.includes(sample))
@@ -119,4 +133,51 @@ test('credentials for one integration stay out of the others', () => {
   }
   assert.ok(!JSON.stringify(source, displayValue).includes('github-example'))
   assert.ok(!JSON.stringify(source, displayValue).includes('push-example'))
+})
+
+test('document intake, nested data and displayed text consistently protect private links and service fields', () => {
+  const messages = [
+    'https://files.example.invalid/' + sample + '?version=6&X-Amz-Signature=fixture',
+    'https://files.example.invalid/' + sample + '?X-Goog-Signature=fixture&Expires=1',
+    'https://files.example.invalid/' + sample + '?sv=1&sig=fixture',
+    'https://files.example.invalid/' + sample + '?access_token=fixture',
+    'Server=sample;AccountKey=' + sample + ';Mode=local',
+    'SharedAccessSignature=sv=1&sig=' + sample,
+    'Proxy-Authorization: Basic ' + sample,
+    'Cookie: id=example; theme=blue; extra=' + sample,
+    'Set-Cookie: theme=blue; path=/' + sample,
+    'x-api-\u001b[32mkey\u001b[0m: ' + sample,
+    'AWS_SECRET_ACCESS_KEY=' + sample,
+  ]
+  for (const message of messages) {
+    const safeError = (e) => e.message.includes('Possível credencial') && !e.message.includes(sample)
+    assert.throws(() => assertSafeDocument(message), safeError)
+    assert.throws(() => checkTextFields({ rules: [{ note: message }] }), safeError)
+    const masked = redact('T02 ' + message + '\nT03 ready')
+    assert.ok(masked.startsWith('T02 ') && masked.endsWith('\nT03 ready') && !masked.includes(sample))
+  }
+  for (const field of [
+    'Cookie',
+    'set-cookie',
+    'proxy-authorization',
+    'X-API-Key',
+    'AccountKey',
+    'SharedAccessKey',
+    'aws_session_token',
+    'x-amz-signature',
+    'x-goog-signature',
+    'private_key',
+  ]) {
+    const body = { response: [{ [field]: [sample] }], status: 'ready' }
+    assert.throws(() => checkTextFields(body), /recusado/)
+    assert.equal(
+      JSON.stringify(body, displayValue),
+      JSON.stringify({ response: [{ [field]: '[omitido]' }], status: 'ready' }),
+    )
+  }
+  const ordinary =
+    'Inspect the header X-API-Key. See https://docs.example.invalid/api?q=signature&version=3. T02 ready.'
+  assert.doesNotThrow(() => assertSafeDocument('Inspect the X-API-Key header.'))
+  assert.doesNotThrow(() => assertSafeDocument(ordinary))
+  assert.equal(redact(ordinary), ordinary)
 })
