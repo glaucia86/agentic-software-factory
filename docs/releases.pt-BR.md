@@ -23,6 +23,8 @@ Publicar uma release assinada pode atualizar as instalações existentes na pró
 
 Revise o texto bilíngue em `docs/release-notes/vX.Y.Z.md` antes do merge. O publicador confere a PR integrada, os testes da revisão final e o push daquele merge, e inclui links para as duas execuções nas notas. Verifique o contexto da tag após a publicação.
 
+Às vezes o GitHub Actions retorna `pull_requests: []` após o merge. Só nesse caso o publicador consulta a branch de origem em todas as branches de destino. O repositório, o workflow, a revisão final e o merge devem corresponder a uma única PR para a `main` que esteve aberta durante toda a execução. A publicação para se houver vínculo divergente, PR simultânea, histórico incompleto (100 resultados ou mais) ou verificação ausente. Confira a PR e as duas execuções antes de tentar novamente. Nunca antecipe a tag.
+
 Para uma versão estável aprovada, a pessoa responsável executa o publicador na máquina de distribuição. Ele confere o destino, assina e verifica a atualização antes de chamar o GitHub Releases. Reserve o canal para versões estáveis.
 
 - [ ] Confirme que a [tag](https://github.com/glaucia86/agentic-software-factory/tags) identifica o commit aprovado. Confira o público e o estado da [release](https://github.com/glaucia86/agentic-software-factory/releases). Verifique o envio de `factory-release.json`. A distribuição inicial 0.4.0 é anterior a esse processo de atualização.

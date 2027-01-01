@@ -105,6 +105,13 @@ export function chapters(pt) {
           'code:cargo build --release --locked --manifest-path desktop/Cargo.toml\nnode factory.mjs --desktop --demo',
         ],
         [
+          t('Verify a signed release', 'Confira uma release assinada'),
+          t(
+            'In the release notes, open CI · PR to check Factory PR gate. Open CI · main and compare its commit with the tag. If Actions drops the PR link after merge, the publisher checks the source branch and the time of the run. An ambiguous match stops publication.',
+            'Nas notas da versão, abra CI · PR e confira o Factory PR gate. Abra CI · main e compare o commit com o da tag. Se o Actions omitir o vínculo com a PR após o merge, o publicador confere a branch de origem e o horário da execução. Se houver ambiguidade, a publicação para.',
+          ),
+        ],
+        [
           t('Return to the previous build', 'Volte à versão anterior'),
           t(
             'The local ZIP leaves the stable updater untouched. To receive signed updates from the public repository, replace the old GitHub launcher as described in docs/updates.md. Close the test build and reopen the previous verified version in its original folder. Check the version there. Keep active sprints with their original process and build.',

@@ -52,10 +52,13 @@ function fixture() {
       steps: [{ name: name.startsWith('Tauri') ? install : context, conclusion: 'success' }],
     }))
   const runs = { 9: jobs(true), 10: jobs(false) }
+  const byBranch = []
   const gh = (args) => {
     assert.deepEqual(args.slice(0, 3), ['api', '--hostname', 'github.com'])
     const route = args[3].slice(('repos/' + repo).length)
     if (route === '/commits/' + merge + '/pulls?per_page=100') return JSON.stringify([pr])
+    if (route === '/pulls?state=all&head=glaucia86%3Arelease%2F0.5.0&per_page=100')
+      return JSON.stringify(byBranch)
     for (const run of [push, review]) {
       if (
         route ===
@@ -71,8 +74,75 @@ function fixture() {
     }
     throw Error('Unexpected route')
   }
-  return { pr, push, review, runs, gh }
+  return { pr, push, review, runs, byBranch, gh }
 }
+
+function afterMerge() {
+  const f = fixture()
+  const source = { id: 1518911089, full_name: repo }
+  const ref = 'release/0.5.0'
+  Object.assign(f.pr, {
+    base: { ...branch, repo: source },
+    head: { ref, sha: head, repo: source },
+    created_at: '2026-12-31T23:00:00Z',
+    closed_at: f.pr.merged_at,
+  })
+  Object.assign(f.review, {
+    pull_requests: [],
+    repository: source,
+    head_repository: source,
+    head_branch: ref,
+    head_commit: { id: head },
+    path: '.github/workflows/windows-preview.yml',
+    created_at: '2026-12-31T23:01:00Z',
+    updated_at: '2026-12-31T23:05:00Z',
+  })
+  f.byBranch.push(structuredClone(f.pr))
+  return f
+}
+
+test('After merge an empty Actions link requires a unique PR open on that branch during the run', () => {
+  const f = afterMerge()
+  f.byBranch.push({
+    ...f.pr,
+    number: 28,
+    closed_at: '2026-12-31T22:00:00Z',
+    created_at: '2026-12-31T21:00:00Z',
+  })
+  assert.deepEqual(evidencia(f.gh, merge), { number: 29, sha: merge, review: 9, push: 10 })
+})
+
+test('Ambiguous or conflicting evidence never substitutes for the approved run', () => {
+  for (const change of [
+    (f) => (f.review.pull_requests = undefined),
+    (f) => (f.review.pull_requests = [{ ...f.pr, number: 30 }]),
+    (f) => (f.review.pull_requests = [f.pr, { ...f.pr, number: 30 }]),
+    (f) => (f.review.head_commit.id = merge),
+    (f) => (f.review.head_branch = 'other'),
+    (f) => (f.review.head_repository = { ...f.pr.head.repo, id: 42 }),
+    (f) => (f.review.repository = { ...f.pr.base.repo, id: 42 }),
+    (f) => (f.review.path = '.github/workflows/other.yml'),
+    (f) => (f.review.created_at = '2026-12-31T22:59:59Z'),
+    (f) => (f.review.updated_at = '2027-01-01T00:01:00Z'),
+    (f) => (f.review.updated_at = undefined),
+    (f) => f.byBranch.pop(),
+    (f) => f.byBranch.push(...Array(99).fill({ closed_at: '2026-12-31T22:00:00Z' })),
+    (f) => f.byBranch.push({ ...f.pr, number: 28, closed_at: null, base: { ref: 'other' } }),
+    (f) => (f.byBranch[0].head.sha = merge),
+    (f) => (f.byBranch[0].merge_commit_sha = head),
+    (f) => (f.byBranch[0].base.ref = 'other'),
+    (f) => (f.byBranch[0].number = 30),
+    (f) => (f.byBranch[0].head.repo.id = 42),
+    (f) => (f.byBranch[0].created_at = undefined),
+    (f) => (f.byBranch[0].merged_at = null),
+    (f) => (f.runs[9].find((j) => j.name === 'Factory PR gate').conclusion = 'skipped'),
+    (f) => (f.push.conclusion = 'failure'),
+  ]) {
+    const f = afterMerge()
+    change(f)
+    assert.throws(() => evidencia(f.gh, merge), /Verificação|execução/, String(change))
+  }
+})
 
 test('Stable notes in both languages link the exact main merge to both verified runs', () => {
   const proof = evidencia(fixture().gh, merge)

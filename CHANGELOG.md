@@ -23,6 +23,7 @@ The candidate brings together changes since 0.4.0, including [preview v0.4.1-pre
 
 ### Fixed
 
+- The stable publisher can verify a merged PR when GitHub Actions returns an empty PR list. It checks the source branch, commits and execution window and stops on ambiguity. Both CI runs must still pass.
 - Target checks now match the original approved criterion even when the display masks part of it, such as “password reset”. Doctor keeps evidence and acceptance requests in **Delivery** and still shows actual pauses.
 
 ## 0.4.1 preview history

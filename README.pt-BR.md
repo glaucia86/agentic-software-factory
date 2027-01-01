@@ -165,6 +165,8 @@ bash ./factory.sh --demo
 
 **Atualizações no Windows.** Antes de receber atualizações assinadas pelo repositório público, [substitua o iniciador antigo do GitHub](docs/atualizacoes.md). Ele só reconhece a configuração privada anterior. O ZIP portátil não o substitui.
 
+**Confira uma versão estável.** Abra os dois links de CI nas notas. O primeiro cobre a PR revisada e o segundo, o commit exato na `main`. Se o GitHub omitir o vínculo com a PR após o merge, o [publicador](docs/releases.pt-BR.md#registro-da-release-estável) confere o histórico da branch e para se houver mais de uma PR possível.
+
 **Como voltar.** Encerre o teste. Reabra a última versão verificada na pasta original e confira `node factory.mjs --shell current --version`. Preserve o processo e os arquivos de qualquer sprint em andamento. Use a versão que a iniciou.
 
 ## Primeira sprint
