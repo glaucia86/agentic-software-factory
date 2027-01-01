@@ -17,6 +17,13 @@
     await find('#studio[open] #st-rule')
     await frame()
     const studio = performance.now() - ready
+    const input = await find('#st-rule')
+    input.focus()
+    input.value += ' Test'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    const first = await find('[data-st=scope]')
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    if (!first.isConnected) throw Error('Lost click on field change')
     const timings = []
     for (let i = 0; i < 20; i++) {
       const button = await find(i % 2 ? '[data-st=back]' : '[data-st=scope]')

@@ -3,10 +3,11 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
-import { lstatSync, readFileSync, realpathSync, readdirSync } from 'node:fs'
+import { lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { root, contexto, segDir, antigo, texto } from '../motor/lib/base.mjs'
+import { abs, same } from '../motor/lib/perfil-io.mjs'
 import { childEnvironment } from '../motor/lib/privacy.mjs'
 import { servir } from '../motor/lib/dashboard.mjs'
 import { detectar, mapear, visao } from '../motor/lib/workspace.mjs'
@@ -59,7 +60,7 @@ async function example() {
 }
 export async function openProject(folder) {
   if (folder === '--demo') return example()
-  const dir = realpathSync(folder)
+  const dir = abs(folder)
   if (detectar(dir)) {
     // Static view between explicit refreshes. The studio revalidates every change.
     const plan = mapear(dir)
@@ -67,7 +68,7 @@ export async function openProject(folder) {
   }
   if (
     !lstatSync(join(dir, '.git'), { throwIfNoEntry: false }) ||
-    root(dir) !== dir ||
+    !same(abs(root(dir)), dir) ||
     antigo(contexto(dir, '06'))
   )
     throw Error('Choose a trusted Git root or workspace · Selecione um clone ou workspace de confiança.')

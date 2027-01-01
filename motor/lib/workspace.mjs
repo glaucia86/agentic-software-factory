@@ -2,7 +2,8 @@
 // Nenhum campo do manifesto pode fornecer comandos, remoto ou permissões.
 import fs from 'node:fs'
 import {join} from 'node:path'
-import {hash,git,ok,segDir,contexto,ler,estadoGit,serial,sha} from './base.mjs'
+import {abs,same} from './perfil-io.mjs'
+import {hash,git,ok,segDir,contexto,ler,serial,sha} from './base.mjs'
 const nome='factory.workspace.json'
 const chave=x=>x.normalize('NFC').trim().toLowerCase()
 const regular=x=>fs.lstatSync(x,{throwIfNoEntry:false})
@@ -20,8 +21,16 @@ function ondas(rs){
   }
   return saida
 }
+// One atomic Git report avoids spawning three processes per repository on Windows.
+export function workspaceStatus(dir){
+  const parts=git(dir,'status','--porcelain=v2','--branch','-z','--untracked-files=all').split('\0')
+  const head=parts.find(x=>x.startsWith('# branch.oid '))?.slice(13)
+  const branch=parts.find(x=>x.startsWith('# branch.head '))?.slice(14)
+  ok(sha(head)&&branch&&branch!=='(detached)','Use uma branch com commit de base.')
+  return {head,branch,situacao:parts.some(x=>x&&!x.startsWith('# '))?'ALTERACOES':'LIMPO'}
+}
 export function mapear(raiz,registrar=false){
-  const r=fs.realpathSync(raiz),p=join(r,nome),st=regular(p)
+  const r=abs(raiz),p=join(r,nome),st=regular(p)
   ok(detectar(r)&&st.isFile()&&st.size<65536,'Use uma pasta de coordenação separada com '+nome+'.')
   const doc=ler(p),m=JSON.parse(doc),lista=m.repositorios
   ok(m.versao===1&&Array.isArray(lista)&&lista.length>=2&&lista.length<=30,'Informe de 2 a 30 repositórios e versao 1.')
@@ -35,13 +44,14 @@ export function mapear(raiz,registrar=false){
     const dir=segDir(r,pasta)
     ok(existe(join(dir,'.git')),'Falta o clone de '+id+'.')
     const c=contexto(dir,'01')
-    ok(c.r===fs.realpathSync(dir)&&!vistos.has(c.common),'Clone repetido ou raiz incorreta · '+id)
-    vistos.add(c.common)
-    const branch=git(dir,'branch','--show-current'),head=git(dir,'rev-parse','HEAD')
-    ok(branch&&sha(head),'Branch ou commit indisponível em '+id+'.')
+    // Git for Windows may expand a short user path, even under a temporary directory.
+    const common=abs(c.common)
+    ok(same(abs(c.r),abs(dir))&&![...vistos].some(other=>same(other,common)),'Clone repetido ou raiz incorreta · '+id)
+    vistos.add(common)
+    const {branch,head,situacao:workingCopy}=workspaceStatus(dir)
     const ativo=existe(c.lock)||existe(join(c.common,'agentic-factory.lock'))||
       existe(join(segDir(c.r,'.factory','sprint-06','execucao'),'s06-auto.lock'))
-    const situacao=ativo?'RESERVADA':estadoGit(dir)?'ALTERACOES':'LIMPO'
+    const situacao=ativo?'RESERVADA':workingCopy
     return {id,pasta,depende,recursos,branch,head,situacao}
   })
   const plano={somenteLeitura:true,manifesto:hash(doc),repositorios,ondas:ondas(repositorios)}

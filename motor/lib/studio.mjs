@@ -4,8 +4,9 @@ import fs from 'node:fs'
 import { basename, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
-import { git, estadoGit, segDir, hash, texto, antigo, contexto } from './base.mjs'
-import { detectar, mapear } from './workspace.mjs'
+import { git, segDir, hash, texto, antigo, contexto } from './base.mjs'
+import { abs, same } from './perfil-io.mjs'
+import { detectar, mapear, workspaceStatus } from './workspace.mjs'
 import { projectStore, authorize, viewPolicy } from './connections.mjs'
 import { assertSafeDocument, checkTextFields, redact } from './privacy.mjs'
 import { planWithProvider } from './provider-access.mjs'
@@ -166,15 +167,13 @@ function discover(dir, home) {
   const multi = detectar(dir)
   const w = multi ? mapear(dir) : undefined
   const single = multi ? null : contexto(dir, '06')
-  if (!multi) expect(single.r === dir, 'ROOT')
+  if (!multi) expect(same(abs(single.r), dir), 'ROOT')
   const entries = w?.repositorios || [
     {
       id: 'project',
       pasta: '',
-      branch: git(dir, 'branch', '--show-current'),
-      head: git(dir, 'rev-parse', 'HEAD'),
+      ...workspaceStatus(dir),
       depende: [],
-      situacao: estadoGit(dir) ? 'ALTERACOES' : 'LIMPO',
     },
   ]
   const byId = new Map()
@@ -251,7 +250,7 @@ function selection(values, accepted) {
   return [...values]
 }
 export function createStudio(path, { home = homedir(), run = consult, now = Date.now } = {}) {
-  const dir = fs.realpathSync(path),
+  const dir = abs(path),
     multi = detectar(dir),
     store = projectStore(dir, home, multi)
   const kit = studioKit(true)
@@ -268,20 +267,24 @@ export function createStudio(path, { home = homedir(), run = consult, now = Date
     expect(Array.isArray(data.history) && data.notes && typeof data.notes === 'object', 'FILE')
     const revision = digest([info.manifest, info.projects, data])
     if (expected !== undefined) expect(revision === expected, 'STALE')
-    return { ...info, revision, ...data }
+    return { ...info, revision, history: data.history, notes: data.notes }
   }
   function view() {
     const { revision, projects, history, notes } = snapshot()
     return { revision, projects, history, notes, multi }
   }
   function save(expected, edit) {
+    let updated
     transaction(store, library, () => {
       const state = snapshot(expected)
       edit(state)
-      return { history: state.history, notes: state.notes }
+      const { projects, history, notes } = state
+      const revision = digest([state.manifest, projects, { history, notes }])
+      updated = { revision, projects, history, notes, multi }
+      return { history, notes }
     })
     pending = undefined
-    return view()
+    return updated
   }
   async function request(body) {
     expect(body && typeof body.revision === 'string')

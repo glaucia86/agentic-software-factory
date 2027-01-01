@@ -4695,6 +4695,8 @@ function animateCompanion(atlas) {
     let timer;
     const update = () => {
         window.clearTimeout(timer);
+        if (document.querySelector?.('dialog[open]'))
+            return;
         const frozen = !enabled || reduced.matches || document.documentElement.dataset.stale === 'true';
         const playing = visible && !document.hidden && !frozen;
         const walking = playing && !['human', 'pause', 'stop', 'verified', 'start'].includes(action);
@@ -4748,6 +4750,7 @@ function animateCompanion(atlas) {
     });
     reduced.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
+    document.addEventListener('close', update, true);
     button.onclick = () => {
         enabled = !enabled;
         button.setAttribute('aria-pressed', String(enabled));
@@ -5300,6 +5303,9 @@ function mountStudio(session, demo, portable, escape, icon, sky) {
             note = field.value;
     });
     modal.addEventListener('change', (ev) => {
+        // The input handler already captured text. Replacing the button on blur drops its click.
+        if (ev.target instanceof HTMLTextAreaElement)
+            return;
         const input = ev.target;
         if (input.name === 'roles' || input.name === 'scope') {
             draft[input.name] = [...modal.querySelectorAll('input:checked')].map((x) => x.value);

@@ -488,6 +488,8 @@ export function mountStudio(
     if (field.id === 'st-note') note = field.value
   })
   modal.addEventListener('change', (ev) => {
+    // The input handler already captured text. Replacing the button on blur drops its click.
+    if (ev.target instanceof HTMLTextAreaElement) return
     const input = ev.target as HTMLInputElement
     if (input.name === 'roles' || input.name === 'scope') {
       draft[input.name] = [...modal.querySelectorAll<HTMLInputElement>('input:checked')].map(

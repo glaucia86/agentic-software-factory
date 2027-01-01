@@ -228,6 +228,7 @@ export function animateCompanion(atlas: Atlas) {
   let timer: number | undefined
   const update = () => {
     window.clearTimeout(timer)
+    if (document.querySelector?.('dialog[open]')) return
     const frozen = !enabled || reduced.matches || document.documentElement.dataset.stale === 'true'
     const playing = visible && !document.hidden && !frozen
     const walking = playing && !['human', 'pause', 'stop', 'verified', 'start'].includes(action)
@@ -280,6 +281,7 @@ export function animateCompanion(atlas: Atlas) {
   })
   reduced.addEventListener('change', update)
   document.addEventListener('visibilitychange', update)
+  document.addEventListener('close', update, true)
   button.onclick = () => {
     enabled = !enabled
     button.setAttribute('aria-pressed', String(enabled))
