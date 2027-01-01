@@ -78,18 +78,36 @@ function regrasDeAceite(documento){
     const humana=/\b(?:(?:aceite|aprovacao|aceitacao|confirmacao) (?:human[oa]|manual|(?:explicit[oa] )?de uma pessoa)|(?:human|manual) (?:acceptance|approval|confirmation|sign-off))\b/.test(s)
     if(!auto&&!humana)continue
     const assunto=/\b(?:entrega|encerramento|delivery)\b/.test(s)?'entrega':
-      s.split(/\b(?:exig(?:e|ir)|autorizar?|permit(?:e|ir)|requer|requires?|allows?|aceite|aprovacao|aceitacao|human|manual|automatic)\b/)[0].trim()
+      s.split(/\b(?:exig(?:e|ir)|autorizar?|permit(?:e|ir)|requer|requires?|allows?|aceite|aprovacao|aceitacao|human|manual|automatic)\b/)[0]
+        .trim().replace(/^(?:[oa]s?|um|uma|the|an) /,'').replace(/[.,—–-]$/,'').trim()
     regras.push({linha:i+1,modo:auto&&humana?'ambíguo':auto?'automatico':'humano',trecho,assunto})
   }
   return regras
 }
+// Um assunto sem nome ou com duas decisões não pode ser reconciliado por ordem de linha.
+function porAssunto(regras){
+  const mapa=new Map()
+  for(const {assunto,modo} of regras){
+    if(!assunto||mapa.has(assunto)&&mapa.get(assunto)!==modo)return
+    mapa.set(assunto,modo)
+  }
+  return mapa
+}
 export function compararAceite(spec,prd){
   const a=regrasDeAceite(spec),b=regrasDeAceite(prd)
-  if(!a.length||!b.length||new Set([...a,...b].map(r=>r.modo)).size===1)return
+  if(!a.length||!b.length)return
+  const aviso='SPEC e PRD · Revise localmente as regras de aceite antes de planejar. Confira o assunto e a decisão de cada regra.'
+  const modos=new Set([...a,...b].map(r=>r.modo))
+  ok(!modos.has('ambíguo'),aviso)
+  if(modos.size===1)return
+  if(a.length>1||b.length>1){
+    const x=porAssunto(a),y=porAssunto(b)
+    ok(x&&y&&x.size===y.size&&[...x].every(([assunto,modo])=>y.get(assunto)===modo),aviso)
+    return
+  }
   const [s]=a,[p]=b
-  if(a.length===1&&b.length===1&&s.assunto&&p.assunto&&s.assunto!==p.assunto)return
-  ok(a.length===1&&b.length===1&&[s,p].every(r=>r.modo!=='ambíguo'&&texto(r.trecho,240)===r.trecho),
-    'SPEC e PRD · Revise localmente as regras de aceite antes de planejar. Use uma regra clara por documento.')
+  if(s.assunto&&p.assunto&&s.assunto!==p.assunto)return
+  ok([s,p].every(r=>texto(r.trecho,240)===r.trecho),aviso)
   return {SPEC:s,PRD:p}
 }
 export function specParaPlano(inicio){

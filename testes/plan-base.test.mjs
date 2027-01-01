@@ -14,7 +14,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { validar } from '../motor/lib/base.mjs'
-import { entrada } from '../motor/lib/doctor/entrada.mjs'
+import { entrada, produzir } from '../motor/lib/doctor/entrada.mjs'
+import { doctor } from '../motor/lib/doctor/index.mjs'
 import { planejar } from '../motor/lib/pedidos.mjs'
 
 const cli = fileURLToPath(new URL('../motor/fabrica.mjs', import.meta.url))
@@ -181,4 +182,34 @@ test('Work, active locks and manual pauses retain priority over branch guidance'
   check('PAUSA_MANUAL')
   writeFileSync(join(cwd, '.git', 'fabrica-afk.lock'), 'held')
   check('OCUPADO')
+})
+
+test('A paused saved plan takes priority over an incompatible branch before the first run', async (t) => {
+  const { cwd, git, run, state } = project(t)
+  git('switch', '-qc', 'ensaio')
+  writeFileSync(join(cwd, 'spec.md'), prd)
+  const plan = JSON.parse(readFileSync(new URL('../motor/exemplo/plano.json', import.meta.url), 'utf8'))
+  await produzir(entrada(cwd), () => {}, {
+    cwd,
+    soPlano: true,
+    planejador: () => ({ ...plan, base: 'ensaio' }),
+    documento: assert.fail,
+    iniciar: assert.fail,
+  })
+  const execution = join(cwd, '.factory', 'sprint-01', 'execucao')
+  const pause = join(execution, 'PAUSAR')
+  writeFileSync(pause, 'manual')
+  git('switch', '-qc', 'feat/ensaio')
+  const before = state()
+  assert.throws(() => entrada(cwd), { codigo: 'PAUSA_MANUAL' })
+  const report = await doctor({ cwd })
+  assert.equal(report.codigo, 'PAUSA_MANUAL')
+  assert.equal(report.status, 'BLOQUEADO')
+  assert.equal(report.decisao.modo, 'PAUSADA')
+  const menu = run('en', 'assistente', cwd)
+  assert.match(menu.stdout, /Manual pause in effect/)
+  assert.doesNotMatch(menu.stdout, /isolated clone/)
+  assert.deepEqual(state(), before)
+  assert.equal(readFileSync(pause, 'utf8'), 'manual')
+  assert.equal(existsSync(join(execution, 'estado.json')), false)
 })

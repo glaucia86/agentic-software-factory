@@ -43,8 +43,12 @@ function snapshot(cwd,id,locks,restaurar,examinarBase=false){
   const linhasGit=linhas(a.wt), index=indice(a.wt)
   // Preserve o diagnóstico de trabalho local, caches e filas com executor próprio.
   if(examinarBase&&a.tipo==='git'&&!a.perfilHash&&
-    linhasGit.every(x=>/^\?\? (?:(?:docs|\.factory)\/)?(?:spec|prd|respostas-grill-me)\.md$/i.test(x)))
+    linhasGit.every(x=>/^\?\? (?:(?:docs|\.factory)\/)?(?:spec|prd|respostas-grill-me)\.md$/i.test(x))){
+    // Antes da primeira execução, o plano guiado ainda não tem estado.json para identificar a sprint.
+    exigir(!exists(local(c.root,'.factory/sprint-01/execucao/PAUSAR')),'PAUSA_MANUAL',
+      'Pausa manual presente.','Confirme a situação no controlador original. A pausa foi preservada.')
     conferirBasePlanejamento(a.branch,appearance.language)
+  }
   const itens=planoPara(a.wt,linhasGit,index)
   const plano=hash(JSON.stringify([b.selo,itens]))
   return {...b,dir,index,itens,plano,linhasGit}

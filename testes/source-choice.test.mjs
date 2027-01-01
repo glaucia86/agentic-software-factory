@@ -109,6 +109,44 @@ test('fontes compatíveis ou com temas diferentes não exigem escolha nem adicio
   }
 })
 
+const casosAceite=[
+  ['O orçamento exige aprovação humana.','Orçamento permite aprovação automática.','O cadastro permite aprovação automática.'],
+  ['The budget requires human approval.','Budget allows automatic approval.','Registration allows automatic approval.'],
+]
+test('artigos e pontuação não escondem uma contradição no mesmo assunto em PT e EN',async t=>{
+  for(const [human,auto] of casosAceite){
+    for(const [s,p] of [[human,auto],[auto.replace(' ',' — '),human]]){
+      const {input,cwd}=projeto(t,s,p)
+      assert.deepEqual(input.trechosAceite,{SPEC:s,PRD:p})
+      await assert.rejects(intake.produzir(input,silencio,opcoes(cwd)),/SPEC.*PRD/)
+      assert.equal(existsSync(join(cwd,'.factory')),false)
+    }
+  }
+})
+
+test('as mesmas regras para assuntos distintos podem coexistir nas duas fontes em PT e EN',async t=>{
+  for(const [human,,other] of casosAceite){
+    const {input}=projeto(t,human+'\n'+other,other+'\n'+human)
+    assert.equal(input.origem.aceite,undefined)
+    assert.equal((await documentos({},input,silencio,assert.fail,assert.fail)).spec,input.spec)
+  }
+})
+
+test('regras contraditórias para o mesmo assunto exigem revisão mesmo se repetidas nas duas fontes',t=>{
+  for(const [human,auto,other] of casosAceite){
+    const {cwd,s,p}=projeto(t,human,human)
+    for(const [spec,prd] of [
+      [human+'\n'+auto,auto+'\n'+human],
+      [human+'\n'+other,auto+'\n'+other],
+      [human+' '+auto,human+' '+auto],
+    ]){
+      writeFileSync(s,spec)
+      writeFileSync(p,prd)
+      assert.throws(()=>intake.entrada(cwd),/SPEC.*PRD/)
+    }
+  }
+})
+
 test('recusa trechos ambíguos, mascarados ou extensos e trata a negação como controle',t=>{
   const {cwd,p}=projeto(t,'Aceite humano.')
   for(const text of ['Sem aceite automático.','Without automatic approval.','O produto proíbe aceite automático.']){
