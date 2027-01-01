@@ -41,6 +41,7 @@ Extract into a new folder. Requires Git and Node.js 24 or newer. Run Verificar W
 for an isolated check. This is a private preview, not a signed release. Do not redistribute.
 Run node factory.mjs to choose a shell. On Windows you can open Agentic Software Factory.cmd.
 To use an existing shell run bash ./factory.sh in Bash or .\\factory.ps1 in PowerShell.
+From a clone root, node /path/to/factory.mjs --changes 01 summarizes local sprint changes.
 Append --demo for an offline demo. No login is required. Use a new, trusted test clone with sample data.
 K opens project connections. Start with local processing. To allow a provider, configure it in K.
 Use the shield or /connections to review or revoke permissions. Only K adds new destinations.
@@ -67,6 +68,7 @@ Use o escudo ou /connections para conferir ou revogar permissões. Só K inclui 
 Use K e depois M ou /mcp para ferramentas opcionais. Digite / no Factory CLI para atalhos.
 O abre os ajustes. 5 alterna a faixa de duas linhas, 6 o tema, 7 o destaque, 8 o shell e 9 o idioma.
 S salva os ajustes. Enter cancela. A fonte e seu tamanho são gerenciados pelo terminal.
+Na raiz do clone, node /caminho/factory.mjs --changes 01 resume as mudanças da sprint local.
 Abra com node factory.mjs, bash ./factory.sh ou .\\factory.ps1 no PowerShell. --demo usa dados fictícios.
 Use as setas para mudar de aba e de página. FACTORY_VIEW=log mantém a saída em texto corrido.
 A permite escrita local e execução de testes. Enter retorna ao menu interativo. S e S encerram.
@@ -129,7 +131,8 @@ export function buildPreview(root: string): Uint8Array {
   const version = JSON.parse(load('motor/package.json').toString('utf8')).version
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Versão inválida.')
   bundle['motor/package.json'] = strToU8(JSON.stringify({ private: true, type: 'module', version }))
-  for (const name of ['factory.mjs', 'factory.sh', 'factory.ps1']) bundle[name] = load(name)
+  for (const name of ['factory.mjs', 'changes.mjs', 'factory.sh', 'factory.ps1'])
+    bundle[name] = load(name)
   bundle['LEIA-ME.txt'] = strToU8(readme)
   bundle['Agentic Software Factory.cmd'] = strToU8(command)
   bundle['Verificar Windows.cmd'] = strToU8(check)
