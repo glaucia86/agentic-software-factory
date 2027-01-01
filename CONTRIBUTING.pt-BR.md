@@ -21,7 +21,25 @@ Para o desktop opcional, veja o [guia nativo](docs/studio-desktop.md#atelie). A 
 
 Leia o [código de conduta](CODE_OF_CONDUCT.pt-BR.md). Ao relatar um erro, inclua o sistema, a versão, o menor exemplo com dados fictícios e o resultado esperado. Para documentação e tradução, teste os passos e mantenha os dois idiomas alinhados. Em acessibilidade, indique a sequência de teclas e o tamanho da tela. Para código, explique o comportamento e a prova de regressão. Para novas dependências ou imagens, informe a origem, a versão e os termos de distribuição.
 
-Registre mudanças perceptíveis para quem usa a ferramenta no histórico [em inglês](CHANGELOG.md) e [em português](CHANGELOG.pt-BR.md). Use a [lista de verificação](docs/releases.pt-BR.md) ao preparar uma release.
+## Comece por uma issue
+
+Pesquise as issues abertas neste repositório antes de abrir qualquer PR, inclusive rascunhos, correções, documentação e CI. Reutilize uma issue adequada ou [descreva uma nova](.github/ISSUE_TEMPLATE/change.md) primeiro. Confirme que ela está aberta e descreve o resultado esperado e os critérios de aceite. Em incidentes sensíveis, siga o [processo privado](SECURITY.pt-BR.md) e omita detalhes sensíveis da issue.
+
+Inclua `Refs #N` no corpo da PR com o número real da issue. Vincule a PR de volta na issue. Informe os critérios comprovados e as pendências. A integração na prévia mantém em aberto o trabalho incompleto.
+
+## Escolha um impacto SemVer
+
+| Classificação | Efeito no produto |
+| --- | --- |
+| `semver:none` | Contrato do produto preservado, como em documentação, testes, CI ou refatoração interna |
+| `semver:patch` | Correção compatível, inclusive de segurança e desempenho |
+| `semver:minor` | Funcionalidade nova e compatível |
+| `semver:breaking` | Mudança incompatível em 0.x. Incremente o minor com aprovação explícita e instruções de migração |
+| `semver:major` | Mudança incompatível a partir da 1.0.0 |
+
+Confira comandos, APIs, dados persistidos e comportamentos documentados. Ao agrupar mudanças, use o maior impacto desde a última estável. Partindo da 0.4.0, uma correção resulta em 0.4.1 e essa correção com uma novidade resulta em 0.5.0. Declarar a 1.0.0 exige uma decisão de estabilidade separada.
+
+Registre toda atualização nos históricos [em inglês](CHANGELOG.md) e [em português](CHANGELOG.pt-BR.md). Atualize guias do site, comandos, READMEs e demonstrações afetados nos dois idiomas. Em mudanças internas, explique na PR por que os passos de uso continuam iguais. Quem revisa confere os dois idiomas com a issue. Siga a [lista de verificação](docs/releases.pt-BR.md) para a publicação assinada.
 
 ## Prepare uma mudança pequena
 
@@ -35,6 +53,7 @@ Registre mudanças perceptíveis para quem usa a ferramenta no histórico [em in
 ```bash
 npm test
 npm run check:context
+node site/check.mjs
 npm run preview
 node canal/preparar.mjs --conferir
 git diff --check

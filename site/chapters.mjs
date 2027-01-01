@@ -258,8 +258,8 @@ export function chapters(pt) {
         [
           t('Confirm delivery', 'Comprove a entrega'),
           t(
-            'VERIFICADA_LOCAL means the integrated version passed a local check. AGUARDA_ACEITE means a person must review it. For a remote release, confirm the automated checks and permission to merge. Test both filters on the version actually running at the approved destination.',
-            'VERIFICADA_LOCAL indica que a versão integrada passou no teste local. AGUARDA_ACEITE pede a revisão de uma pessoa. Para entregar remotamente, confirme os testes automáticos e a permissão para integrar o código. Teste os dois filtros na versão em uso no destino autorizado.',
+            'VERIFICADA_LOCAL means the integrated version passed a local check. AGUARDA_ACEITE means a person must review it. For a remote release, confirm the automated checks and permission to merge. Test both filters on the version actually running at the approved destination. If the plan requires target checks, use the preparar and registrar subcommands of factory destino to set the expected environment and package and import the test results. HTTP 200 from an older build keeps the card open. VERIFICADA still needs human acceptance of that receipt. A new observation reopens the decision.',
+            'VERIFICADA_LOCAL indica que a versão integrada passou no teste local. AGUARDA_ACEITE pede a revisão de uma pessoa. Para entregar remotamente, confirme os testes automáticos e a permissão para integrar o código. Teste os dois filtros na versão em uso no destino autorizado. Se o plano exigir provas no destino, use os subcomandos preparar e registrar de factory destino para definir o ambiente e o pacote esperados e importar o resultado do teste. HTTP 200 com versão antiga mantém o cartão aberto. VERIFICADA ainda exige aceite humano do recibo. Uma nova observação reabre a decisão.',
           ),
         ],
       ],
@@ -571,6 +571,13 @@ export function chapters(pt) {
             'Explore o Kanban, o Pipeline, a janela opcional do Tauri e as provas conjuntas no Ateliê. O canal de atualizações continua na última versão publicada. Mantenha a prévia em uma pasta separada e execute este comando nela para conferir a versão.',
           ),
           'code:node factory.mjs --shell current --version',
+        ],
+        [
+          t('Propose a change', 'Proponha uma mudança'),
+          t(
+            'Find an open issue in the private repository or create one with the expected result and a way to check it. Before opening even a draft PR, reference that issue with Refs #N, choose one SemVer impact and update both changelogs and the affected guides. Use the actual issue number in place of N.',
+            'Localize uma issue aberta no repositório privado ou crie uma com o resultado esperado e uma forma de verificá-lo. Antes de abrir uma PR, mesmo em rascunho, inclua Refs #N com o número da issue, escolha um impacto SemVer e atualize os dois históricos e os guias afetados.',
+          ),
         ],
         [
           t('Get help privately', 'Peça ajuda em privado'),

@@ -142,7 +142,7 @@ Em uma sprint nativa com `validacoesFinais` planejadas, o último cartão integr
 No ZIP portátil, execute os comandos na raiz do projeto. Substitua `factory` por `node "/caminho/da/Factory/motor/fabrica.mjs"` e use o ID da sua sprint no lugar de `07`.
 
 1. Rode `factory destino 07 preparar homologacao SHA256_DO_PACOTE` com o nome do ambiente autorizado e o SHA-256 em minúsculas do registro da compilação. O commit esperado vem da ponta integrada da sprint. Obtenha os valores esperados de forma independente da resposta do serviço.
-2. Com a ferramenta de teste autorizada, confira a revisão servida, o pacote e o comportamento naquele ambiente. Salve a observação fora do Git. Repita os critérios exatos na ordem do plano, com `PASS` ou `FAIL` e uma observação breve para cada um. Troque os valores do exemplo e registre o horário UTC com milissegundos após o preparo. Use `null` quando faltar o SHA ou o digest. Exclua links privados, dados pessoais e credenciais.
+2. Com a ferramenta de teste autorizada, confira a revisão servida, o pacote e o comportamento naquele ambiente. Salve a observação fora do Git. Repita os critérios exatos na ordem do plano, com `PASS` ou `FAIL` e uma observação breve para cada um. No critério em JSON, preserve quebras de linha e tabulações com `\n`, `\r\n` ou `\t`, como estão no plano. Escreva `observado` em uma única linha. Troque os valores do exemplo e registre o horário UTC com milissegundos após o preparo. Use `null` quando faltar o SHA ou o digest. Exclua links privados, dados pessoais e credenciais.
 
 ```json
 {

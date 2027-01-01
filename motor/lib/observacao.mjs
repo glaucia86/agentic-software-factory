@@ -4,11 +4,15 @@ import fs from 'node:fs'
 import {join} from 'node:path'
 import {texto,ler,obj,hash,ok,sha,processo,git,checarArquivo,caminhoWT,validar} from './base.mjs'
 import {orientacao} from './handoff.mjs'
-import {provaDestino,mensagemDestino} from './destino.mjs'
+import {provaDestino,mensagemDestino,criterioVisivel} from './destino.mjs'
 const sensivel=/credential|passw|secret|token|senha|api[-_]?key|\.env|keystore|\.pfx$|\.pem$|\.key$|(?:^|\/)id_(?:rsa|ed25519)|private[-_.]?key/i
 export function filtrarLinha(l,limite=340){
   if(/(?:['"]?(?:token|secret|password|senha|passwd|api[-_]?key|authorization|cookie|private[_-]?key)['"]?\s*[=:]|bearer\s+|-----BEGIN .*PRIVATE KEY|[\w.-]+:\S+@)/i.test(l))return '[conteúdo omitido]'
   return texto(l.replace(/\t/g,'  '),limite)
+}
+function criterioFinal(x){
+  const safe=filtrarLinha(x,3000)
+  return safe===x.replace(/\t/g,'  ').replace(/[\r\n]/g,' ')?criterioVisivel(x):safe
 }
 function consultar(w,args){
   const r=processo(w,['git','--no-optional-locks','--literal-pathspecs',...args],4500)
@@ -114,7 +118,7 @@ export function dados(c,escolha,todos=false){
     const entrega=observarEntrega({...s,pr:s?.pr??row?.pr},!!f.repo,s?.integrada||row?.integrada,ativo?.etapa)
     return {...item,plano,entrega,pr:entrega.pr,efeito:texto(t.depois,200),arquivos,provas,revisoes,base:s?.base?.slice(0,8),sha:s?.sha?.slice(0,8),branch:texto(s?.branch,100),rodada:s?.rodada,limiteRodadas:3,preparadaEm:s?.preparadaEm?.slice(0,8)}
   })
-  return {id:c.id,foco,atual,itens,validacoesFinais:(p.validacoesFinais??[]).map(x=>filtrarLinha(x,1500)),versao:f.versao,simulacao:!!f.simulacao,status:f.status,atualizado:f.atualizado,inicio:f.inicio,fim:f.fim,
+  return {id:c.id,foco,atual,itens,validacoesFinais:(p.validacoesFinais??[]).map(criterioFinal),versao:f.versao,simulacao:!!f.simulacao,status:f.status,atualizado:f.atualizado,inicio:f.inicio,fim:f.fim,
     alvo:texto(f.destino||p.base,80),proxima:destino?mensagemDestino(destino):orientacao(f),ocorrencia:texto(f.diagnostico,320),eventos:visiveis,agentes}
 }
 export function diffsTerminal(c,id){

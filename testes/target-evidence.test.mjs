@@ -386,3 +386,26 @@ test('Malformed or private observations never enter the dashboard, receipt or te
     assert.equal(lerAlvo().situacao, 'PENDENTE')
   }
 })
+
+test('An exact multiline plan criterion stays verifiable without changing the receipt or printing controls', (t) => {
+  const criterio = 'Pendentes mostra A\r\n\tTodas restaura B'
+  const { c, command, registrar, payload, lerAlvo } = projeto(t, [criterio])
+  command('preparar', ambiente, pacote)
+  const record = (line, observado = 'A e B') =>
+    registrar(payload({ validacoes: [{ criterio: line, resultado: 'PASS', observado }] }))
+  assert.equal(record(criterio.replace(/[\r\n\t]/g, ' ')).status, 2)
+  assert.equal(lerAlvo().situacao, 'DIVERGENTE')
+  const exact = record(criterio)
+  assert.equal(exact.status, 0, exact.stderr)
+  const verified = lerAlvo()
+  assert.equal(verified.situacao, 'VERIFICADA')
+  assert.equal(obj(join(c.e, 'destino.json')).historico.at(-1).observacao.validacoes[0].criterio, criterio)
+  assert.ok(exact.stdout.includes('Pendentes mostra A\\r\\n\\tTodas restaura B'))
+  assert.equal(dados(c).validacoesFinais[0], verified.observacao.validacoes[0].criterio)
+  assert.equal(record(criterio + '\u0007').status, 1)
+  assert.equal(record(criterio, 'A\nB').status, 1)
+  assert.equal(record('Pendentes\nsenha: private-fixture').status, 1)
+  assert.equal(lerAlvo().recibo, verified.recibo)
+  command('aceitar', verified.recibo)
+  assert.equal(lerAlvo().situacao, 'ACEITA')
+})

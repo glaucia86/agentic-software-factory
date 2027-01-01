@@ -52,12 +52,9 @@ jobs:
 
       - name: Testar atalhos, lançadores, diagnóstico da branch e escolha de fonte
         run: >-
-          node --test --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
+          node --test --test-concurrency=2 --test-reporter=spec testes/atalhos.test.mjs testes/preview.test.mjs
           testes/plan-base.test.mjs testes/source-choice.test.mjs
           testes/changes.test.mjs testes/changes-language.test.mjs testes/r2_changes.test.mjs
-
-      - name: Verificar o painel, as preferências e o Fábio
-        run: node --test --test-reporter=spec testes/workspace.test.mjs testes/connections.test.mjs testes/mcp.test.mjs testes/studio.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
 
       - name: Validar os lançadores em PowerShell e Git Bash
         shell: pwsh
@@ -69,6 +66,18 @@ jobs:
             Write-Host "$shellName $version"
           }
 
+      - name: Medir o painel por um minuto com um projeto de teste
+        run: npm run --silent measure -- 1
+
+  # Give the timed dashboard sample its own runner while terminal tests run.
+  terminal:
+    name: Windows · ConPTY and stacks
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *node
+      - *install
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.13'
@@ -81,10 +90,7 @@ jobs:
       - name: Testar ConPTY, preparação, privacidade e diagnóstico de tecnologias com Python e TypeScript
         env:
           FACTORY_TEST_CONPTY: '1'
-        run: node --test --test-reporter=spec testes/experiencia.test.mjs testes/approval-ui.test.mjs testes/privacy.test.mjs testes/stacks.test.mjs
-
-      - name: Medir o painel por um minuto com um projeto de teste
-        run: npm run --silent measure -- 1
+        run: node --test --test-concurrency=2 --test-reporter=spec testes/experiencia.test.mjs testes/approval-ui.test.mjs testes/privacy.test.mjs testes/stacks.test.mjs
 
   # Isolate Git-heavy rehearsals from the terminal checks and timed dashboard sample.
   approvals:
@@ -97,7 +103,7 @@ jobs:
       - *install
       - name: Exercise authoring, document approval and offline import
         run: >-
-          node --test --test-reporter=spec testes/authoring.test.mjs
+          node --test --test-concurrency=2 --test-reporter=spec testes/authoring.test.mjs
           testes/document-approval.test.mjs testes/approval-journey.test.mjs
           testes/planning-evidence.test.mjs testes/import-language.test.mjs
 
@@ -109,13 +115,24 @@ jobs:
       - *checkout
       - *node
       - *install
+      - name: Verificar o painel, as preferências e o Fábio
+        run: node --test --test-concurrency=2 --test-reporter=spec testes/workspace.test.mjs testes/connections.test.mjs testes/mcp.test.mjs testes/studio.test.mjs testes/terminal-preferences.test.mjs testes/afk-companion.test.mjs testes/guide-view.test.mjs
+
       - name: Rehearse progress checks and bounded recovery in disposable worktrees
         run: node --test --test-reporter=spec testes/proof-split.test.mjs
       - name: Check target receipts and the bilingual delivery card with synthetic data
         run: node --test --test-reporter=spec testes/target-evidence.test.mjs testes/target-dashboard.test.mjs
 
   regression:
-    name: Regressão em Linux · Node 24
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: package
+            name: Regressão em Linux · Node 24
+          - suite: engine
+            name: Motor em Linux · Node 24
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -123,10 +140,12 @@ jobs:
       - *node
       - *install
       - name: Check progressive disclosure
+        if: matrix.suite == 'package'
         run: npm run check:context
-      - name: Verificar o pacote e o motor com projetos temporários
-        run: npm test
+      - name: Test ${{ matrix.suite }} with temporary projects
+        run: npm run test:${{ matrix.suite }}
       - name: Check both languages and local links in the offline handbook
+        if: matrix.suite == 'package'
         run: node site/check.mjs
 
   desktop:
@@ -141,17 +160,69 @@ jobs:
       - *checkout
       - *node
       - *install
+      - name: Resolve Linux WebView packages from fresh indexes
+        if: runner.os == 'Linux'
+        id: webview
+        shell: bash
+        run: |
+          sudo apt-get -o Acquire::Languages=none update
+          packages=(libwebkit2gtk-4.1-dev libgtk-3-dev xvfb xauth dbus-daemon)
+          echo "packages=${packages[*]}" >> "$GITHUB_OUTPUT"
+          sudo apt-get -o Acquire::ForceHash=SHA256 --print-uris --download-only -y --no-install-recommends install "${packages[@]}" |
+            awk '$4 ~ /^SHA256:/ && $2 ~ /^[a-z0-9][a-zA-Z0-9.%+_~:-]*\.deb$/ {print substr($4, 8) "  " $2}' |
+            sort > "$RUNNER_TEMP/webview.sha256"
+          if [[ -s "$RUNNER_TEMP/webview.sha256" ]]; then
+            echo "plan=$(sha256sum "$RUNNER_TEMP/webview.sha256" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore exact WebView archives
+        id: debs
+        if: runner.os == 'Linux' && steps.webview.outputs.plan != ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/webview-debs/*.deb
+          key: webview-v1-${{ matrix.os }}-${{ runner.arch }}-${{ steps.webview.outputs.plan }}
       - name: Install Linux WebView dependencies
         if: runner.os == 'Linux'
+        id: install-webview
+        shell: bash
+        env:
+          PACKAGES: ${{ steps.webview.outputs.packages }}
+          CACHE_HIT: ${{ steps.debs.outputs.cache-hit }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev xvfb xauth dbus-daemon
+          read -ra packages <<< "$PACKAGES"
+          manifest="$RUNNER_TEMP/webview.sha256"
+          cache="$RUNNER_TEMP/webview-debs"
+          # Ignore incomplete or damaged caches. Only stage files named by the current APT plan.
+          if [[ "$CACHE_HIT" == true ]] && (cd "$cache" && sha256sum --check --strict --quiet "$manifest"); then
+            (cd "$cache" && awk '{print $2}' "$manifest" | xargs -r sudo install -m 0644 -t /var/cache/apt/archives --)
+          fi
+          sudo apt-get -o APT::Keep-Downloaded-Packages=true install -y --no-install-recommends "${packages[@]}"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$CACHE_HIT" != true && -s "$manifest" ]]; then
+            cd /var/cache/apt/archives
+            if sha256sum --check --strict --quiet "$manifest"; then
+              mkdir -p "$cache"
+              awk '{print $2}' "$manifest" | xargs -r cp -t "$cache" --
+              echo 'save=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      # A PR can read the preview branch cache. Only a successful preview push seeds it.
+      - name: Restore Rust dependencies
+        id: cargo-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: &cargo-dependencies |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            desktop/target/release
+          key: tauri-v1-${{ matrix.os }}-${{ runner.arch }}-1.101.0-release-${{ hashFiles('desktop/Cargo.toml', 'desktop/Cargo.lock', '.cargo/config*', 'desktop/.cargo/config*') }}
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install 1.101.0 --profile minimal --no-self-update
       - name: Compile the optional native host
         working-directory: desktop
-        run: |
-          rustup toolchain install 1.101.0 --profile minimal --no-self-update
-          cargo +1.101.0 build --release --locked
-          cargo +1.101.0 test --release --locked
+        run: cargo +1.101.0 build --release --locked
+      - name: Run native tests
+        working-directory: desktop
+        run: cargo +1.101.0 test --release --locked
       - name: Open temporary Git project and offline walkthrough
         if: runner.os != 'Linux'
         run: node desktop/check.mjs
@@ -171,10 +242,26 @@ jobs:
           path: Factory-*.tar.gz
           if-no-files-found: error
           retention-days: 7
+      - name: Save verified WebView downloads after packaging
+        if: github.event_name == 'push' && steps.install-webview.outputs.save == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/webview-debs/*.deb
+          key: ${{ steps.debs.outputs.cache-primary-key }}
+      - name: Exclude the application and its tests from the dependency cache
+        if: github.event_name == 'push' && steps.cargo-cache.outputs.cache-hit != 'true'
+        working-directory: desktop
+        run: cargo +1.101.0 clean --release --locked -p factory-desktop
+      - name: Save Rust dependencies after packaging
+        if: github.event_name == 'push' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *cargo-dependencies
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
   pr-gate:
     name: Factory PR gate
-    needs: [preview, approvals, recovery, regression, desktop]
+    needs: [preview, terminal, approvals, recovery, regression, desktop]
     # Never let a failed or skipped dependency silently skip the required check.
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
@@ -185,10 +272,11 @@ jobs:
         shell: bash
         env:
           WINDOWS: ${{ needs.preview.result }}
+          TERMINAL: ${{ needs.terminal.result }}
           APPROVALS: ${{ needs.approvals.result }}
           RECOVERY: ${{ needs.recovery.result }}
           LINUX: ${{ needs.regression.result }}
           DESKTOP: ${{ needs.desktop.result }}
         run: |
-          echo "Windows=$WINDOWS Approvals=$APPROVALS Recovery=$RECOVERY Linux=$LINUX Tauri=$DESKTOP"
-          [[ "$WINDOWS" == success && "$APPROVALS" == success && "$RECOVERY" == success && "$LINUX" == success && "$DESKTOP" == success ]]
+          echo "Windows=$WINDOWS Terminal=$TERMINAL Approvals=$APPROVALS Recovery=$RECOVERY Linux=$LINUX Tauri=$DESKTOP"
+          [[ "$WINDOWS" == success && "$TERMINAL" == success && "$APPROVALS" == success && "$RECOVERY" == success && "$LINUX" == success && "$DESKTOP" == success ]]

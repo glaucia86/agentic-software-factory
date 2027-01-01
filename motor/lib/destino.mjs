@@ -72,6 +72,20 @@ function candidate(c, p, f) {
   }
 }
 
+// A plan may include line breaks and tabs. Keep them in the receipt and
+// compare the original strings. Escape only when presenting one line.
+export const criterioVisivel = (s) =>
+  s.replace(/[\\\r\n\t]/g, (ch) => JSON.stringify(ch).slice(1, -1))
+
+function validCriterion(s) {
+  return (
+    typeof s === 'string' &&
+    s.trim() &&
+    s.length <= 1500 &&
+    texto(s, 1500) === s.replace(/[\r\n\t]/g, ' ')
+  )
+}
+
 function validateObservation(o, prepared, registered) {
   ok(
     exact(o, ['ambiente', 'sha', 'pacoteSha256', 'http', 'observadoEm', 'validacoes']) &&
@@ -89,9 +103,10 @@ function validateObservation(o, prepared, registered) {
         (v) =>
           exact(v, ['criterio', 'resultado', 'observado']) &&
           ['PASS', 'FAIL'].includes(v.resultado) &&
-          [v.criterio, v.observado].every(
-            (s) => typeof s === 'string' && s.trim() && texto(s, 1500) === s,
-          ),
+          validCriterion(v.criterio) &&
+          typeof v.observado === 'string' &&
+          v.observado.trim() &&
+          texto(v.observado, 1500) === v.observado,
       ),
     invalid,
   )
@@ -139,7 +154,12 @@ function summary({ record, shaEsperado, criterios }) {
     )
   const recibo = receipt(record)
   ok(item.recibo === recibo, invalid)
-  Object.assign(view, { observacao, recibo, situacao: matched ? 'VERIFICADA' : 'DIVERGENTE' })
+  const validacoes = o.validacoes.map((v) => ({ ...v, criterio: criterioVisivel(v.criterio) }))
+  Object.assign(view, {
+    observacao: { ...observacao, validacoes },
+    recibo,
+    situacao: matched ? 'VERIFICADA' : 'DIVERGENTE',
+  })
   if (decisao) {
     ok(
       exact(decisao, ['tipo', 'em', 'recibo']) &&

@@ -2,6 +2,16 @@
 
 [English](CHANGELOG.md) · **Português do Brasil** · [Releases](https://github.com/glaucia86/agentic-software-factory/releases) · [Tags](https://github.com/glaucia86/agentic-software-factory/tags) · [Atividade](https://github.com/glaucia86/agentic-software-factory/activity)
 
+## Ainda não publicado
+
+### Novidades
+
+- [Confira a versão entregue](docs/operations.pt-BR.md#conferir-a-candidata-no-destino) com o commit, o pacote, o ambiente e os comportamentos previstos. HTTP 200 com versão antiga mantém a entrega aberta. Uma pessoa aceita o recibo atual. Cada nova observação exige outra decisão.
+
+### Alterações
+
+- Toda PR, inclusive em rascunho, começa com uma issue aberta. Quem contribui informa um impacto SemVer e confere os dois históricos e os guias afetados. Veja [como contribuir](CONTRIBUTING.pt-BR.md).
+
 ## Prévia privada 0.4.1
 
 Esta lista acompanha a [branch de prévia](https://github.com/glaucia86/agentic-software-factory/commits/feat/doctor-windows-041). Para conferir uma versão `v0.4.1-preview.N` específica, consulte o commit e as notas em [Releases](https://github.com/glaucia86/agentic-software-factory/releases). O [canal de atualizações](docs/atualizacoes.md) permanece na versão estável.
@@ -13,7 +23,6 @@ Esta lista acompanha a [branch de prévia](https://github.com/glaucia86/agentic-
 - Abra a janela opcional do Tauri nas versões compatíveis de Windows, macOS e Linux. O CLI também funciona separadamente.
 - Escolha provedores de planejamento, confira as permissões do projeto e confirme chamadas opcionais de ferramentas MCP. A implementação com Codex tem autorização própria.
 - Resolva conflitos de regras de aceite em cópias de trabalho. [Aprove o PRD e a SPEC](docs/fluxo-aprovacao.md) antes de a Factory gerar fatias de implementação.
-- [Confira a versão entregue](docs/operations.pt-BR.md#conferir-a-candidata-no-destino) antes de aceitar o último cartão. Um HTTP 200 com SHA divergente mantém a entrega aberta.
 - Use o Ateliê de instruções para avaliar uma regra em vários repositórios, consultar um especialista e registrar uma prova conjunta.
 - Consulte o guia bilíngue offline e os documentos de contribuição e tratamento de dados.
 
@@ -27,4 +36,4 @@ Release privada com instalação local, canal privado de atualizações e guia i
 
 ---
 
-Ao fazer mudanças perceptíveis para quem usa a ferramenta, registre o efeito aqui e em inglês. Quando uma versão estável for aprovada e publicada, acrescente o link da release e a data em UTC. Siga a [lista de verificação](docs/releases.pt-BR.md).
+Registre toda atualização aqui e em inglês. Quando uma versão estável for aprovada e publicada, acrescente o link da release e a data em UTC. Siga a [lista de verificação](docs/releases.pt-BR.md).
