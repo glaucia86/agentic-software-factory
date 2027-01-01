@@ -357,3 +357,60 @@ test('A read-only observer alerts once per question and clears it when work resu
  assert.ok(next.evento&&next.evento!==first.evento)
  assert.equal(observe({...view,status:'RESERVADA'},mode,5000).pedido,'')
 })
+
+test('AFK · whitespace reported by Git returns to the writer before any commit or review',async t=>{
+ const {tmp,p,inicio}=projeto(t)
+ p.tarefas=p.tarefas.slice(0,1);p.tarefasParalelas=1
+ const origem=ref(tmp,'HEAD')
+ const builds=[],reviews=[]
+ const fabrica=log=>{
+   const mod=operarios()(log),turno=mod.turno
+   mod.turno=async(ctx,op)=>{
+     const r=JSON.parse(op.prompt.split('\n').at(-1))
+     const out=await turno(ctx,op)
+     if(op.papel==='implementador'&&r.etapa==='CONSTRUIR'){
+       builds.push(ref(op.cwd,'HEAD'))
+       const path=join(op.cwd,'desconto.mjs')
+       if(r.rodada===1)writeFileSync(path,ler(path).replace('return 0\n','return 0  \n'))
+       else{
+         assert.match(r.pendencia,/desconto\.mjs:2/)
+         assert.doesNotMatch(r.pendencia,/return 0/)
+       }
+     }else if(op.papel!=='implementador')reviews.push(r.sha)
+     return out
+   }
+   return mod
+ }
+ await planejarEIniciar(inicio,()=>{},{cwd:tmp,planejador:()=>p,iniciar:(c,op)=>executar(c,{...op,simulacao:true,fabrica})})
+ const r=obj(join(tmp,'.factory/sprint-01/execucao/T01/resultado.json'))
+ assert.deepEqual(builds,[origem,origem])
+ assert.equal(r.rodada,2)
+ assert.deepEqual(reviews,Array(4).fill(r.sha))
+ assert.equal(git(tmp,'rev-parse',r.sha+'^'),origem)
+ assert.equal(git(tmp,'diff','--check',origem,r.sha),'')
+})
+
+test('AFK · repeated whitespace blocks before commit and preserves the original test',async t=>{
+ const {tmp,p,inicio}=projeto(t)
+ p.tarefas=p.tarefas.slice(0,1);p.tarefasParalelas=1
+ const origem=ref(tmp,'HEAD')
+ const fabrica=log=>{
+   const mod=operarios()(log),turno=mod.turno
+   mod.turno=async(ctx,op)=>{
+     const r=JSON.parse(op.prompt.split('\n').at(-1))
+     const out=await turno(ctx,op)
+     if(op.papel==='implementador'&&r.etapa==='CONSTRUIR'){
+       const path=join(op.cwd,'desconto.mjs')
+       writeFileSync(path,'\n'.repeat(r.rodada)+ler(path).replace('return 0\n','return 0  \n'))
+     }
+     return out
+   }
+   return mod
+ }
+ await assert.rejects(planejarEIniciar(inicio,()=>{},{cwd:tmp,planejador:()=>p,iniciar:(c,op)=>executar(c,{...op,simulacao:true,fabrica})}),/Mesma causa/)
+ const state=obj(join(tmp,'.factory/sprint-01/execucao/estado.json'))
+ assert.equal(state.status,'BLOQUEADA')
+ assert.equal(state.atual.falhas.length,2)
+ assert.equal(ref(state.atual.w,'HEAD'),origem)
+ assert.equal(hash(readFileSync(join(state.atual.w,p.tarefas[0].teste))),state.atual.digestTeste)
+})

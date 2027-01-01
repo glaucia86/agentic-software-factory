@@ -53,4 +53,8 @@ Follow a scenario from `AC-001` to `REQ-001`, `TEST-001` and the corresponding c
 
 For a Node.js smoke check, the evidence can display up to three passing test names. If the runner only lists files, the summary flags the missing behavior description. Use the acceptance checks and observed outputs to confirm the result.
 
+For direct `node --test` runs using the built-in spec or TAP reporter, include a unique acceptance ID in the test name. If the run includes skipped or pending cases, Factory matches that ID against an executed test with the expected outcome. A suite heading or a skipped case cannot prove the behavior. A successful exit with zero passing tests cannot satisfy a green check. Other runners may need their own evidence checks.
+
+If Git reports only trailing whitespace in editable application files, the author receives the locations and can correct them within the original attempt limit. The checks run again before the commit. Repeating the same issue in the same files blocks the card. Frozen test files and other Git failures still require investigation.
+
 From a source checkout with Node.js 24+ and Git, run the [isolated rehearsal](../testes/approval-journey.test.mjs) with `node --test testes/approval-journey.test.mjs`. It scripts the provider and human inputs. Real Git and Node checks exercise the filter in a temporary clone, including the return to All. The rehearsal leaves final acceptance pending.

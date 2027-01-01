@@ -1,8 +1,9 @@
-import {childEnvironment,redact} from './privacy.mjs'
+import {childEnvironment} from './privacy.mjs'
 import fs from 'node:fs'
 import {regressao} from './regressao.mjs'
 import {join,dirname} from 'node:path'
 import {randomUUID} from 'node:crypto'
+import {stripVTControlCharacters} from 'node:util'
 import {ok,hash,processo,git,ref,sha,checarArquivo,estadoGit,risco,texto,agora} from './base.mjs'
 export const env=()=>childEnvironment('checks')
 export function argv(a){
@@ -24,17 +25,45 @@ export function diagnosticar(output){
   const raiz=[...causas,...erros].filter(x=>!/zipfs|ZipFileSystem|closing|close\(/i.test(x)).at(0)
   return {causas,secundarias,erros,errosJava,acessoNegado,zipfs,inconclusivo:zipfs&&!raiz,assinatura:raiz||''}
 }
-// Node's spec and TAP footers only describe the runner. Test names help identify
-// what ran. They never change the exit or acceptance checks below.
-function smokeSummary(stdout){
-  const names=[]
-  for(const line of redact(stdout).split(/\r?\n/)){
-    const name=line.match(/^\s*(?:✔\s+|ok \d+ - )(.+?)\s*$/)?.[1]?.replace(/ \([\d.]+ms\)$/,'')
-    if(!name||/\s+#\s*(?:skip|todo)\b|\.[cm]?[jt]sx?$/i.test(name))continue
-    names.push(name)
-    if(names.length===3)break
+function tapSuite(lines,index){
+  if(lines[index+1]?.trim()!=='---')return false
+  for(let i=index+2;i<lines.length;i++){
+    const field=lines[i].trim()
+    if(field==='...')break
+    if(field.startsWith('type: '))return field==="type: 'suite'"
   }
-  return names.join(' · ')||'Behavior not reported by the test runner · Comportamento não informado pelo executor de testes.'
+  return false
+}
+// In Node's built-in spec and TAP reporters a skipped test still prints its
+// name and may have a custom reason instead of the word SKIP. Only use the
+// runner's result lines and final counters when the suite has pending tests.
+function nodeReport(stdout,expected,red){
+  const output=stripVTControlCharacters(stdout).replace(/\r\n/g,'\n')
+  const totals=output.match(/^(?:ℹ|#) tests \d+\n(?:ℹ|#) suites \d+\n(?:ℹ|#) pass (\d+)\n(?:ℹ|#) fail \d+\n(?:ℹ|#) cancelled \d+\n(?:ℹ|#) skipped (\d+)\n(?:ℹ|#) todo (\d+)$/m)
+  if(!totals)return {}
+  const mixed=Number(totals[2])+Number(totals[3])>0
+  const lines=output.slice(0,totals.index).split('\n')
+  const groups=new Set(),names=[]
+  let matched=''
+  for(const [i,raw] of lines.entries()){
+    const line=raw.trim()
+    if(line.startsWith('▶ '))groups.add(line.slice(2))
+    const spec=line.match(/^([✔✖]) (.+) \([\d.]+ms\)$/)
+    const tap=line.match(/^(ok|not ok) \d+ - (.+)$/)
+    if(!spec&&!tap)continue
+    if(tap&&(/\s+#\s*(?:skip|todo)\b/i.test(line)||tapSuite(lines,i)))continue
+    const name=spec?spec[2]:tap[2].replaceAll('\\#','#')
+    if(spec&&groups.has(name))continue
+    const failed=spec?spec[1]==='✖':tap[1]==='not ok'
+    if(!failed&&!/\.[cm]?[jt]sx?$/i.test(name)&&names.length<3)names.push(name)
+    if(failed!==red||!expected)continue
+    const index=name.indexOf(expected)
+    // AC-2 must not match AC-20.
+    if(index!==-1&&!(/\d$/.test(expected)&&/\d/.test(name[index+expected.length]||'')))matched=line
+  }
+  const missing=!red&&totals[1]==='0'?'Nenhum teste aprovado pelo Node.':
+    mixed&&expected&&!matched?'SKIP/TODO · Falta um resultado executado para '+expected:''
+  return {missing,matched,summary:names.join(' · ')}
 }
 export function prova(w,tipo,comando,esperado='',red=false){
   const ini=Date.now()
@@ -44,9 +73,11 @@ export function prova(w,tipo,comando,esperado='',red=false){
   const detalhe=diagnosticar(saida)
   const falhaZip=detalhe.zipfs&&(detalhe.acessoNegado||r.code!==0||/ZipFileSystem\.close/.test(saida))
   const nenhum=/(?:^|\n)(?:[ℹ#]\s+)?tests 0\s*(?:\n|$)|Ran 0 tests? in |No tests (found|ran)/im.test(saida)
-  const passou=!nenhum&&!falhaZip&&(red?r.code!==0&&!invalido&&saida.includes(esperado):r.code===0&&(!esperado||r.out.includes(esperado)))
-  const linha=esperado&&saida.split(/\r?\n/).find(l=>l.includes(esperado))
-  const resumo=passou&&!red&&!esperado&&tipo==='smoke'&&comando[0]==='node'&&comando.includes('--test')&&smokeSummary(r.out)
+  const nodeTest=comando[0]==='node'&&comando.includes('--test')
+  const report=nodeTest?nodeReport(r.out,esperado,red):{}
+  const passou=!nenhum&&!falhaZip&&!report.missing&&(red?r.code!==0&&!invalido&&saida.includes(esperado):r.code===0&&(!esperado||r.out.includes(esperado)))
+  const linha=report.missing||report.matched||esperado&&saida.split(/\r?\n/).find(l=>l.includes(esperado))
+  const resumo=passou&&!red&&!esperado&&tipo==='smoke'&&nodeTest&&(report.summary||'Behavior not reported by the test runner · Comportamento não informado pelo executor de testes.')
   const reg={tipo,comando,quando:agora(),ms:Date.now()-ini,resultado:passou?'PASS':'FAIL',codigo:r.code,esperado,observado:texto(linha||resumo||saida.trim().split(/\r?\n/).slice(-3).join(' '),320),digest:hash(saida)}
   if(!passou){
     reg.diagnostico=detalhe
@@ -92,11 +123,30 @@ export function confere(w,s,t,red){
   if(s.digestTeste)ok(hash(fs.readFileSync(teste))===s.digestTeste,'O teste do RED foi alterado.')
   return dif
 }
+// Git prints the offending source below each location. Only return locations
+// to the author, and only for whitespace in editable production files.
+function conferirIndice(w,t){
+  const diff=processo(w,['git','diff','--cached','--no-color','--check'],60000,undefined,{...process.env,LC_ALL:'C'})
+  if(diff.code===0)return
+  const notes=diff.out.split(/\r?\n/).filter(line=>line&&!line.startsWith('+'))
+  const locations=notes.map(line=>line.match(/^(.+):(\d+): trailing whitespace\.$/))
+  if(diff.code===2&&!diff.err&&locations.length&&locations.every(m=>m&&t.arquivos.includes(m[1]))){
+    const paths=[...new Set(locations.map(m=>m[1]))].sort()
+    const lines=locations.slice(0,8).map(m=>m[1]+':'+m[2])
+    const error=Error('git diff --check · Revise os espaços finais em '+texto(lines.join(', '),400)+'. Preserve o comportamento.')
+    error.causa=hash(JSON.stringify(['git-trailing-whitespace',paths]))
+    throw error
+  }
+  throw Error('git diff --check · '+texto(diff.err||notes.join(' '),430))
+}
 export function commit(w,s,t){
   const dif=confere(w,s,t,false)
   ok(dif.some(x=>t.arquivos.includes(x)),'Nenhuma mudança de produção para entregar.')
   git(w,'--literal-pathspecs','add','--',...dif)
-  git(w,'diff','--cached','--check')
+  conferirIndice(w,t)
+  // A retry can restore a previously staged file to HEAD. Never commit a
+  // stale index entry which no longer matches the verified working tree.
+  ok(processo(w,['git','diff','--quiet']).code===0,'O índice diverge dos arquivos verificados.')
   const tree=git(w,'write-tree')
   git(w,'commit','-m',t.id+' · '+texto(t.titulo,100))
   const candidate=ref(w,'HEAD')

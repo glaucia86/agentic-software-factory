@@ -215,3 +215,59 @@ test('A first-time user can start from an interview in the extracted kit without
   writeFileSync(join(folder, 's06-auto.jsonl'), '{}\n')
   assert.equal(entrada(cwd), undefined)
 })
+
+for (const reporter of ['spec', 'tap']) {
+  test('Node ' + reporter + ' · a skipped or pending criterion cannot approve a delivery', (t) => {
+    const cwd = temp(t)
+    const command = ['node', '--test', '--test-reporter', reporter, 'lume.mjs']
+    writeFileSync(join(cwd, 'lume.mjs'), `import test from 'node:test'
+test('PROVA-LISTAR', () => {})
+test.skip('PROVA-CANCELAR', () => {})
+test.todo('PROVA-RESERVAR', () => {})
+`)
+    for (const pending of ['PROVA-CANCELAR', 'PROVA-RESERVAR']) {
+      assert.throws(() => prova(cwd, 'criterio-1', command, pending),
+        (error) => error.prova?.codigo === 0 && error.prova.resultado === 'FAIL' && /SKIP|TODO/.test(error.message))
+    }
+    assert.equal(prova(cwd, 'criterio-1', command, 'PROVA-LISTAR').resultado, 'PASS')
+    assert.equal(prova(cwd, 'suite', command).resultado, 'PASS')
+  })
+
+  test('Node ' + reporter + ' · zero passing tests cannot stand in for GREEN or smoke', (t) => {
+    const cwd = temp(t)
+    const command = ['node', '--test', '--test-reporter', reporter, 'lume.mjs']
+    writeFileSync(join(cwd, 'lume.mjs'), `import test from 'node:test'
+test.skip('cancelamento', () => {})
+test.todo('reserva', () => {})
+`)
+    for (const phase of ['GREEN', 'smoke']) {
+      assert.throws(() => prova(cwd, phase, command),
+        (error) => error.prova?.codigo === 0 && error.prova.resultado === 'FAIL')
+    }
+  })
+}
+
+for (const reporter of ['spec', 'tap']) {
+  test('Node ' + reporter + ' · require the matching test in a mixed run, including reasons and nested suites', (t) => {
+    const cwd = temp(t)
+    const command = ['node', '--test', '--test-reporter', reporter, 'lume.mjs']
+    writeFileSync(join(cwd, 'lume.mjs'), `import {test,describe} from 'node:test'
+describe('AC-AGENDA', () => test.skip('sem dados', () => {}))
+test('AC-CANCELAR', t => t.skip('sem serviço'))
+test('AC-RESERVAR', t => t.todo('pendente'))
+test('AC-1', () => console.log('# pass 0'))
+test.skip('AC-10', () => {})
+test('AC-20 exibe # TODO no título', () => {})
+`)
+    for (const name of ['AC-AGENDA', 'AC-CANCELAR', 'AC-RESERVAR', 'AC-10', 'AC-2']) {
+      assert.throws(() => prova(cwd, 'criterio-1', command, name),
+        (error) => error.prova?.codigo === 0 && error.prova.resultado === 'FAIL')
+    }
+    for (const name of ['AC-1', 'AC-20']) {
+      assert.equal(prova(cwd, 'criterio-1', command, name).resultado, 'PASS')
+    }
+    const summary = prova(cwd, 'smoke', command).observado
+    assert.match(summary, /AC-20/)
+    assert.doesNotMatch(summary, /AC-AGENDA|AC-CANCELAR|AC-RESERVAR|AC-10/)
+  })
+}

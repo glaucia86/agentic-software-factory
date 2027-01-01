@@ -53,4 +53,8 @@ Siga um cenário desde `AC-001` até `REQ-001`, `TEST-001` e o cartão correspon
 
 Em um teste de integração com Node.js, a prova pode exibir até três nomes de testes aprovados. Se o executor listar apenas arquivos, o resumo sinaliza a ausência da descrição do comportamento. Confira o resultado nas provas de aceite e nas saídas observadas.
 
+Ao executar `node --test` diretamente com o formato padrão spec ou TAP, inclua um identificador único de aceite no nome do teste. Se houver testes ignorados ou pendentes, a Factory procura esse identificador em um teste executado com o resultado esperado. O título de uma suíte ou um teste ignorado não comprovam o comportamento. Uma execução sem testes aprovados não vale como sucesso, mesmo com código de saída zero. Outros executores podem precisar de verificações próprias.
+
+Se o Git apontar apenas espaços no fim das linhas em arquivos editáveis da aplicação, o autor recebe as localizações e pode corrigir dentro do limite de tentativas do cartão. A Factory repete as provas antes do commit. Repetir o mesmo problema nos mesmos arquivos bloqueia o cartão. Alterações em testes congelados e outras falhas do Git ainda exigem investigação.
+
 Em um clone do código da Factory com Node.js 24+ e Git, rode o [ensaio isolado](../testes/approval-journey.test.mjs) com `node --test testes/approval-journey.test.mjs`. O ensaio simula o provedor e as respostas humanas. O Git e as verificações com Node são reais e exercitam o filtro em um clone temporário, incluindo a volta para Todas. O aceite final continua pendente.
