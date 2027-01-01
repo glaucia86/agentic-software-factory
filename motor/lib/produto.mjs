@@ -1,3 +1,4 @@
+import {takeRead} from './mcp.mjs'
 import {projectStore} from './connections.mjs'
 import {planWithProvider} from './provider-access.mjs'
 import {responseLanguage} from './doctor/locale.mjs'
@@ -38,6 +39,7 @@ export async function consulta(c,fase,prompt,schema,registro){
   const policy=store.read()
   c.privacyRevision??=policy.revision
   ok(policy.revision===c.privacyRevision,'Connections changed · Confira as conexões antes de retomar.')
+  prompt+=takeRead(store,c.privacyRevision)
   if(policy.selected!=='codex'&&policy.providers.some(p=>p.id===policy.selected)){
     const saida=await planWithProvider(store,c.privacyRevision,prompt,schema)
     registro.push({fase,provedor:policy.selected,solicitadas:[],orientacaoInterna:true})

@@ -1,5 +1,6 @@
 // Gerado por TypeScript 7. Edite src/lib/connections.mts.
 // Only local, user-approved metadata lives here. A checkout cannot supply this file.
+import { checkServers, mcpView, suspendRemote } from './mcp-policy.mjs';
 import fs from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, sep } from 'node:path';
@@ -78,7 +79,8 @@ export function checkProvider(p) {
     return p;
 }
 function validate(p) {
-    fields(p, 'revision mode selected providers github');
+    fields(p, 'revision mode selected providers github' + (p.mcp === undefined ? '' : ' mcp'));
+    checkServers(p);
     requireAccess(typeof p.revision === 'string' &&
         (p.revision === '0' || uuid.test(p.revision)) &&
         ['local', 'list'].includes(p.mode) &&
@@ -142,7 +144,7 @@ export function projectStore(root, home = homedir()) {
             return { revision: '0', mode: 'local', selected: 'local', providers: [], github: null };
         requireAccess(stat.isFile() &&
             stat.nlink === 1 &&
-            stat.size < 32768 &&
+            stat.size < 262144 &&
             (process.platform === 'win32' || ((stat.mode & 0o077) === 0 && stat.uid === process.getuid?.())));
         let p;
         try {
@@ -162,7 +164,8 @@ export function projectStore(root, home = homedir()) {
         try {
             const prev = read();
             requireAccess(expected === prev.revision, 'Settings changed. Reopen K · Configuração alterada. Reabra K.');
-            const next = validate({ ...fn(prev), revision });
+            const next = validate(suspendRemote({ ...fn(prev), revision }));
+            requireAccess(Buffer.byteLength(JSON.stringify(next)) + 1 < 262144);
             fs.writeFileSync(tmp, JSON.stringify(next) + '\n', { flag: 'wx', mode: 0o600, flush: true });
             guard();
             fs.renameSync(tmp, file);
@@ -218,12 +221,12 @@ export function projectStore(root, home = homedir()) {
 }
 export function configureProvider(p, v) {
     checkProvider(v);
-    return validate({
+    return validate(suspendRemote({
         ...p,
         mode: v.id === 'local' ? 'local' : 'list',
         selected: v.id,
         providers: [...p.providers.filter((x) => x.id !== v.id), v],
-    });
+    }));
 }
 // A dashboard can remove access and select an existing grant. It cannot create a destination.
 export function changeAccess(p, action, id) {
@@ -232,7 +235,7 @@ export function changeAccess(p, action, id) {
     if (action === 'limit' && p.github)
         return { ...p, github: { ...p.github, level: 'pr' } };
     if (action === 'local')
-        return { ...p, mode: 'local', selected: 'local' };
+        return suspendRemote({ ...p, mode: 'local', selected: 'local' });
     const v = p.providers.find((x) => x.id === id);
     requireAccess(v);
     if (action === 'select')
@@ -253,6 +256,7 @@ export function viewPolicy(p) {
             afk: v.id === 'codex' && v.scope === 'both',
             vault: 'auth' in v && v.auth === 'vault',
         })),
+        mcp: mcpView(p),
         github: p.github ? { repo: p.github.repo, level: p.github.level } : null,
     };
 }

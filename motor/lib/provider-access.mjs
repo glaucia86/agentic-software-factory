@@ -1,4 +1,5 @@
 // Gerado por TypeScript 7. Edite src/lib/provider-access.mts.
+import { checkTarget } from './mcp-policy.mjs';
 import { spawnSync, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { join } from 'node:path';
@@ -35,10 +36,17 @@ export const protectWindowsEntry = 'if($v.Length -lt 1 -or $v.Length -gt 4096){e
 export function vault(store, provider, op) {
     checkProvider(provider);
     requireAccess(provider.auth === 'vault' && provider.ref);
+    return secureEntry(store, provider.id, provider.ref, op);
+}
+export function mcpKey(store, target, op) {
+    checkTarget(target);
+    requireAccess(target.kind === 'https' && target.ref);
+    return secureEntry(store, 'MCP', target.ref, op);
+}
+function secureEntry(store, label, ref, op) {
     if (op === 'create')
         requireAccess(process.stdin.isTTY && process.stdout.isTTY, denied);
     store.prepare();
-    const ref = provider.ref;
     const win = process.platform === 'win32', mac = process.platform === 'darwin';
     const file = join(store.dir, ref + '.dpapi');
     const { program, env } = win
@@ -74,7 +82,7 @@ export function vault(store, provider, op) {
             ]
             : [
                 { create: 'store', read: 'lookup', remove: 'clear' }[op],
-                ...(op === 'create' ? ['--label=Agentic Factory · ' + provider.id] : []),
+                ...(op === 'create' ? ['--label=Agentic Factory · ' + label] : []),
                 'service',
                 'AgenticFactory',
                 'grant',
@@ -97,10 +105,10 @@ export function vault(store, provider, op) {
     if (op === 'create') {
         // Verify the protected entry before connecting it to a usable grant.
         try {
-            vault(store, provider, 'read');
+            secureEntry(store, label, ref, 'read');
         }
         catch {
-            vault(store, provider, 'remove');
+            secureEntry(store, label, ref, 'remove');
             throw Error(denied);
         }
     }

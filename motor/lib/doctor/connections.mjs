@@ -1,3 +1,4 @@
+import { mcpMenu } from './mcp.mjs'
 import { basename } from 'node:path'
 import { realpathSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -47,6 +48,8 @@ export async function connectionMenu(root, options = {}) {
   const store = options.store ?? projectStore(root)
   const save = async () =>
     (await key(t('  S confirms · Enter cancels > ', '  S confirma · Enter cancela > '))) === 'S'
+  if (options.page === 'mcp')
+    return mcpMenu({ store, t, key, input, write, save, planner: options.planner, options: options.mcp })
   const title = t('Connections & privacy', 'Conexões e privacidade')
   const previous = async (v) => {
     try {
@@ -77,6 +80,16 @@ export async function connectionMenu(root, options = {}) {
     write(
       '  ' + t('Allowed', 'Permitidos') + '  ' + (visible.providers.map((p) => p.id).join(' · ') || '—'),
     )
+    write(
+      '  MCP     ' +
+        (visible.mcp.length
+          ? visible.mcp.filter((s) => s.enabled).length +
+            '/' +
+            visible.mcp.length +
+            ' ' +
+            t('active', 'ativos')
+          : t('Off', 'Desligado')),
+    )
     if (last)
       write(
         '  ' +
@@ -100,17 +113,32 @@ export async function connectionMenu(root, options = {}) {
         '\n  7  GitHub                  8  ' +
         t('Use or revoke', 'Usar ou revogar') +
         '\n  9  ' +
-        t('Set up local GGUF', 'Configurar GGUF local'),
+        t('Set up local GGUF', 'Configurar GGUF local') +
+        '     M  MCP · ' +
+        t('Tools', 'Ferramentas'),
     )
     if (!options.key && (!process.stdin.isTTY || !process.stdout.isTTY)) return
     const k = await key(t('  Choose · Enter goes back > ', '  Escolha · Enter volta > '))
     if (!k) return
     try {
+      if (k === 'M') {
+        await mcpMenu({
+          store,
+          t,
+          key,
+          input,
+          write,
+          save,
+          planner: options.planner,
+          options: options.mcp,
+        })
+        continue
+      }
       if (k === '1') {
         write(
           t(
-            'Remote AI will stop. GitHub permissions remain separate. Local inference requires 9.',
-            'A IA remota será suspensa. O GitHub mantém sua própria permissão. A inferência local exige 9.',
+            'Remote AI and remote MCP servers will pause. GitHub permissions remain separate. Local inference requires 9.',
+            'IA e MCPs remotos serão suspensos. O GitHub mantém sua própria permissão. A inferência local exige 9.',
           ),
         )
         if (await save()) change((p) => changeAccess(p, 'local'))

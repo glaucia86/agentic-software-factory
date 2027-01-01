@@ -156,6 +156,10 @@ export function chooseView(text: string) {
     '/pipeline': 'pipeline',
     '/context': 'context',
     '/contexto': 'context',
+    '/mcp': 'mcp',
+    '/fabio': 'fabio',
+    '/proofs': 'prove',
+    '/status': 'overview',
     '/connections': 'connections',
     '/conexoes': 'connections',
     '/privacidade': 'connections',
@@ -212,7 +216,7 @@ export function mountWorkspace({ navigate, escape, tr, demo }: WorkspaceActions)
    <div class="dock-main" id="factoryPane">
      <div id="stream" tabindex="0"></div>
      <div id="walkway" aria-hidden="true"><canvas id="mechanic" width="32" height="16"></canvas></div>
-     <form id="command"><span aria-hidden="true">❯</span><input id="cmd" spellcheck="false" autocomplete="off" aria-label="Comando de navegação" maxlength="40"><kbd>↵</kbd></form>
+     <div id="suggest" role="listbox" translate="no" hidden></div><form id="command"><span aria-hidden="true">❯</span><input id="cmd" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" spellcheck="false" autocomplete="off" aria-label="Comando de navegação" maxlength="40"><kbd>↵</kbd></form>
    </div>
    <div id="projectPane" hidden>
      <div class="switch-shell"><button id="powershell" aria-pressed="true">PowerShell</button><button id="bash" aria-pressed="false">Bash</button></div>
@@ -353,6 +357,10 @@ export function mountWorkspace({ navigate, escape, tr, demo }: WorkspaceActions)
     }
   }
   function execute(id: string) {
+    if (id === 'fabio') {
+      get('petToggle').click()
+      return true
+    }
     if (id === 'terminal') {
       setPane(false)
       toggle(true)
@@ -380,12 +388,85 @@ export function mountWorkspace({ navigate, escape, tr, demo }: WorkspaceActions)
       out.scrollTop = stick || feedback ? out.scrollHeight : top
     }
   }
+  const suggest = get('suggest')
+  body.append(suggest)
+  let choice = -1
+  const options = () =>
+    links.filter((l) => l.hint.startsWith('/') && l.hint.startsWith(input.value.toLowerCase()))
+  const hide = () => {
+    suggest.hidden = true
+    choice = -1
+    input.setAttribute('aria-expanded', 'false')
+    input.removeAttribute('aria-activedescendant')
+  }
+  function paintOptions() {
+    const found = options()
+    if (!input.value.startsWith('/') || !found.length) return hide()
+    const rect = input.getBoundingClientRect()
+    suggest.style.bottom = Math.max(0, innerHeight - rect.top + 8) + 'px'
+    suggest.style.left = Math.max(8, Math.min(rect.left, innerWidth - 380)) + 'px'
+    suggest.style.maxHeight = Math.max(56, Math.min(rect.top - 24, 256)) + 'px'
+    suggest.innerHTML = found
+      .map(
+        (l, i) =>
+          `<button type="button" tabindex="-1" role="option" id="opt-${i}" aria-selected="${choice === i}" data-option="${i}"><b>${escape(l.hint)}</b>${escape(l.title)}</button>`,
+      )
+      .join('')
+    suggest.hidden = false
+    input.setAttribute('aria-expanded', 'true')
+    if (choice >= found.length) choice = -1
+    if (choice >= 0) {
+      input.setAttribute('aria-activedescendant', 'opt-' + choice)
+      get('opt-' + choice).scrollIntoView({ block: 'nearest' })
+    } else input.removeAttribute('aria-activedescendant')
+  }
+  input.oninput = () => {
+    choice = -1
+    paintOptions()
+  }
+  input.onblur = hide
+  input.onfocus = paintOptions
+  suggest.onmousedown = (e) => e.preventDefault()
+  suggest.onclick = (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[data-option]')
+    if (!b) return
+    const option = options()[Number(b.dataset.option)]
+    hide()
+    input.value = ''
+    option?.run()
+  }
+  input.onkeydown = (e) => {
+    if (suggest.hidden) return
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      hide()
+      return
+    }
+    const n = options().length
+    if (n && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault()
+      choice = e.key === 'ArrowDown' ? (choice + 1) % n : choice <= 0 ? n - 1 : choice - 1
+      paintOptions()
+    }
+    if (e.key === 'Tab' && !e.shiftKey && n) {
+      e.preventDefault()
+      input.value = options()[Math.max(choice, 0)].hint
+      hide()
+    }
+  }
   get('command').onsubmit = (e) => {
     e.preventDefault()
-    const command = chooseView(input.value)
+    const command = chooseView(choice >= 0 ? (options()[choice]?.hint ?? '') : input.value)
+    hide()
     feedback =
       command === 'help'
-        ? '/run · /kanban · /pipeline · /task T07 · /context · /reviews · /checks · /code · /connections'
+        ? escape(
+            links
+              .filter((l) => l.hint.startsWith('/'))
+              .map((l) => l.hint)
+              .join(' · '),
+          )
         : command && execute(command)
           ? ''
           : 'Comando indisponível. Use /help para navegar.'
@@ -455,10 +536,15 @@ export function mountWorkspace({ navigate, escape, tr, demo }: WorkspaceActions)
     }
     if (e.key === 'Escape' && open && (maximized || dock.contains(document.activeElement))) toggle(false)
   })
-  window.addEventListener('resize', layout)
+  window.addEventListener('resize', () => {
+    layout()
+    if (!suggest.hidden) paintOptions()
+  })
   layout()
   return (items: { id: string; title: string; hint: string }[], markup: string) => {
     links = items.map(({ id, title, hint }) => ({ title, hint, run: () => execute(id) }))
+    links.push({ title: tr('Mostrar o Fábio'), hint: '/fabio', run: () => execute('fabio') })
+    if (!suggest.hidden) paintOptions()
     if (dialog.open) paintResults()
     if (lastStream !== markup) {
       lastStream = markup

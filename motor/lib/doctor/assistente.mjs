@@ -158,14 +158,26 @@ async function menuProjeto(instalado,sala,inicial,appearance){
       }catch{console.warn('K · Privacy unavailable · Privacidade indisponível')}
     }
     console.log(tela.menu(r,{novo,anexo,afk,automatica,recuperar,painel,temPasso,instalado,recibo,som,persistente:!!sala,link:!!sala?.url}))
-    const escolha=await opcao()
+    const showConnections=!temPasso&&r.tipo!=='v5'
+    const english=appearance.language==='en'
+    const shortcuts={...showConnections?{'/mcp':'MCP','/connections':'K'}:{},...sala?{'/fabio':'O'}:{},'/history':'I','/status':'D'}
+    console.log(tela.corpo(english?'  / · Commands':'  / · Comandos'))
+    let escolha=await opcao(undefined,false,true)
+    if(escolha.startsWith('/')){
+      if(escolha==='/'){
+        console.log('\n  '+Object.keys(shortcuts).join('  ·  '))
+        escolha='/'+(await perguntar('  /')).replace(/^\//,'').toLowerCase()
+      }
+      if(!Object.hasOwn(shortcuts,escolha))continue
+      escolha=shortcuts[escolha]
+    }
     if(!escolha||escolha==='S'){
       if(!sala)return
       if(escolha==='S'&&await confirmExit(prompt=>opcao(tr(prompt))))return 'exit'
       continue
     }
-    if(escolha==='K'&&!temPasso&&r.tipo!=='v5'){
-      try{await connectionMenu(process.cwd())}catch{console.warn('K · Privacy unavailable · Privacidade indisponível')}
+    if((escolha==='K'||escolha==='MCP')&&showConnections){
+      try{await connectionMenu(process.cwd(),{planner:true,page:escolha==='MCP'?'mcp':'providers'})}catch{console.warn('K · Privacy unavailable · Privacidade indisponível')}
       continue
     }
     if(escolha==='B'&&sala)return 'choose'

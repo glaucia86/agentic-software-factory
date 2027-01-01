@@ -57,6 +57,15 @@ Use **K** on a trusted clone. Verify each destination first. **S** saves the gra
 
 The dashboard shield, **Ctrl+K** search and `/connections` open the review. Refresh to see CLI changes. A stale confirmation cannot overwrite newer settings. The next operation must use the current policy. Check the [privacy limits](../SECURITY.md) before testing with your own material.
 
+## Optional MCP tools
+
+1. From the native project menu use **K → M** or `/mcp`. **A** adds a trusted server. **D** takes the full installed image ID (`sha256:…`) of a Docker image whose entrypoint speaks newline-delimited MCP over stdio. No image is pulled. **H** takes a canonical HTTPS Streamable HTTP URL on an approved network project. Configure a remote model first to leave on-device mode. **V** uses a dedicated bearer credential through the system vault. Never put credentials in the URL.
+2. **S** connects for discovery only. Choose a server by number. Inspect the tool name and inputs, then **A** and the tool number to allow an individual tool. **D** refreshes the catalog, **P** pauses or resumes, **X** revokes a tool, and **R** removes the server. Review changed tools again. Switching to local processing pauses remote MCP until explicit reactivation.
+3. **E** in the server menu or `/mcp` in the dashboard lets you review a single JSON object. Use `{}` for no arguments. Each request requires a new confirmation within 60 seconds. For possible writes, type the exact tool name. After an uncertain result, check the destination before trying again. The preview supports named top-level fields, checks common JSON types and required fields, and displays text only. It does not implement a full JSON Schema validator.
+4. **U** after a read in the interactive project CLI explicitly shares the visible text with the selected model on the next planning request in the same process. It expires after five minutes or a policy change. Skip to keep the result out of the model. The standalone `--connections` command and the dashboard do not forward results to the model. AFK has no automatic MCP permissions.
+
+Type `/` for contextual shortcuts in the project menu or the dashboard’s **Factory CLI** tab. In the dashboard use the arrow keys and Enter, Tab to complete, or Esc to close suggestions. Try `/kanban`, `/proofs`, `/context` and `/fabio`. The native `/fabio` opens appearance settings when available. The dashboard toggles the companion. The offline demo uses fictional servers only.
+
 ## Dashboard
 
 The first number shows the current decision, a blocked task, requested changes, review progress or completed tasks. Two reviewers can request changes for one defect. A request for changes does not itself require a human decision.

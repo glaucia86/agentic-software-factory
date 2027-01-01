@@ -3794,6 +3794,217 @@ body:has(#dock:not([hidden]) #factoryPane:not([hidden])) .mode .fabio {
     display: none;
   }
 }
+
+/* Connections share the same project and revision in both views. */
+.mc-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+#connections .mc-tabs button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--dim);
+  padding: 8px 8px 12px;
+}
+#connections .mc-tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.mc-tabs span {
+  font: 12px var(--mono);
+  border-radius: 6px;
+  background: var(--hint);
+  padding: 2px 6px;
+}
+.mc-grid section:first-child {
+  display: flex;
+  flex-direction: column;
+}
+.mc-grid .cp-list {
+  margin-top: 12px;
+}
+.mc-grid .cp-provider[aria-pressed='true'] i {
+  color: var(--accent);
+  background: var(--tint);
+}
+.mc-scroll {
+  max-height: 184px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.mc-tools {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 16px;
+}
+#connections .mc-tools button {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  font: 12px var(--mono);
+  border-color: transparent;
+  background: none;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+#connections .mc-tools button:hover {
+  border-color: var(--edge);
+}
+#connections .mc-tools button[aria-pressed='true'] {
+  background: var(--hint);
+  box-shadow: inset 3px 0 var(--accent);
+}
+#connections .mc-tools button svg {
+  color: var(--dim);
+}
+.mc-buttons,
+.mc-call > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mc-buttons {
+  margin-top: auto;
+}
+.mc-grid .mc-buttons button {
+  flex: 1 1 auto;
+}
+.mc-grid .cp-actions {
+  display: flex;
+  flex-direction: column;
+  min-height: 192px;
+}
+.mc-grid label,
+.mc-setup b,
+.mc-call b {
+  display: block;
+  font: 600 12px/1.5 var(--ui);
+}
+.mc-grid label small {
+  display: block;
+  white-space: pre-wrap;
+  margin-top: 4px;
+}
+.mc-grid :is(textarea, input, pre),
+.mc-setup code {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  margin: 8px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--chrome);
+  color: var(--ink);
+  font: 12px/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  resize: vertical;
+}
+.mc-grid :is(textarea, input):focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.mc-grid textarea::placeholder {
+  color: var(--dim);
+  opacity: 0.8;
+}
+.mc-grid pre {
+  max-height: 176px;
+  overflow: auto;
+  margin: 0;
+}
+.mc-grid strong {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+.mc-call,
+.mc-setup {
+  display: grid;
+  gap: 12px;
+}
+.mc-setup b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mc-setup code {
+  margin: 0;
+}
+#connections .mc-error {
+  color: var(--amber);
+}
+#connections[aria-busy='true'],
+#connections:has(.mc-call) {
+  cursor: auto;
+}
+@media (max-width: 720px) {
+  .mc-tabs {
+    margin: 0 12px 8px;
+    gap: 4px;
+  }
+  #connections .mc-tabs button {
+    padding: 8px 4px;
+    gap: 4px;
+  }
+  .mc-grid .cp-actions {
+    min-height: 0;
+  }
+  .mc-grid .cp-list {
+    margin-top: 8px;
+  }
+  .mc-grid .cp-delivery {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  .mc-tools {
+    margin-bottom: 8px;
+  }
+  .mc-grid .cp-flow {
+    margin-top: 0;
+  }
+}
+#suggest {
+  position: fixed;
+  z-index: 30;
+  width: min(368px, calc(100vw - 16px));
+  overflow: auto;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+  box-shadow: 0 8px 32px #0004;
+}
+#suggest button {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  align-items: center;
+  text-align: left;
+  font: 12px var(--ui);
+  padding: 8px;
+  width: 100%;
+  background: none;
+  color: var(--dim);
+  border: 0;
+  border-radius: 8px;
+}
+#suggest button b {
+  font: 600 12px var(--mono);
+  color: var(--ink);
+}
+#suggest button:is(:hover, [aria-selected='true']) {
+  background: var(--tint);
+  color: var(--ink);
+}
+#suggest button:is(:hover, [aria-selected='true']) b {
+  color: var(--accent);
+}
 /*SKIN_FIM*/
 </style>
 </head>
@@ -4196,6 +4407,257 @@ function animateCompanion(atlas) {
     };
 }
 /*RUN_VIEW_FIM*/
+/*MCP_INICIO*/
+// Gerado por TypeScript 7. Edite src/ui/mcp.mts.
+function demoServers() {
+    const ticket = { name: 'ticket', type: 'string', required: true };
+    return [
+        {
+            id: 'sprint',
+            kind: 'https',
+            host: 'issues.example.org',
+            enabled: true,
+            vault: true,
+            tools: [
+                { name: 'tickets.get', read: true, allowed: true, fields: [ticket] },
+                {
+                    name: 'tickets.comment',
+                    read: false,
+                    allowed: true,
+                    fields: [ticket, { name: 'text', type: 'string', required: true }],
+                },
+                { name: 'tickets.close', read: false, allowed: false, fields: [ticket] },
+            ],
+        },
+        {
+            id: 'docs',
+            kind: 'docker',
+            host: 'sha256:ad754e82ef20',
+            enabled: true,
+            vault: false,
+            tools: [
+                {
+                    name: 'docs.search',
+                    read: true,
+                    allowed: true,
+                    fields: [{ name: 'query', type: 'string', required: true }],
+                },
+            ],
+        },
+    ];
+}
+function createMcpPanel(modal, demo, t, esc, icon, request) {
+    let id = '', name = '', decision = '', error = '', notice = '', draft = '';
+    let preview, output, expiry;
+    let working = false, epoch = 0;
+    function reset() {
+        epoch++;
+        clearTimeout(expiry);
+        preview = output = undefined;
+        draft = decision = error = notice = '';
+    }
+    const button = (k, text, primary = false) => `<button data-mcp="${k}" class="${primary ? 'cp-primary' : ''}">${text}</button>`;
+    const help = () => `<div class="mc-setup"><b>${icon('terminal')} ${t('Set up in Factory CLI', 'Configurar no CLI da Factory')}</b><code>factory --connections</code><p>${t('Press M in the project root. Add a server with A or select one to manage access.', 'Na raiz do projeto, pressione M. Use A para adicionar um servidor ou escolha um para ajustar o acesso.')}</p></div>`;
+    function render(servers, local) {
+        const s = servers.find((v) => v.id === id) ?? servers[0];
+        const refresh = button('sync', icon('history') + t('Sync settings', 'Atualizar ajustes'));
+        const foot = `<div class="cp-foot"><span role="status">${demo ? t('Offline simulation · No network traffic', 'Simulação local · Sem tráfego de rede') : t('Only the native CLI can grant access.', 'Só o CLI nativo pode conceder acesso.')}</span>${refresh}</div>`;
+        if (!s)
+            return `<div class="cp-grid mc-grid"><section class="cp-details"><div class="cp-line"><h3>${t('No MCP servers', 'Nenhum servidor MCP')}</h3><span class="cp-chip">${t('Off', 'Desligado')}</span></div>
+   <p>${t('Connect a trusted tool to look up a ticket or check documentation. Each tool starts blocked.', 'Conecte uma ferramenta confiável para consultar tickets ou documentação. Toda ferramenta começa bloqueada.')}</p>
+   <div class="cp-status">${local ? t('On device only · Isolated Docker images', 'Só nesta máquina · Imagens Docker isoladas') : t('HTTPS or isolated Docker', 'HTTPS ou Docker isolado')}</div></section><section>${help()}</section></div>${foot}`;
+        const tool = s.tools.find((v) => v.name === name) ?? s.tools[0];
+        id = s.id;
+        name = tool?.name ?? '';
+        const locked = !s.enabled || !tool?.allowed;
+        const actionTitle = (cmd) => cmd === 'pause'
+            ? t('Pause server', 'Pausar servidor')
+            : cmd === 'remove'
+                ? t('Remove server', 'Remover servidor')
+                : cmd === 'refresh'
+                    ? t('Refresh catalog', 'Atualizar catálogo')
+                    : t('Revoke tool', 'Revogar ferramenta');
+        const flag = (v) => !v.enabled
+            ? t('Paused', 'Pausado')
+            : `${v.tools.filter((x) => x.allowed).length}/${v.tools.length}`;
+        const cards = servers
+            .map((v, i) => `<button class="cp-provider" data-mcp="server" data-index="${i}" aria-pressed="${s === v}"><i>${icon(v.kind === 'docker' ? 'terminal' : 'branch')}</i><span>${esc(v.id)}<small>${v.kind === 'docker' ? 'Docker' : 'HTTPS'} · ${esc(v.host)}</small></span><span class="cp-chip ${v.enabled ? 'cp-active' : ''}">${flag(v)}</span>${icon('next')}</button>`)
+            .join('');
+        const badge = (x) => !x.allowed
+            ? t('Blocked', 'Bloqueada')
+            : x.read
+                ? t('Read', 'Leitura')
+                : t('Confirm write', 'Confirmar escrita');
+        const fields = tool?.fields.map((f) => esc(f.name) + (f.required ? '' : '?') + ' · ' + esc(f.type)).join('   ') ||
+            '{}';
+        const example = JSON.stringify(Object.fromEntries((tool?.fields ?? [])
+            .filter((f) => f.required)
+            .map((f) => [
+            f.name,
+            f.type === 'string'
+                ? f.name === 'ticket'
+                    ? 'T06'
+                    : '…'
+                : f.type === 'boolean'
+                    ? true
+                    : f.type === 'array'
+                        ? []
+                        : f.type === 'object'
+                            ? {}
+                            : 1,
+        ])), null, 2);
+        const review = t('Review request', 'Revisar envio');
+        const cancel = button('cancel', t('Cancel', 'Cancelar'));
+        const controls = () => {
+            if (working)
+                return `<p role="status">${t('Checking…', 'Verificando…')}</p>`;
+            if (decision)
+                return `<div class="cp-confirm" role="alert"><b>${actionTitle(decision)} · ${esc(decision === 'disable' ? name : id)}</b><p>${decision === 'refresh' ? t('Contact this server? Changed definitions lose access.', 'Consultar este servidor? Definições alteradas perdem acesso.') : decision === 'remove' ? t('Remove permissions and the dedicated key?', 'Remover permissões e a chave exclusiva?') : t('To restore access, use K → M in the CLI.', 'Para restaurar o acesso, use K → M no CLI.')}</p>${cancel}${button('apply', t('Confirm', 'Confirmar'), true)}</div>`;
+            if (preview)
+                return `<div class="mc-call"><b>${t('Exact arguments · One use · 60 s', 'Argumentos exatos · Um uso · 60 s')}</b><pre>${esc(preview.args)}</pre>${tool.read ? '' : `<label>${t('May change data. Type', 'Pode alterar dados. Digite')} <strong>${esc(name)}</strong><input id="mc-confirm" spellcheck="false" autocomplete="off"></label>`}<div>${cancel}${button('run', tool.read ? t('Send once', 'Enviar uma vez') : t('Confirm write', 'Confirmar escrita'), true)}</div></div>`;
+            if (output !== undefined)
+                return `<div class="mc-call"><b>${t('External result · Untrusted text', 'Resultado externo · Texto não confiável')}</b><pre dir="auto">${esc(output || t('No text returned', 'Sem retorno em texto'))}</pre>${button('clear', t('Clear result', 'Limpar resultado'))}</div>`;
+            if (locked)
+                return `<p>${!s.enabled && local && s.kind === 'https' ? t('Remote servers stay paused in local mode.', 'Servidores remotos ficam suspensos no modo local.') : t('Review this permission in the native terminal.', 'Revise esta permissão no terminal nativo.')}</p>${help()}`;
+            return `<label>${t('JSON arguments', 'Argumentos JSON')}<small>${fields}</small><textarea id="mc-args" spellcheck="false" autocomplete="off" rows="3" maxlength="4096" placeholder="${esc(example)}">${esc(draft)}</textarea></label><p>${t('Never enter credentials. Only these arguments go to the tool.', 'Nunca insira credenciais. Só estes argumentos vão para a ferramenta.')}</p>
+   <div class="mc-buttons">${button('disable', actionTitle('disable'))}${button('preview', review, true)}</div>`;
+        };
+        return `<div class="cp-grid mc-grid"><section><div class="cp-line"><h3>${t('Project servers', 'Servidores do projeto')}</h3><span class="cp-chip cp-policy">${local ? t('Local only', 'Só local') : t('Manual use', 'Uso manual')}</span></div>
+   <div class="cp-list mc-scroll">${cards}</div>
+   <div class="cp-line cp-delivery"><h3>${t('Tools', 'Ferramentas')} · ${esc(id)}</h3><small>${t('Permission per tool', 'Permissão individual')}</small></div>
+   <div class="mc-tools mc-scroll">${s.tools.map((x, i) => `<button data-mcp="tool" data-index="${i}" aria-pressed="${tool === x}">${icon(!x.allowed ? 'shield' : x.read ? 'layers' : 'code')} <span>${esc(x.name)}</span><span class="cp-chip ${x.allowed ? (x.read ? 'cp-active' : 'cp-policy') : ''}">${badge(x)}</span></button>`).join('') || `<p>${t('Empty catalog', 'Catálogo vazio')}</p>`}</div>
+   <div class="mc-buttons">${s.enabled ? button('refresh', actionTitle('refresh')) + button('pause', t('Pause', 'Pausar')) : ''}${button('remove', t('Remove', 'Remover'))}</div></section>
+   <section class="cp-details"><div class="cp-line"><h3>${t('Request details', 'Detalhes da consulta')}</h3><small>${s.vault ? t('System vault', 'Cofre do sistema') : s.kind === 'docker' ? t('No network', 'Sem rede') : 'HTTPS'}</small></div>
+   <div class="cp-flow"><span><i>${icon('tool')}</i>${esc(name || id)}</span><em></em><span><i>${icon(s.kind === 'docker' ? 'terminal' : 'branch')}</i>${esc(s.host)}</span></div>
+   <div class="cp-status ${!locked && tool.read ? 'cp-ok' : ''}">${locked ? t('Access disabled', 'Acesso desativado') : tool.read ? t('Read access declared by the server. Verify the destination.', 'Leitura declarada pelo servidor. Confira o destino.') : t('This operation may write data. Confirm each use.', 'Esta operação pode gravar dados. Confirme cada uso.')}</div>
+   <div class="cp-actions">${controls()}${error ? `<p class="mc-error" role="alert">${error}</p>` : ''}${notice ? `<p role="status">${notice}</p>` : ''}</div></section></div>${foot}`;
+    }
+    async function click(b, servers, paint) {
+        const cmd = b.dataset.mcp;
+        const s = servers.find((x) => x.id === id);
+        if (!s || working)
+            return;
+        const op = cmd === 'apply' ? decision : cmd;
+        let body = { id, action: op };
+        const token = epoch;
+        error = notice = '';
+        const input = modal.querySelector('#mc-args');
+        if (input)
+            draft = input.value;
+        try {
+            if (cmd === 'server' || cmd === 'tool' || cmd === 'clear' || (cmd === 'cancel' && !preview)) {
+                reset();
+                if (cmd === 'server') {
+                    id = servers[Number(b.dataset.index)].id;
+                    name = '';
+                }
+                if (cmd === 'tool')
+                    name = s.tools[Number(b.dataset.index)].name;
+            }
+            else if (['pause', 'disable', 'refresh', 'remove'].includes(cmd))
+                decision = cmd;
+            else {
+                if (op === 'preview') {
+                    body.tool = name;
+                    try {
+                        body.args = JSON.parse(draft || '{}');
+                    }
+                    catch {
+                        throw Error('INPUT');
+                    }
+                }
+                if (op === 'disable')
+                    body.tool = name;
+                if (op === 'run' || op === 'cancel') {
+                    if (!preview || Date.now() >= preview.expires)
+                        throw Error('EXPIRED');
+                    body.ticket = preview.ticket;
+                    if (op === 'run') {
+                        body.confirm = modal.querySelector('#mc-confirm')?.value || '';
+                        if (!s.tools.find((x) => x.name === name)?.read && body.confirm !== name)
+                            throw Error('CONFIRM');
+                    }
+                }
+                if (op === 'run' || op === 'cancel')
+                    clearTimeout(expiry);
+                working = true;
+                decision = '';
+                paint();
+                let reply = {};
+                if (demo) {
+                    if (op === 'preview')
+                        reply.preview = {
+                            args: JSON.stringify(body.args),
+                            ticket: 'demo',
+                            expires: Date.now() + 60000,
+                        };
+                    if (op === 'run')
+                        reply.output =
+                            name === 'tickets.get'
+                                ? t('T06 · In review · 2 changes requested', 'T06 · Em revisão · 2 correções solicitadas')
+                                : t('Simulated result · No data sent', 'Resultado simulado · Nenhum dado enviado');
+                    if (op === 'pause')
+                        s.enabled = false;
+                    if (op === 'remove')
+                        servers.splice(servers.indexOf(s), 1);
+                    if (op === 'disable')
+                        s.tools.find((x) => x.name === name).allowed = false;
+                }
+                else
+                    reply = await request(body);
+                if (epoch !== token)
+                    return;
+                reset();
+                preview = reply.preview;
+                output = reply.output;
+                if (preview)
+                    expiry = setTimeout(() => {
+                        reset();
+                        error = t('Request expired. Review again.', 'Envio expirado. Revise novamente.');
+                        paint();
+                    }, Math.max(0, preview.expires - Date.now()));
+                if (reply.cleanupPending)
+                    notice = t('Check the remaining OS vault entry.', 'Confira a entrada restante no cofre do sistema.');
+                if (op === 'refresh')
+                    notice = t('Catalog refreshed. Review permissions.', 'Catálogo atualizado. Revise as permissões.');
+            }
+        }
+        catch (e) {
+            if (epoch !== token)
+                return;
+            const code = e.message;
+            if (op === 'run' && code !== 'CONFIRM')
+                reset();
+            error =
+                code === 'CONFIRM'
+                    ? t('Type the exact tool name.', 'Digite o nome exato da ferramenta.')
+                    : code === 'EXPIRED'
+                        ? t('Expired. Review again.', 'Expirou. Revise novamente.')
+                        : op === 'preview'
+                            ? t('Check the JSON, required fields and sensitive data.', 'Confira o JSON, campos obrigatórios e dados sensíveis.')
+                            : op === 'run'
+                                ? t('No confirmed result. Check the destination before retrying.', 'Sem resultado confirmado. Confira o destino antes de repetir.')
+                                : t('Action unavailable. Check the server and permissions.', 'Ação indisponível. Confira o servidor e as permissões.');
+        }
+        finally {
+            working = false;
+            paint();
+        }
+        if (cmd === 'tool' || decision || preview || output !== undefined) {
+            if (matchMedia('(max-width:720px)').matches)
+                modal.querySelector('.cp-details')?.scrollIntoView({ block: 'nearest' });
+            modal
+                .querySelector('#mc-confirm,#mc-args,[data-mcp=cancel],[data-mcp=clear]')
+                ?.focus({ preventScroll: true });
+        }
+        else
+            modal
+                .querySelector('[data-mcp=server][aria-pressed=true]')
+                ?.focus({ preventScroll: true });
+    }
+    return { render, click, reset, busy: () => working };
+}
+/*MCP_FIM*/
 /*CONNECTIONS_INICIO*/
 // Gerado por TypeScript 7. Edite src/ui/connections.mts.
 function mountConnections(session, demo, portable, escape, icon, sky) {
@@ -4234,6 +4696,7 @@ function mountConnections(session, demo, portable, escape, icon, sky) {
     let state = demo
         ? {
             revision: 'demo',
+            mcp: demoServers(),
             mode: 'list',
             selected: 'codex',
             github: { repo: 'demo/aurora', level: 'pr' },
@@ -4244,6 +4707,28 @@ function mountConnections(session, demo, portable, escape, icon, sky) {
             ],
         }
         : undefined;
+    let mcpOpen = false;
+    const panel = createMcpPanel(modal, demo, t, escape, icon, async (body) => {
+        const response = await fetch('/connections/mcp', {
+            headers: { 'X-Fabrica': session, 'Content-Type': 'application/json' },
+            method: 'POST',
+            credentials: 'omit',
+            cache: 'no-store',
+            redirect: 'error',
+            body: JSON.stringify({ ...body, revision: state?.revision }),
+            signal: AbortSignal.timeout(26000),
+        });
+        const { preview, output, code, ...next } = await response.json();
+        if (response.status === 409)
+            warning =
+                code === 'MCP_CHANGED'
+                    ? t('Tool changed. Permissions reset. Review again in K → M.', 'Ferramenta alterada. Permissões revogadas. Confira em K → M.')
+                    : t('Settings changed. Refresh before continuing.', 'Ajustes alterados. Atualize antes de continuar.');
+        if (!response.ok)
+            throw Error('MCP');
+        state = next;
+        return { preview, output, cleanupPending: next.cleanupPending };
+    });
     let detail = '', pending, busy = false, warning = '', message = '';
     const label = () => t('Connections & privacy', 'Conexões e privacidade');
     function render() {
@@ -4257,6 +4742,11 @@ function mountConnections(session, demo, portable, escape, icon, sky) {
             modal.innerHTML =
                 head +
                     `<div class="cp-empty" role="status">${warning || t('Loading…', 'Carregando…')}${busy ? '' : reload}</div>`;
+            return;
+        }
+        const tabs = `<div class="mc-tabs"><button data-cp="providers" aria-pressed="${!mcpOpen}">${icon('layers')}${t('AI & delivery', 'IA e entrega')}</button><button data-cp="mcp" aria-pressed="${mcpOpen}">${icon('tool')}${t('MCP tools', 'Ferramentas MCP')} <span>${state.mcp.filter((s) => s.enabled).length || t('Off', 'Off')}</span></button></div>`;
+        if (mcpOpen) {
+            modal.innerHTML = head + tabs + panel.render(state.mcp, state.mode === 'local');
             return;
         }
         const p = state, rows = catalog(), selected = rows.find((x) => x[0] === detail) ?? rows[0], [id, title, subtitle, glyph] = selected;
@@ -4321,7 +4811,7 @@ function mountConnections(session, demo, portable, escape, icon, sky) {
         const notice = pending?.action === 'select'
             ? t('Future requests can send the listed data to this destination.', 'As próximas solicitações poderão enviar os dados indicados a esse destino.')
             : pending?.action === 'local'
-                ? t('Suspend remote AI for this project? Saved permissions are kept.', 'Suspender a IA remota neste projeto? As permissões serão mantidas.')
+                ? t('Pause remote AI and remote MCP servers? Saved permissions are kept.', 'Suspender IA e MCPs remotos neste projeto? As permissões serão mantidas.')
                 : t('This changes future operations. Already sent data cannot be recalled.', 'A mudança vale para as próximas operações. Dados já enviados não podem ser recuperados.');
         const controls = pending
             ? `<div class="cp-confirm" role="alert"><b>${actions[pending.action]} · ${title}</b><p>${notice}</p>
@@ -4334,6 +4824,7 @@ function mountConnections(session, demo, portable, escape, icon, sky) {
                     (v ? act('revoke') : '')}`;
         modal.innerHTML =
             head +
+                tabs +
                 `<div class="cp-grid"><section>
       <div class="cp-line"><h3>${t('AI processing', 'Processamento por IA')}</h3>${chip(p.mode === 'local' ? t('On device only', 'Só nesta máquina') : t('Project allowlist', 'Lista do projeto'), 'cp-policy')}</div>
       <div class="cp-list">${rows.slice(0, -1).map(row).join('')}</div>
@@ -4368,6 +4859,9 @@ function mountConnections(session, demo, portable, escape, icon, sky) {
         if (action === 'local' || (action === 'revoke' && state.selected === id)) {
             state.mode = 'local';
             state.selected = 'local';
+            for (const s of state.mcp)
+                if (s.kind === 'https')
+                    s.enabled = false;
         }
     }
     async function sync(change) {
@@ -4424,14 +4918,32 @@ function mountConnections(session, demo, portable, escape, icon, sky) {
     modal.onclick = (e) => {
         const button = e.target.closest('button');
         const cmd = button?.dataset.cp;
+        if (button?.dataset.mcp && state && mcpOpen && !busy && !panel.busy()) {
+            if (button.dataset.mcp === 'sync') {
+                panel.reset();
+                void sync();
+            }
+            else
+                void panel.click(button, state.mcp, render);
+            return;
+        }
         if (!cmd)
             return;
         if (cmd === 'close') {
             modal.close();
             return;
         }
-        if (busy)
+        if (busy || panel.busy())
             return;
+        if (cmd === 'providers' || cmd === 'mcp') {
+            panel.reset();
+            mcpOpen = cmd === 'mcp';
+            pending = undefined;
+            message = '';
+            render();
+            modal.querySelector('.mc-tabs [aria-pressed=true]')?.focus({ preventScroll: true });
+            return;
+        }
         if (cmd === 'refresh') {
             void sync();
             return;
@@ -4456,7 +4968,16 @@ function mountConnections(session, demo, portable, escape, icon, sky) {
         if (matchMedia('(max-width: 720px)').matches)
             modal.querySelector(pending ? '.cp-actions' : '.cp-details')?.scrollIntoView({ block: 'nearest' });
     };
+    modal.onclose = () => {
+        if (modal.open)
+            return;
+        panel.reset();
+        modal.replaceChildren();
+    };
     opener.onclick = () => {
+        mcpOpen = opener.dataset.page === 'mcp';
+        delete opener.dataset.page;
+        panel.reset();
         if (!modal.open) {
             modal.showModal();
             modal.scrollTop = 0;
@@ -4606,6 +5127,10 @@ function chooseView(text) {
         '/pipeline': 'pipeline',
         '/context': 'context',
         '/contexto': 'context',
+        '/mcp': 'mcp',
+        '/fabio': 'fabio',
+        '/proofs': 'prove',
+        '/status': 'overview',
         '/connections': 'connections',
         '/conexoes': 'connections',
         '/privacidade': 'connections',
@@ -4653,7 +5178,7 @@ function mountWorkspace({ navigate, escape, tr, demo }) {
    <div class="dock-main" id="factoryPane">
      <div id="stream" tabindex="0"></div>
      <div id="walkway" aria-hidden="true"><canvas id="mechanic" width="32" height="16"></canvas></div>
-     <form id="command"><span aria-hidden="true">❯</span><input id="cmd" spellcheck="false" autocomplete="off" aria-label="Comando de navegação" maxlength="40"><kbd>↵</kbd></form>
+     <div id="suggest" role="listbox" translate="no" hidden></div><form id="command"><span aria-hidden="true">❯</span><input id="cmd" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" spellcheck="false" autocomplete="off" aria-label="Comando de navegação" maxlength="40"><kbd>↵</kbd></form>
    </div>
    <div id="projectPane" hidden>
      <div class="switch-shell"><button id="powershell" aria-pressed="true">PowerShell</button><button id="bash" aria-pressed="false">Bash</button></div>
@@ -4778,6 +5303,10 @@ function mountWorkspace({ navigate, escape, tr, demo }) {
         }
     };
     function execute(id) {
+        if (id === 'fabio') {
+            get('petToggle').click();
+            return true;
+        }
         if (id === 'terminal') {
             setPane(false);
             toggle(true);
@@ -4804,12 +5333,85 @@ function mountWorkspace({ navigate, escape, tr, demo }) {
             out.scrollTop = stick || feedback ? out.scrollHeight : top;
         }
     }
+    const suggest = get('suggest');
+    body.append(suggest);
+    let choice = -1;
+    const options = () => links.filter((l) => l.hint.startsWith('/') && l.hint.startsWith(input.value.toLowerCase()));
+    const hide = () => {
+        suggest.hidden = true;
+        choice = -1;
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+    };
+    function paintOptions() {
+        const found = options();
+        if (!input.value.startsWith('/') || !found.length)
+            return hide();
+        const rect = input.getBoundingClientRect();
+        suggest.style.bottom = Math.max(0, innerHeight - rect.top + 8) + 'px';
+        suggest.style.left = Math.max(8, Math.min(rect.left, innerWidth - 380)) + 'px';
+        suggest.style.maxHeight = Math.max(56, Math.min(rect.top - 24, 256)) + 'px';
+        suggest.innerHTML = found
+            .map((l, i) => `<button type="button" tabindex="-1" role="option" id="opt-${i}" aria-selected="${choice === i}" data-option="${i}"><b>${escape(l.hint)}</b>${escape(l.title)}</button>`)
+            .join('');
+        suggest.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        if (choice >= found.length)
+            choice = -1;
+        if (choice >= 0) {
+            input.setAttribute('aria-activedescendant', 'opt-' + choice);
+            get('opt-' + choice).scrollIntoView({ block: 'nearest' });
+        }
+        else
+            input.removeAttribute('aria-activedescendant');
+    }
+    input.oninput = () => {
+        choice = -1;
+        paintOptions();
+    };
+    input.onblur = hide;
+    input.onfocus = paintOptions;
+    suggest.onmousedown = (e) => e.preventDefault();
+    suggest.onclick = (e) => {
+        const b = e.target.closest('[data-option]');
+        if (!b)
+            return;
+        const option = options()[Number(b.dataset.option)];
+        hide();
+        input.value = '';
+        option?.run();
+    };
+    input.onkeydown = (e) => {
+        if (suggest.hidden)
+            return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            hide();
+            return;
+        }
+        const n = options().length;
+        if (n && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+            e.preventDefault();
+            choice = e.key === 'ArrowDown' ? (choice + 1) % n : choice <= 0 ? n - 1 : choice - 1;
+            paintOptions();
+        }
+        if (e.key === 'Tab' && !e.shiftKey && n) {
+            e.preventDefault();
+            input.value = options()[Math.max(choice, 0)].hint;
+            hide();
+        }
+    };
     get('command').onsubmit = (e) => {
         e.preventDefault();
-        const command = chooseView(input.value);
+        const command = chooseView(choice >= 0 ? (options()[choice]?.hint ?? '') : input.value);
+        hide();
         feedback =
             command === 'help'
-                ? '/run · /kanban · /pipeline · /task T07 · /context · /reviews · /checks · /code · /connections'
+                ? escape(links
+                    .filter((l) => l.hint.startsWith('/'))
+                    .map((l) => l.hint)
+                    .join(' · '))
                 : command && execute(command)
                     ? ''
                     : 'Comando indisponível. Use /help para navegar.';
@@ -4881,10 +5483,17 @@ function mountWorkspace({ navigate, escape, tr, demo }) {
         if (e.key === 'Escape' && open && (maximized || dock.contains(document.activeElement)))
             toggle(false);
     });
-    window.addEventListener('resize', layout);
+    window.addEventListener('resize', () => {
+        layout();
+        if (!suggest.hidden)
+            paintOptions();
+    });
     layout();
     return (items, markup) => {
         links = items.map(({ id, title, hint }) => ({ title, hint, run: () => execute(id) }));
+        links.push({ title: tr('Mostrar o Fábio'), hint: '/fabio', run: () => execute('fabio') });
+        if (!suggest.hidden)
+            paintOptions();
         if (dialog.open)
             paintResults();
         if (lastStream !== markup) {
@@ -6740,7 +7349,7 @@ function installDashboardLanguage(demo, storage) {
 }
 /*LANGUAGE_FIM*/
 function navigateWorkspace(id){
- if(id==='connections'&&!portatil){$('privacyButton')?.click();return true}
+ if((id==='connections'||id==='mcp')&&!portatil){const b=$('privacyButton');if(!b)return false;b.dataset.page=id;b.click();return true}
  if(id==='search'){$('jump')?.click();return true}
  if(!estado||estado.workspace)return false
  if(['overview','kanban','pipeline'].includes(id)){
@@ -6786,7 +7395,7 @@ function syncWorkspace(d,t,r,verified=false){
    for(const [id,title] of [['overview','Visão geral'],['kanban','Kanban'],['pipeline','Pipeline'],['context','Janela de contexto'],['review','Revisões'],['prove','Provas'],['code','Código']])
       commands.push({id,title:localLabel(title),hint:'/'+({overview:'run',prove:'checks',review:'reviews'}[id]||id)})
  }
- if(!portatil)commands.push({id:'connections',title:localLabel('Conexões e privacidade'),hint:'/connections'})
+ if(!portatil)commands.push({id:'connections',title:localLabel('Conexões e privacidade'),hint:'/connections'},{id:'mcp',title:document.documentElement.lang==='en'?'MCP tools':'Ferramentas MCP',hint:'/mcp'})
  commands.push({id:'terminal',title:'Factory CLI',hint:'Ctrl + `'},{id:'shell',title:localLabel('Terminal do projeto'),hint:'PowerShell / Bash'})
  if(!d.workspace&&!d.perfil)for(const x of d.itens)commands.push({id:x.id,title:x.id+'  '+(gravacao?localLabel(x.titulo):x.titulo),hint:localLabel(status(x,d))})
  const line=(time,actor,info,tone='')=>'<div class="trace '+tone+'"><time>'+esc(time)+'</time><b>'+esc(actor)+'</b><span>'+esc(info)+'</span></div>'

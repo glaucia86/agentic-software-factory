@@ -1,4 +1,5 @@
 // Only local, user-approved metadata lives here. A checkout cannot supply this file.
+import { checkServers, mcpView, suspendRemote, type McpServer } from './mcp-policy.mjs'
 import fs from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, relative, sep } from 'node:path'
@@ -24,6 +25,7 @@ export type Policy = {
   selected: ProviderId
   providers: Provider[]
   github: Delivery | null
+  mcp?: McpServer[]
 }
 export type Store = ReturnType<typeof projectStore>
 const digest = (s: string) => createHash('sha256').update(s).digest('hex')
@@ -111,7 +113,8 @@ export function checkProvider(p: Provider) {
   return p
 }
 function validate(p: Policy) {
-  fields(p, 'revision mode selected providers github')
+  fields(p, 'revision mode selected providers github' + (p.mcp === undefined ? '' : ' mcp'))
+  checkServers(p)
   requireAccess(
     typeof p.revision === 'string' &&
       (p.revision === '0' || uuid.test(p.revision)) &&
@@ -180,7 +183,7 @@ export function projectStore(root: string, home = homedir()) {
     requireAccess(
       stat.isFile() &&
         stat.nlink === 1 &&
-        stat.size < 32768 &&
+        stat.size < 262144 &&
         (process.platform === 'win32' || ((stat.mode & 0o077) === 0 && stat.uid === process.getuid?.())),
     )
     let p: Policy
@@ -204,7 +207,8 @@ export function projectStore(root: string, home = homedir()) {
         expected === prev.revision,
         'Settings changed. Reopen K · Configuração alterada. Reabra K.',
       )
-      const next = validate({ ...fn(prev), revision })
+      const next = validate(suspendRemote({ ...fn(prev), revision }))
+      requireAccess(Buffer.byteLength(JSON.stringify(next)) + 1 < 262144)
       fs.writeFileSync(tmp, JSON.stringify(next) + '\n', { flag: 'wx', mode: 0o600, flush: true })
       guard()
       fs.renameSync(tmp, file)
@@ -257,18 +261,20 @@ export function projectStore(root: string, home = homedir()) {
 
 export function configureProvider(p: Policy, v: Provider): Policy {
   checkProvider(v)
-  return validate({
-    ...p,
-    mode: v.id === 'local' ? 'local' : 'list',
-    selected: v.id,
-    providers: [...p.providers.filter((x) => x.id !== v.id), v],
-  })
+  return validate(
+    suspendRemote({
+      ...p,
+      mode: v.id === 'local' ? 'local' : 'list',
+      selected: v.id,
+      providers: [...p.providers.filter((x) => x.id !== v.id), v],
+    }),
+  )
 }
 // A dashboard can remove access and select an existing grant. It cannot create a destination.
 export function changeAccess(p: Policy, action: string, id?: string): Policy {
   if (action === 'disconnect') return { ...p, github: null }
   if (action === 'limit' && p.github) return { ...p, github: { ...p.github, level: 'pr' } }
-  if (action === 'local') return { ...p, mode: 'local', selected: 'local' }
+  if (action === 'local') return suspendRemote({ ...p, mode: 'local', selected: 'local' })
   const v = p.providers.find((x) => x.id === id)
   requireAccess(v)
   if (action === 'select') return configureProvider(p, v)
@@ -288,6 +294,7 @@ export function viewPolicy(p: Policy) {
       afk: v.id === 'codex' && v.scope === 'both',
       vault: 'auth' in v && v.auth === 'vault',
     })),
+    mcp: mcpView(p),
     github: p.github ? { repo: p.github.repo, level: p.github.level } : null,
   }
 }

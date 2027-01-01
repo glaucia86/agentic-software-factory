@@ -7,10 +7,10 @@ export async function perguntar(rotulo){
   const rl=createInterface({input:process.stdin,output:process.stdout})
   try{return (await rl.question(rotulo)).trim().replace(/^"(.*)"$/,'$1')}finally{rl.close()}
 }
-export async function opcao(rotulo=tela.tecla('  Escolha > '),navegar=false){
+export async function opcao(rotulo=tela.tecla('  Escolha > '),navegar=false,commands=false){
   const input=process.stdin
   const render=()=>typeof rotulo==='function'?rotulo():rotulo
-  if(!input.isTTY||!input.setRawMode)return (await perguntar(render())).toUpperCase()
+  if(!input.isTTY||!input.setRawMode){const s=await perguntar(render());return commands&&s.startsWith('/')?s.toLowerCase():s.toUpperCase()}
   const raw=input.isRaw
   const redraw=()=>process.stdout.write(render())
   try{
@@ -19,6 +19,7 @@ export async function opcao(rotulo=tela.tecla('  Escolha > '),navegar=false){
     redraw()
     const b=await new Promise(resolve=>input.once('data',resolve))
     const tecla=String(b).replace(/[\r\n]+$/,'').toUpperCase()
+    if(commands&&/^\/[A-Z-]*$/.test(tecla))return tecla.toLowerCase()
     if(navegar&&/^(?:[1-9]|\t|\x1b\[[ABCD])$/.test(tecla))return tecla
     const valor=tecla==='\x03'?'':/^[APDEVRSMHFIXULCGNBOK]?$/.test(tecla)?tecla:'?'
     if(navegar&&typeof rotulo==='string')console.log(valor)

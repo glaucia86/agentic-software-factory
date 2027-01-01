@@ -1,5 +1,8 @@
 // The browser can only select or narrow pre-existing grants. It never takes an API key.
+declare const createMcpPanel: typeof import('./mcp.mjs').createMcpPanel
+declare const demoServers: typeof import('./mcp.mjs').demoServers
 type AccessView = {
+  mcp: ReturnType<typeof demoServers>
   last?: { at: string; provider: string; bytes: number; purpose: string }
   revision: string
   selected: string
@@ -70,6 +73,7 @@ export function mountConnections(
   let state: AccessView | undefined = demo
     ? {
         revision: 'demo',
+        mcp: demoServers(),
         mode: 'list',
         selected: 'codex',
         github: { repo: 'demo/aurora', level: 'pr' },
@@ -80,6 +84,33 @@ export function mountConnections(
         ],
       }
     : undefined
+  let mcpOpen = false
+  const panel = createMcpPanel(modal, demo, t, escape, icon, async (body) => {
+    const response = await fetch('/connections/mcp', {
+      headers: { 'X-Fabrica': session, 'Content-Type': 'application/json' },
+      method: 'POST',
+      credentials: 'omit',
+      cache: 'no-store',
+      redirect: 'error',
+      body: JSON.stringify({ ...body, revision: state?.revision }),
+      signal: AbortSignal.timeout(26000),
+    })
+    const { preview, output, code, ...next } = await response.json()
+    if (response.status === 409)
+      warning =
+        code === 'MCP_CHANGED'
+          ? t(
+              'Tool changed. Permissions reset. Review again in K → M.',
+              'Ferramenta alterada. Permissões revogadas. Confira em K → M.',
+            )
+          : t(
+              'Settings changed. Refresh before continuing.',
+              'Ajustes alterados. Atualize antes de continuar.',
+            )
+    if (!response.ok) throw Error('MCP')
+    state = next as AccessView
+    return { preview, output, cleanupPending: next.cleanupPending }
+  })
   let detail = '',
     pending: GrantChange | undefined,
     busy = false,
@@ -100,6 +131,11 @@ export function mountConnections(
       modal.innerHTML =
         head +
         `<div class="cp-empty" role="status">${warning || t('Loading…', 'Carregando…')}${busy ? '' : reload}</div>`
+      return
+    }
+    const tabs = `<div class="mc-tabs"><button data-cp="providers" aria-pressed="${!mcpOpen}">${icon('layers')}${t('AI & delivery', 'IA e entrega')}</button><button data-cp="mcp" aria-pressed="${mcpOpen}">${icon('tool')}${t('MCP tools', 'Ferramentas MCP')} <span>${state.mcp.filter((s) => s.enabled).length || t('Off', 'Off')}</span></button></div>`
+    if (mcpOpen) {
+      modal.innerHTML = head + tabs + panel.render(state.mcp, state.mode === 'local')
       return
     }
     const p = state,
@@ -195,8 +231,8 @@ export function mountConnections(
           )
         : pending?.action === 'local'
           ? t(
-              'Suspend remote AI for this project? Saved permissions are kept.',
-              'Suspender a IA remota neste projeto? As permissões serão mantidas.',
+              'Pause remote AI and remote MCP servers? Saved permissions are kept.',
+              'Suspender IA e MCPs remotos neste projeto? As permissões serão mantidas.',
             )
           : t(
               'This changes future operations. Already sent data cannot be recalled.',
@@ -215,6 +251,7 @@ export function mountConnections(
        }`
     modal.innerHTML =
       head +
+      tabs +
       `<div class="cp-grid"><section>
       <div class="cp-line"><h3>${t('AI processing', 'Processamento por IA')}</h3>${chip(p.mode === 'local' ? t('On device only', 'Só nesta máquina') : t('Project allowlist', 'Lista do projeto'), 'cp-policy')}</div>
       <div class="cp-list">${rows.slice(0, -1).map(row).join('')}</div>
@@ -245,6 +282,7 @@ export function mountConnections(
     if (action === 'local' || (action === 'revoke' && state.selected === id)) {
       state.mode = 'local'
       state.selected = 'local'
+      for (const s of state.mcp) if (s.kind === 'https') s.enabled = false
     }
   }
   async function sync(change?: GrantChange) {
@@ -302,12 +340,28 @@ export function mountConnections(
   modal.onclick = (e) => {
     const button = (e.target as Element).closest('button')
     const cmd = button?.dataset.cp
+    if (button?.dataset.mcp && state && mcpOpen && !busy && !panel.busy()) {
+      if (button.dataset.mcp === 'sync') {
+        panel.reset()
+        void sync()
+      } else void panel.click(button, state.mcp, render)
+      return
+    }
     if (!cmd) return
     if (cmd === 'close') {
       modal.close()
       return
     }
-    if (busy) return
+    if (busy || panel.busy()) return
+    if (cmd === 'providers' || cmd === 'mcp') {
+      panel.reset()
+      mcpOpen = cmd === 'mcp'
+      pending = undefined
+      message = ''
+      render()
+      modal.querySelector<HTMLElement>('.mc-tabs [aria-pressed=true]')?.focus({ preventScroll: true })
+      return
+    }
     if (cmd === 'refresh') {
       void sync()
       return
@@ -330,7 +384,15 @@ export function mountConnections(
     if (matchMedia('(max-width: 720px)').matches)
       modal.querySelector(pending ? '.cp-actions' : '.cp-details')?.scrollIntoView({ block: 'nearest' })
   }
+  modal.onclose = () => {
+    if (modal.open) return
+    panel.reset()
+    modal.replaceChildren()
+  }
   opener.onclick = () => {
+    mcpOpen = opener.dataset.page === 'mcp'
+    delete opener.dataset.page
+    panel.reset()
     if (!modal.open) {
       modal.showModal()
       modal.scrollTop = 0

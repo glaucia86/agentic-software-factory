@@ -68,6 +68,12 @@ The **shield** in the local dashboard and `/connections` in the navigation conso
 
 [Provider setup and limitations](docs/preview-0.4.1.md#connections-and-privacy) · [What leaves the computer](SECURITY.md)
 
+### Optional MCP tools
+
+Type `/mcp` in the dashboard’s **Factory CLI** tab or use **K → M** at the native project menu. New clones have no servers. Add a trusted server and allow each tool individually in the native CLI. The dashboard can review arguments, run a tool once, refresh a catalog, pause a server or revoke access. Use `/` to see available shortcuts. The project shell stays separate.
+
+[Setup, supported transports and per-call confirmation](docs/preview-0.4.1.md#optional-mcp-tools)
+
 ## Start a sprint
 
 Put the most advanced available document at the root of a trusted clone or under `docs/`. The guided flow accepts the interview record (`respostas-grill-me.md`), requirements (`PRD.md`), or a specification (`spec.md`). The initial native plan goes into `.factory/sprint-01/`.

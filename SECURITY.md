@@ -35,6 +35,12 @@ The authenticated loopback session can inspect and select existing grants, suspe
 
 Review input documents before approving planning. To exclude a passage, cancel, edit the source and reopen the preparation flow. API planners receive text, derived documents, project summary and schema. The Codex client can read other project files. This build cannot enforce per-file exclusions for Codex, inspect a gateway's downstream provider, verify retention or isolate processes running as the same OS user. An enabled MCP server reported by Codex blocks use. This check cannot inspect all client plugins. If these conditions do not meet your requirements, keep remote processing disabled.
 
+### MCP trust boundaries
+
+An authenticated local dashboard link can invoke previously approved tools. Keep it private. Register only trusted endpoints and installed Docker images. HTTPS discovery sends protocol and client metadata and a dedicated bearer token if configured. Calls also send tool name and confirmed arguments. Docker stdio runs as a non-root user with networking disabled and no project mount. Factory does not import MCP configuration from a checkout or pass a model credential to a tool. Reported active MCP servers in the Codex profile still block that adapter.
+
+The local policy stores targets, catalog metadata, fingerprints and grants. Factory keeps previews in memory for up to 60 seconds. It does not write arguments or raw results to a tool log. Terminal scrollback, explicitly shared planning data, derived documents and server logs may retain content. Credential detection and output masking are partial. Only share reviewed text. A read-only hint is a server claim. Even a declared read could have side effects. Each invocation requires human confirmation. Verify the result before another attempt. OAuth discovery, arbitrary local commands, server-initiated requests and unattended agent calls are outside this preview.
+
 ## Storage and limits
 
 `.factory/` contains documents, evidence, logs, pending decisions and working copies. Git exclusion prevents routine staging. It cannot prevent a force-add, backups, sync software or access by a process running under the same user. The guided flow refuses tracked files there. In a Git clone it uses the local exclude file when needed. Before Git initialization the folder gets its own ignore file.

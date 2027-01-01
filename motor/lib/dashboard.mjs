@@ -1,3 +1,4 @@
+import {createMcpManager} from './mcp.mjs'
 import {projectStore,changeAccess,viewPolicy} from './connections.mjs'
 import {removeAccessKey} from './provider-access.mjs'
 import {displayValue,childEnvironment} from './privacy.mjs'
@@ -14,10 +15,11 @@ const csp="default-src 'none'; connect-src 'self'; frame-ancestors 'none'; form-
 export function previa(frames){
   return modelo.replace('/*GRAVACAO*/null',()=>JSON.stringify(frames,displayValue).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'))
 }
-export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefined){
+export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefined,mcpOptions){
   let store
   try{store=typeof privacy==='string'?projectStore(privacy):privacy}catch{ /* no project, no control */ }
   const segredo=randomBytes(28).toString('hex')
+  const mcp=store&&createMcpManager(store,mcpOptions)
   let host,encerrando=false,leituraFinal
   const server=http.createServer(async (req,res)=>{
     const json=(status,obj)=>{
@@ -31,18 +33,31 @@ export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefi
     res.setHeader('Cross-Origin-Resource-Policy','same-origin')
     const origin='http://'+host
     if(req.headers.host!==host||(req.headers.origin&&req.headers.origin!==origin))return json(403,{})
-    if(req.url==='/connections'){
+    const mcpRoute=req.url==='/connections/mcp'
+    if(req.url==='/connections'||mcpRoute){
       if(req.headers['x-fabrica']!==segredo||encerrando)return json(403,{})
       if(!store)return json(404,{})
       try{
-        if(req.method==='GET')return json(200,{...viewPolicy(store.read()),last:store.last()})
+        if(req.method==='GET'&&!mcpRoute)return json(200,{...viewPolicy(store.read()),last:store.last()})
         if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return json(403,{})
         const size=Number(req.headers['content-length'])
-        if(!Number.isInteger(size)||size<2||size>512)return json(413,{})
+        if(!Number.isInteger(size)||size<2||size>(mcpRoute?8192:512))return json(413,{})
         const chunks=[]
         for await(const chunk of req)chunks.push(chunk)
         let body
         try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return json(400,{})}
+        if(mcpRoute){
+          if(encerrando)return json(403,{})
+          if(!body||typeof body.revision!=='string')return json(400,{})
+          if(body.revision!==store.read().revision)return json(409,{})
+          try{
+            const reply=await mcp.request(body)
+            return json(200,{...viewPolicy(store.read()),last:store.last(),...reply})
+          }catch(error){
+            const code=['MCP_LOCAL','MCP_CHANGED','MCP_EXPIRED','MCP_STALE','MCP_INPUT','MCP_BUSY'].includes(error.message)?error.message:'MCP_REFUSED'
+            return json(['MCP_CHANGED','MCP_STALE'].includes(code)?409:400,{code})
+          }
+        }
         const {revision,action,id}=body||{}
         const target=action==='select'||action==='revoke'
         if(typeof revision!=='string'||(target?typeof id!=='string':!['local','limit','disconnect'].includes(action))||
@@ -81,7 +96,7 @@ export async function servir(c,leitura=dados,privacy=leitura===dados?c?.r:undefi
   server.requestTimeout=5000
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)})
   host='127.0.0.1:'+server.address().port
-  return {url:'http://'+host+'/#'+segredo,finalizar:()=>{encerrando=true},fechar:()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections()})}
+  return {url:'http://'+host+'/#'+segredo,finalizar:()=>{encerrando=true;mcp?.close()},fechar:()=>new Promise(resolve=>{encerrando=true;mcp?.close();server.close(resolve);server.closeAllConnections()})}
 }
 export function abrir(url){
   if(process.env.FACTORY_BROWSER==='0')return

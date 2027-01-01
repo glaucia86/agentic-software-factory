@@ -75,6 +75,15 @@ Em um clone de confiança, pressione **K**. Confira o destino. **S** grava a per
 
 O escudo do painel, a busca **Ctrl+K** e `/connections` abrem a revisão. Atualize para ver alterações do CLI. Uma confirmação antiga não sobrescreve uma escolha mais recente. A próxima operação exige a política atual. Consulte os [limites de privacidade](../SECURITY.pt-BR.md) antes de usar material próprio.
 
+## Ferramentas MCP opcionais
+
+1. No menu nativo do projeto, use **K → M** ou `/mcp`. **A** adiciona um servidor confiável. **D** recebe o ID completo (`sha256:…`) de uma imagem Docker instalada cuja entrada já fale MCP por stdio, um JSON por linha. Nenhuma imagem é baixada. **H** recebe uma URL HTTPS canônica de Streamable HTTP em um projeto com processamento remoto permitido. Selecione um modelo remoto para sair do modo local. **V** usa um token dedicado pelo cofre do sistema. Nunca inclua credenciais na URL.
+2. **S** conecta só para descobrir ferramentas. Escolha o servidor pelo número. Confira o nome e os campos da ferramenta, depois use **A** e o número da ferramenta para autorizá-la. **D** atualiza o catálogo, **P** pausa ou retoma, **X** revoga uma ferramenta e **R** remove o servidor. Mudanças de definição exigem nova revisão. O modo local pausa MCPs remotos até uma reativação explícita.
+3. Use **E** no menu do servidor ou `/mcp` no painel para revisar um objeto JSON. Use `{}` quando não houver argumentos. Cada chamada exige uma confirmação em até 60 segundos. Para uma possível escrita, digite o nome exato da ferramenta. Se o resultado for incerto, confira o destino antes de repetir. A prévia aceita campos nomeados no primeiro nível, confere tipos básicos e campos obrigatórios e mostra só texto. A validação cobre uma parte do JSON Schema.
+4. Após uma leitura no menu interativo do projeto, **U** permite compartilhar o texto visível com o modelo selecionado na próxima consulta de planejamento do mesmo processo. Expira em cinco minutos ou com a mudança da política. Pressione Enter para manter o resultado fora do modelo. O comando avulso `--connections` e o painel não encaminham resultados ao modelo. O AFK não recebe permissões MCP automáticas.
+
+Digite `/` para ver atalhos disponíveis no menu do projeto ou na aba **Factory CLI** do painel. No painel, use as setas e Enter, Tab para completar ou Esc para fechar. Experimente `/kanban`, `/proofs`, `/context` e `/fabio`. O `/fabio` nativo abre os ajustes de aparência quando disponíveis. No painel, alterna a visibilidade do mascote. A demonstração offline usa servidores fictícios.
+
 ## Painel
 
 O número no topo indica, por prioridade, uma decisão da pessoa, tarefa bloqueada, pedidos de correção, pareceres recebidos ou progresso da sprint. Dois pareceres podem apontar o mesmo defeito. Um pedido de correção pode ser resolvido pela Factory sem intervenção humana.

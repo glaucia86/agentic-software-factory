@@ -76,6 +76,12 @@ O **escudo** no painel local e `/connections` no console de navegação abrem os
 
 [Configuração por provedor e limites](docs/previa-0.4.1.md#conexões-e-privacidade) · [O que sai da máquina](SECURITY.pt-BR.md)
 
+### Ferramentas MCP opcionais
+
+Digite `/mcp` na aba **Factory CLI** do painel ou use **K → M** no menu nativo do projeto. Cada clone começa sem servidores. Cadastre um servidor de confiança e libere cada ferramenta no CLI nativo. Pelo painel, você pode revisar os argumentos, fazer uma chamada, atualizar o catálogo, pausar um servidor ou revogar o acesso. Use `/` para ver os atalhos disponíveis. O terminal do projeto continua separado.
+
+[Configuração, transportes e confirmação por uso](docs/previa-0.4.1.md#ferramentas-mcp-opcionais)
+
 ## Primeiros passos
 
 **Escolha o que precisa fazer agora.**
