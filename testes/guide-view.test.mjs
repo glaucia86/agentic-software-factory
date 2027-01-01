@@ -336,3 +336,25 @@ test('Abertura compacta ocorre em cada início. A tecla de pular não segue para
   assert.equal(log.split('Agentic Software Factory').length, 3)
   assert.ok(!log.includes('38;2;'))
 })
+
+test('Planning destination and the publishing notice stay on separate lines in PTY and ConPTY', () => {
+  const destination = 'Nesta máquina · Sem modelo · Configure em K'
+  for (const columns of [94, 112]) {
+    const frame = renderChoice(
+      { ...choice, destination, codex: false },
+      'Aurora',
+      [],
+      1,
+      0,
+      { isTTY: true, columns, rows: 48 },
+      { NO_COLOR: '1' },
+      { ...defaults, language: 'pt-BR' },
+    )
+    const lines = plain(frame.text)
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+    assert.ok(lines.some((x) => x.includes('CI a confirmar')))
+    assert.ok(lines.some((x) => x.includes('Sem publicação no GitHub')))
+    assert.ok(lines.includes(destination))
+  }
+})

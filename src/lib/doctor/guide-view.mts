@@ -57,12 +57,8 @@ export function renderChoice(
   const question =
     key === 'G' && choice.destination ? tr('Gerar o plano com o destino abaixo?') : titleText
   const permission =
-    key === 'G' && choice.destination
-      ? choice.destination +
-        ' · ' +
-        (choice.codex
-          ? warningText
-          : tr('Entrada, documentos derivados e resumo do projeto. Sem publicação no GitHub.'))
+    key === 'G' && choice.destination && !choice.codex
+      ? tr('Entrada, documentos derivados e resumo do projeto. Sem publicação no GitHub.')
       : warningText
   const review = key === 'A'
   const cols = Math.min(118, Math.max(19, (output.columns || 80) - 1))
@@ -316,6 +312,7 @@ export function renderChoice(
         : risks.length + (settings.language === 'en' ? ' cards' : ' cartões'))
     : ''
   bottom.push(...wrap(note + warning, w).map(accent))
+  if (key !== 'C' && choice.destination) bottom.push(...wrap(safe(choice.destination), w).map(strong))
   bottom.push(...wrap(permission, w).map(faded), '')
   const confirm = selected(color ? ' ' + key + ' ' : '[' + key + ']') + ' ' + strong(accept)
   const goBack = (color ? badge(' Enter ') : 'Enter') + ' ' + back
