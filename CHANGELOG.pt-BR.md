@@ -13,6 +13,7 @@ Esta lista acompanha a [branch de prévia](https://github.com/glaucia86/agentic-
 - Abra a janela opcional do Tauri nas versões compatíveis de Windows, macOS e Linux. O CLI também funciona separadamente.
 - Escolha provedores de planejamento, confira as permissões do projeto e confirme chamadas opcionais de ferramentas MCP. A implementação com Codex tem autorização própria.
 - Resolva conflitos de regras de aceite em cópias de trabalho. [Aprove o PRD e a SPEC](docs/fluxo-aprovacao.md) antes de a Factory gerar fatias de implementação.
+- [Confira a versão entregue](docs/operations.pt-BR.md#conferir-a-candidata-no-destino) antes de aceitar o último cartão. Um HTTP 200 com SHA divergente mantém a entrega aberta.
 - Use o Ateliê de instruções para avaliar uma regra em vários repositórios, consultar um especialista e registrar uma prova conjunta.
 - Consulte o guia bilíngue offline e os documentos de contribuição e tratamento de dados.
 

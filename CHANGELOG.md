@@ -13,6 +13,7 @@ This list tracks the [preview branch](https://github.com/glaucia86/agentic-softw
 - Open the optional Tauri desktop window on supported Windows, macOS and Linux builds. The CLI remains usable separately.
 - Select planning providers, inspect project permissions and confirm optional MCP tool calls. Codex implementation requires its own authorization.
 - Resolve conflicting approval rules in working copies. [Approve the PRD and SPEC](docs/approval-flow.md) before Factory creates implementation slices.
+- [Check the delivered build](docs/operations.md#verify-the-deployed-candidate) before accepting the last card. An HTTP 200 with a different commit keeps delivery open.
 - Use the instruction studio to preview a rule across repositories, request a role's assessment and record a joint check.
 - Read the offline bilingual handbook and private contribution and data-handling guides.
 

@@ -105,6 +105,8 @@ Independent reviewers cover verification, code quality, security and clarity. A 
 
 For a native sprint with planned `validacoesFinais`, the last integrated card stays in **Delivery** until the target checks pass and a person accepts that exact receipt. The executor stops at `AGUARDA_ACEITE`. Use a trusted local clone and an independently authorized test environment. The commands below only record evidence. They never open a network connection or deploy, publish or roll back code.
 
+With the portable ZIP, run these commands from the project root. Replace `factory` with `node "/path/to/Factory/motor/fabrica.mjs"` and use your sprint ID in place of `07`.
+
 1. Run `factory destino 07 preparar staging PACKAGE_SHA256` with the authorized environment name and the lowercase SHA-256 from the build record. The expected commit comes from the integrated sprint tip. Keep the expected values separate from the service response.
 2. Use your authorized test runner to check the served commit, package and behavior in that environment. Save the observation outside Git. Use the exact criteria in plan order, one `PASS` or `FAIL` and a short observation per check. Replace the example values and record UTC time with milliseconds after preparation. Use `null` for a missing commit or digest. Exclude private links, personal data and credentials.
 
