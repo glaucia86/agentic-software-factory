@@ -184,6 +184,35 @@ test('Work, active locks and manual pauses retain priority over branch guidance'
   check('OCUPADO')
 })
 
+for (const [source, stage] of [
+  ['spec.md', 'PLANEJAR'],
+  ['prd.md', 'SPEC'],
+  ['respostas-grill-me.md', 'PRD'],
+]) {
+  test(`A manual pause at ${stage} prevents sending the single source ${source}`, async (t) => {
+    const { cwd, git } = project(t)
+    git('switch', '-qc', 'ensaio')
+    writeFileSync(join(cwd, source), prd)
+    const pause = join(cwd, '.factory', 'PAUSAR')
+    const onStage = (current) => {
+      if (current === stage) writeFileSync(pause, 'manual')
+    }
+    const unexpected = () => assert.fail('A paused stage must not contact the planner')
+    await assert.rejects(
+      produzir(entrada(cwd), onStage, {
+        cwd,
+        soPlano: true,
+        planejador: unexpected,
+        documento: unexpected,
+        iniciar: unexpected,
+      }),
+      { codigo: 'PAUSA_MANUAL' },
+    )
+    assert.equal(readFileSync(pause, 'utf8'), 'manual')
+    assert.equal(existsSync(join(cwd, '.factory', 'sprint-01', 'plano.json')), false)
+  })
+}
+
 test('A paused saved plan takes priority over an incompatible branch before the first run', async (t) => {
   const { cwd, git, run, state } = project(t)
   git('switch', '-qc', 'ensaio')

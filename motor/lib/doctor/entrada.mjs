@@ -137,7 +137,7 @@ export async function produzir(inicio,emitir,{planejador=fatiar,documento,inicia
       emitir('PLANEJAR','Gerando fatias da SPEC em modo de leitura.')
       assertSafeDocument(spec)
       const fontes=recomendar(c.r),preparacao=inspectProject(c.r,fontes,spec)
-      if(novo.versaoPRD)confirmar()
+      confirmar()
       const plano={...await planejador(c,spec,origem.branch,registro,preparacao),antecipar:true}
       delete plano.studio
       if(c.studio)plano.studio=c.studio
