@@ -2,7 +2,7 @@
 
 **English** · [Português do Brasil](atualizacoes.md) · [Home](../README.md) · [Private releases](https://github.com/glaucia86/agentic-software-factory/releases)
 
-The original 0.4.0 installation ZIP contains the runtime, an offline demo and the private update launcher. Its runtime manifest matches the original 0.4.0 distribution. The portable development preview has its own [startup instructions](../README.md#open-the-cli).
+The original 0.4.0 installation ZIP contains the runtime, an offline demo and the private update launcher. Its runtime manifest matches the original 0.4.0 distribution. The portable development preview has its own [startup instructions](operations.md#open-the-cli).
 
 The installed shortcut checks for a runtime update when opened. It leaves active sessions, project selection and task permissions alone. Incompatible launcher changes require explicit migration.
 

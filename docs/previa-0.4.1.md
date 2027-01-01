@@ -22,7 +22,7 @@ Para abrir o menu de um clone de teste, arraste a pasta para **Agentic Software 
 
 ## Terminal
 
-[English](../README.md#open-the-cli) · [Português](../README.pt-BR.md#terminal-na-prévia-041)
+[English](operations.md#open-the-cli) · [Português](operations.pt-BR.md#terminal-na-prévia-041)
 
 O lançador `node factory.mjs` permite escolher um shell disponível. Para iniciar diretamente, use `bash ./factory.sh` ou `.\factory.ps1`. As opções ficam no menu do projeto. A primeira abertura usa inglês. O painel possui um seletor independente.
 
@@ -150,7 +150,7 @@ Em **Sessões do cartão**, 40 de 100 tokens de entrada lidos do cache represent
 | Linguagens e provedores | TypeScript 7 com nomes em inglês nos módulos novos e testes com projetos de stacks diferentes. Codex como executor | Há JavaScript legado. Ainda faltam uma matriz maior de projetos reais e seleção de outros provedores |
 | Dados e memória | O resumo de preparação omite o corpo dos guias e da SPEC. O painel mostra cache de entrada quando há medição. O ensaio local mede memória e latência do servidor | Faltam a análise prévia à abertura do repositório e medições de sessões de várias horas no Windows com navegador, agentes e builds |
 
-Consulte o [guia de engenharia](engineering.pt-BR.md), os [limites de privacidade](../SECURITY.pt-BR.md) e o [fluxo de entrega](../README.pt-BR.md#uma-tarefa-de-ponta-a-ponta).
+Consulte o [guia de engenharia](engineering.pt-BR.md), os [limites de privacidade](../SECURITY.pt-BR.md) e o [fluxo de entrega](operations.pt-BR.md#uma-tarefa-de-ponta-a-ponta).
 
 ## Medições
 

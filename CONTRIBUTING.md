@@ -1,0 +1,40 @@
+# Contributing to Agentic Software Factory
+
+**English** · [Português do Brasil](CONTRIBUTING.pt-BR.md) · [Project overview](README.md)
+
+This guide is for authorized collaborators. Keep branches, code and review material inside the private repository. Confirm the terms of participation with the maintainer before contributing. Repository access alone grants no distribution rights.
+
+## Set up a development checkout
+
+Install Git and Node.js 24 or newer with SQLite. Start on the preview branch. Keep credentials and real customers' data out of fixtures.
+
+```bash
+git switch feat/doctor-windows-041
+git switch -c docs/example-guide
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build:check
+```
+
+For the optional desktop host, follow [the native guide](docs/studio-desktop.md). The offline dashboard and local fixture tests do not require a model account.
+
+## Make a focused change
+
+- Describe the user-visible behavior and a way to reproduce it. For a defect, add a regression test that fails before the fix.
+- Edit TypeScript and styles in `src/`. Regenerate tracked runtime files with `npm run preparar`. Preserve hand-written engine modules. Keep the offline walkthrough aligned with the dashboard.
+- Maintain English and Brazilian Portuguese labels, keyboard access, narrow layouts, both themes and reduced motion. Keep model and shell permissions explicit.
+- Use synthetic repositories, readable mock responses and disposable profiles. Never include private URLs, provider keys, full prompts or actual execution logs in a PR.
+
+## Verify and request review
+
+```bash
+npm test
+npm run preview
+node canal/preparar.mjs --conferir
+git diff --check
+```
+
+Use `npm run preview:cli` for terminal changes. For documentation, check relative links, heading anchors and commands from a fresh extraction. For a change to native behavior include the OS, runtime, build method and observed result. Record skipped tests explicitly.
+
+Open a focused PR against `feat/doctor-windows-041` for the preview. The native workflow runs after a push to that branch. Share local evidence on the PR and distinguish it from CI on an earlier commit. Keep merges, releases, Pages and distribution separate from review.
+
+For a suspected exposure, stop sharing artifacts and follow the [private reporting process](SECURITY.md).

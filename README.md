@@ -1,153 +1,107 @@
 <p align="center">
   <picture>
     <source srcset="docs/vidro-grafite.png">
-    <img src="docs/factory.svg" width="84" height="84" alt="Yellow factory with three white squares above a chimney on graphite glass">
+    <img src="docs/factory.svg" width="88" height="88" alt="Agentic Software Factory">
   </picture>
 </p>
 <h1 align="center">Agentic Software Factory</h1>
-<p align="center"><strong>English</strong> · <a href="README.pt-BR.md" lang="pt-BR">Português do Brasil</a></p>
-<p align="center">Turn a specification into small, testable changes. Review the evidence and pick up at the last verified checkpoint.</p>
+<p align="center"><strong>Take a requirement from a failing test to a reviewed change.</strong></p>
 
-**0.4.1 · Private preview** · Node.js 24+ with SQLite · Git · Codex CLI for agent work
+<p align="center">
+  <a href="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041"><img alt="CI · Windows, macOS, Linux" src="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml/badge.svg?branch=feat%2Fdoctor-windows-041"></a>
+  <a href="#downloads"><img alt="CD · Private builds" src="docs/images/delivery.svg"></a>
+  <img alt="Node.js 24+" src="docs/images/runtime.svg">
+  <img alt="Preview 0.4.1" src="docs/images/preview.svg">
+  <img alt="Private" src="docs/images/access.svg">
+</p>
 
-Agentic Software Factory plans vertical slices, separates changes into Git worktrees, and connects each result to its code version, tests, and reviews. By default, the native queue works on local branches. A verified card and a human's acceptance of the final candidate are separate steps.
+**English** · [Português do Brasil](README.pt-BR.md) · [CI/CD](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-[Instruction studio, role agents and optional desktop](docs/studio-desktop.md) · [Data handling](SECURITY.md) · [Engineering](docs/engineering.md) · [Brand and motion](docs/identity.md) · [Preview scope](docs/preview-0.4.1.md)
+A customer buys two mugs at R$5 each. The cart shows R$5. Give Factory the [cart specification](motor/exemplo/spec.md) and review a plan that starts by reproducing the defect. The result you want is a cart that shows **R$10 for two mugs** and still shows **R$5 for one**.
 
-## Try it offline
+Factory works in your Git clone. It splits a specification into vertical slices, isolates changes in worktrees and ties each test and review to the candidate commit. The CLI controls execution. The dashboard shows what changed, what needs a decision and which checks still apply.
 
-Open [Demonstracao.html](Demonstracao.html) in a browser to explore 18 dashboard scenes with simulated data. **PT** switches to Brazilian Portuguese and **EN** switches back. The selector keeps the current scene and card. The demo never touches a repository.
+![Aurora sample project with parallel reviews, active context and the integrated navigation console](docs/dashboard-en.png)
 
-![Factory showing parallel reviewers for the sample Aurora project](docs/dashboard-en.png)
+## Contents
 
-The [interactive terminal preview](demo/cli/) uses the native setup renderer and animation frames. Run `npm run preview:cli` after installing development dependencies. Open `dist/Factory-CLI.html`, press **O**, or choose **Simulate AFK** to see how Fábio responds to 17 events. All fonts, images, and sample data are included in the HTML. It cannot run commands or approve work on your machine.
+[Try it](#try-it) · [Download](#downloads) · [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [First sprint](#first-sprint) · [Privacy](#privacy) · [Development](#development) · [About the creator](#about-the-creator)
 
-## Open the CLI
+## Try it
 
-Extract the portable preview to a fresh folder outside your projects and any existing installation. The preview does not update an installed copy. Try a disposable, trusted clone with synthetic data and a first Git commit. Set your Git identity before running tests that record commits.
+Open the downloaded `Demonstracao.html` in a browser. Choose **Play**, open **Kanban**, then follow a card into **Pipeline**. In the **Factory CLI** tab type `/studio`. Write one rule, select projects and choose roles. The demo uses fictional data in memory. Reload to start over. No account or installation is required.
 
-| Where you are | Open the menu | Run the offline example |
+## Downloads
+
+This is a private preview. Sign in with an account that already has repository access.
+
+| Choose | Get it | What you need |
 | --- | --- | --- |
-| Shell chooser | `node factory.mjs` | `node factory.mjs --demo` |
-| PowerShell | `.\factory.ps1` | `.\factory.ps1 --demo` |
-| Bash | `bash ./factory.sh` | `bash ./factory.sh --demo` |
+| Offline dashboard | [Demo file](Demonstracao.html) → **Download raw file** | A browser |
+| CLI | [Branch archive](https://github.com/glaucia86/agentic-software-factory/archive/refs/heads/feat/doctor-windows-041.zip) → extract to a new folder | Node.js 24+ with SQLite and Git |
+| Desktop + CLI | [Actions](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Afeat%2Fdoctor-windows-041) → latest successful run → **Artifacts** | Same tools plus the system WebView |
+| Installed Windows channel | [Private releases](https://github.com/glaucia86/agentic-software-factory/releases/latest) | Follow the [installation and update guide](docs/updates.md) for that release |
 
-You can pass a quoted project directory instead of `--demo`. Paths are relative to the calling directory. To select an installed shell for one launch, pass `--shell pwsh` or `--shell bash` immediately after `node factory.mjs`. Press **Enter** in the chooser to keep your current terminal. On Windows, the chooser looks for PowerShell and Git Bash. In WSL, use the Bash command and the Linux installation of Git and Node. If local policy restricts PowerShell scripts, use `node factory.mjs --shell current`.
+**Private delivery.** CI tests the preview and builds unsigned archives for the targets below. Artifacts expire after seven days. If a build has expired, use the CLI or [build the window locally](docs/studio-desktop.md). The release channel can have an earlier version. No automatic release or public deployment is configured.
 
-On Windows, run **Verificar Windows.cmd** from the extracted folder for a disposable local check. Then open **Agentic Software Factory.cmd** to choose a shell and project. The stable [Windows installer](https://github.com/glaucia86/agentic-software-factory/releases/latest) and its update channel are separate from this preview. The portable ZIP omits private controllers and account-specific update data.
+Extract the downloaded ZIP outside your project. For a desktop artifact, also extract its `.tar.gz`, then open the `Factory` folder. Check `node --version` and `git --version`. The commands below run in the extracted folder. The runtime uses the included JavaScript files. Only contributors need `npm ci`.
 
-### Appearance and language
+### Windows
 
-Fresh installs start in English. Existing appearance files without a language field retain Brazilian Portuguese. Press **O** in the project menu or guided setup. Press **9** to switch languages, then **S** to save. The keyboard actions keep the same meaning in either language. New PRDs, specifications, card descriptions and reviews are requested in the selected language. Saved documents, quoted evidence, identifiers and commands retain their original text.
+Choose `Factory-Windows-X64`. Install [Node.js](https://nodejs.org/en/download), [Git for Windows](https://git-scm.com/downloads/win) and [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if missing. Run `Verificar Windows.cmd` from the portable package. Use **Factory Desktop.cmd** for the demo or run in PowerShell.
 
-| Key | Action |
-| --- | --- |
-| **1–4** | Toggle the opening, Fábio, motion, and tips |
-| **5** | Switch between a two-line strip and the detailed sprite |
-| **6**, **←**, **→** | Preview the next or previous palette |
-| **7** | Cycle bold, italic, and regular emphasis |
-| **8** | Choose the shell used by the launcher on its next start |
-| **9** | Switch between English and Brazilian Portuguese |
-| **R**, **S**, **Enter** | Reset the draft, save, or cancel |
-
-![Dracula preview with Fira Code, the Bash launch command and terminal settings](docs/cli-settings.png)
-
-The native CLI saves preferences in `~/.agentic-factory/cli-visual.json`. Custom palettes require true color. Terminals without it use their own ANSI palette. Your terminal application owns the font family and size. The HTML preview supports JetBrains Mono, Fira Code, IBM Plex Mono and your default monospace font. **Export for VS Code** downloads colors and font settings. Install the font locally and merge the relevant keys into your existing settings. The export never changes the default shell. The preview, the dashboard, and the native terminal store their choices separately.
-
-### Fábio at work
-
-At startup Fábio walks to the logo, turns his wrench twice, and enters through the door. Three white squares light up above the chimney. Press **Space** to skip or **Ctrl+C** to exit. The full opening takes about 2.9 seconds. Narrower terminals use a shorter opening. With `FACTORY_MOTION=0`, the opening is skipped and Fábio stands still. Use `FACTORY_VIEW=log` for a text-only event stream.
-
-The two-line strip adapts the sprite to terminal characters. With more space, turn off two-line mode to use the full 16 × 16 design. During a run Fábio reacts to checkpoints, handoffs, reviews, CI waits, pauses, and test results. A check mark requires both recorded delivery and a passing test at the target. The animation never changes a task, grants permission, or writes frames into the event log.
-
-## Choose where AI can process the project
-
-Open the project and press **K**. From the project root you can also run `node /path/to/factory.mjs --connections`. A new clone starts with **On device only**, no model and no GitHub publishing. Select a model and a purpose before planning. **S** confirms and **Enter** cancels. Reopening a saved plan does not require inference.
-
-The **shield** in the local dashboard and `/connections` in the navigation console open the same settings. Review the destination and scope, choose an approved model, switch to local processing or revoke access. Use the CLI to register a new provider or expand permissions. The offline demonstration only changes fictional data in memory.
-
-[Provider setup and limitations](docs/preview-0.4.1.md#connections-and-privacy) · [What leaves the computer](SECURITY.md)
-
-### Optional MCP tools
-
-Type `/mcp` in the dashboard’s **Factory CLI** tab or use **K → M** at the native project menu. New clones have no servers. Add a trusted server and allow each tool individually in the native CLI. The dashboard can review arguments, run a tool once, refresh a catalog, pause a server or revoke access. Use `/` to see available shortcuts. The project shell stays separate.
-
-[Setup, supported transports and per-call confirmation](docs/preview-0.4.1.md#optional-mcp-tools)
-
-## Start a sprint
-
-Put the most advanced available document at the root of a trusted clone or under `docs/`. The guided flow accepts the interview record (`respostas-grill-me.md`), requirements (`PRD.md`), or a specification (`spec.md`). The initial native plan goes into `.factory/sprint-01/`.
-
-1. Press **N** to inspect the stack, guides, test folders, CI and available skills. **C** can copy a Markdown file into `.factory/spec.md`. The source stays intact.
-2. Check the data-sharing notice. **G** allows planning with the selected model. Remote planning can consume quota and send project context to your provider. If a plan already exists, review the saved cards without a new planning turn.
-3. Use **1–4** to inspect the summary or cards, checks, skills and events. **E** follows a tip. Confirm planned tests, dependencies, scopes, risk and commands. A discovered skill may still need enabling in Codex.
-4. Press **A** only when you intend to authorize implementation, writes to local branches and project tests. **Enter** leaves the saved plan in place. A manual pause or changed plan invalidates the decision.
-5. Review the result and confirm behavior on the authorized destination. A GitHub workflow requires explicit authorization, a matching repository and required checks. Risk and approval rules still apply.
-
-Use trusted projects only. Tests and scripts run with your account's permissions. Keep private dashboard links, local profiles, logs, documents, and candidate evidence confidential. Avoid real customer records, production credentials, or active sprints in a preview.
-
-## Follow a change from test to delivery
-
-In the [sample cart](motor/exemplo/spec.md), two mugs at R$5 each must total R$10. Removing the last item must return the total to zero. Each behavior has its own acceptance check. The worker reproduces the failed check, makes a minimal change, repeats the journey and records the candidate revision.
-
-```mermaid
-flowchart TD
-    A[Specification and acceptance criteria] --> B[Plan slices and dependencies]
-    B --> C[Create a worktree and reproduce the failure]
-    C --> D[Implement and verify on the candidate]
-    D --> E{Independent reviews}
-    E -->|Changes requested within limit| C
-    E -->|Decision or exhausted limit| F[Pause with evidence]
-    E -->|Approved| G{Authorized delivery}
-    G -->|Local| H[Integrate on the local sprint branch]
-    G -->|GitHub| I[Open PR and check CI and policy]
-    I -->|Blocked| F
-    I -->|Allowed| J[Merge into the sprint branch]
-    H --> K[Test the integrated result]
-    J --> K
-    K --> L[Next card or human acceptance]
+```powershell
+node .\factory.mjs --demo
+node .\factory.mjs --desktop --demo
 ```
 
-Independent reviewers cover verification, code quality, security and clarity. A review belongs to a specific round, base and candidate commit. An independent preview still needs checks on the final base before delivery.
+### macOS
 
-## Read the dashboard
+Choose `Factory-macOS-ARM64` for Apple silicon. macOS includes WKWebView. Install [Node.js](https://nodejs.org/en/download) and Git, available through `xcode-select --install`. On Intel Macs use the CLI or build locally. Follow your device policy for unsigned applications.
 
-| View | What to check |
+```bash
+bash ./factory.sh --demo
+node factory.mjs --desktop --demo
+```
+
+### Linux
+
+Choose `Factory-Linux-X64` for a compatible x86-64 distribution. The CI build uses Ubuntu 24.04. Install [Node.js](https://nodejs.org/en/download) and Git. On Ubuntu, the desktop also needs `libwebkit2gtk-4.1-0` and GTK 3. Use the CLI in headless environments.
+
+```bash
+bash ./factory.sh --demo
+node factory.mjs --desktop --demo
+```
+
+## First sprint
+
+1. Start with a trusted disposable Git clone, one commit and synthetic data. Put `spec.md`, `PRD.md` or `respostas-grill-me.md` in the root or `docs/`. The most advanced available document comes first.
+2. Run `node factory.mjs "/path/to/clone"`. Choose **K** to review processing permissions, then **N** to inspect the project. Local planning requires a configured local model. For AFK execution configure a supported Codex CLI with App Server access.
+3. **G** authorizes planning. Check the test commands, dependencies and acceptance criteria in `.factory/sprint-01/`. Press **Enter** to keep the plan for later. **A** authorizes implementation and local project tests.
+4. Follow the candidate in the dashboard. If a check fails, inspect the last evidence before resuming. A passing local result and a delivery verified at its authorized destination are separate milestones.
+
+| Learn more | Guide |
 | --- | --- |
-| Kanban | Which cards can move, which need a decision, and which are verified |
-| Flow and delivery | Current step, PR, CI, merge confirmation and target test |
-| Reviewers | Received reports, missing roles and requested changes |
-| Code and checks | Diff and evidence for this exact candidate |
-| Context and handoffs | Last measured usage and confirmation of handoff read |
-| Card sessions | Turn duration and measured cached input |
-| Doctor | Cause, recovery history and next action |
+| CLI, Fábio, themes and recovery | [Operating guide](docs/operations.md) |
+| One rule across repositories, role consultations and desktop | [Instruction studio](docs/studio-desktop.md) |
+| Integrations, limits and measurements | [Preview scope](docs/preview-0.4.1.md) |
+| Internals and verification | [Engineering guide](docs/engineering.md) |
 
-Where telemetry is available the native controller checkpoints near 50%, requests a handoff near 60%, and asks for a session change near 65%. A missing reading remains unknown. The receiving agent must confirm it read the temporary handoff.
+## Privacy
 
-### If the queue stops
-
-Keep the original terminal open. Use **P** to follow the queue, **D** to inspect, **I** for recovery history and **H** for the controller's handoff when offered. Check the exact candidate and outstanding reviews. If another executor owns the work, a manual pause is active, proof is missing or a retry limit is exhausted, preserve the checkpoint and inspect the cause before resuming. Restarting a window does not reset a limit. An accepted candidate still requires separate release authorization.
-
-## Files and integrations
-
-| Location | Contents |
-| --- | --- |
-| `.factory/sprint-01/` | `implementation-slices.md`, `dependencias.json`, `plano.json` and task cards |
-| `.factory/wt/` | Git worktrees |
-| `.factory/sprint-01/execucao/` | State, events, evidence and session handoffs |
-| `.factory/handoff.md` | Temporary pause handoff |
-| `~/.agentic-factory/` | Per-user preferences, private profiles and installed releases |
-
-See the [cart plan](motor/exemplo/plano.json), [retrieval checks](motor/exemplo/contratos/rag.test.mjs), [MCP contract](motor/exemplo/contratos/mcp.test.mjs) and [workspace example](motor/exemplo/factory.workspace.json). Workspace planning maps dependencies across clones. Complete cross-repository execution remains under development.
+A new clone has no approved model, GitHub publishing or MCP server. Review the destination before sending code. Authorizing a model grants no merge rights. Treat local dashboard URLs, evidence and session files as private. Project tests run with your account permissions. See [data handling and private reporting](SECURITY.md).
 
 ## Development
 
-```sh
-npm ci --ignore-scripts
-npm run build:check
-npm test
-npm run preview
-npm run preview:cli
-```
+Read [Contributing](CONTRIBUTING.md) before preparing a change. This repository is private. Access to the preview does not grant permission to redistribute it. Third-party notices continue to apply.
 
-Edit the TypeScript sources under `src/` and regenerate with `npm run preparar`. The two preview commands create `dist/Agentic-Software-Factory-Preview.zip` and `dist/Factory-CLI.html`. Neither publishes a release. The [engineering notes](docs/engineering.md), [preview matrix](docs/preview-0.4.1.md) and [update guide](docs/updates.md) document the existing controller and version-specific limits. Some diagnostic messages, legacy adapters, and the historical engine manuals remain in Portuguese. Machine-readable identifiers, filenames, project text and command names retain their original spelling.
+## About the creator
+
+<div align="center">
+  <a href="https://github.com/glaucia86"><img src="docs/images/glaucia-lemos.png" width="144" height="144" alt="Glaucia Lemos"></a>
+  <h3>Glaucia Lemos</h3>
+  <p><strong>Principal Software Engineer · Microsoft MVP · Codex &amp; Devin Ambassador</strong></p>
+  <p>I build AI applications and teach software engineering through projects, workshops and live coding.</p>
+  <p><a href="https://glaucialemos.dev">Website</a> · <a href="https://github.com/glaucia86">GitHub</a> · <a href="https://www.linkedin.com/in/glaucialemos/">LinkedIn</a> · <a href="https://www.youtube.com/user/l32759">YouTube</a> · <a href="https://dev.to/glaucia86">DEV</a></p>
+  <p><a href="#agentic-software-factory">Back to top</a></p>
+</div>
