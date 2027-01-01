@@ -14,6 +14,8 @@ Local history and reservations live under the user’s private `.agentic-factory
 
 ### Optional desktop
 
+[Session architecture and Linux rendering options](desktop-design.md)
+
 The CLI and the browser run without Tauri. The portable desktop needs Node.js 24+, Git, and the system WebView. The native host is built separately per OS. The private preview is unsigned.
 
 | System | WebView |
@@ -29,6 +31,8 @@ The window opens one local session. Only one native sprint per clone is supporte
 <a id="atelie"></a>
 
 ## Ateliê de instruções e prévia desktop opcional
+
+[Arquitetura da sessão e opções gráficas no Linux](desktop-design.md#pt-br)
 
 Abra **Ateliê** no painel ou digite `/atelie` na aba Factory CLI. Use `/equipe` para conhecer os sete papéis. No terminal, a partir do clone ou da pasta com `factory.workspace.json`, rode `node /caminho/factory.mjs --studio` ou `--team`. Sem terminal interativo a saída é de leitura.
 
