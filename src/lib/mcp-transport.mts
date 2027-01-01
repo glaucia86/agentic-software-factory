@@ -7,7 +7,7 @@ import { checkTarget, ensureMcp, type Target } from './mcp-policy.mjs'
 import { childEnvironment } from './privacy.mjs'
 
 export type Message = { jsonrpc: '2.0'; id?: number; method: string; params?: object }
-export type Wire = { send: (m: Message) => Promise<unknown>; close: () => void }
+export type Wire = { send: (m: Message) => Promise<unknown>; close: () => void | Promise<void> }
 const limit = 512 * 1024
 // Only responses to our own outstanding request are accepted. Never service
 // server-initiated sampling, elicitation, roots, or nested tool calls.
@@ -145,15 +145,19 @@ export function stdioWire(
   let buffer = '',
     size = 0,
     closed = false
+  // On Windows the child owns a handle on its working directory until 'close'.
+  // A successful kill() only signals termination. Wait for the actual exit and pipes.
+  const stopped = new Promise<void>((resolve) => proc.once('close', () => resolve()))
   function close() {
-    if (closed) return
+    if (closed) return stopped
     closed = true
     signal.removeEventListener('abort', close)
     pending?.reject(Error('MCP_CLOSED'))
     pending = undefined
     proc.stdin?.destroy()
-    proc.kill()
+    if (proc.exitCode === null && proc.signalCode === null) proc.kill('SIGKILL')
     cleanup()
+    return stopped
   }
   proc.once('close', close)
   proc.once('error', close)

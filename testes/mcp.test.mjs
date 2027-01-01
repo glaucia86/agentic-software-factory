@@ -385,7 +385,8 @@ test('Streamable HTTP handles JSON, UTF-8 SSE and session headers. It never foll
 })
 test('A real newline-delimited stdio process completes a full MCP session and stops after each operation', async (t) => {
   const { store, rev } = setup(t)
-  let count = 0
+  let count = 0,
+    exits = 0
   const source = `
    const rl=require('node:readline').createInterface({input:process.stdin})
    rl.on('line',line=>{
@@ -398,7 +399,10 @@ test('A real newline-delimited stdio process completes a full MCP session and st
   const manager = createMcpManager(store, {
     open: (_target, _key, signal) =>
       stdioWire(
-        spawn(process.execPath, ['-e', source], { stdio: ['pipe', 'pipe', 'ignore'], cwd: store.dir }),
+        spawn(process.execPath, ['-e', source], {
+          stdio: ['pipe', 'pipe', 'ignore'],
+          cwd: store.dir,
+        }).once('close', () => exits++),
         signal,
         () => count++,
       ),
@@ -411,4 +415,5 @@ test('A real newline-delimited stdio process completes a full MCP session and st
   const result = await send('run', { ticket: preview.ticket, confirm: '' })
   assert.equal(result.output, args.ticket)
   assert.equal(count, 2)
+  assert.equal(exits, 2)
 })

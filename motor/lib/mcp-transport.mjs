@@ -126,16 +126,21 @@ export function dockerArgs(image, name) {
 export function stdioWire(proc, signal, cleanup) {
     let pending;
     let buffer = '', size = 0, closed = false;
+    // On Windows the child owns a handle on its working directory until 'close'.
+    // A successful kill() only signals termination. Wait for the actual exit and pipes.
+    const stopped = new Promise((resolve) => proc.once('close', () => resolve()));
     function close() {
         if (closed)
-            return;
+            return stopped;
         closed = true;
         signal.removeEventListener('abort', close);
         pending?.reject(Error('MCP_CLOSED'));
         pending = undefined;
         proc.stdin?.destroy();
-        proc.kill();
+        if (proc.exitCode === null && proc.signalCode === null)
+            proc.kill('SIGKILL');
         cleanup();
+        return stopped;
     }
     proc.once('close', close);
     proc.once('error', close);

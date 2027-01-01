@@ -160,7 +160,7 @@ export function createMcpManager(
           .slice(0, 4096)
         return { server, output }
       } finally {
-        wire.close()
+        await wire.close()
       }
     } finally {
       clearInterval(watch)
@@ -256,6 +256,7 @@ export function createMcpManager(
       const t = s.tools.find((x) => x.name === call.tool)
       ensureMcp(s.enabled && t?.allowed && req.confirm === (t.read ? '' : t.name), 'CONFIRM')
       const { output } = await session(revision, id, s.target, s, call)
+      current(revision)
       return { output }
     }
     const t = s.tools.find((x) => x.name === tool)
