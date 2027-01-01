@@ -9,7 +9,7 @@ import {
   symlinkSync,
   existsSync,
 } from 'node:fs'
-import { join } from 'node:path'
+import { join, dirname, basename } from 'node:path'
 import { tmpdir } from 'node:os'
 import {
   projectStore,
@@ -374,21 +374,25 @@ if (process.platform === 'win32')
     const entry = join(s.dir, v.ref + '.dpapi')
     const synthetic = 'synthetic-windows-vault-example'
     const { program: powershell, env } = windowsVaultHost(entry)
-    assert.equal(
-      env.PSModulePath,
-      join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'Modules'),
-    )
+    assert.equal(env.PSModulePath, join(dirname(powershell), 'Modules'))
     const script =
       "$ErrorActionPreference='Stop';try{" +
+      "[Console]::Error.WriteLine('starting fixture');" +
       "$v=ConvertTo-SecureString -String 'synthetic-windows-vault-example' -AsPlainText -Force;" +
+      "[Console]::Error.WriteLine('protecting fixture');" +
       protectWindowsEntry +
+      ";[Console]::Error.WriteLine('fixture protected')" +
       "}catch{[Console]::Error.WriteLine($_.Exception.GetType().Name+' '+$_.FullyQualifiedErrorId);exit 18}"
     const encrypted = spawnSync(
       powershell,
       ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script],
-      { env, encoding: 'utf8', timeout: 15000 },
+      { cwd: s.dir, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 45000 },
     )
-    assert.equal(encrypted.status, 0, encrypted.stderr.slice(0, 512))
+    assert.equal(
+      encrypted.status,
+      0,
+      [basename(powershell), encrypted.error?.code, encrypted.stderr?.slice(0, 512)].join(' '),
+    )
     assert.equal(encrypted.stdout, '')
     const ciphertext = readFileSync(entry, 'ascii')
     assert.ok(!ciphertext.includes(synthetic) && ciphertext.length > 64)

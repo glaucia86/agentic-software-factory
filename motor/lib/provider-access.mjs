@@ -7,12 +7,16 @@ import { authorize, checkProvider, localStamp, requireAccess } from './connectio
 import { assertSafeDocument, checkTextFields, childEnvironment } from './privacy.mjs';
 const denied = 'No secure credential store available · Cofre indisponível. Nenhum arquivo de chave em texto puro.';
 const stopped = 'Provider unavailable. No fallback · Provedor indisponível. Nenhuma troca automática.';
-// A pwsh caller can export its own PSModulePath. Windows PowerShell must load its matching,
+// A pwsh caller can export its own PSModulePath. The vault must load its matching,
 // built-in Security and Utility modules, even when the parent terminal has a different version.
 export function windowsVaultHost(file) {
-    const folder = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0');
+    const modern = join(process.env.ProgramFiles || 'C:\\Program Files', 'PowerShell', '7');
+    const current = fs.existsSync(join(modern, 'pwsh.exe'));
+    const folder = current
+        ? modern
+        : join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0');
     return {
-        program: join(folder, 'powershell.exe'),
+        program: join(folder, current ? 'pwsh.exe' : 'powershell.exe'),
         env: {
             ...childEnvironment('display'),
             PSModulePath: join(folder, 'Modules'),
@@ -52,6 +56,7 @@ export function vault(store, provider, op) {
         ? [
             '-NoProfile',
             '-NoLogo',
+            ...(op === 'read' ? ['-NonInteractive'] : []),
             '-Command',
             "$ErrorActionPreference='Stop';" +
                 (op === 'create'
@@ -83,9 +88,9 @@ export function vault(store, provider, op) {
         cwd: store.dir,
         encoding: 'utf8',
         env,
-        timeout: op === 'create' ? 120000 : 12000,
+        timeout: op === 'create' ? 120000 : win ? 30000 : 12000,
         maxBuffer: 65536,
-        stdio: op === 'create' ? 'inherit' : 'pipe',
+        stdio: op === 'create' ? 'inherit' : ['ignore', 'pipe', 'pipe'],
     });
     requireAccess(!out.error && out.status === 0, denied);
     const data = (out.stdout || '').trim();
