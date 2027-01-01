@@ -139,6 +139,8 @@ test('Painel exibe plano, temas e quatro diagramas com rótulos acessíveis, sem
  const dom={},document={documentElement:{setAttribute:(k,v)=>dom.tema=v},getElementById:id=>dom[id]??={value:'0',dataset:{},scrollTo(){}},querySelector(){return {offsetLeft:0,offsetTop:0}}}
  const clique=dataset=>dom.app.onclick({target:{closest:()=>({dataset})}})
  runInNewContext(html.split('<script>')[1].split('</script>')[0],{document,location:{hash:''}})
+ assert.match(dom.app.innerHTML,/data-view="kanban"[^>]*aria-pressed="true"/)
+ clique({view:'overview'})
  for(const [map,titulo] of [['flow','fluxo'],['review','revisoes'],['doctor','supervisao'],['deps','dependencias']]){
   clique({map})
   assert.ok(dom.app.innerHTML.includes('aria-labelledby="'+titulo+'-title '+titulo+'-desc"'))

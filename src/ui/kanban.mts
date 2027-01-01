@@ -4,6 +4,11 @@ type BoardItem = {
   estado: string
   etapa?: string | null
   depende?: string[]
+  rodada?: number
+  previa?: boolean
+  revisoes?: { resultado: string; recebida?: boolean }[]
+  sha?: string | null
+  pr?: number | null
   entrega?: {
     pr?: number | null
     pedido?: boolean
@@ -19,10 +24,19 @@ type BoardData = {
   status: string
   doctor?: { pedido?: boolean | string }
   perfil?: boolean
+  demo?: boolean
 }
 // Keep the original lane identifiers independent of the display order.
-const boardStages = ['Na fila', 'Construção', 'Validação', 'Em pausa', 'Concluídos', 'Entrega']
-const displayOrder = [0, 1, 2, 5, 3, 4]
+const boardStages = [
+  'A fazer',
+  'Em andamento',
+  'Validação',
+  'Em pausa',
+  'Concluídos',
+  'Entrega',
+  'Backlog',
+]
+const displayOrder = [6, 0, 1, 2, 5, 3, 4]
 const deliveryStages = [
   'PUBLICAR',
   'ACOMPANHAR',
@@ -69,8 +83,9 @@ function progressLabel(item: BoardItem) {
   }
   return Object.hasOwn(stageText, stage) ? stageText[stage] : stage.replaceAll('_', ' ')
 }
-export function boardLane(item: BoardItem, data: BoardData): number {
-  if (['INTEGRADA', 'VERIFICADA_LOCAL'].includes(item.estado)) return 4
+const finishedCard = (item: BoardItem) => ['INTEGRADA', 'VERIFICADA_LOCAL'].includes(item.estado)
+export function boardLane(item: BoardItem, data: BoardData, completed?: Set<string>): number {
+  if (finishedCard(item)) return 4
   if (
     item.etapa === 'LIMITE' ||
     ['BLOQUEADA', 'PAUSADA', 'BLOQUEADO', 'PAUSADO'].includes(item.estado) ||
@@ -84,69 +99,186 @@ export function boardLane(item: BoardItem, data: BoardData): number {
   if (deliveryStages.includes(item.etapa ?? '')) return 5
   if (['PROVAR', 'REVISAR', 'CONSOLIDAR', 'QUALIFICAR', 'ACEITE', 'RETORNO'].includes(item.etapa ?? ''))
     return 2
-  return item.etapa || ['EM_EXECUCAO', 'RODANDO'].includes(item.estado) ? 1 : 0
+  if ((item.etapa && item.etapa !== 'PRONTA') || ['EM_EXECUCAO', 'RODANDO'].includes(item.estado))
+    return 1
+  const ready = completed ?? new Set(data.itens.filter(finishedCard).map((t) => t.id))
+  return item.estado === 'BACKLOG' || item.depende?.some((id) => !ready.has(id)) ? 6 : 0
 }
-export function renderBoard(
-  data: BoardData,
-  expanded: boolean,
-  escapeText: (text: string) => string,
-): string {
+const laneIcons = [
+  'M12 3a9 9 0 1 0 .01 0',
+  'M12 3a9 9 0 1 0 .01 0M12 6a6 6 0 0 1 0 12Z',
+  'M2 12Q12-2 22 12 12 26 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  'M12 3a9 9 0 1 0 .01 0M9 9v6m6-6v6',
+  'M12 3a9 9 0 1 0 .01 0M8 12l3 3 5-6',
+  'M4 5h16v14H4zM4 10h16M10 14h4',
+  'm3 8 9-5 9 5-9 5ZM3 12l9 5 9-5M3 16l9 5 9-5',
+]
+function laneGlyph(n: number) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${laneIcons[n]}"/></svg>`
+}
+export function renderBoard(data: BoardData, expanded: boolean, escapeText: (text: string) => string) {
   if (data.perfil) return ''
   const items = boardStages.map(() => [] as BoardItem[])
-  const completed = new Set(data.itens.filter((t) => boardLane(t, data) === 4).map((t) => t.id))
-  for (const item of data.itens) items[boardLane(item, data)].push(item)
-  function renderCard(item: BoardItem) {
+  const completed = new Set(data.itens.filter(finishedCard).map((t) => t.id))
+  for (const item of data.itens) items[boardLane(item, data, completed)].push(item)
+  function renderCard(item: BoardItem, lane: number) {
     const missing = item.depende?.filter((id) => !completed.has(id)) ?? []
-    const caption = missing.length
-      ? 'Após ' + missing.join(', ')
-      : item.estado === 'VERIFICADA_LOCAL'
-        ? 'Validado localmente'
-        : item.estado === 'INTEGRADA'
-          ? 'Integrado'
-          : progressLabel(item)
-    return (
-      '<button data-card="' +
-      escapeText(item.id) +
-      '" aria-pressed="' +
-      (data.atual === item.id) +
-      '"><b>' +
-      escapeText(item.id) +
-      '</b><span>' +
-      escapeText(item.titulo) +
-      '</span><small>' +
-      escapeText(caption) +
-      '</small></button>'
-    )
+    const caption =
+      lane === 4
+        ? item.estado === 'VERIFICADA_LOCAL'
+          ? 'Validado localmente'
+          : 'Integrado'
+        : lane === 3
+          ? item.etapa === 'LIMITE'
+            ? 'Limite de rodadas'
+            : 'Em pausa'
+          : lane === 6
+            ? missing.length
+              ? 'Após ' + missing.join(', ')
+              : 'Backlog'
+            : lane === 0
+              ? 'Pronto para iniciar'
+              : item.previa && item.etapa === 'PROVAR'
+                ? 'Aguarda a base'
+                : progressLabel(item)
+    const id = escapeText(item.id)
+    const title = escapeText(item.titulo)
+    const round = item.rodada && lane !== 4 ? 'Rodada ' + item.rodada : ''
+    const reports = item.revisoes ?? []
+    const dots = reports
+      .slice(0, 4)
+      .map((x) => {
+        const state =
+          x.resultado === 'APROVADO'
+            ? 'pass'
+            : ['CORRIGIR', 'REPROVADO'].includes(x.resultado)
+              ? 'fix'
+              : x.resultado === 'EM_ANALISE'
+                ? 'working'
+                : 'wait'
+        return `<i class="${state}"></i>`
+      })
+      .join('')
+    const reportCount = reports.filter((x) => x.recebida ?? true).length
+    const tag =
+      lane === 2 && reports.length
+        ? `<span class="verdicts"><span aria-hidden="true">${dots}</span>${reportCount}/4</span>`
+        : item.sha && lane !== 4
+          ? `<code>${escapeText(item.sha.slice(0, 7))}</code>`
+          : ''
+    return `<button data-card="${id}" class="ticket column-${lane}" aria-pressed="${data.atual === item.id}" data-current="${data.foco === item.id}">
+     <span class="ticket-ref"><b>${id}</b>${round ? '<span>' + escapeText(round) + '</span>' : ''}${item.previa ? '<span>Prévia</span>' : ''}</span>
+     <span class="ticket-title"${data.demo ? '' : ' translate="no"'}>${title}</span>
+     <small>${laneGlyph(lane)}<span>${escapeText(caption)}</span></small>
+     ${tag ? '<span class="ticket-extra">' + tag + '</span>' : ''}</button>`
   }
-  const label = displayOrder.map(
-    (index) =>
-      '<section aria-label="' +
-      boardStages[index] +
-      '"><h3>' +
-      boardStages[index] +
-      ' <em>' +
-      items[index].length +
-      '</em></h3>' +
-      items[index].map(renderCard).join('') +
-      (items[index].length ? '' : '<small>Sem cartões</small>') +
-      '</section>',
-  )
-  return (
-    '<section class="card kanban"><button class="board-switch" data-board="toggle" aria-expanded="' +
-    expanded +
-    '" aria-controls="board"><strong>Kanban</strong><span>' +
-    completed.size +
-    ' de ' +
-    data.itens.length +
-    ' concluídos</span><b>' +
-    (expanded ? 'Recolher ↑' : 'Ver cartões ↓') +
-    '</b></button><div id="board"' +
-    (expanded ? '' : ' hidden') +
-    '>' +
-    (expanded ? label.join('') : '') +
-    '</div></section>'
-  )
+  const columns = displayOrder.filter((i) => i !== 3 || items[i].length > 0)
+  const html = expanded
+    ? columns
+        .map((i) => {
+          const name = boardStages[i]
+          const rows = items[i]
+          if (i === 4) rows.reverse()
+          if (i === 3) rows.sort((a, b) => Number(b.id === data.foco) - Number(a.id === data.foco))
+          return `<section data-lane="${i}" class="column-${i}" aria-label="${name}"><h3>${laneGlyph(i)}<span>${name}</span><em>${rows.length}</em></h3>
+       <div id="lane-${i}" class="lane-stack">${rows.map((item) => renderCard(item, i)).join('') || '<div class="no-tickets">Sem cartões</div>'}</div></section>`
+        })
+        .join('')
+    : ''
+  return `<section class="card kanban" aria-label="Kanban"><div id="board" class="lanes-${columns.length}"${expanded ? '' : ' hidden'}>${html}</div></section>`
 }
+
+// Snapshot positions immediately before replacing the DOM. Only checkpoint changes move cards.
+type TicketRect = { box: DOMRect; lane: string; visible: boolean }
+export function boardRects(board?: HTMLElement | null) {
+  const positions = new Map<string, TicketRect>()
+  if (!board?.querySelectorAll || board.hidden) return positions
+  const frame = board.getBoundingClientRect()
+  for (const card of board.querySelectorAll<HTMLElement>('[data-card]')) {
+    const box = card.getBoundingClientRect()
+    const stack = card.parentElement!.getBoundingClientRect()
+    positions.set(card.dataset.card!, {
+      box,
+      lane: card.closest<HTMLElement>('[data-lane]')!.dataset.lane!,
+      visible:
+        box.bottom > Math.max(stack.top, 0) &&
+        box.top < Math.min(stack.bottom, innerHeight) &&
+        box.right > frame.left &&
+        box.left < frame.right,
+    })
+  }
+  return positions
+}
+
+export function animateBoard(
+  board: HTMLElement | null,
+  old: Map<string, TicketRect>,
+  tr: (s: string) => string,
+) {
+  if (!board?.querySelectorAll || board.hidden || !old.size) return
+  const positions = boardRects(board)
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const changes: string[] = []
+  for (const card of board.querySelectorAll<HTMLElement>('[data-card]')) {
+    const id = card.dataset.card!,
+      from = old.get(id),
+      to = positions.get(id)!
+    if (!from || from.lane === to.lane) continue
+    changes.push(
+      id + ' · ' + tr(boardStages[Number(from.lane)]) + ' → ' + tr(boardStages[Number(to.lane)]),
+    )
+    if (reduce || !to.visible || typeof card.animate !== 'function') continue
+    const dx = from.box.left - to.box.left,
+      dy = from.box.top - to.box.top
+    if (from.visible && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      // A detached copy can cross scrollable lanes without moving the reader's focus.
+      const ghost = card.cloneNode(true) as HTMLButtonElement
+      ghost.removeAttribute('data-card')
+      ghost.removeAttribute('aria-pressed')
+      ghost.setAttribute('aria-hidden', 'true')
+      ghost.tabIndex = -1
+      ghost.classList.add('in-flight')
+      ghost.inert = true
+      Object.assign(ghost.style, {
+        left: to.box.left + 'px',
+        top: to.box.top + 'px',
+        width: to.box.width + 'px',
+      })
+      document.body.append(ghost)
+      const flight = ghost.animate(
+        [
+          { transform: `translate(${dx}px,${dy}px) scale(.98)` },
+          {
+            transform: `translate(${dx * 0.44}px,${dy * 0.44 - 18}px) scale(1.035) rotate(1.5deg)`,
+            offset: 0.48,
+          },
+          { transform: 'translate(0,0)' },
+        ],
+        { duration: 620, easing: 'cubic-bezier(.25,.7,.32,1)' },
+      )
+      const reveal = card.animate([{ opacity: 0 }, { opacity: 0, offset: 0.91 }, { opacity: 1 }], 620)
+      const cleanup = () => {
+        ghost.remove()
+        reveal.cancel()
+      }
+      flight.oncancel = cleanup
+      flight.onfinish = cleanup
+    } else
+      card.animate(
+        [
+          { opacity: 0.35, transform: 'translateY(-8px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        360,
+      )
+  }
+  const notice = document.getElementById('moves')
+  if (changes.length && notice) {
+    notice.textContent = changes.join('   ·   ')
+    notice.hidden = false
+  }
+}
+
 // Move only this scroll container, and only on selection or lane changes.
 export function followCard(
   board: HTMLElement | null,
@@ -158,6 +290,12 @@ export function followCard(
   if (!board || current === previous) return current
   const card = board.querySelector?.<HTMLElement>('[data-card][aria-pressed="true"]')
   if (!card) return ''
+  const lane = card.closest?.<HTMLElement>('.lane-stack')
+  if (lane) {
+    const row = card.getBoundingClientRect(),
+      frame = lane.getBoundingClientRect()
+    if (row.top < frame.top || row.bottom > frame.bottom) lane.scrollTop += row.top - frame.top
+  }
   const area = board.getBoundingClientRect()
   const box = card.getBoundingClientRect()
   const clippedX = box.left < area.left || box.right > area.right

@@ -317,6 +317,7 @@ test('Painel acompanha uma única revisão, pausa as setas sem sinal e segue o P
  const antes=retrato(r)
  const {el,clique,animacao}=executarHTML(gerarHTML(),r)
  await el.escolher.onclick()
+ clique({view:'overview'})
  const html=()=>el.app.innerHTML
  const ver=texto=>assert.ok(html().includes(texto),'Esperava '+texto)
  const ativas=()=> (html().match(/class="wire live"/g)||[]).length
@@ -376,8 +377,9 @@ test('Leitura da passagem só aparece com recibo da sessão certa, sem carregar 
  const anterior='aaaabbbb-0123-4578-1111-0123456789aa',thread='bbbbcccc-0123-4578-1111-0123456789bb'
  const evento=(tipo,campos)=>JSON.stringify({tarefa:'T06',papel:'verificacao',quando:instante(),tipo,...campos})+'\n'
  salvar(log,evento('nova_sessao',{thread})+evento('inicio',{thread})+evento('handoff',{origem:anterior,uso:65.1})+evento('handoff_lido',{destino:anterior}))
- const {el,animacao}=executarHTML(gerarHTML(),r)
+ const {el,clique,animacao}=executarHTML(gerarHTML(),r)
  await el.escolher.onclick()
+ clique({view:'overview'})
  assert.doesNotMatch(el.app.innerHTML,/class="ctx-receipt"|65,1%/)
  fs.appendFileSync(log,evento('handoff_lido',{destino:thread})+evento('handoff',{origem:thread,uso:42.7}))
  await animacao[0]()

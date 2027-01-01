@@ -116,3 +116,127 @@ test('The offline demo and the local dashboard use the same workspace', () => {
   assert.equal(demo.replace(/^const gravacao=.*$/m, 'const gravacao=/*GRAVACAO*/null') === panel, true)
   assert.match(panel, /@font-face\{font-family:Inter;src:url\(data:font\/woff2;base64,/)
 })
+
+test('Backlog unlocks only after recorded dependencies, checking a PR is not completion', async () => {
+  const { boardLane, renderBoard } = await import('../src/ui/kanban.mts')
+  const base = { id: 'T01', titulo: 'Contract', estado: 'EM_EXECUCAO', etapa: 'POS_MERGE' }
+  const next = { id: 'T02', titulo: 'API', estado: 'PENDENTE', depende: ['T01'] }
+  const d = { itens: [base, next], atual: 'T01', foco: 'T01', status: 'RODANDO' }
+  assert.equal(boardLane(next, d), 6)
+  assert.equal(boardLane(base, d), 5)
+  base.estado = 'INTEGRADA'
+  assert.equal(boardLane(next, d), 0)
+  next.etapa = 'CONSTRUIR'
+  assert.equal(boardLane(next, d), 1)
+  const html = renderBoard(d, true, String)
+  assert.equal(html.match(/data-card=/g).length, 2)
+  assert.match(html, /Backlog/)
+  assert.match(html, /A fazer/)
+  assert.doesNotMatch(html, /draggable="true"/)
+})
+test('Live jobs follow the run, independently show reviews and stop on loss of signal', async () => {
+  const { pipelineJobs, companionAction } = await import('../src/ui/run-view.mts')
+  const t = {
+    etapa: 'REVISAR',
+    rodada: 1,
+    revisoes: [
+      { papel: 'codigo', resultado: 'CORRIGIR' },
+      { papel: 'limpeza', resultado: 'EM_ANALISE' },
+      { papel: 'seguranca', resultado: 'APROVADO' },
+    ],
+  }
+  const r = {
+    etapas: [
+      ['base', 'Prep'],
+      ['review', 'Review'],
+      ['pr', 'PR'],
+      ['ci', 'CI'],
+      ['merge', 'Merge'],
+      ['smoke', 'Smoke'],
+      ['next', 'Next'],
+    ],
+    idx: 1,
+    chave: 'review',
+    vivo: true,
+  }
+  const statuses = (route) => Object.fromEntries(pipelineJobs(t, route).map((j) => [j.key, j.state]))
+  assert.deepEqual(statuses(r), {
+    base: 'past',
+    verificacao: 'waiting',
+    codigo: 'issue',
+    seguranca: 'passed',
+    limpeza: 'active',
+    pr: 'waiting',
+    ci: 'waiting',
+    merge: 'waiting',
+    smoke: 'waiting',
+  })
+  assert.equal(statuses({ ...r, vivo: false }).limpeza, 'hold')
+  assert.equal(companionAction(t, r, 'preparar_handoff'), 'handoff')
+  assert.equal(companionAction(t, r, 'handoff_lido'), 'read')
+  assert.equal(
+    companionAction({ ...t, etapa: 'CONSTRUIR', rodada: 2 }, { ...r, chave: 'build' }),
+    'repair',
+  )
+  assert.equal(companionAction(t, { ...r, vivo: false, pausa: true }), 'pause')
+  assert.equal(companionAction(t, { ...r, vivo: false, feito: true }), 'verified')
+  assert.equal(statuses({ ...r, idx: 4, chave: 'merge', pedido: true }).smoke, 'waiting')
+  assert.equal(statuses({ ...r, idx: 4, chave: 'merge', pedido: true }).merge, 'active')
+  assert.equal(statuses({ ...r, chave: 'smoke', idx: 5 }).smoke, 'active')
+  assert.equal(statuses({ ...r, chave: 'next', idx: 6, feito: true }).smoke, 'passed')
+  assert.deepEqual(
+    pipelineJobs(t, {
+      ...r,
+      etapas: [
+        ['aceite', 'Acceptance'],
+        ['fechar', 'Close'],
+      ],
+      idx: 0,
+      chave: 'aceite',
+      vivo: false,
+    }).map((j) => j.key),
+    ['aceite', 'fechar'],
+  )
+})
+
+test('The example follows checkpoints through rework, delivery and the next card', async () => {
+  const { boardLane } = await import('../src/ui/kanban.mts')
+  const demo = readFileSync(new URL('../Demonstracao.html', import.meta.url), 'utf8')
+  const frames = JSON.parse(demo.match(/^const gravacao=(.*)$/m)[1])
+  const lane = (i, id) => {
+    const d = frames[i].dados
+    return boardLane(
+      d.itens.find((t) => t.id === id),
+      d,
+    )
+  }
+  assert.deepEqual(
+    [0, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => lane(i, 'T06')),
+    [2, 2, 1, 2, 5, 5, 5, 5, 4],
+  )
+  assert.deepEqual(
+    [11, 12].map((i) => lane(i, 'T07')),
+    [6, 1],
+  )
+  assert.deepEqual(
+    [5, 6, 12].map((i) => lane(i, 'T08')),
+    [1, 2, 2],
+  )
+})
+
+test('Pauses preserve independent work and all prerequisites must finish before release', async () => {
+  const { boardLane } = await import('../src/ui/kanban.mts')
+  const a = { id: 'T01', estado: 'VERIFICADA_LOCAL' }
+  const b = { id: 'T02', estado: 'EM_EXECUCAO', etapa: 'CONSTRUIR' }
+  const c = { id: 'T03', estado: 'PENDENTE', depende: ['T01', 'T02'] }
+  const d = { id: 'T04', estado: 'EM_EXECUCAO', etapa: 'PROVAR', previa: true }
+  const state = { itens: [a, b, c, d], atual: 'T01', foco: 'T02', status: 'AGUARDA_RESPOSTA' }
+  assert.deepEqual(
+    state.itens.map((t) => boardLane(t, state)),
+    [4, 3, 6, 2],
+  )
+  b.estado = 'INTEGRADA'
+  assert.equal(boardLane(c, state), 0)
+  c.depende.push('T05')
+  assert.equal(boardLane(c, state), 6)
+})

@@ -64,7 +64,13 @@ O assistente repete uma pergunta se a tecla for inválida. Quando um controlador
 
 O número no topo indica, por prioridade, uma decisão da pessoa, tarefa bloqueada, pedidos de correção, pareceres recebidos ou progresso da sprint. Dois pareceres podem apontar o mesmo defeito. Um pedido de correção pode ser resolvido pela Factory sem intervenção humana.
 
-**Ctrl K** busca cartões e comandos. O ícone do terminal abre a navegação com `/ajuda`, `/tarefa T07`, `/revisoes` e `/provas`. Arraste a divisória ou use as setas com a divisória em foco. Em telas largas, mova o painel para a direita. **Terminal do projeto** permite copiar o comando de PowerShell ou Bash para um terminal externo. O navegador não executa comandos do sistema, aprova planos ou integra alterações.
+**Kanban** acompanha a sprint. O painel consulta o servidor local a cada 1,8 s. Cada cartão aparece uma vez, na coluna da última leitura. Pendências de uma dependência mantêm o cartão no Backlog. Uma correção em curso o traz de volta para Em andamento. Concluídos distingue validação local de integração. A fila do motor determina o estado. Abrir um cartão exibe seus detalhes sem alterar a execução.
+
+**Pipeline** mostra a etapa atual e os quatro pareceres em paralelo. Selecione uma etapa para consultar o código, as provas ou as revisões. **Automático** volta a acompanhar a execução. A etapa anterior tem contorno verde. O ícone preenchido indica confirmação registrada. **Visão geral** mantém o diagrama e o medidor de contexto.
+
+Na [demonstração offline](../Demonstracao.html), pressione **Reproduzir** no Kanban ou no Pipeline para seguir da revisão até a próxima tarefa. A Visão geral reproduz também as cenas de handoff e preparação. No console, o Fábio anda e reage à tarefa em execução. O botão de chave de boca o oculta. Com movimento reduzido, os estados continuam sendo atualizados. Se a leitura falhar, o painel preserva os últimos dados e interrompe o movimento.
+
+**Ctrl K** busca cartões e comandos. O ícone do terminal abre a navegação com `/ajuda`, `/kanban`, `/pipeline`, `/tarefa T07`, `/revisoes` e `/provas`. Arraste a divisória ou use as setas com a divisória em foco. Em telas largas, mova o painel para a direita. **Terminal do projeto** permite copiar o comando de PowerShell ou Bash para um terminal externo. O navegador não executa comandos do sistema, aprova planos ou integra alterações.
 
 O menu ao lado do sol ou da lua oferece os modos claro, escuro, sistema e luz ambiente. A luz ambiente usa o relógio local, com o tema claro das 7h às 19h. Funciona sem acesso à localização ou a recursos externos. A demonstração foi verificada no Chromium em 18 cenas, seis larguras entre 320 e 1440 pixels e dois temas.
 

@@ -1,5 +1,38 @@
 // Translate UI labels after rendering, never the records the dashboard displays or sends.
 const dashboardEnglish: Record<string, string> = {
+  Automático: 'Automatic',
+  Aprovação: 'Approval',
+  'Merge solicitado': 'Merge requested',
+  Próxima: 'Next',
+  Consolidação: 'Consolidation',
+  'Teste pós-merge': 'Post-merge check',
+  'Retorno do PR': 'PR feedback',
+  'Abertura do PR a confirmar': 'PR creation unconfirmed',
+  'Sem dependências pendentes': 'No unresolved dependencies',
+  Qualificação: 'Qualification',
+  'Aceite humano': 'Human acceptance',
+  Fechamento: 'Closing',
+  'Conferir PR': 'Check PR',
+  Conclusão: 'Completion',
+  'Validado localmente': 'Verified locally',
+  'Limite de rodadas': 'Round limit',
+  'Visualização da sprint': 'Sprint views',
+  'Mostrar o Fábio': 'Show Fábio',
+  'Pronto para iniciar': 'Ready to start',
+  'Aguarda a base': 'Waiting for base',
+  Prévia: 'Preview',
+  'Etapas percorridas': 'Stages traversed',
+  Destino: 'Target',
+  'Em espera': 'On hold',
+  'Sem cartões': 'No cards',
+  Validação: 'Review',
+  Integrado: 'Merged',
+  'Revisão humana': 'Human review',
+  'Ver pareceres': 'View reviews',
+  'Ver código': 'View code',
+  'Ver provas': 'View checks',
+  'Na fila de merge': 'In merge queue',
+  Após: 'After',
   'Primeiro texto': 'First text',
   'Duração do turno': 'Turn duration',
   'Gravação de cache sem medição': 'Cache writes not reported',
@@ -457,6 +490,7 @@ export function dashboardLabel(raw: string, demo: boolean): string {
     const label = exact(part)
     if (label) return label
     return part
+      .replace(/^Após (T\d+(?:, T\d+)*)$/, 'After $1')
       .replace(
         /^([\d.]+) de ([\d.]+) tokens de entrada em cache \(([\d,]+)%\)$/,
         (_, cached, input, rate) =>

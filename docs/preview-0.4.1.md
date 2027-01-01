@@ -46,7 +46,13 @@ Read the current prompt. The direct **A** shortcut on a new project can include 
 
 The first number shows the current decision, a blocked task, requested changes, review progress or completed tasks. Two reviewers can request changes for one defect. A request for changes does not itself require a human decision.
 
-**Ctrl K** finds cards and commands. Use the terminal icon to open a navigation console. Type `/help`, `/task T07`, `/reviews` or `/checks`. Drag the divider or use its arrow keys. On a wide screen, move the console to the right. **Project terminal** copies a PowerShell or Bash command for a separate terminal. The browser cannot execute shell commands, approve plans or merge changes.
+**Kanban** reads the local server every 1.8 seconds. Each card appears once in its latest recorded lane. Unresolved dependencies keep a card in Backlog. When a fix starts, the card returns to In progress. Completed cards distinguish local verification from integration. Open a card to inspect it without changing the run.
+
+**Pipeline** follows the active stage and four parallel reviews. Select a job to inspect the code, checks or reviews. **Automatic** resumes tracking. An outlined green check marks a previous stage. A solid check indicates recorded confirmation. **Overview** retains the diagram and context gauge.
+
+During the offline walkthrough, choose **Play** in Kanban or Pipeline to follow the review through to the next task. Overview also plays the handoff and setup scenes. In the console, Fábio walks and reacts to the running task. Use the wrench to hide him. Reduced motion preserves status updates. A lost connection freezes movement and preserves the last snapshot.
+
+**Ctrl K** finds cards and commands. Use the terminal icon to open a navigation console. Type `/help`, `/kanban`, `/pipeline`, `/task T07`, `/reviews` or `/checks`. Drag the divider or use its arrow keys. On a wide screen, move the console to the right. **Project terminal** copies a PowerShell or Bash command for a separate terminal. The browser cannot execute shell commands, approve plans or merge changes.
 
 The menu beside the sun or moon offers light, dark, system and ambient themes. Ambient uses local time, with the light theme from 07:00 until 19:00. It needs no location or external resources. The standalone demo was checked across 18 scenes, six widths from 320 to 1440 pixels and both colour schemes in Chromium.
 

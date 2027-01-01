@@ -1,5 +1,8 @@
 // Display-only workspace. A command can only select an existing view or card.
 const glyphs = {
+  pipeline:
+    'M6 5h5a3 3 0 0 1 3 3v8a3 3 0 0 0 3 3h1M3 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12h6',
+  tool: 'M14 4a5 5 0 0 0-3 7L3 19l2 2 8-8a5 5 0 0 0 7-6l-4 3-3-3 3-4Z',
   activity: 'M2 12h5l3-8 4 16 3-8h5',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6',
   right: 'M3 4h18v16H3zM14 4v16',
@@ -120,8 +123,13 @@ export function taskName(id: string, original: string, isDemo: boolean) {
 export function workspaceTools() {
   return `<button class="jump" id="jump" aria-label="Buscar tarefa ou comando" title="Buscar tarefa ou comando">${symbolOf('search')}<span>Buscar</span><kbd>Ctrl K</kbd></button><button class="toggle-console" id="openConsole" aria-label="Terminal" title="Terminal" aria-controls="dock">${symbolOf('terminal')}</button>`
 }
-export function runNavigation(open: boolean) {
-  return `<div class="views"><button data-view="overview" aria-label="Visão geral" aria-pressed="${!open}">${symbolOf('overview')}<span>Visão geral</span></button><button data-view="kanban" aria-label="Kanban" aria-pressed="${open}">${symbolOf('board')}Kanban</button></div>`
+export function runNavigation(open: boolean, pipeline: boolean, total: number) {
+  return `<nav class="run-tabs" aria-label="Visualização da sprint">
+    <button data-view="kanban" aria-label="Kanban" aria-pressed="${open}">${symbolOf('board')}Kanban <small>${total}</small></button>
+    <button data-view="pipeline" aria-pressed="${pipeline}">${symbolOf('pipeline')}Pipeline</button>
+    <button data-view="overview" aria-pressed="${!open && !pipeline}">${symbolOf('overview')}<span>Visão geral</span></button>
+    <span class="moves" id="moves" role="status" hidden></span>
+  </nav>`
 }
 
 export type ViewLink = { title: string; hint: string; run: () => void }
@@ -145,6 +153,7 @@ export function chooseView(text: string) {
     '/reviews': 'review',
     '/revisoes': 'review',
     '/kanban': 'kanban',
+    '/pipeline': 'pipeline',
     '/context': 'context',
     '/contexto': 'context',
     '/help': 'help',
@@ -195,10 +204,11 @@ export function mountWorkspace({ navigate, escape, tr, demo }: WorkspaceActions)
      <button id="factoryLog" aria-pressed="true">${symbolOf('terminal')} Factory CLI</button>
      <button id="projectLog" aria-pressed="false">${symbolOf('code')} Terminal do projeto</button>
      <span class="dock-mode">${demo ? 'Simulação local' : 'Somente leitura'}</span>
-     <div class="win-controls">${control('dockSide', 'right', 'Mover para a direita')}${control('dockMax', 'expand', 'Ampliar terminal')}${control('dockClose', 'down', 'Recolher terminal')}</div>
+     <div class="win-controls"><button class="small-icon" id="petToggle" aria-pressed="true" aria-label="Mostrar o Fábio" title="Mostrar o Fábio">${symbolOf('tool')}</button>${control('dockSide', 'right', 'Mover para a direita')}${control('dockMax', 'expand', 'Ampliar terminal')}${control('dockClose', 'down', 'Recolher terminal')}</div>
    </div>
    <div class="dock-main" id="factoryPane">
      <div id="stream" tabindex="0"></div>
+     <div id="walkway" aria-hidden="true"><canvas id="mechanic" width="32" height="16"></canvas></div>
      <form id="command"><span aria-hidden="true">❯</span><input id="cmd" spellcheck="false" autocomplete="off" aria-label="Comando de navegação" maxlength="40"><kbd>↵</kbd></form>
    </div>
    <div id="projectPane" hidden>
@@ -216,10 +226,10 @@ export function mountWorkspace({ navigate, escape, tr, demo }: WorkspaceActions)
   const dialog = get<HTMLDialogElement>('palette'),
     results = get('results')
   const compact = matchMedia('(max-width: 1120px)')
-  let open = demo && innerHeight >= 900 && innerWidth >= 1160,
+  let open = innerHeight >= 748 && innerWidth >= 1024,
     side = false,
     maximized = false,
-    tall = 152,
+    tall = innerHeight >= 880 ? 184 : 154,
     wide = 352,
     project = false
   let links: ViewLink[] = [],
@@ -308,6 +318,7 @@ export function mountWorkspace({ navigate, escape, tr, demo }: WorkspaceActions)
   const setPane = (shell: boolean) => {
     project = shell
     get('projectPane').hidden = !shell
+    get('petToggle').hidden = shell
     get('factoryPane').hidden = shell
     press('factoryLog', !shell)
     press('projectLog', shell)
@@ -371,7 +382,7 @@ export function mountWorkspace({ navigate, escape, tr, demo }: WorkspaceActions)
     const command = chooseView(input.value)
     feedback =
       command === 'help'
-        ? '/run · /kanban · /task T07 · /context · /reviews · /checks · /code'
+        ? '/run · /kanban · /pipeline · /task T07 · /context · /reviews · /checks · /code'
         : command && execute(command)
           ? ''
           : 'Comando indisponível. Use /help para navegar.'
