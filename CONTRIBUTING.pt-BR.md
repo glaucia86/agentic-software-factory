@@ -17,6 +17,12 @@ npm run build:check
 
 Para o desktop opcional, veja o [guia nativo](docs/studio-desktop.md#atelie). A demonstração offline e os testes locais com dados simulados dispensam conta em provedores.
 
+## Escolha como contribuir
+
+Leia o [código de conduta](CODE_OF_CONDUCT.pt-BR.md). Ao relatar um erro, inclua o sistema, a versão, o menor exemplo com dados fictícios e o resultado esperado. Para documentação e tradução, teste os passos e mantenha os dois idiomas alinhados. Em acessibilidade, indique a sequência de teclas e o tamanho da tela. Para código, explique o comportamento e a prova de regressão. Para novas dependências ou imagens, informe a origem, a versão e os termos de distribuição.
+
+Registre mudanças perceptíveis para quem usa a ferramenta no histórico [em inglês](CHANGELOG.md) e [em português](CHANGELOG.pt-BR.md). Use a [lista de verificação](docs/releases.pt-BR.md) ao preparar uma release.
+
 ## Prepare uma mudança pequena
 
 - Descreva o comportamento observado e como reproduzi-lo. Para corrigir um defeito, inclua um teste de regressão que falhe antes da correção.
