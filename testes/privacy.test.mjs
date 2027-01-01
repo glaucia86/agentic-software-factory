@@ -208,3 +208,27 @@ test('ordinary references to headers and token usage survive display without exp
     assert.ok(!redact(message).includes(sample))
   }
 })
+
+for (const [field, separator, newline, truncated] of [
+  ['private_key', ': ', '\n', false],
+  ['PRIVATE_KEY', '=', '\r\n', false],
+  ['PRIVATE_KEY', '=', '\n', true],
+]) {
+  test('assigned multiline PEM · ' + field + (truncated ? ' truncated' : ' complete'), () => {
+    const lines = [
+      'T01 ready',
+      field + separator + '-----BEGIN PRIVATE KEY-----',
+      'fictional first line',
+      'fictional second line',
+    ]
+    if (!truncated) lines.push('-----END PRIVATE KEY-----', 'T02 ready')
+    const input = lines.join(newline)
+    assert.throws(() => assertSafeDocument(input), /Possível credencial/)
+    for (const output of [redact(input), displayValue('note', input)]) {
+      assert.ok(output.startsWith('T01 ready' + newline))
+      assert.ok(output.includes('[omitido]'))
+      assert.ok(!/fictional|BEGIN PRIVATE KEY|END PRIVATE KEY/.test(output))
+      if (!truncated) assert.ok(output.endsWith(newline + 'T02 ready'))
+    }
+  })
+}

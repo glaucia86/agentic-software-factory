@@ -19,10 +19,11 @@ function containsPrivateLink(text: string): boolean {
   return false
 }
 const patterns = [
+  // Mask the full block before a header or assignment can consume its opening delimiter.
+  /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|$)/,
   // Cookies and authorization headers can carry several values separated by spaces or semicolons.
   /\b(?:(?:set-)?cookie|(?:proxy-)?authorization)[\t ]*:[\t ]*[^\r\n]+/i,
   assignment,
-  /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|$)/,
   /\b(?:https?|postgres(?:ql)?|mongodb(?:\+srv)?|mysql|redis):\/\/[^\s/]+@[^\s]+/i,
   /https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\/[^\s]*#[^\s]+/i,
   /\bbearer\s+[\w.~+/-]{5,}={0,2}/i,
