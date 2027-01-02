@@ -107,8 +107,8 @@ export function chapters(pt) {
         [
           t('Verify a signed release', 'Confira uma release assinada'),
           t(
-            'In the release notes, open CI · PR to check Factory PR gate. Open CI · main and compare its commit with the tag. If Actions drops the PR link after merge, the publisher checks the source branch and the time of the run. An ambiguous match stops publication.',
-            'Nas notas da versão, abra CI · PR e confira o Factory PR gate. Abra CI · main e compare o commit com o da tag. Se o Actions omitir o vínculo com a PR após o merge, o publicador confere a branch de origem e o horário da execução. Se houver ambiguidade, a publicação para.',
+            'The README badges show the latest checks on main, pull requests and tags. Open Release for the latest published stable version. In its notes, open CI · PR to check Factory PR gate and CI · main to compare the tested commit with the tag. If Actions drops the PR link after merge, the publisher checks the source branch and the time of the run. An ambiguous match stops publication.',
+            'Os selos do README mostram as últimas verificações da main, das PRs e das tags. Abra Release para consultar a última versão estável publicada. Nas notas, abra CI · PR para conferir o Factory PR gate e CI · main para comparar o commit testado com a tag. Se o Actions omitir o vínculo com a PR após o merge, o publicador confere a branch de origem e o horário da execução. Se houver ambiguidade, a publicação para.',
           ),
         ],
         [

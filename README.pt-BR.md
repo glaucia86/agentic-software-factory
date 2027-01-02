@@ -8,11 +8,14 @@
 <p align="center"><strong>Leve um requisito do teste que falha até uma mudança revisada.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Amain"><img alt="CI · Windows, macOS, Linux" src="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml/badge.svg?branch=main"></a>
-  <img alt="Node.js 24+" src="docs/images/runtime.svg">
+  <a href="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Amain+event%3Apush"><img alt="CI da main no Windows, macOS e Linux" src="https://img.shields.io/github/actions/workflow/status/glaucia86/agentic-software-factory/windows-preview.yml?branch=main&amp;event=push&amp;label=CI%20%C2%B7%20main&amp;logo=githubactions&amp;logoColor=white" height="20"></a>
+  <a href="https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=event%3Apull_request"><img alt="Verificações da última PR" src="https://img.shields.io/github/actions/workflow/status/glaucia86/agentic-software-factory/windows-preview.yml?event=pull_request&amp;label=PR%20checks&amp;logo=githubactions&amp;logoColor=white" height="20"></a>
+  <a href="https://github.com/glaucia86/agentic-software-factory/actions/workflows/context.yml?query=event%3Apush"><img alt="Verificação de contexto da última tag" src="https://img.shields.io/github/actions/workflow/status/glaucia86/agentic-software-factory/context.yml?event=push&amp;label=Context%20%C2%B7%20tags&amp;logo=githubactions&amp;logoColor=white" height="20"></a>
+  <a href="https://github.com/glaucia86/agentic-software-factory/releases/latest"><img alt="Última versão estável publicada" src="https://img.shields.io/github/v/release/glaucia86/agentic-software-factory?display_name=tag&amp;label=Release&amp;logo=github&amp;logoColor=white" height="20"></a>
+  <a href="#downloads"><img alt="Node.js 24 ou superior" src="docs/images/runtime.svg" height="20"></a>
 </p>
 
-[English](README.md) · **Português do Brasil** · [CI](https://github.com/glaucia86/agentic-software-factory/actions/workflows/windows-preview.yml?query=branch%3Amain) · [Segurança](SECURITY.pt-BR.md) · [Como contribuir](CONTRIBUTING.pt-BR.md)
+[English](README.md) · **Português do Brasil** · [GitHub Actions](https://github.com/glaucia86/agentic-software-factory/actions) · [Segurança](SECURITY.pt-BR.md) · [Como contribuir](CONTRIBUTING.pt-BR.md)
 
 [Arquitetura](ARCHITECTURE.pt-BR.md) · [Memória](ARCHITECTURE.pt-BR.md#onde-fica-a-memória) · [MCP](docs/integrations.pt-BR.md#mcp) · [Histórico de versões](CHANGELOG.pt-BR.md) · [Releases](https://github.com/glaucia86/agentic-software-factory/releases) · [Atividade](https://github.com/glaucia86/agentic-software-factory/activity)
 
